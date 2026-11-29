@@ -1,0 +1,223 @@
+<!doctype html><html lang="ko-KR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>구구단 유형 · 중등 수학 문제지 만들기·인쇄 | 구구단닷컴</title>
+<meta name="description" content="구구단 유형: 중학교 1~3학년 수학 문제지를 학년·단원·단계별로 골라 새 문제로 만들고, 정답지와 함께 인쇄하거나 PDF로 저장하세요.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://googoodan.com/ko/middle/">
+<meta name="google-adsense-account" content="ca-pub-7207988463177751">
+<script defer src="/assets/site-metrics.js?v=2-20261007"></script>
+<style>
+:root{--g:#176e5c;--o:#ed764b;--y:#f5b653;--c:#fff9e9}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--c);font-family:'Malgun Gothic',sans-serif;color:#222;display:flex;flex-direction:column}
+header{background:var(--g);color:#fff;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.home{font-size:21px;font-weight:bold;color:#fff;text-decoration:none}.home i{color:var(--o);font-style:normal}h1.site{font-size:15px;margin:0;font-weight:normal}
+nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+select,button{font:inherit;font-size:14px;padding:6px 11px;border-radius:8px;border:1px solid var(--g);background:#fff;color:#222;cursor:pointer}
+button.main{background:var(--o);border-color:var(--o);color:#fff;font-weight:bold}
+button.on{background:var(--g);color:#fff}
+main{flex:1;display:flex;min-height:0}
+#pick{width:40%;overflow:auto;padding:14px 18px;border-right:1px solid #eadfc0}
+#view{width:60%;overflow:auto;padding:0 12px 30px;background:#e9e4d6}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+h3{font-size:13px;color:var(--g);margin:12px 0 4px}
+label.t{display:flex;gap:9px;background:#fff;border:1px solid #eadfc0;border-radius:8px;padding:7px 10px;margin-bottom:5px;cursor:pointer}
+label.t>div{min-width:0;flex:1}
+label.t b{font-size:14px}label.t small{display:block;color:#666;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:2.4}
+.soon{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.soon label.t{padding:7px 2px;justify-content:center;text-align:center;margin:0}.soon input{display:none}.soon b{display:block;white-space:nowrap}.soon span{display:block;font-size:11px;white-space:nowrap}.soonnote{margin:8px 0 12px;font-size:13px;color:#555;text-align:center}
+label.t.off{background:#f1eee6;color:#999;cursor:default}
+#tools{position:sticky;top:0;z-index:3;background:#e9e4d6;padding:10px 0 8px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:13px}
+#note{color:#a22;font-size:13px;text-align:center;min-height:0}
+#url{width:100%;max-width:700px;font-size:12px;display:none}
+#pages{display:flex;flex-direction:column;align-items:center;gap:14px}
+.page{width:794px;height:1122px;background:#fff;padding:38px 42px 30px;box-shadow:0 2px 10px #0003;display:flex;flex-direction:column;flex:none;overflow:hidden}
+.ph{border-bottom:3px solid var(--y);padding-bottom:7px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-end}
+.ph h1{font-size:19px;margin:0;color:var(--g)}.ph span{font-size:12px;color:#555}
+.cols{flex:1;display:flex;min-height:0}
+.col{width:50%;min-width:0;overflow:hidden}.col+.col{border-left:1px solid #ddd;padding-left:18px}.col:first-child{padding-right:18px}
+.pf{font-size:11px;color:#777;display:flex;justify-content:space-between;padding-top:5px}.pf b i{color:var(--o);font-style:normal}
+.q{position:relative;font-size:13.5px;line-height:1.9;padding:7px 24px 7px 0;overflow-wrap:anywhere;word-break:keep-all}
+.no{font-weight:bold;color:var(--g);margin-right:7px;font-size:15px}
+.re{position:absolute;right:0;top:6px;padding:0 5px;font-size:15px;border-color:#ddd}
+.rt>span{border-top:1px solid currentColor;padding:0 1px}.dt{position:relative;display:inline-block;line-height:1.15}.dt::after{content:'';position:absolute;left:50%;top:-.12em;width:.17em;height:.17em;margin-left:-.085em;border-radius:50%;background:currentColor;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ol{border-top:1.1px solid currentColor;display:inline-block;line-height:1.15;white-space:nowrap}
+.g{display:inline-block;max-width:100%}.fig{margin-top:4px}.fig svg{max-width:100%;height:auto;max-height:200px}.ch{margin:2px 0 0 4px}.ch div{line-height:2.45}.box{border:1px solid #999;border-radius:5px;padding:2px 10px;margin-top:4px}
+.a{color:#d00;font-weight:bold;font-size:14.5px}.sol{font-size:11.5px;color:#444;line-height:2.3}
+.m{font-family:'Cambria Math','Times New Roman',serif;font-size:1.06em;word-break:normal}
+.u{white-space:nowrap}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.3}
+.f>span:first-child{border-bottom:1.2px solid currentColor}.f>span{padding:0 3px;white-space:nowrap}
+sup{font-size:.72em;line-height:0}.sq{display:inline-block;width:1em;height:1em;border:1.3px solid currentColor;vertical-align:-2px}
+.p{font-size:1.7em;font-weight:200;vertical-align:middle}
+#go,#back{display:none}
+@media screen and (max-width:760px){
+ main{display:block;overflow:auto}#pick,#view{width:100%;border:0;overflow:visible}
+ body[data-screen=pick] #view{position:absolute;left:-10000px;top:0;visibility:hidden}body[data-screen=sheet] #pick{display:none}
+ #go{display:block;position:sticky;bottom:8px;width:100%;padding:13px;font-size:16px}#back{display:inline-block}
+}
+@page{size:A4;margin:0}
+@media print{
+ html,body{height:auto;background:#fff;display:block}header,#pick,#tools,#note,#url,.re{display:none!important}
+ main{display:block}#view{display:block!important;width:auto;overflow:visible;padding:0;background:#fff}#pages{display:block;zoom:1!important}
+ .page{box-shadow:none;break-after:page;width:210mm;height:296.6mm}.page:last-child{break-after:auto}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<script defer src="theme.js?v=58b5b181"></script>
+</head><body data-screen="pick">
+<header><a class="home" href="../../">googoodan<i>.com</i></a><h1 class="site"><b>구구단 유형</b> <small>중등 수학 · 누를 때마다 새 문제</small></h1>
+<nav aria-label="경로"><select id="grade" aria-label="학년"><option value="1">중1</option><option value="2">중2</option><option value="3">중3</option></select> → <select id="sem"><option value="1">1학기</option><option value="2">2학기</option></select> → <select id="unit"></select></nav></header>
+<main>
+<section id="pick">
+ <div class="row"><b>단계</b><span style="font-size:12px;color:#666">아무것도 고르지 않으면 고를 수 있는 단계에서 섞어 냅니다.</span><span style="flex:1"></span><label>문제 수 <select id="n"><option>10</option><option selected>20</option><option>30</option><option>40</option></select></label></div>
+ <div id="list"></div>
+ <button class="main" id="go">문제지 보기</button>
+</section>
+<section id="view">
+ <div id="tools"><button id="back">← 다시 고르기</button><button class="main" id="again">전체 바꾸기</button><button id="ans">정답지</button><button id="print">인쇄/PDF</button><button id="copy">문제지 주소 복사</button><label><input type="checkbox" id="diff" checked> 지난 장과 다른 문제</label></div>
+ <div id="note"></div><input id="url" readonly>
+ <div id="pages"></div>
+</section>
+</main>
+<script>window.__err=0;window.onerror=()=>{window.__err++};</script>
+<script src="core.js?v=06d0288b"></script>
+<script src="units.js?v=544848bc"></script>
+<script>
+const FIRST=UNITS.find(u=>u.ready);
+let U=FIRST,LV=[],OK=[];
+const lvOf=t=>U.types[t]-1;
+const gradeOf=u=>+u.id[1];
+function setUnit(id){U=UNITS.find(u=>u.id==id&&u.ready)||FIRST;const all=Object.keys(U.types);
+ LV=[1,2,3,4,5,6,7,8,9].map(v=>all.filter(t=>U.types[t]==v));OK=LV.flat();drawNav(gradeOf(U),U.sem);$('unit').value=U.id;drawList();}
+function drawNav(g,s){$('grade').value=g;$('sem').value=s;const L=UNITS.filter(u=>u.sem==s&&gradeOf(u)==g);
+ $('unit').innerHTML=L.length?L.map(u=>'<option value="'+u.id+'"'+(u.ready?'':' disabled')+'>'+u.title+(u.ready?'':' (준비 중)')+'</option>').join(''):'<option value="">준비 중</option>';}
+const $=id=>document.getElementById(id), esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function grp(s,i){let d=0;for(let j=i;j<s.length;j++){if(s[j]=='{')d++;else if(s[j]=='}'&&--d==0)return[s.slice(i+1,j),j+1];}return[s.slice(i+1),s.length];}
+function tex(s){let o='',i=0,dp=0;while(i<s.length){
+ if(s.startsWith('\\frac',i)){const[a,j]=grp(s,i+5),[b,k]=grp(s,j);o+='<span class="f"><span>'+tex(a)+'</span><span>'+tex(b)+'</span></span>';i=k;}
+ else if(s[i]=='^'&&s[i+1]!='{'){if(s.startsWith('\\circ',i+1)){o+='°';i+=6;}else{o+='<sup>'+esc(s[i+1]||'')+'</sup>';i+=2;}}
+ else if(s[i]=='^'){const[a,j]=grp(s,i+1);o+=a=='\\circ'?'°':'<sup>'+tex(a)+'</sup>';i=j;}
+ else if(s[i]=='\\'){const mm=s.slice(i+1).match(/^[a-z]+/);if(!mm){o+=esc(s[i+1]||'');i+=2;continue;}const c=mm[0];i+=c.length+1;
+  if(c=='text'){const[a,j]=grp(s,i);o+=esc(a);i=j;continue;}
+  if(c=='sqrt'){let a,j;if(s[i]=='{')[a,j]=grp(s,i);else{a=s[i]||'';j=i+1;}o+='<span class="rt">√<span>'+tex(a)+'</span></span>';i=j;continue;}
+  if(c=='dot'){let a,j;if(s[i]=='{')[a,j]=grp(s,i);else{a=s[i]||'';j=i+1;}o+='<span class="dt">'+tex(a)+'</span>';i=j;continue;}
+  if(c=='overline'){const[a,j]=grp(s,i);o+='<span class="ol">'+tex(a)+'</span>';i=j;continue;}
+  if(c=='mathrm'){const[a,j]=grp(s,i);o+=tex(a);i=j;continue;}
+  if(c=='left'||c=='right'){if(c=='left'&&!dp++)o+='<span class="g">';
+   if(s[i]=='.')i++;else if(s[i]!='\\'){o+='<span class="p">'+esc(s[i])+'</span>';i++;}else{const b=s.slice(i+1).match(/^(lbrace|rbrace|lbrack|rbrack)/);if(b){o+='<span class="p">'+{lbrace:'{',rbrace:'}',lbrack:'[',rbrack:']'}[b[0]]+'</span>';i+=b[0].length+1;}}
+   if(c=='right'&&dp&&!--dp)o+='</span>';}else o+={times:' × ',div:' ÷ ',square:'<span class="sq"></span>',cdots:'⋯',le:' ≤ ',ge:' ≥ ',ne:' ≠ ',pm:' ± ',quad:'\u2003',lbrace:'{',rbrace:'}',lbrack:'[',rbrack:']',rightarrow:' → ',circ:'°',angle:'∠',pi:'π',parallel:' ∥ ',triangle:'△',equiv:' ≡ ',perp:' ⊥ '}[c]||'?';}
+ else{o+=s[i]=='-'?'−':esc(s[i]);i++;}}return o+(dp?'</span>':'');}
+const rich=t=>t.split('$').map((p,i)=>i%2?'<span class="m">'+tex(p)+'</span>':esc(p)).join('');
+const figSvg=r=>typeof r.figure==='string'&&r.figure.startsWith('<svg')&&!/<script|<foreignObject|\son\w+=|href=/i.test(r.figure)?r.figure:'';
+const figKey=r=>r.figure&&r.figure.tool?JSON.stringify(r.figure):figSvg(r);
+let figN=0;const figWait={};
+function halo(svg){svg=String(svg).replace(/<text\b([^>]*)>/g,(m,a)=>/paint-order|\/$/.test(a)?m:'<text'+a.replace(/\sstroke(-width|-linejoin)?="[^"]*"/g,'')+' stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round" paint-order="stroke">');if(!/<g\b|<defs\b/.test(svg)){const T=[];svg=svg.replace(/<text\b[\s\S]*?<\/text>/g,m=>{T.push(m);return'';}).replace(/<\/svg>\s*$/,()=>T.join('')+'</svg>');}return svg;}
+function figHtml(r){if(!r.figure||!r.figure.tool)return figSvg(r);try{let v=halo(window.FIGS[U.id](r.figure.tool,JSON.parse(JSON.stringify(r.figure.input))));
+ if(!v.startsWith('<svg')||/<script|<foreignObject|\son\w+=/i.test(v)||/NaN|undefined|Infinity/.test(v))throw new Error('그림 불량');const n=++figN;return v.replace(/(\sid="|url\(#|href="#)/g,'$1f'+n+'-');}catch(e){window.__err++;return '<span style="color:#a22">그림 오류</span>';}}
+const figReady=u=>!u.fig||!!(window.FIGS&&window.FIGS[u.id]);
+const done={};
+function loadScript(src,cb){if(done[src])return cb();if(figWait[src])return figWait[src].push(cb);figWait[src]=[cb];const s=document.createElement('script');s.src=src;
+ s.onload=()=>{done[src]=1;const q=figWait[src];delete figWait[src];q.forEach(f=>f());};s.onerror=()=>{delete figWait[src];s.remove();$('note').textContent='문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.';};document.body.appendChild(s);}
+const genSrc=u=>'gen/'+u.id+'.js?v='+u.v;
+const genReady=u=>!!u.applied;
+function loadGen(u,cb){if(u.applied)return cb();const w=u.words?'words.js?v='+WORDS_V:null;
+ const go=()=>loadScript(genSrc(u),()=>{if(!u.applied){if(u.words)GROUPS.filter(g=>g.types.some(t=>t.id in u.types)).forEach(g=>WORDS_GEN.apply(g));u.applied=1;}cb();});
+ w?loadScript(w,go):go();}
+const loadFig=(u,cb)=>loadGen(u,()=>figReady(u)?cb():loadScript('fig/'+u.id+'.js?v='+u.v,cb));
+let want=0;
+function openUnit(u){const w=++want;delete document.body.dataset.n;$('note').textContent=genReady(u)?'':'문제를 불러오는 중입니다.';loadGen(u,()=>{if(w!==want)return;setUnit(u.id);items=[];generate();});}
+const key=r=>r.question+figKey(r)+(r.choices&&(!/[0-9]/.test(r.question)||/옳|아닌|보기|다음 중/.test(r.question))?[...r.choices].sort().join():'');
+const make1=(t,s)=>{const r=REG[t].make(t,s);r.t=t;r.s=s;return r;};
+let items=[],showAns=false,counter=(Date.now()%1000000)>>>0;
+const nextSeed=()=>{counter=(counter+1)>>>0;return Math.imul(counter,2654435761)>>>0;};
+const scn=r=>Array.isArray(r.scene)?r.scene:[];
+const scenesOf=L=>new Set(L.flatMap(scn));
+function draw1(t,used,sc=new Set(),psc=new Set()){let best=null,bp=1e9;for(let k=0;k<300;k++){let r;try{r=make1(t,nextSeed());}catch(e){continue;}if(used.has(key(r)))continue;
+ const A=scn(r).slice(),f=A.pop(),p=100*A.filter(x=>sc.has(x)).length+10*A.filter(x=>psc.has(x)).length+(sc.has(f)?1:0);if(p<bp){best=r;bp=p;}if(!bp||(bp<10&&k>=40))break;}
+ if(best){used.add(key(best));scn(best).forEach(x=>sc.add(x));}return best;}
+const checked=()=>[...document.querySelectorAll('#list input:checked')].map(x=>+x.value);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=(nextSeed()>>>8)%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+function selected(){const c=checked();return c.length?OK.filter(t=>c.includes(lvOf(t)+1)):shuffle([...OK]);}
+function generate(){
+ const L=selected(),n=+$('n').value,used=new Set(),prev=$('diff').checked?new Set(items.map(key)):new Set();
+ const got=[],sc=new Set(),psc=scenesOf(items);let reused=0;
+ for(const pass of [0,1]){const u=pass?used:new Set([...used,...prev]);
+  let alive=L.map(()=>true);
+  while(got.length<n&&alive.some(Boolean)){for(let i=0;i<L.length&&got.length<n;i++){if(!alive[i])continue;const r=draw1(L[i],u,sc,psc);if(!r){alive[i]=false;continue;}used.add(key(r));got.push(r);if(pass)reused++;}}
+  if(got.length>=n)break;}
+ items=got.sort((a,b)=>lvOf(a.t)-lvOf(b.t));
+ let msg='';if(items.length<n)msg='이 선택에서는 서로 다른 문제가 '+items.length+'개까지만 나옵니다. ';if(reused&&prev.size)msg+='새 문제가 모자라 지난 장의 문제 '+reused+'개를 다시 썼습니다.';
+ render(msg);saveHash();
+}
+function qhtml(r,i){const c=r.question.split('\n');let h='<span class="no">'+(i+1)+'</span>'+rich(c[0]);
+ if(c.length>1)h+='<div class="box">'+c.slice(1).map(rich).join('<br>')+'</div>';
+ if(r.figure)h+='<div class="fig">'+figHtml(r)+'</div>';
+ if(r.choices)h+='<div class="ch">'+r.choices.map((x,k)=>'<div>'+'①②③④⑤'[k]+' '+rich(x)+'</div>').join('')+'</div>';
+ if(showAns)h+='<div><span class="a">정답 '+(r.choices?'①②③④⑤'[r.answer-1]:r.answer)+'</span><div class="sol">'+rich(r.solution)+'</div></div>';
+ return h+'<button class="re" data-i="'+i+'" title="이 문제 바꾸기">↻</button>';}
+function title(){const c=checked();return '중'+gradeOf(U)+' '+U.title+(c.length?' · '+c.join(', ')+'단계':'');}
+function render(msg){
+ if(!figReady(U)){const u=U;$('pages').innerHTML='';$('note').textContent='그림을 불러오는 중입니다.';delete document.body.dataset.n;loadFig(u,()=>{if(U===u)render(msg);});return;}
+ const box=$('pages');box.innerHTML='';box.style.zoom=1;$('note').textContent=msg||'';
+ let cols=[],ci=0,page=0;
+ const addPage=()=>{page++;const p=document.createElement('div');p.className='page';
+  p.innerHTML='<div class="ph"><h1>'+esc(title())+(showAns?' 정답지':'')+'</h1><span>'+(page==1&&!showAns?'이름 ______________　　월　　일':'')+'</span></div><div class="cols"><div class="col"></div><div class="col"></div></div><div class="pf"><b>googoodan<i>.com</i></b><span>'+page+'</span></div>';
+  box.appendChild(p);cols=[...p.querySelectorAll('.col')];ci=0;};
+ const per=showAns?99:6;
+ addPage();const blocks=[];
+ items.forEach((r,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML=qhtml(r,i);
+  const fits=()=>d.offsetTop+d.offsetHeight<=cols[ci].offsetTop+cols[ci].clientHeight+1;
+  const next=()=>{if(ci==0)ci=1;else addPage();};
+  if(cols[ci].children.length>=per)next();
+  cols[ci].appendChild(d);
+  if(!fits()&&cols[ci].children.length>1){d.remove();next();cols[ci].appendChild(d);}});
+ if(!showAns)box.querySelectorAll('.col').forEach(c=>{const h=c.clientHeight,k=c.children.length;if(!k)return;let used=0;[...c.children].forEach(d=>used+=d.offsetHeight);const gap=Math.min(110,Math.max(0,(h-used)/Math.max(k,5)));[...c.children].forEach(d=>d.style.marginBottom=Math.floor(Math.min(gap,(h-used)/k))+'px');});
+ check();fit();
+}
+function check(){let over=0;document.querySelectorAll('.q').forEach(d=>{const c=d.parentNode;if(d.scrollWidth>d.clientWidth+1||d.offsetTop+d.offsetHeight>c.offsetTop+c.clientHeight+1)over++;d.querySelectorAll('.m').forEach(m=>{for(const r of m.getClientRects())if(r.right>c.getBoundingClientRect().right+1)over++;});});
+ const k=items.map(key);Object.assign(document.body.dataset,{n:items.length,uniq:new Set(k).size,over:over,pages:document.querySelectorAll('.page').length,err:window.__err});}
+function fit(){const w=$('view').clientWidth-24;$('pages').style.zoom=w>0?Math.min(1,w/794):1;}
+function hashStr(){return 'u='+U.id+'&l='+checked().join(',')+'&n='+$('n').value+'&p='+items.map(r=>r.t+'.'+r.s.toString(36)).join('_')+(showAns?'&ans=1':'');}
+function saveHash(){try{history.replaceState(null,'','#'+hashStr());}catch(e){location.hash=hashStr();}$('url').style.display='none';}
+function setChecks(L){document.querySelectorAll('#list input').forEach(x=>x.checked=!x.disabled&&L.includes(+x.value));}
+function load(h){
+ const H=new URLSearchParams(h);
+ const ids=(H.get('p')||'').split('_').map(x=>{const k=x.lastIndexOf('.');return k<0?null:[x.slice(0,k),x.slice(k+1)];}).filter(Boolean);
+ const u0=UNITS.find(u=>u.ready&&u.id==H.get('u'))||UNITS.find(u=>u.ready&&ids.length&&Object.prototype.hasOwnProperty.call(u.types,ids[0][0]))||FIRST;
+ const w=++want;
+ loadGen(u0,()=>{if(w!==want)return;
+  setUnit(u0.id);setChecks((H.get('l')||'').split(',').map(Number));
+  if([...$('n').options].some(o=>o.value==H.get('n')))$('n').value=H.get('n');showAns=H.get('ans')=='1';$('ans').textContent=showAns?'문제지':'정답지';
+  const p=ids.filter(a=>Object.prototype.hasOwnProperty.call(U.types,a[0]));
+  if(p.length){items=p.slice(0,40).map(([t,s])=>make1(t,parseInt(s,36)>>>0));document.body.dataset.screen='sheet';render(p.length<ids.length?'주소에 있는 문제 가운데 일부는 지금 낼 수 없어 빼고 보여 드립니다.':'');}
+  else{items=[];generate();if(ids.length)$('note').textContent='주소에 있는 문제는 지금 낼 수 없어 새 문제를 만들었습니다.';}
+ });
+}
+function drawList(){const pub=MAXLV<9;
+ const row=(g,i)=>{let ex='';try{if(g.length)ex=make1(g[0],3).question.split('\n')[0];}catch(e){}
+  return '<label class="t'+(g.length?'':' off')+'"><input type="checkbox" value="'+(i+1)+'"'+(g.length?'':' disabled')+'><div><b>'+(i+1)+'단계</b>'+(i==0||i==8?' <span style="font-size:12px;color:#666">가장 '+(i?'어려움':'쉬움')+'</span>':'')+'<small>'+(ex?'예: '+rich(ex):'준비 중')+'</small></div></label>';};
+ let h=LV.slice(0,MAXLV).map(row).join('');
+ if(pub)h+='<div class="soon">'+LV.slice(MAXLV).map((g,i)=>'<label class="t off"><input type="checkbox" value="'+(MAXLV+i+1)+'" disabled><div><b>'+(MAXLV+i+1)+'단계</b><span>준비 중</span></div></label>').join('')+'</div><p class="soonnote">'+(MAXLV+1)+'~9단계 심화 문제는 준비 중입니다.</p>';
+ $('list').innerHTML=h;}
+$('unit').onchange=()=>openUnit(UNITS.find(u=>u.id==$('unit').value));
+const pickUnit=()=>{const g=+$('grade').value,s=+$('sem').value,u=UNITS.find(u=>u.ready&&gradeOf(u)==g&&u.sem==s);if(u)openUnit(u);else{want++;drawNav(g,s);$('list').innerHTML='';items=[];$('pages').innerHTML='';$('note').textContent='';$('list').innerHTML='<p>중'+g+' '+s+'학기 문제지는 준비 중입니다.</p>';}};
+$('sem').onchange=pickUnit;
+$('grade').onchange=()=>{$('sem').value=1;pickUnit();};
+const fresh=()=>{items=[];generate();};
+$('list').onchange=fresh;$('n').onchange=fresh;
+$('again').onclick=()=>generate();
+$('ans').onclick=()=>{showAns=!showAns;$('ans').textContent=showAns?'문제지':'정답지';render('');saveHash();};
+$('print').onclick=()=>window.print();
+$('go').onclick=()=>{document.body.dataset.screen='sheet';fit();scrollTo(0,0);document.querySelector('main').scrollTop=0;};
+$('back').onclick=()=>{document.body.dataset.screen='pick';};
+$('copy').onclick=()=>{const u=location.href.split('#')[0]+'#'+hashStr(),f=$('url');f.value=u;f.style.display='block';f.select();
+ const done=ok=>$('note').textContent=ok?'주소를 복사했습니다.':'아래 주소를 직접 복사해 주세요.';
+ if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>done(true),()=>done(document.execCommand('copy')));else done(document.execCommand('copy'));};
+$('pages').onclick=e=>{const b=e.target.closest('.re');if(!b)return;const i=+b.dataset.i,used=new Set(items.map(key)),r=draw1(items[i].t,used,scenesOf(items.filter((x,k)=>k!=i)),scenesOf([items[i]]));
+ if(r){items[i]=r;const y=$('view').scrollTop;render('');$('view').scrollTop=y;saveHash();}else $('note').textContent='이 유형에는 더 바꿀 새 문제가 없습니다.';};
+addEventListener('resize',fit);
+addEventListener('beforeprint',()=>$('pages').style.zoom=1);addEventListener('afterprint',fit);
+addEventListener('hashchange',()=>load(location.hash.slice(1)));
+</script>
+<script src="cart.js?v=6d7cd3e7"></script>
+<script>load(location.hash.slice(1));
+</script></body></html>
