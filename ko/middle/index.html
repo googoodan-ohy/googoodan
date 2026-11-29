@@ -1,5 +1,5 @@
-<!doctype html><html lang="ko-KR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>구구단 유형 · 중등 수학 문제지 만들기·인쇄 | 구구단닷컴</title>
-<meta name="description" content="구구단 유형: 중학교 1~3학년 수학 문제지를 학년·단원·단계별로 골라 새 문제로 만들고, 정답지와 함께 인쇄하거나 PDF로 저장하세요.">
+<!doctype html><html lang="ko-KR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>중학교 시험지 공장 · 수학 시험지 만들기·인쇄 | 구구단닷컴</title>
+<meta name="description" content="중학교 시험지 공장: 중학교 1~3학년 수학 시험지를 학년·단원·단계별로 골라 새 문제로 만들고, 정답지와 함께 인쇄하거나 PDF로 저장하세요.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://googoodan.com/ko/middle/">
 <meta name="google-adsense-account" content="ca-pub-7207988463177751">
@@ -62,25 +62,25 @@ sup{font-size:.72em;line-height:0}.sq{display:inline-block;width:1em;height:1em;
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
-<script defer src="theme.js?v=58b5b181"></script>
+<script defer src="theme.js?v=775c1419"></script>
 </head><body data-screen="pick">
-<header><a class="home" href="../../">googoodan<i>.com</i></a><h1 class="site"><b>구구단 유형</b> <small>중등 수학 · 누를 때마다 새 문제</small></h1>
+<header><a class="home" href="../../">googoodan<i>.com</i></a><h1 class="site"><b>중학교 시험지 공장</b> <small>누를 때마다 새 시험지</small></h1>
 <nav aria-label="경로"><select id="grade" aria-label="학년"><option value="1">중1</option><option value="2">중2</option><option value="3">중3</option></select> → <select id="sem"><option value="1">1학기</option><option value="2">2학기</option></select> → <select id="unit"></select></nav></header>
 <main>
 <section id="pick">
  <div class="row"><b>단계</b><span style="font-size:12px;color:#666">아무것도 고르지 않으면 고를 수 있는 단계에서 섞어 냅니다.</span><span style="flex:1"></span><label>문제 수 <select id="n"><option>10</option><option selected>20</option><option>30</option><option>40</option></select></label></div>
  <div id="list"></div>
- <button class="main" id="go">문제지 보기</button>
+ <button class="main" id="go">시험지 보기</button>
 </section>
 <section id="view">
- <div id="tools"><button id="back">← 다시 고르기</button><button class="main" id="again">전체 바꾸기</button><button id="ans">정답지</button><button id="print">인쇄/PDF</button><button id="copy">문제지 주소 복사</button><label><input type="checkbox" id="diff" checked> 지난 장과 다른 문제</label></div>
+ <div id="tools"><button id="back">← 다시 고르기</button><button class="main" id="again">전체 바꾸기</button><button id="ans">정답지</button><button id="print">인쇄/PDF</button><button id="copy">시험지 주소 복사</button><label><input type="checkbox" id="diff" checked> 지난 장과 다른 문제</label></div>
  <div id="note"></div><input id="url" readonly>
  <div id="pages"></div>
 </section>
 </main>
 <script>window.__err=0;window.onerror=()=>{window.__err++};</script>
 <script src="core.js?v=06d0288b"></script>
-<script src="units.js?v=544848bc"></script>
+<script src="units.js?v=9fb009ff"></script>
 <script>
 const FIRST=UNITS.find(u=>u.ready);
 let U=FIRST,LV=[],OK=[];
@@ -160,7 +160,7 @@ function render(msg){
  const box=$('pages');box.innerHTML='';box.style.zoom=1;$('note').textContent=msg||'';
  let cols=[],ci=0,page=0;
  const addPage=()=>{page++;const p=document.createElement('div');p.className='page';
-  p.innerHTML='<div class="ph"><h1>'+esc(title())+(showAns?' 정답지':'')+'</h1><span>'+(page==1&&!showAns?'이름 ______________　　월　　일':'')+'</span></div><div class="cols"><div class="col"></div><div class="col"></div></div><div class="pf"><b>googoodan<i>.com</i></b><span>'+page+'</span></div>';
+  p.innerHTML='<div class="ph"><h1>'+esc(title())+(showAns?' 정답지':'')+'</h1><span>'+(page==1&&!showAns?'이름 ______________　　월　　일':'')+'</span></div><div class="cols"><div class="col"></div><div class="col"></div></div><div class="pf"><b>googoodan<i>.com</i> · 중학교 시험지 공장</b><span>'+page+'</span></div>';
   box.appendChild(p);cols=[...p.querySelectorAll('.col')];ci=0;};
  const per=showAns?99:6;
  addPage();const blocks=[];
@@ -186,7 +186,7 @@ function load(h){
  const w=++want;
  loadGen(u0,()=>{if(w!==want)return;
   setUnit(u0.id);setChecks((H.get('l')||'').split(',').map(Number));
-  if([...$('n').options].some(o=>o.value==H.get('n')))$('n').value=H.get('n');showAns=H.get('ans')=='1';$('ans').textContent=showAns?'문제지':'정답지';
+  if([...$('n').options].some(o=>o.value==H.get('n')))$('n').value=H.get('n');showAns=H.get('ans')=='1';$('ans').textContent=showAns?'시험지':'정답지';
   const p=ids.filter(a=>Object.prototype.hasOwnProperty.call(U.types,a[0]));
   if(p.length){items=p.slice(0,40).map(([t,s])=>make1(t,parseInt(s,36)>>>0));document.body.dataset.screen='sheet';render(p.length<ids.length?'주소에 있는 문제 가운데 일부는 지금 낼 수 없어 빼고 보여 드립니다.':'');}
   else{items=[];generate();if(ids.length)$('note').textContent='주소에 있는 문제는 지금 낼 수 없어 새 문제를 만들었습니다.';}
@@ -199,13 +199,13 @@ function drawList(){const pub=MAXLV<9;
  if(pub)h+='<div class="soon">'+LV.slice(MAXLV).map((g,i)=>'<label class="t off"><input type="checkbox" value="'+(MAXLV+i+1)+'" disabled><div><b>'+(MAXLV+i+1)+'단계</b><span>준비 중</span></div></label>').join('')+'</div><p class="soonnote">'+(MAXLV+1)+'~9단계 심화 문제는 준비 중입니다.</p>';
  $('list').innerHTML=h;}
 $('unit').onchange=()=>openUnit(UNITS.find(u=>u.id==$('unit').value));
-const pickUnit=()=>{const g=+$('grade').value,s=+$('sem').value,u=UNITS.find(u=>u.ready&&gradeOf(u)==g&&u.sem==s);if(u)openUnit(u);else{want++;drawNav(g,s);$('list').innerHTML='';items=[];$('pages').innerHTML='';$('note').textContent='';$('list').innerHTML='<p>중'+g+' '+s+'학기 문제지는 준비 중입니다.</p>';}};
+const pickUnit=()=>{const g=+$('grade').value,s=+$('sem').value,u=UNITS.find(u=>u.ready&&gradeOf(u)==g&&u.sem==s);if(u)openUnit(u);else{want++;drawNav(g,s);$('list').innerHTML='';items=[];$('pages').innerHTML='';$('note').textContent='';$('list').innerHTML='<p>중'+g+' '+s+'학기 시험지는 준비 중입니다.</p>';}};
 $('sem').onchange=pickUnit;
 $('grade').onchange=()=>{$('sem').value=1;pickUnit();};
 const fresh=()=>{items=[];generate();};
 $('list').onchange=fresh;$('n').onchange=fresh;
 $('again').onclick=()=>generate();
-$('ans').onclick=()=>{showAns=!showAns;$('ans').textContent=showAns?'문제지':'정답지';render('');saveHash();};
+$('ans').onclick=()=>{showAns=!showAns;$('ans').textContent=showAns?'시험지':'정답지';render('');saveHash();};
 $('print').onclick=()=>window.print();
 $('go').onclick=()=>{document.body.dataset.screen='sheet';fit();scrollTo(0,0);document.querySelector('main').scrollTop=0;};
 $('back').onclick=()=>{document.body.dataset.screen='pick';};
@@ -218,6 +218,6 @@ addEventListener('resize',fit);
 addEventListener('beforeprint',()=>$('pages').style.zoom=1);addEventListener('afterprint',fit);
 addEventListener('hashchange',()=>load(location.hash.slice(1)));
 </script>
-<script src="cart.js?v=6d7cd3e7"></script>
+<script src="cart.js?v=f90ee8d1"></script>
 <script>load(location.hash.slice(1));
 </script></body></html>

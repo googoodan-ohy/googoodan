@@ -22,7 +22,8 @@ function css() {
     'body[data-gk=color] .ph h1,body[data-gk=color] .no,body[data-gk=color] h3{color:var(--g)}\n' +
     'body[data-gk=color] .no{display:inline-block;min-width:1.55em;text-align:center;background:var(--g);color:#fff;border-radius:5px;line-height:1.55;font-size:13.5px;padding:0 3px}\n' +
     'body[data-gk=color] .col+.col{border-color:var(--gk-edge)}body[data-gk=color] .box{border-color:var(--g);background:var(--c)}\n' +
-    'body[data-gk=bw]{--g:#111;--o:#555;--y:#999;--c:#fff}body[data-gk=bw] .a,body[data-gk=bw] .nv{color:#000;border-color:#000}\n' +
+    'body[data-gk=color] .a{color:#d32f2f}body[data-gk=color] .sol{color:#1f5fbf}\n' +
+	'body[data-gk=bw]{--g:#111;--o:#555;--y:#999;--c:#fff}body[data-gk=bw] .a,body[data-gk=bw] .sol,body[data-gk=bw] .nv{color:#000;border-color:#000}\n' +
     '#gkprint{font:inherit;font-size:13px;padding:4px 6px}\n';
   return out;
 }

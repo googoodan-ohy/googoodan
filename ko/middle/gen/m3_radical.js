@@ -100,7 +100,47 @@ REGISTER((function (H) {
     }
   });
   ;
-  ;
+  T.push({
+    id: 'c1m3radicaln031', gen(R) {
+      const mode = R.int(0, 2);
+      if (mode === 0) {
+        const p = R.pick([2, 3, 5]), q = R.pick([2, 3, 5, 7]), r = R.pick([2, 3, 5, 6, 7]);
+        const a = p * r, b = q, c = p * q;
+        const ans = `$\\sqrt{${r}}$`;
+        const wr = [`$\\sqrt{${r * p}}$`, `$${r}$`, `$\\frac{\\sqrt{${r}}}{${p}}$`, `$\\sqrt{${r + 1}}$`, `$-\\sqrt{${r}}$`];
+        const ch = H.choices(R, ans, wr);
+        return {
+          question: `다음을 간단히 한 것을 고르세요.\n$\\sqrt{${a}}\\times \\sqrt{${b}}\\div \\sqrt{${c}}$`,
+          choices: ch.choices, answer: ch.answer,
+          solution: `$\\sqrt{${a}}\\times \\sqrt{${b}}\\div \\sqrt{${c}}=\\sqrt{\\frac{${a}\\times ${b}}{${c}}}=\\sqrt{${r}}$이다.`
+        };
+      }
+      if (mode === 1) {
+        const c1 = R.nz(-5, 5), k = R.int(2, 4);
+        const p = R.pick([2, 3, 5]), q = R.pick([2, 3, 5]);
+        const a = k * k * p * q, b = p, c = q;
+        const ans = c1 * k * q;
+        const t1 = c1 < 0 ? `(${c1}\\sqrt{${a}})` : `${c1 === 1 ? '' : c1}\\sqrt{${a}}`;
+        return {
+          question: `다음을 계산하세요.\n$${t1}\\div \\sqrt{${b}}\\times \\sqrt{${c}}$`,
+          answer: ans,
+          solution: `$${t1}\\div \\sqrt{${b}}\\times \\sqrt{${c}}=${c1}\\sqrt{\\frac{${a}\\times ${c}}{${b}}}=${c1}\\sqrt{${(k * q) * (k * q)}}=${ans}$이다.`
+        };
+      }
+      const p = R.pick([2, 3, 5]), q = R.pick([2, 3, 5, 7]), d1 = R.int(2, 5), d2 = R.int(2, 5);
+      if (d1 === d2) return this.gen(R);
+      const g = H.gcd(d2, d1);
+      const num = d2 / g, den = d1 / g;
+      const ans = den === 1 ? `$${num === 1 ? '' : num}\\sqrt{${p}}$` : `$\\frac{${num === 1 ? '' : num}\\sqrt{${p}}}{${den}}$`;
+      const wr = [`$\\frac{\\sqrt{${p * q}}}{${d1 * d2}}$`, `$\\frac{${d1}\\sqrt{${p}}}{${d2}}$`, `$${d1 * d2}\\sqrt{${p}}$`, `$-` + ans.slice(1), `$\\frac{\\sqrt{${q}}}{${d1}}$`];
+      const ch = H.choices(R, ans, wr);
+      return {
+        question: `다음을 간단히 한 것을 고르세요.\n$\\frac{1}{${d1}}\\times \\sqrt{${p * q}}\\div \\frac{\\sqrt{${q}}}{${d2}}$`,
+        choices: ch.choices, answer: ch.answer,
+        solution: `주어진 식은 $\\frac{1}{${d1}}\\times \\sqrt{${p * q}}\\times \\frac{${d2}}{\\sqrt{${q}}}=` + ans.slice(1, -1) + `$이다.`
+      };
+    }
+  });
   ;
   return { unit: 'm3_radical', types: T, make(typeId, seed) { const t = T.find(x => x.id === typeId); return t.gen(H.rng(seed)); } };
 })(H));
@@ -108,7 +148,7 @@ REGISTER((function (H) {
 })(REG, H);
 })(REGISTER, H);
 
-})((function (R) { const ok = new Set(["c1m3radicaln023"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
+})((function (R) { const ok = new Set(["c1m3radicaln023","c1m3radicaln031"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
 
 ;
 
@@ -126,7 +166,7 @@ REGISTER((function (H) {
   const T = [];
   const R1 = (c, r) => H.poly([[c, `\\sqrt{${r}}`]]);
   const R2 = (c1, r1, c2, r2) => H.poly([[c1, `\\sqrt{${r1}}`], [c2, `\\sqrt{${r2}}`]]);
-  ;
+  const IR = (a, b, r) => H.poly([[a, ''], [b, `\\sqrt{${r}}`]]);
 
   T.push({ id: 'c1m3radicaln033', gen(R) {
     const f = R.int(0, 2), r1 = R.pick([2, 3, 5, 6, 7, 11, 13]);
@@ -185,13 +225,94 @@ REGISTER((function (H) {
     return { question: `다음 식을 간단히 하세요.\n$${expr}$`, choices: ch.choices, answer: ch.answer, solution: `근호 안의 제곱인 인수를 근호 밖으로 꺼내어 계산하면 $${expr}=${step}=${ans.slice(1, -1)}$이다.` };
   } });
 
-  ;
+  T.push({ id: 'c1m3radicaln035', gen(R) {
+    const f = R.int(0, 2), b = R.pick([2, 3, 5, 7]);
+    let expr, ans, wr, sol;
+    if (f === 0) {
+      const k = R.int(1, 4), a = k * b, c = R.nz(-3, 4);
+      const num = k + c || k + c + 1, cf = num - k;
+      expr = `\\frac{${a}}{\\sqrt{${b}}}${H.sign(R1(cf, b))}`;
+      ans = `$${H.poly([[num, `\\sqrt{${b}}`, b]])}$`;
+      wr = [num + 1, num - 1, num + 2, -num, num + b, num - b, num + 3, num + 4].map(x => `$${H.poly([[x || 9, `\\sqrt{${b}}`, b]])}$`);
+      sol = `분모를 유리화하여 계산하면 $${expr}=\\frac{${R1(a, b)}}{${b}}${H.sign(R1(cf, b))}=${ans.slice(1, -1)}$이다.`;
+    } else if (f === 1) {
+      const m = R.int(2, 6), k = R.int(2, 5), sg = R.pick([1, -1]);
+      const s = m + sg * k || m + sg * (k + 1), kf = sg * (s - m);
+      expr = `\\frac{${m * b}}{\\sqrt{${b}}}${sg > 0 ? '+' : '-'}\\sqrt{${kf * kf * b}}`;
+      ans = `$${R1(s, b)}$`;
+      wr = [s + 1, s - 1, s + 2, -s, m - sg * kf, s + 3, s - 2, s + 4].map(x => `$${R1(x || 8, b)}$`);
+      sol = `분모를 유리화하고 근호 안을 간단히 하면 $${expr}=${R1(m, b)}${H.sign(R1(sg * kf, b))}=${ans.slice(1, -1)}$이다.`;
+    } else {
+      const b2 = b === 2 ? 3 : 2, k1 = R.int(2, 4), m1 = R.int(1, 3), m2 = R.int(1, 3), k2 = R.int(2, 4);
+      const c1 = k1 - m1 || 1, m1f = k1 - c1, c2 = k2 - m2 || 1, m2f = k2 - c2;
+      expr = `\\sqrt{${k1 * k1 * b}}-\\frac{${m1f * b}}{\\sqrt{${b}}}-\\frac{${m2f * b2}}{\\sqrt{${b2}}}+\\sqrt{${k2 * k2 * b2}}`;
+      ans = `$${R2(c1, b, c2, b2)}$`;
+      wr = [[c1 + 1, c2], [c1 - 1, c2], [c1, c2 + 1], [c1, c2 - 1], [-c1, c2], [c1, -c2], [c1 + 2, c2], [c1, c2 + 2]].map(([x, y]) => `$${R2(x || 5, b, y || 5, b2)}$`);
+      sol = `분모를 유리화하여 정리하면 $${expr}=${R1(k1, b)}-${R1(m1f, b)}-${R1(m2f, b2)}+${R1(k2, b2)}=${ans.slice(1, -1)}$이다.`;
+    }
+    const ch = H.choices(R, ans, wr);
+    return { question: `다음 식을 간단히 하세요.\n$${expr}$`, choices: ch.choices, answer: ch.answer, solution: sol };
+  } });
+
+  T.push({ id: 'c1m3radicaln036', gen(R) {
+    const f = R.int(0, 2);
+    let expr, ans, wr, sol;
+    if (f === 0) {
+      const b = R.pick([2, 3, 5, 7]), c = R.pick([2, 3, 5]).filter ? R.pick([2, 3, 5]) : 2;
+      const c2 = c === b ? (b === 2 ? 3 : 2) : c, a = R.int(1, 4), k = R.int(1, 3), sg = R.pick([1, -1]);
+      const p1 = a * b, p2 = sg * a * k * b;
+      expr = `${R1(a, b)}\\left(\\sqrt{${b}}${H.sign(R1(sg * k, b * c2))}\\right)`;
+      ans = `$${IR(p1, p2, c2)}$`;
+      wr = [[p1 + b, p2], [p1 - b, p2], [p1, -p2], [p1, p2 + a], [p1, p2 - a], [a, p2], [p1 + 1, p2], [p1, p2 + 2]].map(([x, y]) => `$${IR(x || 5, y || 5, c2)}$`);
+      sol = `분배법칙을 이용하여 전개하면 $${expr}=${p1}${H.sign(R1(p2, c2))}$이다.`;
+    } else if (f === 1) {
+      const b = R.pick([2, 3, 5, 7]), c = b === 2 ? 3 : 2, k1 = R.int(2, 6), k2 = R.int(1, 4), sg = R.pick([1, -1]);
+      expr = `\\left(\\sqrt{${k1 * k1 * b}}${sg > 0 ? '+' : '-'}\\sqrt{${k2 * k2 * b * c}}\\right)\\div\\sqrt{${b}}`;
+      ans = `$${IR(k1, sg * k2, c)}$`;
+      wr = [[k1 + 1, sg * k2], [k1 - 1, sg * k2], [k1, -sg * k2], [k1, sg * (k2 + 1)], [k1 + 2, sg * k2], [k1, sg * (k2 + 2)], [-k1, sg * k2], [k1 + 3, sg * k2]].map(([x, y]) => `$${IR(x || 7, y || 5, c)}$`);
+      sol = `분배법칙을 이용하여 나누면 $${expr}=\\sqrt{${k1 * k1}}${sg > 0 ? '+' : '-'}\\sqrt{${k2 * k2 * c}}=${ans.slice(1, -1)}$이다.`;
+    } else {
+      const b = R.pick([2, 3, 5]), c = b === 2 ? 3 : 2, k1 = R.int(1, 3), k2 = R.int(1, 3), m1 = R.int(1, 3), m2 = R.int(1, 3);
+      const s1 = k1 * b + m2 * c, s2 = k2 - m1 || 1, k2f = m1 + s2;
+      expr = `\\sqrt{${b}}\\left(${R1(k1, b)}+${R1(k2f, c)}\\right)-\\sqrt{${c}}\\left(${R1(m1, b)}-${R1(m2, c)}\\right)`;
+      ans = `$${IR(s1, s2, b * c)}$`;
+      wr = [[s1 + 1, s2], [s1 - 1, s2], [s1, -s2], [s1, s2 + 1], [s1, s2 - 1], [k1 * b - m2 * c, s2], [s1 + 2, s2], [s1, s2 + 2]].map(([x, y]) => `$${IR(x || 8, y || 4, b * c)}$`);
+      sol = `각 괄호를 전개하여 정리하면 $${expr}=${k1 * b}+${R1(k2f, b * c)}-${R1(m1, b * c)}+${m2 * c}=${ans.slice(1, -1)}$이다.`;
+    }
+    const ch = H.choices(R, ans, wr);
+    return { question: `다음 식을 간단히 하세요.\n$${expr}$`, choices: ch.choices, answer: ch.answer, solution: sol };
+  } });
 
   ;
 
-  ;
-
-  ;
+  T.push({ id: 'c1m3radicaln038', gen(R) {
+    const f = R.int(0, 2);
+    let expr, ans, wr, sol;
+    if (f === 0) {
+      const a = R.pick([2, 3, 5]), b = R.pick([2, 3, 5, 7].filter(x => x !== a)), k = R.int(1, 5), sg = R.pick([1, -1]);
+      const s = k + sg, r = a * b;
+      expr = `${R1(k, r)}${sg > 0 ? '+' : '-'}\\sqrt{${a}}\\times\\sqrt{${b}}`;
+      ans = `$${R1(s, r)}$`;
+      wr = [s + 1, s - 1, s + 2, -s, k + 2, s + 3, s - 2, s + 4].map(x => `$${R1(x || 7, r)}$`);
+      sol = `곱셈을 먼저 계산하면 $${expr}=${R1(k, r)}${H.sign(R1(sg, r))}=${ans.slice(1, -1)}$이다.`;
+    } else if (f === 1) {
+      const a = R.pick([2, 3, 5]), b = R.pick([2, 3, 5].filter(x => x !== a)), m = R.int(2, 4), k = R.int(1, 4);
+      const s = m + k;
+      expr = `\\sqrt{${m * m * a}}\\div\\frac{1}{\\sqrt{${b}}}+${R1(k, a * b)}`;
+      ans = `$${R1(s, a * b)}$`;
+      wr = [s + 1, s - 1, s + 2, m - k || 9, -s, s + 3, s - 2, s + 4].map(x => `$${R1(x || 8, a * b)}$`);
+      sol = `나눗셈을 곱셈으로 바꾸어 계산하면 $${expr}=${R1(m, a * b)}+${R1(k, a * b)}=${ans.slice(1, -1)}$이다.`;
+    } else {
+      const a = R.pick([2, 3]), b = R.pick([5, 7]), p = R.int(2, 5), q = R.int(2, 5), k = R.int(1, 4);
+      const c1 = q - p || 1, qf = b + c1, c2 = p + k;
+      expr = `\\left(${R1(p * b, a)}+${R1(qf * a, b)}\\right)\\div\\sqrt{${a * b}}+\\sqrt{${b}}\\left(${k}-\\sqrt{${a * b}}\\right)`;
+      ans = `$${R2(c2, b, c1, a)}$`;
+      wr = [[c2 + 1, c1], [c2 - 1, c1], [c2, c1 + 1], [c2, c1 - 1], [c2, -c1], [-c2, c1], [c2 + 2, c1], [c2, c1 + 2]].map(([x, y]) => `$${R2(x || 6, b, y || 5, a)}$`);
+      sol = `분배법칙을 이용하여 각각 전개한 뒤 정리하면 $${expr}=${R1(p, b)}+${R1(qf, a)}+${R1(k, b)}-${R1(b, a)}=${ans.slice(1, -1)}$이다.`;
+    }
+    const ch = H.choices(R, ans, wr);
+    return { question: `다음 식을 간단히 하세요.\n$${expr}$`, choices: ch.choices, answer: ch.answer, solution: sol };
+  } });
 
   ;
 
@@ -209,7 +330,7 @@ REGISTER((function (H) {
 })(REG, H);
 })(REGISTER, H);
 
-})((function (R) { const ok = new Set(["c1m3radicaln033","c1m3radicaln034"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
+})((function (R) { const ok = new Set(["c1m3radicaln033","c1m3radicaln034","c1m3radicaln035","c1m3radicaln036","c1m3radicaln038"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
 
 ;
 

@@ -2823,5 +2823,30 @@ function drawSolid3DH3(input) {
 const NEW_TOOLS = {drawSolid3DH3};
 module.exports = NEW_TOOLS;
 })(box,box.exports);const N=box.exports,base=module.exports.renderFigure;for(const k of Object.keys(N)){if(module.exports[k])delete N[k];}Object.assign(module.exports,N);module.exports.renderFigure=function(t,d){return N[t]?N[t](d):base(t,d)};})();
+;(function(){const box={exports:{}};(function(module,exports){
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+function escXml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+;
+;
+;
+;
+;
+;
+;
+const NEW_TOOLS = {};
+module.exports = NEW_TOOLS;
+})(box,box.exports);const N=box.exports,base=module.exports.renderFigure;for(const k of Object.keys(N)){if(module.exports[k])delete N[k];}Object.assign(module.exports,N);module.exports.renderFigure=function(t,d){return N[t]?N[t](d):base(t,d)};})();
 ;FIGSTYLE.install(module);
 ;(window.FIGS=window.FIGS||{})['m2_similar2']=module.exports.renderFigure;})();

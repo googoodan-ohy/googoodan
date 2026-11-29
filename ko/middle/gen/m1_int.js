@@ -676,6 +676,24 @@ REGISTER((function (H) {
         items = R.shuffle([...intPick, ...othPick]);
         ansList = items.filter(x => intPick.includes(x));
       }
+      const valOf = (x) => { const f = x.match(/^([+-]?)\\frac\{(\d+)\}\{(\d+)\}$/); return f ? (f[1] === '-' ? -1 : 1) * f[2] / f[3] : Number(x); };
+      const now = items.slice(), swap = new Map();
+      const taken = (v, i) => now.some((y, j) => j !== i && Math.abs(valOf(y) - v) < 1e-9);
+      const kinds = [/^[+-]?\d+\.\d+$/, /^[+-]?[1-9]\d*$/, /^[+-]?\\frac\{\d+\}\{\d+\}$/];
+      for (const re of kinds) now.forEach((x, i) => {
+        if (!re.test(x) || !taken(valOf(x), i)) return;
+        const pre = x[0] === '+' || x[0] === '-' ? x[0] : '', sg = x[0] === '-' ? -1 : 1, f = x.match(/\\frac\{(\d+)\}\{(\d+)\}$/);
+        if (f && f[1] % f[2]) return;
+        let y = x;
+        for (let k = 1; taken(valOf(y), i); k++) {
+          if (f) y = pre + '\\frac{' + (+f[1] + k * f[2]) + '}{' + f[2] + '}';
+          else if (x.includes('.')) { const v = Math.abs(Number(x)) + k / 10; if (Math.round(v * 10) % 10 === 0) continue; y = pre + v.toFixed(1); }
+          else y = pre + (Math.abs(sg * Number(x.replace(/^[+-]/, ''))) + k);
+        }
+        now[i] = y; swap.set(x, y);
+      });
+      items = items.map((x) => swap.get(x) || x);
+      ansList = ansList.map((x) => swap.get(x) || x);
       const ans = ansList.length;
       const box = items.map(x => '$' + x + '$').join(', ');
       const ansStr = ansList.map(x => '$' + x + '$').join(', ');
@@ -711,8 +729,26 @@ REGISTER((function (H) {
       const k = R.int(2, 4);
       const tPick = R.sample(targetPool, k);
       const oPick = R.sample(otherPool, 6 - k);
-      const items = R.shuffle([...tPick, ...oPick]);
-      const ansList = items.filter(x => tPick.includes(x));
+      let items = R.shuffle([...tPick, ...oPick]);
+      let ansList = items.filter(x => tPick.includes(x));
+      const valOf = (x) => { const f = x.match(/^([+-]?)\\frac\{(\d+)\}\{(\d+)\}$/); return f ? (f[1] === '-' ? -1 : 1) * f[2] / f[3] : Number(x); };
+      const now = items.slice(), swap = new Map();
+      const taken = (v, i) => now.some((y, j) => j !== i && Math.abs(valOf(y) - v) < 1e-9);
+      const kinds = [/^[+-]?\d+\.\d+$/, /^[+-]?[1-9]\d*$/, /^[+-]?\\frac\{\d+\}\{\d+\}$/];
+      for (const re of kinds) now.forEach((x, i) => {
+        if (!re.test(x) || !taken(valOf(x), i)) return;
+        const pre = x[0] === '+' || x[0] === '-' ? x[0] : '', sg = x[0] === '-' ? -1 : 1, f = x.match(/\\frac\{(\d+)\}\{(\d+)\}$/);
+        if (f && f[1] % f[2]) return;
+        let y = x;
+        for (let k = 1; taken(valOf(y), i); k++) {
+          if (f) y = pre + '\\frac{' + (+f[1] + k * f[2]) + '}{' + f[2] + '}';
+          else if (x.includes('.')) { const v = Math.abs(Number(x)) + k / 10; if (Math.round(v * 10) % 10 === 0) continue; y = pre + v.toFixed(1); }
+          else y = pre + (Math.abs(sg * Number(x.replace(/^[+-]/, ''))) + k);
+        }
+        now[i] = y; swap.set(x, y);
+      });
+      items = items.map((x) => swap.get(x) || x);
+      ansList = ansList.map((x) => swap.get(x) || x);
       const ans = ansList.length;
       const box = items.map(x => '$' + x + '$').join(', ');
       const ansStr = ansList.map(x => '$' + x + '$').join(', ');
@@ -1451,7 +1487,24 @@ REGISTER((function (H) {
         ...R.sample(poolPNon, cPNon),
         ...R.sample(poolNNon, cNNon)
       ];
-      const sh = R.shuffle(items);
+      const raw = R.shuffle(items);
+      const valOf = (x) => { const f = x.match(/^([+-]?)\\frac\{(\d+)\}\{(\d+)\}$/); return f ? (f[1] === '-' ? -1 : 1) * f[2] / f[3] : Number(x); };
+      const now = raw.slice(), swap = new Map();
+      const taken = (v, i) => now.some((y, j) => j !== i && Math.abs(valOf(y) - v) < 1e-9);
+      const kinds = [/^[+-]?\d+\.\d+$/, /^[+-]?[1-9]\d*$/, /^[+-]?\\frac\{\d+\}\{\d+\}$/];
+      for (const re of kinds) now.forEach((x, i) => {
+        if (!re.test(x) || !taken(valOf(x), i)) return;
+        const pre = x[0] === '+' || x[0] === '-' ? x[0] : '', sg = x[0] === '-' ? -1 : 1, f = x.match(/\\frac\{(\d+)\}\{(\d+)\}$/);
+        if (f && f[1] % f[2]) return;
+        let y = x;
+        for (let k = 1; taken(valOf(y), i); k++) {
+          if (f) y = pre + '\\frac{' + (+f[1] + k * f[2]) + '}{' + f[2] + '}';
+          else if (x.includes('.')) { const v = Math.abs(Number(x)) + k / 10; if (Math.round(v * 10) % 10 === 0) continue; y = pre + v.toFixed(1); }
+          else y = pre + (Math.abs(sg * Number(x.replace(/^[+-]/, ''))) + k);
+        }
+        now[i] = y; swap.set(x, y);
+      });
+      const sh = raw.map((x) => swap.get(x) || x);
       let ans = 0;
       if (cat === 0) ans = cPInt;
       else if (cat === 1) ans = cNInt;

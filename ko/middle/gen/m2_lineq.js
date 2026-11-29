@@ -420,9 +420,12 @@ REGISTER((function (H) {
       ];
       const pat = R.pick(patterns);
       const kor = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ'];
+      const seen = new Set();
       const items = pat.map((isTarget, i) => {
         const useX = isVert ? isTarget : !isTarget;
-        const eq = useX ? makeXEq(i) : makeYEq(i);
+        let eq;
+        do eq = useX ? makeXEq(i) : makeYEq(i); while (seen.has(eq));
+        seen.add(eq);
         return `${kor[i]}. $${eq}$`;
       });
 

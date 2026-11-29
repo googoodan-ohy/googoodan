@@ -407,7 +407,8 @@ REGISTER((function (H) {
       const matchCount = R.pick([2, 3]);
       const matchFlags = R.shuffle([true, true, matchCount === 3, false]);
 
-      const items = matchFlags.map((isMatch) => {
+      const seen = new Set();
+      const items = matchFlags.map(function one(isMatch) {
         const wantSign = isMatch ? signTarget : -signTarget;
         let a, b;
         if (axis === 'y') {
@@ -423,7 +424,10 @@ REGISTER((function (H) {
           a = R.int(0, 1) === 0 ? [aSign * R.int(1, 9), R.pick([1, 3, 4, 8])] : aSign * R.int(1, 6);
           b = bSign * R.int(1, 9);
         }
-        return { eq: eqTex(a, b), isMatch };
+        const eq = eqTex(a, b);
+        if (seen.has(eq)) return one(isMatch);
+        seen.add(eq);
+        return { eq, isMatch };
       });
 
       const matchKor = [];

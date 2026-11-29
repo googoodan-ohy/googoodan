@@ -1804,7 +1804,53 @@ REGISTER((function (H) {
     }
   });
 
-  ;
+  T.push({
+    id: 'c1m1intcalc10', gen(R) {
+      const f = R.int(0, 2);
+      if (f === 0) {
+        const a = R.nz(-15, 15);
+        const c = R.nz(-8, 8);
+        const q = R.nz(-7, 7);
+        const b = c * q;
+        const d = R.nz(-6, 6);
+        const op = R.int(0, 1) ? '+' : '-';
+        const ans = op === '+' ? a + q * d : a - q * d;
+        return {
+          question: `다음을 계산하세요.\n$${a} ${op} ${H.par(b)} \\div ${H.par(c)} \\times ${H.par(d)}$`,
+          answer: ans,
+          solution: `곱셈과 나눗셈을 먼저 계산하면 $${a} ${op} ${H.par(q * d)} = ${ans}$이다.`
+        };
+      } else if (f === 1) {
+        const a = R.nz(-12, 12);
+        const b = R.int(2, 12);
+        const base = R.pick([-3, -2, -1, 2, 3]);
+        const exp = Math.abs(base) === 1 ? R.int(3, 9) : R.int(2, 3);
+        const p = Math.pow(base, exp);
+        const c = R.nz(-5, 5);
+        const inner = b - p * c;
+        const d = R.nz(-6, 6);
+        const ans = a + inner * d;
+        return {
+          question: `다음을 계산하세요.\n$${a} + \\left\\lbrace ${b} - \\left(${base}\\right)^{${exp}} \\times ${H.par(c)} \\right\\rbrace \\times ${H.par(d)}$`,
+          answer: ans,
+          solution: `괄호 안의 거듭제곱과 곱셈을 먼저 계산하면 $${a} + ${H.par(inner)} \\times ${H.par(d)} = ${ans}$이다.`
+        };
+      } else {
+        const a = R.int(1, 15);
+        const d1 = R.int(2, 6);
+        const n1 = R.nz(-5, 5);
+        const d2 = R.int(2, 5);
+        const k = R.nz(-4, 4);
+        const inner = n1 * k;
+        const ans = a - k * d2;
+        return {
+          question: `다음을 계산하세요.\n$${a} - \\left\\lbrace ${H.par(H.frac(n1, d1))} \\times ${H.par(d1 * k)} \\right\\rbrace \\div ${H.par(H.frac(n1, d2))}$`,
+          answer: ans,
+          solution: `중괄호 안을 먼저 계산하면 $${inner}$이므로 $${a} - ${H.par(inner)} \\times ${H.par(H.frac(d2, n1))} = ${ans}$이다.`
+        };
+      }
+    }
+  });
 
   T.push({
     id: 'c2m1intcalc01', gen(R) {
@@ -1998,7 +2044,7 @@ REGISTER((function (H) {
 })(REG, H);
 })(REGISTER, H);
 
-})((function (R) { const ok = new Set(["c1m1intcalc01","c1m1intcalc02","c1m1intcalc03","c1m1intcalc04","c1m1intcalc05","c1m1intcalc06","c1m1intcalc07","c1m1intcalc08","c1m1intcalc09","c2m1intcalc01","c2m1intcalc02","c2m1intcalc03","c2m1intcalc04"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
+})((function (R) { const ok = new Set(["c1m1intcalc01", "c1m1intcalc02", "c1m1intcalc03", "c1m1intcalc04", "c1m1intcalc05", "c1m1intcalc06", "c1m1intcalc07", "c1m1intcalc08", "c1m1intcalc09", "c1m1intcalc10", "c2m1intcalc01", "c2m1intcalc02", "c2m1intcalc03", "c2m1intcalc04"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
 
 ;
 

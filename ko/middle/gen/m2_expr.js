@@ -593,7 +593,35 @@ REGISTER((function (H) {
     }
   });
 
-  ;
+  T.push({
+    id: 'c1m2expr06',
+    gen(R) {
+      const a1 = R.nz(-6, 6), b1 = R.nz(-6, 6);
+      const a2 = R.nz(-5, 5), b2 = R.nz(-5, 5);
+      const s1 = R.pick([1, -1]), s2 = R.pick([1, -1]);
+      const ra = a1 + s1 * s2 * a2, rb = s1 * (b1 + s2 * b2);
+      if (ra === 0 || rb === 0) return this.gen(R);
+      const inner = H.poly([[a2, 'x'], [b2, 'y']]);
+      const mid = `${H.poly([[b1, 'y']])} ${s2 === 1 ? '+' : '-'} \\left(${inner}\\right)`;
+      const expr = `${H.poly([[a1, 'x']])} ${s1 === 1 ? '+' : '-'} \\left\\lbrace ${mid} \\right\\rbrace`;
+      const ans = `$${H.poly([[ra, 'x'], [rb, 'y']])}$`;
+      const w = [
+        `$${H.poly([[a1 - s1 * s2 * a2, 'x'], [rb, 'y']])}$`,
+        `$${H.poly([[ra, 'x'], [s1 * (b1 - s2 * b2), 'y']])}$`,
+        `$${H.poly([[-ra, 'x'], [-rb, 'y']])}$`,
+        `$${H.poly([[ra + 2, 'x'], [rb - 1, 'y']])}$`,
+        `$${H.poly([[ra - 1, 'x'], [rb + 2, 'y']])}$`,
+        `$${H.poly([[rb, 'x'], [ra, 'y']])}$`
+      ];
+      const ch = H.choices(R, ans, w);
+      return {
+        question: `다음 식을 간단히 한 것을 고르세요.\n$${expr}$`,
+        choices: ch.choices,
+        answer: ch.answer,
+        solution: `소괄호와 중괄호를 차례대로 풀어서 정리하면 ${ans}이다.`
+      };
+    }
+  });
 
   T.push({
     id: 'c1m2expr07',
@@ -865,7 +893,7 @@ REGISTER((function (H) {
 })(REG, H);
 })(REGISTER, H);
 
-})((function (R) { const ok = new Set(["c1m2expr01","c1m2expr02","c1m2expr03","c1m2expr04","c1m2expr05","c1m2expr07","c1m2expr08","c1m2expr09","c1m2expr10","c2m2expr01","c2m2expr02","c2m2expr03","c2m2expr04"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
+})((function (R) { const ok = new Set(["c1m2expr01", "c1m2expr02", "c1m2expr03", "c1m2expr04", "c1m2expr05", "c1m2expr06", "c1m2expr07", "c1m2expr08", "c1m2expr09", "c1m2expr10", "c2m2expr01", "c2m2expr02", "c2m2expr03", "c2m2expr04"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
 
 ;
 

@@ -68,6 +68,632 @@ const REG = (g) => { const orig = g.make; const gd = H0.guard({ make(t, s) { con
 REGISTER((function (H) {
   const T = [];
 
+  T.push({
+    id: 'c1m3expandn046',
+    gen(R) {
+      const m = R.int(1, 3), v = R.pick(['x', 'a', 'y', 'b']), v2 = v === 'x' ? 'y' : 'b';
+      let exp, ans, w = [];
+      const P = (a, b, c, t1, t2, t3) => '$' + H.poly([[a, t1], [b, t2], [c, t3]]) + '$';
+      if (m === 1) {
+        const a = R.pick([1, 1, 2, 3, 4, 5, 6, 7, 8]), b = R.int(1, 9);
+        exp = `\\left(${H.poly([[a, v], [b, '']])}\\right)^{2}`;
+        ans = P(a * a, 2 * a * b, b * b, v + '^{2}', v, '');
+        w = [
+          P(a * a, a * b, b * b, v + '^{2}', v, ''),
+          P(a * a, -2 * a * b, b * b, v + '^{2}', v, ''),
+          P(a * a, 0, b * b, v + '^{2}', v, ''),
+          P(a * a, 2 * a * b, 2 * b, v + '^{2}', v, ''),
+          P(a, 2 * a * b, b * b, v + '^{2}', v, ''),
+          P(a * a, 2 * a * b, -b * b, v + '^{2}', v, ''),
+          P(a * a, -a * b, b * b, v + '^{2}', v, '')
+        ];
+      } else if (m === 2) {
+        const d = R.int(2, 9);
+        exp = `\\left(${v}+\\frac{1}{${d}}\\right)^{2}`;
+        ans = P(1, [2, d], [1, d * d], v + '^{2}', v, '');
+        w = [
+          P(1, [1, d], [1, d * d], v + '^{2}', v, ''),
+          P(1, [-2, d], [1, d * d], v + '^{2}', v, ''),
+          P(1, 0, [1, d * d], v + '^{2}', v, ''),
+          P(1, [2, d], [1, 2 * d], v + '^{2}', v, ''),
+          P(1, [2, d], [-1, d * d], v + '^{2}', v, ''),
+          P(1, [-1, d], [1, d * d], v + '^{2}', v, '')
+        ];
+      } else {
+        const a = R.int(1, 6), b = R.int(2, 7);
+        exp = `\\left(${H.poly([[a, v], [b, v2]])}\\right)^{2}`;
+        ans = P(a * a, 2 * a * b, b * b, v + '^{2}', v + v2, v2 + '^{2}');
+        w = [
+          P(a * a, a * b, b * b, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(a * a, -2 * a * b, b * b, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(a * a, 0, b * b, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(a * a, 2 * a * b, b, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(a * a, 2 * a * b, -b * b, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(a * a, -a * b, b * b, v + '^{2}', v + v2, v2 + '^{2}')
+        ];
+      }
+      const ch = H.choices(R, ans, w);
+      return {
+        question: `다음 식을 전개하세요.\n$${exp}$`,
+        choices: ch.choices,
+        answer: ch.answer,
+        solution: `$${exp}=${ans.slice(1, -1)}$이다.`
+      };
+    }
+  });
+
+  T.push({
+    id: 'c1m3expandn047',
+    gen(R) {
+      const m = R.int(1, 3), v = R.pick(['x', 'a', 'y', 'p']), v2 = v === 'x' ? 'y' : v === 'p' ? 'q' : 'b';
+      let exp, ans, w = [];
+      const P = (a, b, c, t1, t2, t3) => '$' + H.poly([[a, t1], [b, t2], [c, t3]]) + '$';
+      if (m === 1) {
+        const a = R.pick([1, 1, 2, 3, 4, 5, 6, -2, -3, -4, -5]), b = a < 0 ? R.int(1, 6) : -R.int(1, 9);
+        exp = `\\left(${H.poly([[a, v], [b, '']])}\\right)^{2}`;
+        ans = P(a * a, 2 * a * b, b * b, v + '^{2}', v, '');
+        w = [
+          P(a * a, a * b, b * b, v + '^{2}', v, ''),
+          P(a * a, -2 * a * b, b * b, v + '^{2}', v, ''),
+          P(a * a, 2 * a * b, -b * b, v + '^{2}', v, ''),
+          P(a * a, -2 * a * b, -b * b, v + '^{2}', v, ''),
+          P(a * a, 0, b * b, v + '^{2}', v, ''),
+          P(a * a, -a * b, b * b, v + '^{2}', v, '')
+        ];
+      } else if (m === 2) {
+        const d = R.int(2, 9);
+        exp = `\\left(${v}-\\frac{1}{${d}}\\right)^{2}`;
+        ans = P(1, [-2, d], [1, d * d], v + '^{2}', v, '');
+        w = [
+          P(1, [-1, d], [1, d * d], v + '^{2}', v, ''),
+          P(1, [2, d], [1, d * d], v + '^{2}', v, ''),
+          P(1, [-2, d], [-1, d * d], v + '^{2}', v, ''),
+          P(1, 0, [1, d * d], v + '^{2}', v, ''),
+          P(1, [1, d], [1, d * d], v + '^{2}', v, ''),
+          P(1, [-2, d], [1, 2 * d], v + '^{2}', v, '')
+        ];
+      } else {
+        const a = R.pick([1, 2, 3, 4, 5, 7, -3, -5, -6]), b = -R.int(1, 7);
+        exp = `\\left(${H.poly([[a, v], [b, v2]])}\\right)^{2}`;
+        ans = P(a * a, 2 * a * b, b * b, v + '^{2}', v + v2, v2 + '^{2}');
+        w = [
+          P(a * a, a * b, b * b, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(a * a, -2 * a * b, b * b, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(a * a, 2 * a * b, -b * b, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(a * a, -2 * a * b, -b * b, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(a * a, 0, b * b, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(a * a, -a * b, b * b, v + '^{2}', v + v2, v2 + '^{2}')
+        ];
+      }
+      const ch = H.choices(R, ans, w);
+      return {
+        question: `다음 식을 전개하세요.\n$${exp}$`,
+        choices: ch.choices,
+        answer: ch.answer,
+        solution: `$${exp}=${ans.slice(1, -1)}$이다.`
+      };
+    }
+  });
+
+  T.push({
+    id: 'c1m3expandn048',
+    gen(R) {
+      const m = R.int(1, 3), v = R.pick(['x', 'a', 'y']), v2 = v === 'x' ? 'y' : 'b';
+      let exp, ans, w = [];
+      const P = (a, b, c, t1, t2, t3) => '$' + H.poly([[a, t1], [b, t2], [c, t3]]) + '$';
+      if (m === 1) {
+        const a = R.pick([1, 1, 2, 3, 4, 5, 8]), b = R.int(1, 11);
+        const s1 = R.pick([1, -1]), rev = R.pick([0, 1]);
+        if (!rev) {
+          exp = `\\left(${H.poly([[s1 * a, v], [b, '']])}\\right)\\left(${H.poly([[s1 * a, v], [-b, '']])}\\right)`;
+          ans = P(a * a, 0, -b * b, v + '^{2}', v, '');
+        } else {
+          exp = `\\left(${H.poly([[s1 * a, v], [b, '']])}\\right)\\left(${H.poly([[-s1 * a, v], [b, '']])}\\right)`;
+          ans = P(-a * a, 0, b * b, v + '^{2}', v, '');
+        }
+        w = [
+          P(a * a, 0, b * b, v + '^{2}', v, ''),
+          P(-a * a, 0, -b * b, v + '^{2}', v, ''),
+          P(a * a, -2 * a * b, b * b, v + '^{2}', v, ''),
+          P(a * a, 2 * a * b, -b * b, v + '^{2}', v, ''),
+          P(a, 0, -b, v + '^{2}', v, ''),
+          P(a * a, 0, -2 * b, v + '^{2}', v, ''),
+          P(rev ? a * a : -a * a, 0, rev ? -b * b : b * b, v + '^{2}', v, '')
+        ];
+      } else if (m === 2) {
+        const d = R.int(2, 8), b = R.int(2, 7);
+        exp = `\\left(\\frac{1}{${d}}${v}-${b}\\right)\\left(\\frac{1}{${d}}${v}+${b}\\right)`;
+        ans = P([1, d * d], 0, -b * b, v + '^{2}', v, '');
+        w = [
+          P([1, d * d], 0, b * b, v + '^{2}', v, ''),
+          P([1, d], 0, -b * b, v + '^{2}', v, ''),
+          P([-1, d * d], 0, b * b, v + '^{2}', v, ''),
+          P([1, d * d], 0, -2 * b, v + '^{2}', v, ''),
+          P([1, 2 * d], 0, -b * b, v + '^{2}', v, ''),
+          P([1, d * d], [-2 * b, d], b * b, v + '^{2}', v, '')
+        ];
+      } else {
+        const a = R.int(1, 7), b = R.int(2, 8), s1 = R.pick([1, -1]);
+        exp = `\\left(${H.poly([[s1 * a, v], [b, v2]])}\\right)\\left(${H.poly([[s1 * a, v], [-b, v2]])}\\right)`;
+        ans = P(a * a, 0, -b * b, v + '^{2}', v + v2, v2 + '^{2}');
+        w = [
+          P(a * a, 0, b * b, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(-a * a, 0, b * b, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(-a * a, 0, -b * b, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(a * a, -2 * a * b, b * b, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(a * a, 2 * a * b, -b * b, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(a, 0, -b, v + '^{2}', v + v2, v2 + '^{2}')
+        ];
+      }
+      const ch = H.choices(R, ans, w);
+      return {
+        question: `다음 식을 전개하세요.\n$${exp}$`,
+        choices: ch.choices,
+        answer: ch.answer,
+        solution: `$${exp}=${ans.slice(1, -1)}$이다.`
+      };
+    }
+  });
+
+  T.push({
+    id: 'c1m3expandn049',
+    gen(R) {
+      const m = R.int(1, 3), v = R.pick(['x', 'a', 'y', 'b']), v2 = v === 'x' ? 'y' : 'b';
+      let exp, ans, w = [];
+      const P = (a, b, c, t1, t2, t3) => '$' + H.poly([[a, t1], [b, t2], [c, t3]]) + '$';
+      if (m === 1) {
+        const a = R.nz(-9, 9);
+        let b = R.nz(-9, 9);
+        if (b === -a || b === a) b = a > 0 ? a + 1 : a - 1;
+        exp = `\\left(${H.poly([[1, v], [a, '']])}\\right)\\left(${H.poly([[1, v], [b, '']])}\\right)`;
+        const s = a + b, p = a * b;
+        ans = P(1, s, p, v + '^{2}', v, '');
+        w = [
+          P(1, -s, p, v + '^{2}', v, ''),
+          P(1, s, -p, v + '^{2}', v, ''),
+          P(1, -s, -p, v + '^{2}', v, ''),
+          P(1, a - b, p, v + '^{2}', v, ''),
+          P(1, b - a, p, v + '^{2}', v, ''),
+          P(1, p, s, v + '^{2}', v, ''),
+          P(1, s + 1, p, v + '^{2}', v, '')
+        ];
+      } else if (m === 2) {
+        const [d1, d2] = R.pick([[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [2, 7], [5, 6]]);
+        const s1 = R.pick([1, -1]), s2 = R.pick([1, -1]);
+        const f1 = s1 === 1 ? `+\\frac{1}{${d1}}` : `-\\frac{1}{${d1}}`;
+        const f2 = s2 === 1 ? `+\\frac{1}{${d2}}` : `-\\frac{1}{${d2}}`;
+        exp = `\\left(${v}${f1}\\right)\\left(${v}${f2}\\right)`;
+        const sn = s1 * d2 + s2 * d1, sd = d1 * d2, pn = s1 * s2;
+        ans = P(1, [sn, sd], [pn, sd], v + '^{2}', v, '');
+        w = [
+          P(1, [-sn, sd], [pn, sd], v + '^{2}', v, ''),
+          P(1, [sn, sd], [-pn, sd], v + '^{2}', v, ''),
+          P(1, [-sn, sd], [-pn, sd], v + '^{2}', v, ''),
+          P(1, [s1 * d2 - s2 * d1, sd], [pn, sd], v + '^{2}', v, ''),
+          P(1, [s2 * d1 - s1 * d2, sd], [pn, sd], v + '^{2}', v, ''),
+          P(1, [pn, sd], [sn, sd], v + '^{2}', v, '')
+        ];
+      } else {
+        const a = R.nz(-8, 8);
+        let b = R.nz(-8, 8);
+        if (b === -a || b === a) b = a > 0 ? a + 1 : a - 1;
+        exp = `\\left(${H.poly([[1, v], [a, v2]])}\\right)\\left(${H.poly([[1, v], [b, v2]])}\\right)`;
+        const s = a + b, p = a * b;
+        ans = P(1, s, p, v + '^{2}', v + v2, v2 + '^{2}');
+        w = [
+          P(1, -s, p, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(1, s, -p, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(1, -s, -p, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(1, a - b, p, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(1, b - a, p, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(1, p, s, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(1, s + 2, p, v + '^{2}', v + v2, v2 + '^{2}')
+        ];
+      }
+      const ch = H.choices(R, ans, w);
+      return {
+        question: `다음 식을 전개하세요.\n$${exp}$`,
+        choices: ch.choices,
+        answer: ch.answer,
+        solution: `$${exp}=${ans.slice(1, -1)}$이다.`
+      };
+    }
+  });
+
+  T.push({
+    id: 'c1m3expandn050',
+    gen(R) {
+      const m = R.int(1, 3), v = R.pick(['x', 'a']), v2 = v === 'x' ? 'y' : 'b';
+      let exp, ans, w = [];
+      const P = (a, b, c, t1, t2, t3) => '$' + H.poly([[a, t1], [b, t2], [c, t3]]) + '$';
+      if (m === 1) {
+        const a = R.int(2, 6), c = R.int(1, 5), b = R.nz(-7, 7), d = R.nz(-7, 7);
+        exp = `\\left(${H.poly([[a, v], [b, '']])}\\right)\\left(${H.poly([[c, v], [d, '']])}\\right)`;
+        const A = a * c, B = a * d + b * c, C = b * d;
+        ans = P(A, B, C, v + '^{2}', v, '');
+        w = [
+          P(A, -B, C, v + '^{2}', v, ''),
+          P(A, B, -C, v + '^{2}', v, ''),
+          P(A, a * d - b * c, C, v + '^{2}', v, ''),
+          P(A, b * c - a * d, C, v + '^{2}', v, ''),
+          P(A, a * b + c * d, C, v + '^{2}', v, ''),
+          P(a + c, B, C, v + '^{2}', v, ''),
+          P(A, B + 2, C, v + '^{2}', v, '')
+        ];
+      } else if (m === 2) {
+        const [d1, d2] = R.pick([[2, 3], [2, 5], [3, 4], [4, 3], [3, 5]]);
+        const k1 = R.nz(-3, 3), k2 = R.nz(-3, 3), b = k1 * d2, d = k2 * d1;
+        exp = `\\left(\\frac{1}{${d1}}${v}${H.sign(b)}\\right)\\left(\\frac{1}{${d2}}${v}${H.sign(d)}\\right)`;
+        const A = [1, d1 * d2], B = k2 + k1, C = b * d;
+        ans = P(A, B, C, v + '^{2}', v, '');
+        w = [
+          P(A, -B, C, v + '^{2}', v, ''),
+          P(A, B, -C, v + '^{2}', v, ''),
+          P(A, k2 - k1, C, v + '^{2}', v, ''),
+          P(A, k1 - k2, C, v + '^{2}', v, ''),
+          P(A, b + d, C, v + '^{2}', v, ''),
+          P([1, d1 + d2], B, C, v + '^{2}', v, ''),
+          P(A, B + 1, C, v + '^{2}', v, '')
+        ];
+      } else {
+        const a = R.int(2, 6), c = R.int(2, 5), b = R.nz(-5, 5), d = R.nz(-5, 5);
+        exp = `\\left(${H.poly([[a, v], [b, v2]])}\\right)\\left(${H.poly([[c, v], [d, v2]])}\\right)`;
+        const A = a * c, B = a * d + b * c, C = b * d;
+        ans = P(A, B, C, v + '^{2}', v + v2, v2 + '^{2}');
+        w = [
+          P(A, -B, C, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(A, B, -C, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(A, a * d - b * c, C, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(A, b * c - a * d, C, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(A, a * b + c * d, C, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(a + c, B, C, v + '^{2}', v + v2, v2 + '^{2}'),
+          P(A, B + 2, C, v + '^{2}', v + v2, v2 + '^{2}')
+        ];
+      }
+      const ch = H.choices(R, ans, w);
+      return {
+        question: `다음 식을 전개하세요.\n$${exp}$`,
+        choices: ch.choices,
+        answer: ch.answer,
+        solution: `$${exp}=${ans.slice(1, -1)}$이다.`
+      };
+    }
+  });
+
+  T.push({
+    id: 'c1m3expandn051',
+    gen(R) {
+      const m = R.int(1, 3), v = R.pick(['x', 'a']);
+      let exp, ans, sol, A, B, C;
+      const P = (a, b, c) => '$' + H.poly([[a, v + '^{2}'], [b, v], [c, '']]) + '$';
+      if (m === 1) {
+        const a = R.nz(-7, 7), b = R.int(2, 5), c = R.int(1, 4);
+        const p1 = H.poly([[1, v], [a, '']]), p2 = H.poly([[b, v], [c, '']]), p3 = H.poly([[b, v], [-c, '']]);
+        exp = `\\left(${p1}\\right)^{2}+\\left(${p2}\\right)\\left(${p3}\\right)`;
+        A = 1 + b * b; B = 2 * a; C = a * a - c * c;
+        ans = P(A, B, C);
+        sol = `$${exp}=${H.poly([[1, v + '^{2}'], [2 * a, v], [a * a, '']])}+${H.poly([[b * b, v + '^{2}'], [-c * c, '']])}=${ans.slice(1, -1)}$이다.`;
+      } else if (m === 2) {
+        const a = R.nz(-7, 7), b = R.nz(-7, 7), c = R.nz(-7, 7);
+        let d = R.nz(-7, 7);
+        if (a + b === c + d && a * b === c * d) d += 1;
+        const p1 = H.poly([[1, v], [a, '']]), p2 = H.poly([[1, v], [b, '']]);
+        const p3 = H.poly([[1, v], [c, '']]), p4 = H.poly([[1, v], [d, '']]);
+        exp = `\\left(${p1}\\right)\\left(${p2}\\right)-\\left(${p3}\\right)\\left(${p4}\\right)`;
+        A = 0; B = (a + b) - (c + d); C = a * b - c * d;
+        ans = P(A, B, C);
+        sol = `$${exp}=\\left(${H.poly([[1, v + '^{2}'], [a + b, v], [a * b, '']])}\\right)-\\left(${H.poly([[1, v + '^{2}'], [c + d, v], [c * d, '']])}\\right)=${ans.slice(1, -1)}$이다.`;
+      } else {
+        const a = R.nz(-7, 7), b = R.nz(-7, 7), c = R.nz(-7, 7), d = R.nz(-7, 7);
+        const p1 = H.poly([[1, v], [a, '']]), p2 = H.poly([[1, v], [b, '']]);
+        const p3 = H.poly([[1, v], [c, '']]), p4 = H.poly([[1, v], [d, '']]);
+        exp = `\\left(${p1}\\right)\\left(${p2}\\right)+\\left(${p3}\\right)\\left(${p4}\\right)`;
+        A = 2; B = a + b + c + d; C = a * b + c * d;
+        ans = P(A, B, C);
+        sol = `$${exp}=\\left(${H.poly([[1, v + '^{2}'], [a + b, v], [a * b, '']])}\\right)+\\left(${H.poly([[1, v + '^{2}'], [c + d, v], [c * d, '']])}\\right)=${ans.slice(1, -1)}$이다.`;
+      }
+      const w = [
+        P(A, -B, C),
+        P(A, B, -C),
+        P(A, -B, -C),
+        P(A + 1, B, C),
+        P(A, B + 2, C - 1),
+        P(A, B - 2, C + 2),
+        P(A, B + 4, C)
+      ];
+      const ch = H.choices(R, ans, w);
+      return {
+        question: `다음 식을 간단히 하세요.\n$${exp}$`,
+        choices: ch.choices,
+        answer: ch.answer,
+        solution: sol
+      };
+    }
+  });
+
+  T.push({
+    id: 'c1m3expandn052',
+    gen(R) {
+      const m = R.int(1, 3), [v, v2] = R.pick([['x', 'y'], ['a', 'b']]);
+      let exp, ans, sol, A, B, C, D, E, F;
+      const P = (a, b, c, d, e, f) => '$' + H.poly([[a, v + '^{2}'], [b, v + v2], [c, v2 + '^{2}'], [d, v], [e, v2], [f, '']]) + '$';
+      if (m === 1) {
+        const k = R.nz(-4, 4), c = R.int(1, 9);
+        const p1 = H.poly([[1, v], [k, v2], [-c, '']]), p2 = H.poly([[1, v], [k, v2], [c, '']]);
+        exp = `\\left(${p1}\\right)\\left(${p2}\\right)`;
+        A = 1; B = 2 * k; C = k * k; D = 0; E = 0; F = -c * c;
+        ans = P(A, B, C, D, E, F);
+        const sub = H.poly([[1, v], [k, v2]]);
+        sol = `$${sub}=A$로 놓으면 $${exp}=(A-${c})(A+${c})=A^{2}-${c * c}=\\left(${sub}\\right)^{2}-${c * c}=${ans.slice(1, -1)}$이다.`;
+      } else if (m === 2) {
+        const k = R.nz(-3, 3), c1 = R.nz(-5, 5);
+        let c2 = R.nz(-5, 5);
+        if (c2 === -c1 || c2 === c1) c2 = c1 > 0 ? c1 + 1 : c1 - 1;
+        const p1 = H.poly([[1, v], [k, v2], [c1, '']]), p2 = H.poly([[1, v], [k, v2], [c2, '']]);
+        exp = `\\left(${p1}\\right)\\left(${p2}\\right)`;
+        const s = c1 + c2, p = c1 * c2;
+        A = 1; B = 2 * k; C = k * k; D = s; E = s * k; F = p;
+        ans = P(A, B, C, D, E, F);
+        const sub = H.poly([[1, v], [k, v2]]);
+        sol = `$${sub}=A$로 놓으면 $${exp}=\\left(${H.poly([[1, 'A'], [c1, '']])}\\right)\\left(${H.poly([[1, 'A'], [c2, '']])}\\right)=${H.poly([[1, 'A^{2}'], [s, 'A'], [p, '']])}=${ans.slice(1, -1)}$이다.`;
+      } else {
+        const k = R.nz(-4, 4), c = R.nz(-6, 6);
+        const p1 = H.poly([[1, v], [k, v2], [c, '']]);
+        exp = `\\left(${p1}\\right)^{2}`;
+        A = 1; B = 2 * k; C = k * k; D = 2 * c; E = 2 * c * k; F = c * c;
+        ans = P(A, B, C, D, E, F);
+        const sub = H.poly([[1, v], [k, v2]]);
+        sol = `$${sub}=A$로 놓으면 $${exp}=\\left(${H.poly([[1, 'A'], [c, '']])}\\right)^{2}=${H.poly([[1, 'A^{2}'], [2 * c, 'A'], [c * c, '']])}=${ans.slice(1, -1)}$이다.`;
+      }
+      const w = [
+        P(A, -B, C, D, E, F),
+        P(A, B, C, D, E, -F),
+        P(A, -B, C, D, -E, -F),
+        P(A, B, -C, D, E, F),
+        P(A, 0, C, D, E, F),
+        P(A, B, C, -D, -E, F),
+        P(A, B, C, D, E, F + 2)
+      ];
+      const ch = H.choices(R, ans, w);
+      return {
+        question: `다음 식을 전개하세요.\n$${exp}$`,
+        choices: ch.choices,
+        answer: ch.answer,
+        solution: sol
+      };
+    }
+  });
+
+  ;
+
+  T.push({
+    id: 'c1m3expandn054',
+    gen(R) {
+      const m = R.int(1, 3);
+      if (m === 1) {
+        const base = R.pick([30, 40, 50, 60, 70, 80, 90, 100]), d = R.int(1, 4);
+        const n1 = R.pick([base - d, base + d]), n2 = n1 === base - d ? base + d : base - d;
+        const ans = base * base - d * d;
+        return {
+          question: `다음을 계산하세요.\n$${n1}\\times ${n2}$`,
+          answer: ans,
+          solution: `$${n1}\\times ${n2}=(${base}${H.sign(n1 - base)})(${base}${H.sign(n2 - base)})=${base}^{2}-${d}^{2}=${base * base}-${d * d}=${ans}$이다.`
+        };
+      } else if (m === 2) {
+        const base = R.int(4, 15), d = R.int(1, 3);
+        const n1 = (base + d / 10).toFixed(1), n2 = (base - d / 10).toFixed(1);
+        const ans = Number((base * base - (d * d) / 100).toFixed(2));
+        const dStr = (d / 10).toFixed(1), d2Str = ((d * d) / 100).toFixed(2);
+        return {
+          question: `다음을 계산하세요.\n$${n1}\\times ${n2}$`,
+          answer: ans,
+          solution: `$${n1}\\times ${n2}=(${base}+${dStr})(${base}-${dStr})=${base}^{2}-${dStr}^{2}=${base * base}-${d2Str}=${ans}$이다.`
+        };
+      } else {
+        const base = R.pick([50, 60, 80, 100]);
+        const d1 = R.nz(-5, 5);
+        let d2 = R.nz(-5, 5);
+        if (d2 === -d1 || d2 === d1) d2 = d1 > 0 ? d1 + 1 : d1 - 1;
+        const n1 = base + d1, n2 = base + d2, ans = n1 * n2;
+        const s = d1 + d2, p = d1 * d2;
+        return {
+          question: `다음을 계산하세요.\n$${n1}\\times ${n2}$`,
+          answer: ans,
+          solution: `$${n1}\\times ${n2}=(${base}${H.sign(d1)})(${base}${H.sign(d2)})=${base}^{2}${H.sign(s)}\\times ${base}${H.sign(p)}=${ans}$이다.`
+        };
+      }
+    }
+  });
+
+  T.push({
+    id: 'c1m3expandn055',
+    gen(R) {
+      const m = R.int(1, 3);
+      const rad = (a, b, r) => '$' + H.poly([[a, ''], [b, `\\sqrt{${r}}`]]) + '$';
+      if (m === 1) {
+        const r = R.pick([2, 3, 5, 6, 7, 10, 11]), b = R.int(1, 5), s = R.pick([1, -1]);
+        const exp = `\\left(\\sqrt{${r}}${H.sign(s * b)}\\right)^{2}`;
+        const A = r + b * b, B = 2 * s * b;
+        const ans = rad(A, B, r);
+        const w = [
+          rad(A, -B, r),
+          rad(r - b * b, B, r),
+          rad(A, s * b, r),
+          rad(A, -s * b, r),
+          rad(r + b, B, r),
+          rad(A + 2, B, r)
+        ];
+        const ch = H.choices(R, ans, w);
+        return {
+          question: `다음을 계산하세요.\n$${exp}$`,
+          choices: ch.choices,
+          answer: ch.answer,
+          solution: `$${exp}=(\\sqrt{${r}})^{2}${H.sign(2 * s * b)}\\sqrt{${r}}+${b}^{2}=${ans.slice(1, -1)}$이다.`
+        };
+      } else if (m === 2) {
+        const [p, k] = R.pick([[2, 2], [2, 3], [2, 5], [3, 2], [3, 3], [5, 2], [5, 3], [7, 2]]);
+        const r1 = p * k, r2 = p, s = R.pick([1, -1]);
+        const exp = `\\left(\\sqrt{${r1}}${s === 1 ? '+' : '-'}\\sqrt{${r2}}\\right)^{2}`;
+        const A = r1 + r2, B = 2 * s * p;
+        const ans = rad(A, B, k);
+        const w = [
+          rad(A, -B, k),
+          rad(r1 - r2, B, k),
+          rad(A, s * p, k),
+          rad(A, 2 * s, k),
+          rad(A, -2 * s, k),
+          rad(A + p, B, k)
+        ];
+        const ch = H.choices(R, ans, w);
+        return {
+          question: `다음을 계산하세요.\n$${exp}$`,
+          choices: ch.choices,
+          answer: ch.answer,
+          solution: `$${exp}=${r1}${H.sign(2 * s)}\\sqrt{${r1 * r2}}+${r2}=${A}${H.sign(B)}\\sqrt{${k}}$이다.`
+        };
+      } else {
+        const a = R.int(1, 6), b = R.int(1, 3), r = R.pick([2, 3, 5, 6, 7, 11]);
+        const br = b === 1 ? `\\sqrt{${r}}` : `${b}\\sqrt{${r}}`;
+        const ord = R.pick([0, 1]);
+        let exp, ans, sol;
+        if (!ord) {
+          exp = `\\left(${a}+${br}\\right)\\left(${a}-${br}\\right)`;
+          ans = a * a - b * b * r;
+          sol = `$${exp}=${a}^{2}-\\left(${br}\\right)^{2}=${a * a}-${b * b * r}=${ans}$이다.`;
+        } else {
+          exp = `\\left(${br}+${a}\\right)\\left(${br}-${a}\\right)`;
+          ans = b * b * r - a * a;
+          sol = `$${exp}=\\left(${br}\\right)^{2}-${a}^{2}=${b * b * r}-${a * a}=${ans}$이다.`;
+        }
+        return {
+          question: `다음을 계산하세요.\n$${exp}$`,
+          answer: ans,
+          solution: sol
+        };
+      }
+    }
+  });
+
+  ;
+
+  return {
+    unit: 'm3_expand',
+    types: T,
+    make(typeId, seed) {
+      const t = T.find(x => x.id === typeId);
+      return t.gen(H.rng(seed));
+    }
+  };
+})(H));
+
+})(REG, H);
+})(REGISTER, H);
+
+})((function (R) { const ok = new Set(["c1m3expandn046","c1m3expandn047","c1m3expandn048","c1m3expandn049","c1m3expandn050","c1m3expandn051","c1m3expandn052","c1m3expandn054","c1m3expandn055"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
+
+;
+
+(function (REGISTER, H) {
+
+(function (REGISTER0, H0) {
+const J = (x, p) => { try { return H0.josa(x, p); } catch (e) { return p; } };
+const H = Object.assign({}, H0, { josa: J, m: (x, p) => '$' + x + '$' + (p ? J(x, p) : '') });
+const TX = (s) => typeof s !== 'string' ? s : s.replace(/\$\$/g, '$').replace(/\\[;,]/g, ' ').replace(/(건우|윤서|진수|병호|민호|시우|지수|연우|서아|윤아|수아|지호|준우|은서|예서|태호|민서|현우|재호|승우|지우|서우|민지)이(?=가|네|는|의)/g, '$1').replace(/ \/\/ /g, ' \\parallel ').replace(/\\therefore\s*/g, '').replace(/\\(max|min)/g, '\\mathrm{$1}');
+const SP = (q) => typeof q !== 'string' ? q : q.split(String.fromCharCode(92,32)).join(' ').replace(new RegExp(String.fromCharCode(92,92)+'(times|div|le|ge|pm|angle|triangle)(?=[a-su-zA-Z0-9]{1}(?![a-z]))','g'), String.fromCharCode(92)+'$1 ');
+const END = (q) => typeof q !== 'string' ? q : q.replace(/(나타내|써넣으|고치)세요/g, (m, v) => v === '써넣으' ? m : v === '고치' ? '고쳐 보세요' : '나타내어 보세요').replace(/푸세요/g, '풀어 보세요');
+const REG = (g) => { const orig = g.make; const gd = H0.guard({ make(t, s) { const r = orig.call(g, t, s); r.question = SP(END(TX(r.question))); r.solution = SP(r.solution); if (r.choices) r.choices = r.choices.map(SP); r.solution = TX(r.solution); if (r.choices) r.choices = r.choices.map(c => TX(typeof c === 'string' && !c.includes('$') && new RegExp(String.fromCharCode(92,92)+'(frac|sqrt|times|overline|angle|pi)').test(c) && !/[가-힣]/.test(c) ? '$' + c + '$' : c)); if (r.figure && /[0-9]\/[0-9]/.test(JSON.stringify(r.figure.input))) throw new Error('그림 슬래시 분수'); const I = r.figure && r.figure.input; if (I) { const same = (x, y) => x !== undefined && x === y; if ([...[].concat(I.dims || []), ...[].concat(I.ticks || []), ...[].concat(I.segments || [])].some(d => same(d.from, d.to) || same(d[0], d[1])) || [].concat(I.angles || []).some(g => same(g.p1, g.p2) || same(g.vertex, g.p1) || same(g.vertex, g.p2)) || [].concat(I.rightAngles || []).some(g => same(g.p1, g.p2) || same(g.vertex, g.p1) || same(g.vertex, g.p2))) throw new Error('점 이름 겹침'); const L = (I.pointLabels || []).map(x => typeof x === 'string' ? x : x.point); if (I.points && new Set(L).size !== L.length) throw new Error('점 이름 겹침'); } if (/undefined|NaN|\[object/.test(JSON.stringify(r))) throw new Error('값없음'); return r; } }); g.make = (t, s) => gd.make(t, s); REGISTER0(g); };
+(function (REGISTER, H) {
+REGISTER((function (H) {
+  const T = [];
+  ;
+  T.push({
+    id: 'c1m3expandn058', gen(R) {
+      const m = R.int(0, 3);
+      const [u, v] = R.pick([['x', 'y'], ['a', 'b']]);
+      const s = R.nz(-8, 8), p = R.nz(-8, 8);
+      if (m === 0) {
+        const isSum = R.int(0, 1);
+        const ans = isSum ? s * s - 2 * p : s * s + 2 * p;
+        const op = isSum ? '+' : '-';
+        const rop = isSum ? '-' : '+';
+        return {
+          question: `$${u}${op}${v}=${s}$, $${u}${v}=${p}$일 때, 다음 식의 값을 구하세요.\n$${u}^{2}+${v}^{2}$`,
+          answer: ans,
+          solution: `$${u}^{2}+${v}^{2}=\\left(${u}${op}${v}\\right)^{2}${rop}2${u}${v}=${H.par(s)}^{2}${rop}2\\times${H.par(p)}=${ans}$이다.`
+        };
+      }
+      if (m === 1) {
+        const isSum = R.int(0, 1);
+        const ans = isSum ? s * s - 4 * p : s * s + 4 * p;
+        const op1 = isSum ? '+' : '-', op2 = isSum ? '-' : '+';
+        return {
+          question: `$${u}${op1}${v}=${s}$, $${u}${v}=${p}$일 때, 다음 식의 값을 구하세요.\n$\\left(${u}${op2}${v}\\right)^{2}$`,
+          answer: ans,
+          solution: `$\\left(${u}${op2}${v}\\right)^{2}=\\left(${u}${op1}${v}\\right)^{2}${isSum ? '-' : '+'}4${u}${v}=${H.par(s)}^{2}${isSum ? '-' : '+'}4\\times${H.par(p)}=${ans}$이다.`
+        };
+      }
+      if (m === 2) {
+        const isSum = R.int(0, 1);
+        const sq = isSum ? s * s - 2 * p : s * s + 2 * p;
+        const op = isSum ? '+' : '-';
+        return {
+          question: `$${u}${op}${v}=${s}$, $${u}^{2}+${v}^{2}=${sq}$일 때, 다음 식의 값을 구하세요.\n$${u}${v}$`,
+          answer: p,
+          solution: `$${u}^{2}+${v}^{2}=\\left(${u}${op}${v}\\right)^{2}${isSum ? '-' : '+'}2${u}${v}$에서 $${sq}=${H.par(s)}^{2}${isSum ? '-' : '+'}2${u}${v}$이므로 $${u}${v}=${p}$이다.`
+        };
+      }
+      const p2 = R.pick([-4, -2, -1, 1, 2, 4]);
+      const sq = s * s - 2 * p2;
+      const ans = sq / p2;
+      return {
+        question: `$${u}+${v}=${s}$, $${u}^{2}+${v}^{2}=${sq}$일 때, 다음 식의 값을 구하세요.\n$\\frac{${v}}{${u}}+\\frac{${u}}{${v}}$`,
+        answer: ans,
+        solution: `$${u}${v}=\\frac{\\left(${u}+${v}\\right)^{2}-\\left(${u}^{2}+${v}^{2}\\right)}{2}=${p2}$이므로 $\\frac{${v}}{${u}}+\\frac{${u}}{${v}}=\\frac{${u}^{2}+${v}^{2}}{${u}${v}}=${ans}$이다.`
+      };
+    }
+  });
+  ;
+  T.push({
+    id: 'c1m3expandn060', gen(R) {
+      const v = R.pick(['x', 'a']);
+      const p = R.nz(-5, 5);
+      const q = R.pick([2, 3, 5, 6, 7, 8, 10, 11]);
+      const c = R.int(-9, 9);
+      const sgn = R.pick(['+', '-']);
+      const val = q - p * p;
+      const ans = val + c;
+      const expr = H.poly([[1, v + '^{2}'], [-2 * p, v], [c, '']]);
+      const lhs = H.poly([[1, v], [-p, '']]);
+      return {
+        question: `$${v}=${p}${sgn}\\sqrt{${q}}$일 때, 다음 식의 값을 구하세요.\n$${expr}$`,
+        answer: ans,
+        solution: `$${lhs}=${sgn === '+' ? '' : '-'}\\sqrt{${q}}$의 양변을 제곱하면 $${H.poly([[1, v + '^{2}'], [-2 * p, v], [p * p, '']])}=${q}$에서 $${H.poly([[1, v + '^{2}'], [-2 * p, v]])}=${val}$이므로 주어진 식의 값은 $${ans}$이다.`
+      };
+    }
+  });
+  return { unit: 'm3_expand', types: T, make(typeId, seed) { const t = T.find(x => x.id === typeId); return t.gen(H.rng(seed)); } };
+})(H));
+
+})(REG, H);
+})(REGISTER, H);
+
+})((function (R) { const ok = new Set(["c1m3expandn058","c1m3expandn060"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
+
+;
+
+(function (REGISTER, H) {
+
+(function (REGISTER0, H0) {
+const J = (x, p) => { try { return H0.josa(x, p); } catch (e) { return p; } };
+const H = Object.assign({}, H0, { josa: J, m: (x, p) => '$' + x + '$' + (p ? J(x, p) : '') });
+const TX = (s) => typeof s !== 'string' ? s : s.replace(/\$\$/g, '$').replace(/\\[;,]/g, ' ').replace(/(건우|윤서|진수|병호|민호|시우|지수|연우|서아|윤아|수아|지호|준우|은서|예서|태호|민서|현우|재호|승우|지우|서우|민지)이(?=가|네|는|의)/g, '$1').replace(/ \/\/ /g, ' \\parallel ').replace(/\\therefore\s*/g, '').replace(/\\(max|min)/g, '\\mathrm{$1}');
+const SP = (q) => typeof q !== 'string' ? q : q.split(String.fromCharCode(92,32)).join(' ').replace(new RegExp(String.fromCharCode(92,92)+'(times|div|le|ge|pm|angle|triangle)(?=[a-su-zA-Z0-9]{1}(?![a-z]))','g'), String.fromCharCode(92)+'$1 ');
+const END = (q) => typeof q !== 'string' ? q : q.replace(/(나타내|써넣으|고치)세요/g, (m, v) => v === '써넣으' ? m : v === '고치' ? '고쳐 보세요' : '나타내어 보세요').replace(/푸세요/g, '풀어 보세요');
+const REG = (g) => { const orig = g.make; const gd = H0.guard({ make(t, s) { const r = orig.call(g, t, s); r.question = SP(END(TX(r.question))); r.solution = SP(r.solution); if (r.choices) r.choices = r.choices.map(SP); r.solution = TX(r.solution); if (r.choices) r.choices = r.choices.map(c => TX(typeof c === 'string' && !c.includes('$') && new RegExp(String.fromCharCode(92,92)+'(frac|sqrt|times|overline|angle|pi)').test(c) && !/[가-힣]/.test(c) ? '$' + c + '$' : c)); if (r.figure && /[0-9]\/[0-9]/.test(JSON.stringify(r.figure.input))) throw new Error('그림 슬래시 분수'); const I = r.figure && r.figure.input; if (I) { const same = (x, y) => x !== undefined && x === y; if ([...[].concat(I.dims || []), ...[].concat(I.ticks || []), ...[].concat(I.segments || [])].some(d => same(d.from, d.to) || same(d[0], d[1])) || [].concat(I.angles || []).some(g => same(g.p1, g.p2) || same(g.vertex, g.p1) || same(g.vertex, g.p2)) || [].concat(I.rightAngles || []).some(g => same(g.p1, g.p2) || same(g.vertex, g.p1) || same(g.vertex, g.p2))) throw new Error('점 이름 겹침'); const L = (I.pointLabels || []).map(x => typeof x === 'string' ? x : x.point); if (I.points && new Set(L).size !== L.length) throw new Error('점 이름 겹침'); } if (/undefined|NaN|\[object/.test(JSON.stringify(r))) throw new Error('값없음'); return r; } }); g.make = (t, s) => gd.make(t, s); REGISTER0(g); };
+(function (REGISTER, H) {
+REGISTER((function (H) {
+  const T = [];
+
   ;
 
   ;
@@ -520,7 +1146,7 @@ REGISTER((function (H) {
         const ans = `$x^{2}-\\frac{1}{${d2}}$`;
         const w = [
           `$x^{2}+\\frac{1}{${d2}}$`, `$x^{2}-\\frac{1}{${d}}$`, `$x^{2}-\\frac{2}{${d}}x+\\frac{1}{${d2}}$`,
-          `$x^{2}-\\frac{2}{${d2}}$`, `$x^{2}+\\frac{1}{${d}}$`, `$-x^{2}+\\frac{1}{${d2}}$`
+          d === 2 ? `$x^{2}-\\frac{1}{8}$` : `$x^{2}-\\frac{2}{${d2}}$`, `$x^{2}+\\frac{1}{${d}}$`, `$-x^{2}+\\frac{1}{${d2}}$`
         ];
         const ch = H.choices(R, ans, w);
         return {

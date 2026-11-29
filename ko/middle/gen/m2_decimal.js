@@ -892,9 +892,12 @@ REGISTER((function (H) {
       '0.' + R.int(1, 9),
       '-\\frac{' + R.pick([2, 3, 5]) + '}{' + R.pick([7, 8, 9]) + '}'
     ];
+    nonInts[1] = nonInts[1].replace('{4}{4}', '{5}{4}').replace('{8}{4}', '{7}{4}');
+    const apart = (L) => L.forEach((x, i) => { if (L.indexOf(x) === i || !/^-?\d+$/.test(x)) return; let n = Number(x); while (L.includes(String(n))) n += n < 0 ? -1 : 1; L[i] = String(n); });
     if (mode === 0) {
       const k = R.int(2, 3);
       const pool = R.shuffle([...R.sample(ints, k), ...R.sample(nonInts, 6 - k)]);
+      apart(pool);
       return {
         question: '다음 보기 중 정수인 것은 모두 몇 개인지 구하세요.\n$' + pool.join(',\\quad ') + '$',
         answer: k,
@@ -903,6 +906,7 @@ REGISTER((function (H) {
     } else if (mode === 1) {
       const k = R.int(2, 4);
       const pool = R.shuffle([...R.sample(nonInts, k), ...R.sample(ints, 6 - k)]);
+      apart(pool);
       return {
         question: '다음 보기 중 정수가 아닌 유리수는 모두 몇 개인지 구하세요.\n$' + pool.join(',\\quad ') + '$',
         answer: k,

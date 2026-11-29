@@ -111,6 +111,15 @@ REGISTER(H.guard((function (H) {
         }
         if (new Set(nums).size === cnt && Math.max(...nums) <= 450 && gcdArr(nums) > 1) break;
       }
+      for (let t = 0; t < 500 && new Set(nums).size !== cnt; t++) {
+        const next = [];
+        for (let i = 0; i < cnt; i++) {
+          const e0 = R.int(1, 3), e1 = R.int(1, 2), e2 = R.int(0, 1);
+          next.push(Math.pow(ps[0], e0) * Math.pow(ps[1], e1) * Math.pow(ps[2], e2));
+        }
+        if (new Set(next).size === cnt && gcdArr(next) > 1) nums = next;
+      }
+      if (new Set(nums).size !== cnt) throw new Error('같은 수');
       const G = gcdArr(nums);
       const L = lcmArr(nums);
       const correct = '$' + H.factorTex(H.factor(G)) + '$';
@@ -460,7 +469,7 @@ REGISTER((function (H) {
           question: `두 자연수의 최대공약수가 $${g}$일 때, 다음 중 두 자연수의 공약수가 아닌 것을 고르세요.`,
           choices: ch.choices,
           answer: ch.answer,
-          solution: `두 수의 공약수는 최대공약수인 $${g}$의 약수이다. $${ans}$은(는) $${g}$의 약수가 아니므로 공약수가 아니다.`
+          solution: `두 수의 공약수는 최대공약수인 $${g}$의 약수이다. $${ans}$${H.josa(ans, '은는')} $${g}$의 약수가 아니므로 공약수가 아니다.`
         };
       }
     }
@@ -559,7 +568,7 @@ REGISTER((function (H) {
           question: `다음 중 두 수 $${A}$, $${B}$의 공약수가 아닌 것을 고르세요.`,
           choices: ch.choices,
           answer: ch.answer,
-          solution: `두 수의 최대공약수는 $${G}$이므로 $${G}$의 약수가 아닌 $${ans}$은(는) 공약수가 아니다.`
+          solution: `두 수의 최대공약수는 $${G}$이므로 $${G}$의 약수가 아닌 $${ans}$${H.josa(ans, '은는')} 공약수가 아니다.`
         };
       } else {
         const cnt = (e1 + 1) * (e2 + 1);
@@ -630,7 +639,7 @@ REGISTER((function (H) {
           question: `두 자연수 $a$, $b$의 최소공배수가 $${L}$일 때, 다음 중 $a$, $b$의 공배수가 아닌 것을 고르세요.`,
           choices: ch.choices,
           answer: ch.answer,
-          solution: `두 자연수의 공배수는 최소공배수인 $${L}$의 배수이다. $${ans}$은(는) $${L}$의 배수가 아니므로 공배수가 아니다.`
+          solution: `두 자연수의 공배수는 최소공배수인 $${L}$의 배수이다. $${ans}$${H.josa(ans, '은는')} $${L}$의 배수가 아니므로 공배수가 아니다.`
         };
       } else {
         const k = R.int(2, 5);
@@ -1379,8 +1388,9 @@ REGISTER((function (H) {
         };
       } else {
         const ps = R.sample([2, 3, 5, 7], 2).sort((a, b) => a - b);
-        const e1a = R.int(1, 3), e1b = R.int(1, 3);
-        const e2a = R.int(1, 2), e2b = R.int(1, 2);
+        const e1a = R.int(1, 3); let e1b = R.int(1, 3);
+        const e2a = R.int(1, 2); let e2b = R.int(1, 2);
+        while (e1a === e1b && e2a === e2b) { e1b = R.int(1, 3); e2b = R.int(1, 2); }
         const t1 = H.factorTex([[ps[0], e1a], [ps[1], e2a]]);
         const t2 = H.factorTex([[ps[0], e1b], [ps[1], e2b]]);
         const l1 = Math.max(e1a, e1b), l2 = Math.max(e2a, e2b);
@@ -1506,7 +1516,14 @@ REGISTER((function (H) {
       const A = gNum * u1, C = gNum * u2;
       let gDen = R.pick([2, 3, 4, 6]);
       if (H.gcd(gDen, gNum) !== 1) gDen = gNum === 3 ? 4 : 3;
-      const [v1, v2] = R.pick([[2, 3], [3, 4], [2, 5], [3, 5]]);
+      let [v1, v2] = R.pick([[2, 3], [3, 4], [2, 5], [3, 5]]);
+      const flat = () => u1 * v2 === u2 * v1 || A % (gDen * v1) === 0 || C % (gDen * v2) === 0;
+      for (let k = 0; k < 200 && flat(); k++) {
+        gDen = R.pick([2, 3, 4, 6]);
+        if (H.gcd(gDen, gNum) !== 1) gDen = gNum === 3 ? 4 : 3;
+        [v1, v2] = R.pick([[2, 3], [3, 4], [2, 5], [3, 5]]);
+      }
+      if (flat()) throw new Error('같은 분수');
       let B = gDen * v1, D = gDen * v2;
       const g1 = H.gcd(A, B), g2 = H.gcd(C, D);
       const a1 = A / g1, b1 = B / g1;
@@ -1644,9 +1661,10 @@ REGISTER((function (H) {
     gen(R) {
       const ps = R.sample([2, 3, 5, 7, 11, 13], 3).sort((a, b) => a - b);
       const [p1, p2, p3] = ps;
-      const e1a = R.int(1, 3), e1b = R.int(1, 3);
-      const e2a = R.int(1, 3), e2b = R.int(1, 3);
-      const e3a = R.int(1, 2), e3b = R.int(1, 2);
+      const e1a = R.int(1, 3); let e1b = R.int(1, 3);
+      const e2a = R.int(1, 3); let e2b = R.int(1, 3);
+      const e3a = R.int(1, 2); let e3b = R.int(1, 2);
+      while (e1a === e1b && e2a === e2b && e3a === e3b) { e1b = R.int(1, 3); e2b = R.int(1, 3); e3b = R.int(1, 2); }
       const g1 = Math.min(e1a, e1b), g2 = Math.min(e2a, e2b), g3 = Math.min(e3a, e3b);
       const t1 = H.factorTex([[p1, e1a], [p2, e2a], [p3, e3a]]);
       const t2 = H.factorTex([[p1, e1b], [p2, e2b], [p3, e3b]]);
@@ -1774,7 +1792,8 @@ REGISTER((function (H) {
       if (style === 0) {
         const [p1, p2] = R.sample([2, 3, 5, 7], 2).sort((a, b) => a - b);
         const a1 = R.int(1, 3), a2 = R.int(1, 2);
-        const b1 = R.int(1, 3), b2 = R.int(1, 2);
+        let b1 = R.int(1, 3), b2 = R.int(1, 2);
+        while (a1 === b1 && a2 === b2) { b1 = R.int(1, 3); b2 = R.int(1, 2); }
         const A = (p1 ** a1) * (p2 ** a2), B = (p1 ** b1) * (p2 ** b2);
         const G = H.gcd(A, B), L = H.lcm(A, B);
         const ans = L / G;
@@ -1798,7 +1817,8 @@ REGISTER((function (H) {
       } else {
         const [p1, p2, p3] = [2, 3, 5];
         const a1 = R.int(1, 3), a2 = R.int(1, 2), a3 = R.int(1, 2);
-        const b1 = R.int(1, 3), b2 = R.int(1, 3), b3 = R.int(1, 2);
+        let b1 = R.int(1, 3), b2 = R.int(1, 3), b3 = R.int(1, 2);
+        while (a1 === b1 && a2 === b2 && a3 === b3) { b1 = R.int(1, 3); b2 = R.int(1, 3); b3 = R.int(1, 2); }
         const l1 = Math.max(a1, b1), l2 = Math.max(a2, b2), l3 = Math.max(a3, b3);
         const A = H.factorTex([[p1, a1], [p2, a2], [p3, a3]]);
         const B = H.factorTex([[p1, b1], [p2, b2], [p3, b3]]);

@@ -1457,8 +1457,9 @@ REGISTER((function (H) {
         const ans = R.int(1, 4);
         const otherTypes = [0, 1, 2, 3, 4].filter(t => t !== target);
         const pts = [];
-        for (let i = 0; i < ans; i++) pts.push('$' + makePt(target) + '$');
-        while (pts.length < 6) pts.push('$' + makePt(R.pick(otherTypes)) + '$');
+        const add = (p) => { if (!pts.includes(p)) pts.push(p); };
+        while (pts.length < ans) add('$' + makePt(target) + '$');
+        while (pts.length < 6) add('$' + makePt(R.pick(otherTypes)) + '$');
         const shuffled = R.shuffle(pts);
         return {
           question: `다음 점 중에서 제$${target}$사분면 위의 점은 모두 몇 개인지 구하세요.\n${shuffled.join(', ')}`,

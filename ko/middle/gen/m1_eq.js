@@ -715,8 +715,68 @@ REGISTER((function (H) {
       };
     }
   });
-  ;
-  ;
+  T.push({
+    id: 'c1m1eqn106', gen(R) {
+      const m = R.int(0, 2), x = R.nz(-5, 5);
+      let eq, A, B;
+      if (m === 0) {
+        const a = R.int(2, 6), b = R.int(2, 5) * (R.int(0, 1) ? 1 : -1), c = R.nz(-5, 5);
+        A = a + b === 0 ? a + b + 1 : a + b;
+        const a2 = A - b;
+        B = A * x + b * c;
+        eq = `${a2}x${H.sign(b)}(x${H.sign(c)})=${B}`;
+      } else if (m === 1) {
+        const a = R.int(2, 4), b = R.nz(-5, 5), c = R.int(2, 4);
+        const d = R.nz(-4, 4);
+        A = a + c; B = A * x;
+        const e = B + a * b + d;
+        eq = `${a}(x${H.sign(b)})=-(${H.poly([[c, 'x'], [d, '']])})${e ? H.sign(e) : ''}`;
+      } else {
+        const k = R.nz(-5, 5), a = R.int(2, 4), b = R.nz(-4, 4), c = R.int(2, 4), d = R.nz(-4, 4);
+        A = -a - c; B = A * x;
+        const k2 = c * d + a * b - B;
+        eq = `${k2}-${a}(x${H.sign(b)})=${c}(x${H.sign(d)})`;
+      }
+      return {
+        question: `다음 방정식의 해를 구하세요.\n$${eq}$`,
+        answer: x,
+        solution: `괄호를 풀어 정리하면 $${H.poly([[A, 'x']])}=${B}$이므로 $x=${x}$이다.`
+      };
+    }
+  });
+  T.push({
+    id: 'c1m1eqn107', gen(R) {
+      const m = R.int(0, 2), x = R.nz(-6, 6);
+      let eq, mul, A, B;
+      if (m === 0) {
+        mul = 10;
+        const a = R.pick([2, 3, 4, 5, 6, 7, 8, 9, 12, 15]);
+        const b = R.pick([1, 2, 3, 4, 6, 7, 8, 9, 15, 24]) * (R.int(0, 1) ? 1 : -1);
+        const c = a * x + b;
+        eq = `${a / 10}x${H.sign(b / 10)}=${c / 10}`;
+        A = a; B = a * x;
+      } else if (m === 1) {
+        mul = 100;
+        const a = R.int(11, 25), c = R.int(2, 9);
+        A = a - c; B = A * x;
+        const b = -B;
+        eq = `${(a / 100).toFixed(2)}x${H.sign(Number((b / 100).toFixed(2)))}=${(c / 100).toFixed(2)}x`;
+      } else {
+        mul = 10;
+        const a = R.int(2, 5), b = R.nz(-5, 5), c = R.int(2, 6);
+        A = a - c === 0 ? a - c + 1 : a - c;
+        const a2 = A + c;
+        B = A * x;
+        const d = B + a2 * b;
+        eq = `${a2 / 10}(x${H.sign(b)})=${c / 10}x${d ? H.sign(d / 10) : ''}`;
+      }
+      return {
+        question: `다음 방정식의 해를 구하세요.\n$${eq}$`,
+        answer: x,
+        solution: `양변에 $${mul}$을 곱하여 정리하면 $${H.poly([[A, 'x']])}=${B}$이므로 $x=${x}$이다.`
+      };
+    }
+  });
   T.push({
     id: 'c1m1eqn108', gen(R) {
       const m = R.int(0, 2);
@@ -840,7 +900,7 @@ REGISTER((function (H) {
 })(REG, H);
 })(REGISTER, H);
 
-})((function (R) { const ok = new Set(["c1m1eqn104","c1m1eqn105","c1m1eqn111"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
+})((function (R) { const ok = new Set(["c1m1eqn104","c1m1eqn105","c1m1eqn106","c1m1eqn107","c1m1eqn111"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
 
 ;
 

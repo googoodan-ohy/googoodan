@@ -441,7 +441,7 @@ const GEN = {
       return {
         question: `$${M} \\times ${q}^{a}$의 약수의 개수가 $${D}$일 때, 자연수 $a$의 값을 구하세요.`,
         answer: a,
-        solution: `$${M} = ${p}^{${e1}}$이므로 $${p}^{${e1}} \\times ${q}^{a}$의 약수의 개수는 $\\left(${e1} + 1\\right) \\times \\left(a + 1\\right) = ${D}$가 되어 $a = ${a}$이다.`
+        solution: `$${M} = ${p}^{${e1}}$이므로 $${p}^{${e1}} \\times ${q}^{a}$의 약수의 개수는 $\\left(${e1} + 1\\right) \\times \\left(a + 1\\right) = ${D}$${H.josa(String(D), '이가')} 되어 $a = ${a}$이다.`
       };
     }
   }
@@ -774,7 +774,7 @@ REGISTER((function (H) {
         `밑: $${e}$, 지수: $${fTex}$`,
         `밑: $${d}$, 지수: $${e}$`,
         `밑: $${n}$, 지수: $${e}$`,
-        `밑: $\\frac{${d}}{${n}}$, 지수: $${e}$`
+        n === 1 ? `밑: $${fTex}$, 지수: $${d === e ? d + e : d}$` : `밑: $\\frac{${d}}{${n}}$, 지수: $${e}$`
       ];
       const ch = H.choices(R, corr, wrongs);
       return {

@@ -11,8 +11,8 @@ var st = document.createElement('style');
 st.textContent = '.q .re{top:3px;width:25px;padding:0;font-size:13px;line-height:18px}' +
  '.pk{position:absolute;right:0;top:24px;width:25px;padding:0;font-size:11px;letter-spacing:-.5px;line-height:15px;border-radius:5px;border-color:var(--g);color:var(--g);white-space:nowrap;z-index:1}' +
  '.pk.has{background:var(--o);border-color:var(--o);color:#fff;font-weight:bold}.pk::after{content:"";position:absolute;inset:-2px -2px -5px -14px}' +
- '@media screen{.q{cursor:pointer;border-radius:8px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.q.picked{background:#ed764b1c;box-shadow:inset 0 0 0 2px var(--o)}}' +
- '@media screen and (hover:hover){.q:hover{background:#ed764b12;outline:2px dashed var(--o);outline-offset:-2px}}' +
+ '@media screen{.q.can{cursor:pointer;border-radius:8px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.q.picked{background:#ed764b1c;box-shadow:inset 0 0 0 2px var(--o)}}' +
+ '@media screen and (hover:hover){.q.can:hover{background:#ed764b12;outline:2px dashed var(--o);outline-offset:-2px}}' +
  '#cartback[hidden],#cartbar[hidden],#cartbox[hidden],#cartbar,#cartopen,#cartclose{display:none}' +
  '#cartbox{flex:none;width:274px;margin:8px;display:flex;flex-direction:column;min-height:0;background:#fff;border:2px solid var(--o);border-radius:12px;box-shadow:0 4px 16px #0003;font-size:14px;overflow:hidden}' +
  '.chead{display:flex;gap:6px;align-items:center;padding:9px 10px;border-bottom:1px solid #eadfc0}.chead b{flex:1;color:var(--g);font-size:16px}.chead button{font-size:12px;padding:4px 8px}' +
@@ -29,11 +29,11 @@ st.textContent = '.q .re{top:3px;width:25px;padding:0;font-size:13px;line-height
 document.head.appendChild(st);
 var el = function (tag, id) { var e = document.createElement(tag); e.id = id; return e; };
 var aside = el('aside', 'cartbox'); aside.hidden = true; aside.setAttribute('aria-label', '담은 문제');
-aside.innerHTML = '<button type="button" id="cartopen" aria-label="담은 문제 상자 펼치기"></button><div class="chead"><b>담은 문제</b><button type="button" id="cartclear">모두 비우기</button><button type="button" id="cartfold">접기 ▶</button><button type="button" id="cartclose">닫기 ▼</button></div><ol id="cartlist"></ol><div class="cfoot"><div id="cartsum" aria-live="polite"></div><div id="cartwarn" role="status"></div><button type="button" class="main" id="cartmake">이대로 문제지 만들기</button></div>';
+aside.innerHTML = '<button type="button" id="cartopen" aria-label="담은 문제 상자 펼치기"></button><div class="chead"><b>담은 문제</b><button type="button" id="cartclear">모두 비우기</button><button type="button" id="cartfold">접기 ▶</button><button type="button" id="cartclose">닫기 ▼</button></div><ol id="cartlist"></ol><div class="cfoot"><div id="cartsum" aria-live="polite"></div><div id="cartwarn" role="status"></div><button type="button" class="main" id="cartmake">이대로 시험지 만들기</button></div>';
 document.querySelector('main').appendChild(aside);
 var bar = el('button', 'cartbar'); bar.type = 'button'; bar.hidden = true;
 document.body.insertBefore(bar, document.querySelector('main').nextSibling);
-var back = el('button', 'cartback'); back.hidden = true; back.textContent = '단원 문제지로 돌아가기';
+var back = el('button', 'cartback'); back.hidden = true; back.textContent = '단원 시험지로 돌아가기';
 $('tools').insertBefore(back, $('again'));
 function drawBox(L) {
  var total = sum(L), y = $('cartlist').scrollTop;
@@ -63,11 +63,12 @@ function sync() {
  fit();
 }
 function decorate() {
+ if (showAns) return;
  [].slice.call(document.querySelectorAll('#pages .q')).forEach(function (q, i) {
   var b = document.createElement('button'); b.type = 'button'; b.className = 'pk'; b.dataset.i = i;
   var c = q.parentNode, n = q.nextElementSibling, end = n ? n.offsetTop : c.offsetTop + c.clientHeight;
   if (end - q.offsetTop - q.offsetHeight >= 40) b.classList.add('low');
-  q.appendChild(b);
+  q.classList.add('can'); q.appendChild(b);
  });
 }
 function toggle(r) {
