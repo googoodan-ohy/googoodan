@@ -48,7 +48,7 @@
     if (typeof root.DrillEngine?.skill !== 'function') throw Error('기존 DrillEngine.skill이 필요합니다.');
     const r = rand(seed), out = [], seen = new Set();
     for (let i = 0; i < 40000 && out.length < count; i++) {
-      const row = root.DrillEngine.skill('mixed', r), m = row.prompt.match(/^(\d+)과 (\d+)\/(\d+)/);
+      const row = root.DrillEngine.skill('mixed', r), m = row.prompt.match(/^(\d+)(?:과|와) (\d+)\/(\d+)/);
       if (!m) continue;
       const w = +m[1], n = +m[2], d = +m[3], top = w * d + n;
       if (w > 9 || d > 12 || gcd(n, d) !== 1 || row.answer !== frac(top, d)) continue;

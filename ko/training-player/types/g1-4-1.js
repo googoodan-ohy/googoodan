@@ -47,6 +47,7 @@
   const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
   function reduce(n, d) { const g = gcd(n, d) || 1; return [n / g, d / g]; }
   const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const particle = value => [2, 4, 5, 9].includes(Math.abs(Number(value)) % 10) ? '\uC640' : '\uACFC';
 
   // formats-matching.js · formats-fraction.js 와 같은 난수기. 같은 seed → 같은 문제.
   function random(seed) {
@@ -449,7 +450,7 @@
     } else if (kindId === 'mixed-not-improper') {
       if (q.form !== 'mixed') return null;
       wrongValue = reduce(q.whole * q.d * q.w + q.n, q.d * q.w);
-      wrong = [`${a} ${OP('÷')} ${q.w}`, `${OP('=')} ${esc(q.whole)}과 (${fracHTML(q.n, q.d)} ${OP('÷')} ${q.w})`, `${OP('=')} ${valueHTML({ n: wrongValue[0], d: wrongValue[1] })}`];
+      wrong = [`${a} ${OP('÷')} ${q.w}`, `${OP('=')} ${esc(q.whole)}${particle(q.whole)} (${fracHTML(q.n, q.d)} ${OP('÷')} ${q.w})`, `${OP('=')} ${valueHTML({ n: wrongValue[0], d: wrongValue[1] })}`];
     } else return null;
     const value = { n: wrongValue[0], d: wrongValue[1] };
     if (value.n * q.answer.d === q.answer.n * value.d) return null;          // 틀린 값과 바른 값이 같으면 오류 문항이 아니다

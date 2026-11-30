@@ -147,24 +147,139 @@
     }
     return true;
   }
+  function cellSignature(cell) {
+    const copy = cell.cloneNode(true);
+    copy.querySelectorAll('.sheet-number,.mt-idx,.mt-caption').forEach(el => el.remove());
+    for (const el of [copy, ...copy.querySelectorAll('*')]) {
+      el.removeAttribute('id');
+      el.removeAttribute('data-seed');
+      el.removeAttribute('data-index');
+      el.removeAttribute('data-question-index');
+      el.removeAttribute('aria-labelledby');
+    }
+    return copy.innerHTML.replace(/>\s+</g, '><').replace(/\s+/g, ' ').trim();
+  }
+  function fitHeaderTitles(target) {
+    for (const title of target.querySelectorAll('.sheet-title')) {
+      let size = 11;
+      title.style.setProperty('font-size', size + 'pt');
+      const wraps = () => title.scrollHeight > parseFloat(getComputedStyle(title).lineHeight) * 1.35;
+      while ((title.scrollWidth > title.clientWidth + 1 || wraps()) && size > 7) {
+        size -= .5;
+        title.style.setProperty('font-size', size + 'pt');
+      }
+      if (title.scrollWidth > title.clientWidth + 1 || wraps()) {
+        title.style.setProperty('font-size', '7pt');
+        title.style.setProperty('white-space', 'normal');
+        title.style.setProperty('line-height', '1.05');
+      }
+    }
+  }
+  function uniqueCells(problemParent, answerParent, questions) {
+    const problemCells = [...problemParent.children].filter(el => el.classList.contains('sheet-cell'));
+    const answerCells = [...answerParent.children].filter(el => el.classList.contains('sheet-cell'));
+    const seen = new Set(), keep = [];
+    problemCells.forEach((cell, index) => {
+      const signature = cellSignature(cell);
+      if (seen.has(signature)) {
+        cell.remove();
+        answerCells[index]?.remove();
+      } else {
+        seen.add(signature);
+        keep.push(index);
+      }
+    });
+    const keptQuestions = questions.filter((_, index) => keep.includes(index));
+    [...problemParent.children].filter(el => el.classList.contains('sheet-cell')).forEach((cell, index) => {
+      const number = cell.querySelector('.sheet-number');
+      if (number) number.textContent = String(index + 1);
+    });
+    [...answerParent.children].filter(el => el.classList.contains('sheet-cell')).forEach((cell, index) => {
+      const number = cell.querySelector('.sheet-number');
+      if (number) number.textContent = String(index + 1);
+    });
+    return keptQuestions;
+  }
+  function uniqueBlocks(problemBody, answerBody, questions) {
+    const problemBlocks = [...problemBody.children].filter(el => el.classList.contains('mt-block'));
+    const answerBlocks = [...answerBody.children].filter(el => el.classList.contains('mt-block'));
+    const seen = new Set(), keep = [];
+    problemBlocks.forEach((block, index) => {
+      const signature = cellSignature(block);
+      if (seen.has(signature)) {
+        block.remove();
+        answerBlocks[index]?.remove();
+      } else {
+        seen.add(signature);
+        keep.push(index);
+      }
+    });
+    const keptQuestions = questions.filter((_, index) => keep.includes(index));
+    for (const [index, block] of [...problemBody.children].filter(el => el.classList.contains('mt-block')).entries()) {
+      const caption = block.querySelector('.mt-caption');
+      if (caption) caption.textContent = caption.textContent.replace(/^\s*\d+\./, `${index + 1}.`);
+    }
+    return keptQuestions;
+  }
+  function dedupeRendered(target, config, questions) {
+    const problem = target.querySelector('.problem-page'), answer = target.querySelector('.answer-page');
+    if (!problem || !answer) return { config, questions };
+    const pGrids = [...problem.querySelectorAll('.sheet-grid')], aGrids = [...answer.querySelectorAll('.sheet-grid')];
+    let nextConfig = config, nextQuestions = questions;
+    if (pGrids.length && aGrids.length === pGrids.length) {
+      if (config.pair && questions && !Array.isArray(questions)) {
+        const pair = { ...config.pair }, next = { ...questions };
+        ['left', 'right'].forEach((side, index) => {
+          if (!pGrids[index] || !Array.isArray(questions[side])) return;
+          next[side] = uniqueCells(pGrids[index], aGrids[index], questions[side]);
+          const sub = pair[side], rows = Math.max(1, Math.ceil(next[side].length / sub.cols));
+          pair[side] = { ...sub, rows, count: sub.cols * rows };
+          pGrids[index].style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+          aGrids[index].style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+        });
+        nextQuestions = next;
+        nextConfig = { ...config, pair };
+      } else if (Array.isArray(questions)) {
+        nextQuestions = uniqueCells(pGrids[0], aGrids[0], questions);
+        const cols = Math.max(1, Number(config.cols) || 1), rows = Math.max(1, Math.ceil(nextQuestions.length / cols));
+        pGrids[0].style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+        aGrids[0].style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+        nextConfig = { ...config, rows, count: cols * rows };
+      }
+    } else {
+      const pBody = problem.querySelector('.mt-body'), aBody = answer.querySelector('.mt-body');
+      if (pBody && aBody && Array.isArray(questions)) {
+        nextQuestions = uniqueBlocks(pBody, aBody, questions);
+        const cols = Math.max(1, Number(config.cols) || 1), rows = Math.max(1, Math.ceil(nextQuestions.length / cols));
+        nextConfig = { ...config, rows, count: cols * rows };
+      }
+    }
+    return { config: nextConfig, questions: nextQuestions };
+  }
   function renderOnce(config, target) {
+    let questions;
     if (root.MatchingSheet?.formats?.[config.format]) {
       root.MatchingSheet.css();
       const built = root.MatchingSheet.build(config);
       target.replaceChildren(root.MatchingSheet.renderPage(config, false, built), root.MatchingSheet.renderPage(config, true, built));
-      root.Sheet.last = { config, questions: built.items };
-      return built.items;
+      questions = built.items;
+    } else {
+      questions = config.pair ? {
+        left: root.SheetGen.generate(config.pair.left),
+        right: root.SheetGen.generate(config.pair.right)
+      } : root.SheetGen.generate(config);
+      target.replaceChildren(page(config, questions, false), page(config, questions, true));
     }
-    const questions = config.pair ? {
-      left: root.SheetGen.generate(config.pair.left),
-      right: root.SheetGen.generate(config.pair.right)
-    } : root.SheetGen.generate(config);
-    target.replaceChildren(page(config, questions, false), page(config, questions, true));
+    const result = dedupeRendered(target, config, questions);
+    config = result.config;
+    questions = result.questions;
+    fitHeaderTitles(target);
     pastelDiagramFills(target);
     singleAdditionSign(target);
     singleMultiplicationRule(target);
+    fitHeaderTitles(target);
     root.Sheet.last = { config, questions };
-    return questions;
+    return result;
   }
   // 어떤 경우에도 한 장(문제지)에 문제를 40개 넘게 싣지 않는다.
   const MAX_PROBLEMS = 40;
@@ -286,15 +401,18 @@
     const target = document.getElementById('sheet-root');
     if (!target) throw Error('#sheet-root가 필요합니다.');
     target.replaceChildren();
-    let questions;
-    questions = renderOnce(config, target);
+    let rendered = renderOnce(config, target);
+    config = rendered.config;
+    let questions = rendered.questions;
     // Keep requested counts as an upper limit; reduce rows when either page is crowded.
     // Matching bundles have their own layout and cannot use cols × rows directly.
     if (config.autoFit !== false && !config.pair && config.cols > 0 && !root.MatchingSheet?.formats?.[config.format]) {
       capFonts(target);
       while (config.rows > 1 && !fits(target, config)) {
         config = { ...config, rows: config.rows - 1, count: config.cols * (config.rows - 1) };
-        questions = renderOnce(config, target);
+        rendered = renderOnce(config, target);
+        config = rendered.config;
+        questions = rendered.questions;
         capFonts(target);
       }
     }

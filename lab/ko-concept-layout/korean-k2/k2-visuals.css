@@ -1,0 +1,26 @@
+/* Korean K?2 visual worksheet corrections. */
+.k2-activity-sheet .colorable .color-object{filter:grayscale(1) brightness(0) invert(1) drop-shadow(1px 0 0 #263b42) drop-shadow(-1px 0 0 #263b42) drop-shadow(0 1px 0 #263b42) drop-shadow(0 -1px 0 #263b42)!important;opacity:1!important}
+.k2-activity-sheet .shape-icon{background:#fff!important;border:2px solid #263b42!important}
+.k2-activity-sheet .shape-triangle{border-left-color:transparent!important;border-right-color:transparent!important;border-bottom-color:#263b42!important;position:relative}
+.k2-activity-sheet .shape-triangle:after{content:"";position:absolute;left:-15px;top:5px;border-left:15px solid transparent;border-right:15px solid transparent;border-bottom:26px solid #fff}
+.k2-activity-sheet .shape-right-triangle{border-right-color:transparent!important;border-bottom-color:#263b42!important;position:relative}
+.k2-activity-sheet .shape-right-triangle:after{content:"";position:absolute;left:2px;top:7px;border-right:25px solid transparent;border-bottom:25px solid #fff}
+.k2-activity-sheet .shape-hexagon{background:#fff!important;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);outline:2px solid #263b42}
+.k2-activity-sheet .shape-semicircle{background:#fff!important;border:2px solid #263b42!important}
+.k2-activity-sheet.bank-answers .shape-triangle{border-bottom-color:#2585d8!important}
+.k2-activity-sheet.bank-answers .shape-triangle:after{border-bottom-color:#2585d8!important}
+.k2-activity-sheet.bank-answers .shape-right-triangle{border-bottom-color:#2585d8!important}
+.k2-activity-sheet.bank-answers .shape-right-triangle:after{border-bottom-color:#2585d8!important}
+.k2-activity-sheet.bank-answers.k2-shape-sorting .shape-square,.k2-activity-sheet.bank-answers.k2-shape-sorting .shape-rectangle{background:#f39b35!important}
+.k2-activity-sheet.bank-answers .activity-key{background:#fff!important;box-shadow:0 0 0 3px #df8351!important}
+.k2-activity-sheet.bank-answers .dot-picture .activity-answer-line{opacity:1}
+.k2-activity-sheet .dot-picture{display:block;width:min(100%,82mm)!important;height:auto!important;max-height:none!important;margin:4mm auto!important}
+@media print{.k2-activity-sheet .dot-picture{width:min(100%,82mm)!important;height:auto!important;max-height:none!important}}
+.k2-activity-sheet .number-dots text{font-size:13px!important}
+.k2-dot-to-dot-numbers>.problems>.bank-question:not(:first-child){display:none!important}
+.k2-activity-sheet.bank-answers .colorable .activity-key{filter:none!important;opacity:1!important}
+.k2-activity-sheet svg.shape-icon{display:inline-block;box-sizing:border-box;width:35px!important;height:35px!important;background:transparent!important;border:0!important;clip-path:none!important;outline:0!important;transform:none}
+.k2-activity-sheet svg.shape-icon>*{fill:#fff;stroke:#263b42;stroke-width:3;stroke-linejoin:round}
+.k2-activity-sheet.bank-answers.k2-shape-sorting svg.shape-triangle>*{fill:#2585d8}
+.k2-activity-sheet.bank-answers.k2-shape-sorting svg.shape-right-triangle>*{fill:#2585d8}
+.k2-activity-sheet.bank-answers.k2-shape-sorting svg.shape-square>*,.k2-activity-sheet.bank-answers.k2-shape-sorting svg.shape-rectangle>*{fill:#f39b35}

@@ -4,7 +4,7 @@ let exclusions=[];
 const blank='<span class="kblank"></span>',eq=s=>'<div class="kequation">'+s+'</div>';
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function profiles(id){if(KoEarlyArithmetic.banks[id])return KoEarlyArithmetic.banks[id];if(id==='5-1-4')return KoFractions.profiles;if(id==='1-1-1')return KoEarlyNumbers.profiles;return id==='2-2-2'?bank.profiles:KoCoreBank.banks[id]}
-function generate(id,p,seed,n=8){
+function generateRaw(id,p,seed,n=8){
  if(KoEarlyArithmetic.banks[id])return KoEarlyArithmetic.generate(id,p,seed,n,exclusions);
  if(id==='5-1-4')return KoFractions.generate(p,seed,n,exclusions);
  if(id==='1-1-1')return KoEarlyNumbers.generate(p,seed,n,exclusions);
@@ -72,5 +72,33 @@ if(!prompt||!answer)throw Error('미구현 구구단 활동 '+method);
  }
  return spec.activities.map((s,i)=>({title:s.title,skill:'times',method:s.method,questions:Array.from({length:s.method==='facts'&&spec.tables.length===1?1:n},(_,j)=>question(s.method,j,i))}));
 }
-root.KoMath={...old,profiles,generate,excludeArt:ids=>{exclusions=ids}};
+function fixGeneratedQuestion(q){
+ const out={...q},fix=root.KoreanJosa&&root.KoreanJosa.fix||((x)=>x);
+ for(const key of ['prompt','visual','task','answer','reason','work','explanation'])if(typeof out[key]==='string')out[key]=fix(out[key]);
+ return out;
+}
+function generatedQuestionKey(q){
+ const visual=String(q.visual||'').replace(/<span class="picture-badge"[^>]*>[\s\S]*?<\/span>/g,'').replace(/(<img\b[^>]*?)\s+(?:src|alt|data-art-id)="[^"]*"/gi,'$1').replace(/\s+/g,' ').trim();
+ return JSON.stringify([q.prompt||'',visual,q.task||'',q.answer||'',q.reason||'',q.work||'',q.explanation||'',q.choices||'']);
+}
+function generateUnique(id,p,seed,n=8){
+ const first=generateRaw(id,p,seed,n);if(!Array.isArray(first))return first;
+ const output=first.map(s=>({...s,questions:[]})),targets=first.map(s=>(s.questions||[]).length),seen=new Set();
+ let idle=0;
+ for(let attempt=0;attempt<64&&output.some((s,i)=>s.questions.length<targets[i]);attempt++){
+  const candidates=attempt===0?first:generateRaw(id,p,(Number(seed)+attempt*104729)>>>0,n);let added=0;
+  candidates.forEach((section,i)=>{
+   if(!output[i]||output[i].questions.length>=targets[i])return;
+   for(const original of section.questions||[]){
+    if(output[i].questions.length>=targets[i])break;
+    const q=fixGeneratedQuestion(original),key=generatedQuestionKey(q);if(seen.has(key))continue;
+    seen.add(key);output[i].questions.push(q);added++;
+   }
+  });
+  if(added)idle=0;else idle++;if(idle>=8)break;
+ }
+ return output;
+}
+
+root.KoMath={...old,profiles,generate:generateUnique,excludeArt:ids=>{exclusions=ids}};
 })(globalThis);

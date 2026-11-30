@@ -1,10 +1,44 @@
 (function(root){
 const C=root.KoCatalog||(typeof require!=='undefined'?require('./catalog.js'):null);
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),fmt=n=>String(Number(n.toFixed(6))),frac=(n,d)=>{const g=gcd(n,d);return d/g===1?String(n/g):n/g+'/'+(d/g)};
-const E=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),F=(n,d)=>'<span class="kf"><span>'+n+'</span><span>'+d+'</span></span>';
+const E=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),F=(n,d)=>d===1?String(n):'<span class="kf"><span>'+n+'</span><span>'+d+'</span></span>';
 const svg=(s,w=230,h=80)=>'<svg class="concept-art" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="문제 그림">'+s+'</svg>';
+function particleSound(number,unit){
+ const u=String(unit||'').trim().toLowerCase();
+ if(/^(?:cm|mm|km|m|ml|l|\u339d|\u339c|\u33a1|\u33a5)$/.test(u))return{coda:false,rieul:false};
+ if(/^(?:kg|g|\u338f)$/.test(u))return{coda:true,rieul:false};
+ if(u==='%')return{coda:false,rieul:false};
+ if(/[\uac00-\ud7a3]/.test(u)){
+  const tail=(u.charCodeAt(u.length-1)-0xac00)%28;
+  return{coda:tail!==0,rieul:tail===8};
+ }
+ let v=String(number).replace(/,/g,'').trim();
+ const mixed=v.match(/^[-+]?\d+\s+(\d+)\s*\/\s*\d+$/),fraction=v.match(/^[-+]?(\d+)\s*\/\s*\d+$/);
+ if(mixed)v=mixed[1];else if(fraction)v=fraction[1];
+ if(v.includes('.')){const d=Number(v.slice(-1));return{coda:[0,1,3,6,7,8].includes(d),rieul:[1,7,8].includes(d)}}
+ const n=Math.abs(Number(v));if(!Number.isFinite(n))return{coda:false,rieul:false};
+ const digit=Math.floor(n)%10;if(digit!==0)return{coda:[1,3,6,7,8].includes(digit),rieul:[1,7,8].includes(digit)};
+ if(n===0)return{coda:true,rieul:false};
+ const zeros=(String(Math.floor(n)).match(/0+$/)||[''])[0].length;
+ if(zeros>=12&&zeros<=15)return{coda:false,rieul:false};
+ if(zeros>=16&&zeros<=19)return{coda:true,rieul:false};
+ return{coda:true,rieul:false};
+}
+function fixParticles(value){
+ const re=/(-?\d[\d,]*(?:\.\d+)?(?:\s+\d+\s*\/\s*\d+|\s*\/\s*\d+)?)(\s*(?:mL|ml|cm|mm|km|kg|g|L|m|%|\u339d|\u339c|\u33a1|\u33a5|\uAC1C\uC529|\uC81C\uACF1\uC13C\uD2F0\uBBF8\uD130|\uC81C\uACF1\uBBF8\uD130|\uBC00\uB9AC\uB9AC\uD130|\uC13C\uD2F0\uBBF8\uD130|\uD0A4\uB85C\uBBF8\uD130|\uD0A4\uB85C\uADF8\uB7A8|\uB9AC\uD130|\uADF8\uB7A8|\uBBF8\uD130|\uAC1C|\uBA85|\uB9C8\uB9AC|\uC7A5|\uB300|\uC790\uB8E8|\uBB36\uC74C|\uBAA8\uB460|\uAC00\uC871|\uACF3|\uCE78|\uBC30|\uC6D0|\uC2DC|\uBD84|\uCD08|\uC0B4|\uD3EC\uAE30|\uADF8\uB8E8|\uC870\uAC01|\uCABD|\uBC88|\uAC00\uC9C0|\uB2E8|\uD300|\uD1B5|\uBCD1|\uAD8C|\uC794|\uC904|\uC0AC\uB78C|\uBC88\uC9F8|\uCC28\uB840)?)(\uC744|\uB97C|\uC640|\uACFC|\uC774|\uAC00|\uC740|\uB294|\uC73C\uB85C|\uB85C)(?![\uAC00-\uD7A3])/g;
+ return String(value).replace(re,(all,number,unit,particle)=>{
+  const sound=particleSound(number,unit);let fixed=particle;
+  if(particle==='\uC744'||particle==='\uB97C')fixed=sound.coda?'\uC744':'\uB97C';
+  else if(particle==='\uC640'||particle==='\uACFC')fixed=sound.coda?'\uACFC':'\uC640';
+  else if(particle==='\uC774'||particle==='\uAC00')fixed=sound.coda?'\uC774':'\uAC00';
+  else if(particle==='\uC740'||particle==='\uB294')fixed=sound.coda?'\uC740':'\uB294';
+  else if(particle==='\uC73C\uB85C'||particle==='\uB85C')fixed=sound.coda&&!sound.rieul?'\uC73C\uB85C':'\uB85C';
+  return number+unit+fixed;
+ });
+}
 const text=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="12" fill="#304b5b">'+E(t)+'</text>';
 const dots=n=>svg(Array.from({length:n},(_,i)=>'<circle cx="'+(16+(i%10)*20)+'" cy="'+(18+Math.floor(i/10)*23)+'" r="7" fill="#edb65c" stroke="#a86d2d"/>').join(''),220,Math.ceil(n/10)*23+10);
+const additionDots=(a,b)=>svg('<rect x="8" y="3" width="96" height="48" rx="7" fill="#f1f8f6" stroke="#8fc6c1"/><rect x="116" y="3" width="96" height="48" rx="7" fill="#fff8ed" stroke="#d9ae6c"/>'+text(56,12,'첫째 묶음')+text(164,12,'둘째 묶음')+Array.from({length:a},(_,i)=>'<circle cx="'+(21+(i%4)*21)+'" cy="'+(25+Math.floor(i/4)*13)+'" r="5" fill="#8fc6c1" stroke="#527b83"/>').join('')+Array.from({length:b},(_,i)=>'<circle cx="'+(129+(i%4)*21)+'" cy="'+(25+Math.floor(i/4)*13)+'" r="5" fill="#e9b35d" stroke="#a86d2d"/>').join(''),220,56);
 const bar=(n,d)=>svg(Array.from({length:d},(_,i)=>'<rect x="'+(10+i*200/d)+'" y="17" width="'+200/d+'" height="32" fill="'+(i<n?'#8fc6c1':'white')+'" stroke="#527b83"/>').join(''),220,65);
 const poly=n=>svg('<polygon points="'+Array.from({length:n},(_,i)=>{const t=2*Math.PI*i/n-Math.PI/2;return (110+35*Math.cos(t))+','+(45+35*Math.sin(t))}).join(' ')+'" fill="#e8d9f3" stroke="#7d6197" stroke-width="2"/>',230,90);
 const rect=(a,b)=>svg('<rect x="35" y="20" width="150" height="48" fill="#dcefea" stroke="#42756e" stroke-width="2"/>'+text(110,14,a)+text(208,48,b),245,85);
@@ -20,7 +54,7 @@ function finish(stem,art,result,explanation,options={}){
  if(typeof result==='number')result=Number(result.toFixed(6));prompt=stem;visual=art;answer=String(result);reason=explanation||'조건을 차례로 확인합니다.';task='<span class="kblank"></span>';
  const numeric=typeof result==='number',wrong=options.wrong??(numeric?result+1:'0');
  const choices=options.choices||(numeric?[result,Math.max(0,result-1),result+1]:[result,wrong]);const list=[...new Set(choices.map(String))];if(list.length>1){const shift=r(list.length);list.push(...list.splice(0,shift))}
- if(mode===1){prompt=stem.replace(/쓰세요\.|구하세요\.|나타내세요\./g,'고르세요.');if(!prompt.includes('고르세요'))prompt+=' 알맞은 답을 고르세요.';task='<div class="kchoices">'+list.map(E).join(' / ')+'</div>';}
+ if(mode===1||options.showChoices){if(mode===1){prompt=stem.replace(/쓰세요\.|구하세요\.|나타내세요\./g,'고르세요.');if(!prompt.includes('고르세요'))prompt+=' 알맞은 답을 고르세요.';}task='<div class="kchoices">'+list.map(E).join(' / ')+'</div>';}
  if(mode===2){const correct=r(2)===0,claim=correct?String(result):String(wrong);task='<div class="kclaim">친구의 답: '+E(claim)+'</div>맞으면 ○, 틀리면 ×. 틀린 답은 고치세요.<div class="kshort-space"></div>';answer=correct?'○':'×, 바른 답: '+result;}
  if(mode===3)prompt=options.story||stem;
  if(mode===4){prompt=stem+' 방법도 설명하세요.';task+='<div class="kreason">이유: ____________________</div>';open=true}
@@ -36,7 +70,7 @@ function calc(x,y,op,opts={}){
 if(['add','sub','unknown','three'].includes(kind)){
  a=between(1,max-1);b=between(1,max-a);
  if(kind==='three'){c=between(1,Math.max(1,Math.floor(max/3)));a=between(1,c);b=between(1,c);finish('세 수의 합을 구하세요.','<div class="kequation">'+a+' + '+b+' + '+c+'</div>',a+b+c,a+' + '+b+' + '+c+' = '+(a+b+c),{story:'세 바구니에 사과가 '+a+'개, '+b+'개, '+c+'개 있습니다. 모두 몇 개인가요?'})}
- else calc(kind==='sub'?a+b:a,b,kind==='sub'?'−':'+',{art:u.grade===1&&mode===0?dots(kind==='sub'?a+b:a):''});
+ else calc(kind==='sub'?a+b:a,b,kind==='sub'?'−':'+',{art:u.grade===1&&mode===0?(kind==='sub'?dots(a+b):additionDots(a,b)):''});
 }
 else if(['mul','mul-two','unknown-mul','groups','array','groups-div','div','div-remainder','div-two','inverse'].includes(kind)){
  a=kind==='mul'?between(Math.max(2,Math.floor(max/10)),max):between(2,9);b=between(2,9);
@@ -84,7 +118,7 @@ else if(['clock','elapsed','calendar','time-seconds'].includes(kind)){
 else if(['ruler','measure','convert','measure-add'].includes(kind)){
  const units={mm:['cm','mm',10],m:['m','cm',100],km:['km','m',1000],L:['L','mL',1000],kg:['kg','g',1000],t:['t','kg',1000],cm:['cm','cm',1]},[big,small,factor]=units[param]||units.cm;
  if(kind==='ruler'){a=between(1,7);b=between(a+1,10);visual=svg('<path d="M15 55H215" stroke="#607b83"/>'+Array.from({length:11},(_,i)=>'<path d="M'+(15+i*20)+' 50V60" stroke="#607b83"/>'+text(15+i*20,75,i)).join('')+'<rect x="'+(15+a*20)+'" y="25" width="'+(b-a)*20+'" height="15" fill="#efc17c"/>'+text(200,15,'cm'),230,90);finish('막대의 길이는 몇 cm인가요?',visual,b-a,b+' − '+a+' = '+(b-a))}
- else if(kind==='measure')finish('연필 길이를 잴 때 알맞은 단위를 고르세요.','','cm','짧은 물체의 길이는 cm로 나타냅니다.',{choices:['cm','시간','kg'],wrong:'kg'});
+ else if(kind==='measure'){const targets=[['연필의 길이','cm'],['지우개의 길이','cm'],['교과서의 길이','cm'],['책상 가로의 길이','cm'],['칠판 가로의 길이','m'],['교실의 길이','m'],['운동장의 길이','m'],['복도의 길이','m'],['교실 문의 높이','m'],['손톱의 너비','cm'],['종이의 너비','cm'],['색연필의 길이','cm']],target=pick(targets);finish(target[0]+'를 잴 때 알맞은 단위를 고르세요.','',target[1],'짧은 길이는 cm, 긴 길이는 m로 나타냅니다.',{choices:['cm','m'],wrong:target[1]==='cm'?'m':'cm',showChoices:true});}
  else {a=between(1,8);b=between(1,9)*(factor/10);const total=a*factor+b,extra=kind==='measure-add'?between(1,4)*(factor/10):0;finish(a+big+' '+b+small+(extra?'에 '+extra+small+'를 더하면':'는')+' 몇 '+small+'인가요?','',total+extra,'1'+big+' = '+factor+small+'입니다. '+a+' × '+factor+' + '+b+(extra?' + '+extra:'')+' = '+(total+extra))}
 }
 else if(['fraction-model','fraction-form','fraction-compare','decimal-model','decimal-compare','decimal-place','decimal-fraction','reduce','common-denominator','fraction-compare-unlike'].includes(kind)){
@@ -107,14 +141,14 @@ else if(kind.startsWith('fraction-')||kind==='whole-div-fraction'||kind==='whole
  if(kind==='whole-div-fraction'){n=between(1,6);d=1}
  if(kind==='whole-div-fraction-result'){n=between(1,9);d=1;m=between(2,9);e=1}
  if(op==='−'&&n*e<m*d){[n,m]=[m,n];[d,e]=[e,d]}
- let num=op==='+'?n*e+m*d:op==='−'?n*e-m*d:op==='×'?n*m:n*e,den=op==='÷'?d*m:d*e;if(u.grade===4&&(op==='+'||op==='−')){num=op==='+'?n+m:n-m;den=d}const ans=u.grade===4?(num%den===0?String(num/den):num+'/'+den):frac(num,den),expr=n+'/'+d+' '+op+' '+m+'/'+e;
- finish(u.grade===4?'계산하세요.':'계산하고 기약분수 또는 자연수로 쓰세요.','<div class="kequation">'+F(n,d)+' '+op+' '+F(m,e)+'</div>',ans,expr+' = '+num+'/'+den+' = '+ans,{wrong:frac(num+1,den),story:op==='+'?'리본 '+n+'/'+d+' m와 '+m+'/'+e+' m를 이으면 몇 m인가요?':op==='−'?n+'/'+d+' m 중 '+m+'/'+e+' m를 쓰면 몇 m가 남나요?':op==='×'?n+'/'+d+'의 '+m+'/'+e+'배는 얼마인가요?':n+'/'+d+' m를 '+m+'/'+e+' m씩 나누면 몇 조각 분량인가요?'});
+ let num=op==='+'?n*e+m*d:op==='−'?n*e-m*d:op==='×'?n*m:n*e,den=op==='÷'?d*m:d*e;if(u.grade===4&&(op==='+'||op==='−')){num=op==='+'?n+m:n-m;den=d}const ans=u.grade===4?(num%den===0?String(num/den):frac(num,den)):frac(num,den),expr=frac(n,d)+' '+op+' '+frac(m,e);
+ finish(u.grade===4?'계산하세요.':'계산하고 기약분수 또는 자연수로 쓰세요.','<div class="kequation">'+F(n,d)+' '+op+' '+F(m,e)+'</div>',ans,expr+' = '+frac(num,den),{wrong:frac(num+1,den),story:op==='+'?'리본 '+n+'/'+d+' m와 '+m+'/'+e+' m를 이으면 몇 m인가요?':op==='−'?n+'/'+d+' m 중 '+m+'/'+e+' m를 쓰면 몇 m가 남나요?':op==='×'?n+'/'+d+'의 '+m+'/'+e+'배는 얼마인가요?':n+'/'+d+' m를 '+m+'/'+e+' m씩 나누면 몇 조각 분량인가요?'});
  if(mode===1){prompt='결과의 빈칸을 채우세요.';task='<div class="kequation">= '+F('□',den)+'</div>';answer=String(num);reason=expr+' = '+num+'/'+den}
  check={kind:'fraction',n,d,m,e,op,num,den};
 }
 else if(kind.startsWith('decimal-')){
  let x=between(11,199)/10,y=between(11,99)/10,op=kind.includes('sub')?'−':kind.includes('mul')||kind==='decimal-scale'?'×':kind.includes('div')?'÷':'+';
- if(kind.includes('whole'))y=between(2,9);if(kind==='decimal-scale')y=pick([10,100]);if(op==='−'&&x<y)[x,y]=[y,x];
+ if(kind.includes('whole'))y=between(2,9);if(kind==='decimal-add'||kind==='decimal-sub'){if(Number.isInteger(x))x=Number((x+0.1).toFixed(1));if(Number.isInteger(y))y=Number((y+0.1).toFixed(1));}if(kind==='decimal-scale')y=pick([10,100]);if(op==='−'&&x<y)[x,y]=[y,x];
  if(op==='÷'){y=kind.includes('whole')?between(2,9):between(1,99)/10;x=Number((y*between(1,99)/10).toFixed(2))}
  calc(x,y,op);
  if(mode===3)prompt='길이가 '+x+' m인 리본을 '+(op==='+'?y+' m 더 이으면 전체 길이는 몇 m인가요?':op==='−'?y+' m 자르면 몇 m가 남나요?':op==='×'?y+'배로 늘리면 몇 m인가요?':y+' m씩 나누면 몇 조각 분량인가요?');
@@ -206,11 +240,11 @@ else if(['cuboid','cuboid-edges','cube-net','prism','pyramid','prism-net','cylin
 }
 else throw Error('Unimplemented '+skill);
 if(!prompt||answer==='')throw Error('Empty '+skill);
-return {skill,mode,prompt,visual,task,answer,reason,open,check};
+prompt=fixParticles(prompt);visual=fixParticles(visual);task=fixParticles(task);answer=fixParticles(answer);reason=fixParticles(reason);return {skill,mode,prompt,visual,task,answer,reason,open,check};
 }
 return (customSpecs||C.recipes[profile].map((mode,i)=>({mode,skill:u.skills[(Math.floor(profile/3)+i)%u.skills.length]}))).map(({mode,skill})=>({title:C.modeNames[mode],skill,mode,questions:Array.from({length:perSection},()=>make(skill,mode))}));
 }
 const PROFILE_NAMES={"1-1-1":[{"name":"세기·표시하기·수 읽기"},{"name":"순서와 크기 살펴보기"},{"name":"수가 나타내는 뜻"},{"name":"조건을 읽고 수 찾기"}],"1-1-2":[{"name":"핵심 개념과 적용"}],"1-1-3":[{"name":"핵심 개념과 적용"},{"name":"무엇을 구하는 이야기일까요?","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"같은 숫자, 다른 질문","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"이야기와 식 연결하기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"필요한 정보 골라 쓰기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"그림으로 관계 나타내기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"질문을 만들고 확인하기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"}],"1-1-4":[{"name":"핵심 개념과 적용"}],"1-1-5":[{"name":"핵심 개념과 적용"}],"1-2-1":[{"name":"핵심 개념과 적용"}],"1-2-2":[{"name":"세 수와 10의 짝"},{"name":"10을 먼저 만드는 전략"},{"name":"10에서 빼는 전략"},{"name":"무엇을 구하는 이야기일까요?","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"같은 숫자, 다른 질문","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"이야기와 식 연결하기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"필요한 정보 골라 쓰기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"그림으로 관계 나타내기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"질문을 만들고 확인하기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"}],"1-2-3":[{"name":"핵심 개념과 적용"},{"name":"시곗바늘 그리기 · 몇 시와 몇 시 반"}],"1-2-4":[{"name":"받아올림과 받아내림"},{"name":"서로 연결되는 식"},{"name":"이야기 속 가려진 수"},{"name":"무엇을 구하는 이야기일까요?","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"같은 숫자, 다른 질문","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"이야기와 식 연결하기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"필요한 정보 골라 쓰기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"그림으로 관계 나타내기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"질문을 만들고 확인하기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"}],"1-2-5":[{"name":"핵심 개념과 적용"}],"1-2-6":[{"name":"두 자리 수의 계산"},{"name":"표와 이야기로 계산"},{"name":"관계로 생각하는 연산"},{"name":"무엇을 구하는 이야기일까요?","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"같은 숫자, 다른 질문","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"이야기와 식 연결하기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"필요한 정보 골라 쓰기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"그림으로 관계 나타내기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"질문을 만들고 확인하기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"}],"2-1-1":[{"name":"핵심 개념과 적용"}],"2-1-2":[{"name":"핵심 개념과 적용"}],"2-1-3":[{"name":"핵심 개념과 적용"},{"name":"무엇을 구하는 이야기일까요?","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"같은 숫자, 다른 질문","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"이야기와 식 연결하기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"필요한 정보 골라 쓰기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"그림으로 관계 나타내기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"질문을 만들고 확인하기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"받아올림 없이 계산하기"},{"name":"받아올림1번 계산하기"},{"name":"받아올림2번 계산하기"},{"name":"받아내림 없이 계산하기"},{"name":"받아내림1번 계산하기"}],"2-1-4":[{"name":"핵심 개념과 적용"}],"2-1-5":[{"name":"핵심 개념과 적용"}],"2-1-6":[{"name":"핵심 개념과 적용"}],"2-2-1":[{"name":"핵심 개념과 적용"}],"2-2-2":[{"name":"2단 익히기"},{"name":"3단 익히기"},{"name":"4단 익히기"},{"name":"5단 익히기"},{"name":"6단 익히기"},{"name":"7단 익히기"},{"name":"8단 익히기"},{"name":"9단 익히기"},{"name":"2·3·4단 함께 익히기"},{"name":"4·5·6단 함께 익히기"},{"name":"6·7·8단 함께 익히기"},{"name":"7·8·9단 함께 익히기"},{"name":"2~9단 모두 익히기"},{"name":"그림을 구구단으로 바꾸기"},{"name":"가족과 모둠의 구구단"},{"name":"구구단 탐정"},{"name":"구구단의 연결과 규칙"},{"name":"생활 속 구구단 해결하기"},{"name":"1단 · 한 개씩 묶기"},{"name":"0의 곱셈 · 아무것도 없는 묶음"}],"2-2-3":[{"name":"핵심 개념과 적용"},{"name":"m와 cm · 단위 바꾸고 비교하기"}],"2-2-4":[{"name":"핵심 개념과 적용"},{"name":"시계로 나타내기 · 5분 단위"}],"2-2-5":[{"name":"핵심 개념과 적용"},{"name":"표에서 그래프로, 그래프에서 질문으로"}],"2-2-6":[{"name":"핵심 개념과 적용"}],"3-1-1":[{"name":"핵심 개념과 적용"},{"name":"무엇을 구하는 이야기일까요?","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"같은 숫자, 다른 질문","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"이야기와 식 연결하기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"필요한 정보 골라 쓰기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"그림으로 관계 나타내기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"질문을 만들고 확인하기","goal":"문장에서 구하는 양과 알려진 양의 관계를 판단하기"},{"name":"받아올림 없이 계산하기"},{"name":"받아올림1번 계산하기"},{"name":"받아올림2번 계산하기"},{"name":"받아올림3번 계산하기"},{"name":"받아내림 없이 계산하기"},{"name":"받아내림1번 계산하기"},{"name":"받아내림2번 계산하기"}],"3-1-2":[{"name":"핵심 개념과 적용"}],"3-1-3":[{"name":"핵심 개념과 적용"}],"3-1-4":[{"name":"핵심 개념과 적용"},{"name":"한 자리 수 곱하기 · 받아올림 0번"},{"name":"한 자리 수 곱하기 · 받아올림 1번"},{"name":"한 자리 수 곱하기 · 받아올림 2번"}],"3-1-5":[{"name":"핵심 개념과 적용"},{"name":"cm와 mm · 단위 바꾸고 비교하기"},{"name":"km와 m · 단위 바꾸고 비교하기"},{"name":"시작·끝·걸린 시간의 관계"}],"3-1-6":[{"name":"핵심 개념과 적용"}],"3-2-1":[{"name":"핵심 개념과 적용"},{"name":"한 자리 수 곱하기 · 받아올림 0번"},{"name":"한 자리 수 곱하기 · 받아올림 1번"},{"name":"한 자리 수 곱하기 · 받아올림 2번"},{"name":"한 자리 수 곱하기 · 받아올림 3번"}],"3-2-2":[{"name":"핵심 개념과 적용"}],"3-2-3":[{"name":"핵심 개념과 적용"},{"name":"2자리 ÷ 1자리 · 나누어떨어지는 경우"},{"name":"2자리 ÷ 1자리 · 나머지가 있는 경우"},{"name":"3자리 ÷ 1자리 · 나누어떨어지는 경우"},{"name":"3자리 ÷ 1자리 · 나머지가 있는 경우"}],"3-2-4":[{"name":"핵심 개념과 적용"},{"name":"L와 mL · 단위 바꾸고 비교하기"},{"name":"kg와 g · 단위 바꾸고 비교하기"}],"3-2-5":[{"name":"핵심 개념과 적용"}],"3-2-6":[{"name":"핵심 개념과 적용"},{"name":"그림 한 개의 값과 자료 읽기"}],"4-1-1":[{"name":"핵심 개념과 적용"}],"4-1-2":[{"name":"핵심 개념과 적용"}],"4-1-3":[{"name":"핵심 개념과 적용"},{"name":"2자리 ÷ 2자리 · 나누어떨어지는 경우"},{"name":"2자리 ÷ 2자리 · 나머지가 있는 경우"},{"name":"3자리 ÷ 2자리 · 나누어떨어지는 경우"},{"name":"3자리 ÷ 2자리 · 나머지가 있는 경우"}],"4-1-4":[{"name":"핵심 개념과 적용"},{"name":"격자에서 밀어서 옮기기"},{"name":"거울선으로 뒤집기"},{"name":"중심 주위로 90도 돌리기"}],"4-1-5":[{"name":"핵심 개념과 적용"},{"name":"표에서 그래프로, 그래프에서 질문으로"}],"4-1-6":[{"name":"핵심 개념과 적용"}],"4-2-1":[{"name":"핵심 개념과 적용"},{"name":"진분수 덧셈 · 같은 분모"},{"name":"진분수 뺄셈 · 같은 분모"},{"name":"대분수 덧셈 · 같은 분모"},{"name":"대분수 뺄셈 · 같은 분모"}],"4-2-2":[{"name":"핵심 개념과 적용"}],"4-2-3":[{"name":"핵심 개념과 적용"}],"4-2-4":[{"name":"핵심 개념과 적용"}],"4-2-5":[{"name":"핵심 개념과 적용"},{"name":"변화량을 비교하는 꺾은선그래프"}],"4-2-6":[{"name":"핵심 개념과 적용"}],"5-1-1":[{"name":"핵심 개념과 적용"}],"5-1-2":[{"name":"핵심 개념과 적용"}],"5-1-3":[{"name":"핵심 개념과 적용"}],"5-1-4":[{"name":"약분과 같은 크기의 분수"},{"name":"통분과 크기 비교"},{"name":"조건에 맞는 분수 찾기"},{"name":"분수 탐구 · 거꾸로 생각하기"}],"5-1-5":[{"name":"핵심 개념과 적용"},{"name":"진분수 덧셈 · 다른 분모"},{"name":"진분수 뺄셈 · 다른 분모"},{"name":"대분수 덧셈 · 다른 분모"},{"name":"대분수 뺄셈 · 다른 분모"}],"5-1-6":[{"name":"기본 개념 연결"},{"name":"여러 조건에 적용"},{"name":"m²와 cm² · 단위 바꾸고 비교하기"},{"name":"넓이로 도형의 길이 찾기"}],"5-2-1":[{"name":"핵심 개념과 적용"}],"5-2-2":[{"name":"핵심 개념과 적용"},{"name":"진분수 × 진분수"},{"name":"대분수 × 진분수"},{"name":"자연수 × 진분수"},{"name":"진분수 × 자연수"}],"5-2-3":[{"name":"핵심 개념과 적용"}],"5-2-4":[{"name":"핵심 개념과 적용"}],"5-2-5":[{"name":"핵심 개념과 적용"}],"5-2-6":[{"name":"핵심 개념과 적용"},{"name":"평균에서 빠진 자료 찾기"},{"name":"자료 수가 다른 두 모둠 비교"}],"6-1-1":[{"name":"핵심 개념과 적용"},{"name":"진분수 ÷ 자연수"},{"name":"대분수 ÷ 자연수"},{"name":"자연수 ÷ 자연수 · 분수로 나타내기"}],"6-1-2":[{"name":"핵심 개념과 적용"}],"6-1-3":[{"name":"핵심 개념과 적용"}],"6-1-4":[{"name":"핵심 개념과 적용"},{"name":"기준량이 달라지면 비율은?"}],"6-1-5":[{"name":"핵심 개념과 적용"},{"name":"자료의 비율과 띠그래프"}],"6-1-6":[{"name":"핵심 개념과 적용"},{"name":"m³와 cm³ · 단위 바꾸고 비교하기"},{"name":"부피·겉넓이에서 길이 구하기"}],"6-2-1":[{"name":"핵심 개념과 적용"},{"name":"진분수 ÷ 진분수"},{"name":"대분수 ÷ 진분수"},{"name":"자연수 ÷ 진분수"}],"6-2-2":[{"name":"핵심 개념과 적용"}],"6-2-3":[{"name":"핵심 개념과 적용"}],"6-2-4":[{"name":"핵심 개념과 적용"},{"name":"전체와 부분을 오가는 비례배분"}],"6-2-5":[{"name":"핵심 개념과 적용"},{"name":"원에서 반지름과 둘레 연결"}],"6-2-6":[{"name":"핵심 개념과 적용"}]};
 function profiles(unitId){const list=PROFILE_NAMES[unitId];if(list)return list.slice(0,12).map(p=>({...p}));const u=C.units.find(x=>x.id===unitId);return u?[{name:'핵심 개념과 적용'}]:[]}
-root.KoMath={generate,frac,gcd,profiles};root.KoLegacyMath=root.KoMath;if(typeof module!=='undefined')module.exports=root.KoMath;
+root.KoreanJosa={fix:fixParticles};root.KoMath={generate,frac,gcd,profiles};root.KoLegacyMath=root.KoMath;if(typeof module!=='undefined')module.exports=root.KoMath;
 })(globalThis);

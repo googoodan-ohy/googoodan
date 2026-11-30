@@ -1,5 +1,6 @@
 (function(root){
 const W=Worksheets,baseGenerate=W.generate,gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),lcm=(a,b)=>a/gcd(a,b)*b;
+const particle=n=>(typeof document==='undefined'||document.documentElement.lang.startsWith('ko'))&&[2,4,5,9].includes(Math.abs(Number(n))%10)?'\uC640':'\uACFC';
 function random(seed){let s=seed>>>0;return (a,b)=>{s+=0x6d2b79f5;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return a+Math.floor(((t^t>>>14)>>>0)/4294967296*(b-a+1));};}
 const f=(n,d)=>W.fraction(n,d),val=x=>{const[n,d]=W.rational(x);return n/d};
 function early(p,r){let a,b;do{a=r(0,p.max===99?89:p.max);b=r(0,p.max===99?9:p.max);if(p.carry){a=r(2,9);b=r(2,9);}}while(p.code==='add'?(a+b>p.max||p.carry&&a+b<=10||p.max===99&&a%10+b>9):p.carry?a+b<=10:a<b);if(p.carry&&p.code==='sub'){const t=a+b;b=a;a=t;}return {a,b,op:p.code==='add'?'+':'−',answer:p.code==='add'?a+b:a-b};}
@@ -24,15 +25,15 @@ case 'repeat':return out(Array(a).fill(b).join(' + ')+' = ',a*b);
 case 'groups':return {...out('그림을 보고 곱셈식과 전체 개수를 쓰세요.',`${a} × ${b} = ${a*b}`),groups:[a,b]};
 case 'factor':return out(`${x}의 약수를 모두 쓰세요.`,factors(x).join(', '));
 case 'multiple':return out(`${a}의 배수를 작은 것부터 5개 쓰세요.`,Array.from({length:5},(_,i)=>a*(i+1)).join(', '));
-case 'common-factor':return out(`${x}과 ${y}의 공약수를 모두 쓰세요.`,factors(gcd(x,y)).join(', '));
-case 'common-multiple':return out(`${a}과 ${b}의 공배수를 작은 것부터 3개 쓰세요.`,[1,2,3].map(k=>lcm(a,b)*k).join(', '));
-case 'gcd':return out(`${x}과 ${y}의 최대공약수를 구하세요.`,gcd(x,y));
-case 'lcm':return out(`${a}과 ${b}의 최소공배수를 구하세요.`,lcm(a,b));
+case 'common-factor':return out(`${x}${particle(x)} ${y}의 공약수를 모두 쓰세요.`,factors(gcd(x,y)).join(', '));
+case 'common-multiple':return out(`${a}${particle(a)} ${b}의 공배수를 작은 것부터 3개 쓰세요.`,[1,2,3].map(k=>lcm(a,b)*k).join(', '));
+case 'gcd':return out(`${x}${particle(x)} ${y}의 최대공약수를 구하세요.`,gcd(x,y));
+case 'lcm':return out(`${a}${particle(a)} ${b}의 최소공배수를 구하세요.`,lcm(a,b));
 case 'reduce':return out(`${n*g}/${d*g}을 기약분수로 나타내세요.`,f(n,d));
 case 'common':{const z=lcm(a,b);return out(`1/${a}과 1/${b}을 가장 작은 공통 분모로 통분하세요.`,`${z/a}/${z}, ${z/b}/${z}`);}
 case 'compare-fraction':{const z=lcm(a,b);return out(`1/${a} □ 1/${b}  (>, <, =)`,a<b?'>':a>b?'<':'=',`${z/a}/${z}, ${z/b}/${z}`);}
-case 'improper':{const nn=a*d+n;return out(`${nn}/${d}을 대분수로 나타내세요.`,`${a}과 ${n}/${d}`);}
-case 'mixed':return out(`${a}과 ${n}/${d}을 가분수로 나타내세요.`,`${a*d+n}/${d}`);
+case 'improper':{const nn=a*d+n;return out(`${nn}/${d}을 대분수로 나타내세요.`,`${a}${particle(a)} ${n}/${d}`);}
+case 'mixed':return out(`${a}${particle(a)} ${n}/${d}을 가분수로 나타내세요.`,`${a*d+n}/${d}`);
 case 'one-fraction':return out(`1 = □/${d}`,d);
 case 'decimal-scale':{const z=(a/10).toFixed(1),scale=[10,100,1000][r(0,2)];return out(`${z} × ${scale} = `,a*scale/10);}
 case 'mixed-add':return out(`${x} + ${y} − ${g} = `,x+y-g);

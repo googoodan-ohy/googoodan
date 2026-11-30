@@ -1,7 +1,12 @@
 (function(){
 const unitEditionNav=document.querySelector('.unit-edition-tabs');
 if(unitEditionNav&&!unitEditionNav.querySelector('a[href="phonics.html"]'))unitEditionNav.insertAdjacentHTML('beforeend','<a href="phonics.html">영어파닉스</a>');
-const C=KoCatalog,M=KoMath,$=s=>document.querySelector(s),E=s=>String(s).replace(/(-?\d+) +(\d+\/\d+)/g,'$1과 $2').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const mixedParticle=n=>[2,4,5,9].includes(Math.abs(Number(n))%10)?'와':'과',mixedText=s=>String(s).replace(/(-?\d+) +(\d+\/\d+)/g,(_,w,f)=>w+mixedParticle(w)+' '+f);
+const C=KoCatalog,M=KoMath,$=s=>document.querySelector(s),E=s=>mixedText(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const rawGenerate=M.generate;
+function finalizedQuestion(q){const out={...q},fix=globalThis.KoreanJosa&&globalThis.KoreanJosa.fix||((x)=>x);for(const key of ['prompt','visual','task','answer','reason','work','explanation'])if(typeof out[key]==='string')out[key]=fix(out[key]);return out}
+function questionKey(q){const visual=String(q.visual||'').replace(/<span class="picture-badge"[^>]*>[\s\S]*?<\/span>/g,'').replace(/(<img\b[^>]*?)\s+(?:src|alt|data-art-id)="[^"]*"/gi,'$1').replace(/\s+/g,' ').trim();return JSON.stringify([q.prompt||'',visual,q.task||'',q.answer||'',q.reason||'',q.work||'',q.explanation||'',q.choices||''])}
+M.generate=function(id,p,seed,n=8){const first=rawGenerate(id,p,seed,n);if(!Array.isArray(first))return first;const output=first.map(s=>({...s,questions:[]})),targets=first.map(s=>(s.questions||[]).length),seen=new Set();let idle=0;for(let attempt=0;attempt<64&&output.some((s,i)=>s.questions.length<targets[i]);attempt++){const candidates=attempt===0?first:rawGenerate(id,p,(Number(seed)+attempt*104729)>>>0,n);let added=0;candidates.forEach((section,i)=>{if(!output[i]||output[i].questions.length>=targets[i])return;for(const original of section.questions||[]){if(output[i].questions.length>=targets[i])break;const q=finalizedQuestion(original),key=questionKey(q);if(seen.has(key))continue;seen.add(key);output[i].questions.push(q);added++}});if(added)idle=0;else idle++;if(idle>=8)break}return output};
 const params=new URLSearchParams(location.search);
 let grade=Math.min(6,Math.max(1,+params.get('grade')||1)),semester=+params.get('semester')===2?2:1;
 let unit=C.units.find(u=>u.id===params.get('unit'))||C.units.find(u=>u.grade===grade&&u.semester===semester),profile=Math.max(0,+params.get('sheet')||0),seed=+params.get('set')||Math.floor(Math.random()*1e8),answer=false,sections=[],counts=[],compact=false;
@@ -26,7 +31,7 @@ function mascot(kind){
 }
 function theme(){return C.themes[(grade-1)*2+semester-1]}
 function title(){return M.profiles(unit.id)[profile].name}
-function mixedMarkup(html){return String(html).split(/(<[^>]*>)/g).map((s,i)=>i%2?s:s.replace(/(-?\d+) +(\d+\/\d+)/g,'$1과 $2')).join('')}
+function mixedMarkup(html){return String(html).split(/(<[^>]*>)/g).map((s,i)=>i%2?s:mixedText(s)).join('')}
 function qHTML(q,i){return '<div class="question" data-method="'+E(q.methodId||q.skill)+'" data-art="'+E(q.artId||'')+'"><span class="qnumber">'+i+'</span><div class="prompt">'+E(q.prompt)+'</div><div class="visual">'+mixedMarkup(q.visual)+'</div><div class="task">'+mixedMarkup(q.task)+'</div><div class="solution">'+E(q.answer)+'<span class="explanation">'+E(q.reason)+'</span></div></div>'}
 function sheetHTML(isAnswer){
  let n=0;const t=theme();

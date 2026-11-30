@@ -27,16 +27,16 @@ button:hover { background: var(--gd-mint); }
 }
 .sheet-head {
   min-height: 21mm; flex: none; display: grid;
-  grid-template-columns: 42mm minmax(0, 1fr) auto; grid-template-rows: 11mm 8mm;
+  grid-template-columns: 28mm minmax(0, 1fr) auto; grid-template-rows: 11mm 8mm;
   column-gap: 4mm; align-items: center; padding: 0 1.8mm 1.2mm;
   border: .38mm solid var(--gd-green); border-radius: 3.2mm 3.2mm 1.8mm 1.8mm;
   background: linear-gradient(180deg, #ffffff 0 52%, var(--gd-mint) 52% 100%);
   white-space: nowrap;
 }
-.sheet-head .sheet-brand { align-self: center; min-width: 0; overflow: hidden; display: inline-flex; align-items: center; gap: 1.8mm; color: var(--gd-green); font-size: 0 !important; font-weight: 900; }
-.sheet-brand::before { content: ''; width: 8mm; height: 8mm; flex: none; background: url('assets/brand-logo.svg') center / contain no-repeat; }
-.sheet-brand::after { content: 'googoodan.com'; font-size: 9.5pt; letter-spacing: -.35px; }
-.sheet-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--gd-green-dark); font-size: 13pt; font-weight: 900; letter-spacing: -.25px; }
+.sheet-head .sheet-brand { align-self: center; min-width: 0; overflow: hidden; display: inline-flex; align-items: center; gap: .8mm; color: var(--gd-green); font-size: 0 !important; font-weight: 900; }
+.sheet-brand::before { content: ''; width: 6mm; height: 6mm; flex: none; background: url('assets/brand-logo.svg') center / contain no-repeat; }
+.sheet-brand::after { content: 'googoodan.com'; font-size: 7pt; letter-spacing: -.35px; }
+.sheet-title { min-width: 0; overflow: visible; text-overflow: clip; color: var(--gd-green-dark); font-size: 11pt; font-weight: 900; letter-spacing: -.25px; line-height: 1.05; white-space: normal; }
 .sheet-kind { justify-self: end; min-width: 18mm; padding: 1.4mm 2.2mm; border-radius: 99px; color: var(--gd-green); background: #fff; border: .3mm solid #9bcabd; font-size: 7pt; font-weight: 800; text-align: center; }
 .answer-page .sheet-kind { color: #9d2626; border-color: #dfaaaa; background: #fff8f7; }
 .sheet-fields { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 7mm; align-items: center; font-size: 8.5pt; color: #304f50; }
@@ -69,7 +69,7 @@ button:hover { background: var(--gd-mint); }
 .answer-page .sheet-grid, .answer-page .sheet-cell { border-color: #e4cdca; }
 .answer-page .sheet-number { color: #9d2626; background: #fff0ed; }
 @media screen { body.view-problem .sheet-page.answer-page, body.view-answer .sheet-page.problem-page { display: none; } }
-@media print { body { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .toolbar, .sheet-error { display: none !important; } .sheet-page { margin: 0; box-shadow: none; } .sheet-page:last-child { break-after: auto; } }
+@media print { body { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .toolbar, .sheet-error { display: none !important; } .sheet-page { height: 100vh; margin: 0; box-shadow: none; } .sheet-page:last-child { break-after: auto; } }
 
 /* 정답은 종이와 화면에서 같은 빨간색으로 표시한다. 굵기·크기는 한 단계 낮춰(700 · 0.9배) 문제 글씨와 겹쳐도 깔끔하다. */
 .answer-page .answer-space, .answer-page .blank-space,
