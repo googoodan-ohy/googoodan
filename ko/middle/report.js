@@ -15,6 +15,7 @@ st.textContent = '.q .rp{position:absolute;right:0;bottom:0;width:25px;padding:0
  '@media screen and (max-width:760px){body.rpon #pages .q{padding-bottom:36px;min-height:0}.q .rp{right:auto;left:0;bottom:1px;width:56px;font-size:19px;line-height:30px}}' +
  '#rpt{box-sizing:border-box;width:min(440px,calc(100vw - 24px));max-height:92vh;overflow:auto;border:2px solid #176e5c;border-radius:12px;padding:18px;font-size:15px;line-height:1.5;color:#222;background:#fff}#rpt::backdrop{background:#0006}' +
  '#rpt h2{margin:0 0 6px;font-size:19px;color:#176e5c}#rpt p{margin:4px 0 8px}#rpt label{display:flex;gap:8px;align-items:center;padding:5px 0}#rpt textarea{box-sizing:border-box;width:100%;min-height:80px;font:inherit;padding:8px;margin-top:6px}' +
+ '#rpt .quiz{margin-top:10px;padding:8px 12px;border:1px solid #cfe3dd;border-radius:8px;background:#f4faf8}#rpt .quiz p{margin:0;font-size:13px;color:#456}#rpt .quiz b{font-size:19px;white-space:nowrap}#rpt .quiz input{width:90px;font:inherit;font-size:18px;padding:5px 8px}#rpt .quiz[hidden]{display:none}' +
  '#rpt .act{display:flex;gap:8px;margin-top:10px}#rpt .act button{padding:9px 16px;font-size:15px}#rpt .trap{position:absolute;left:-9999px}' +
  '@media print{.q .rp,#rpt{display:none!important}}';
 document.head.appendChild(st);
@@ -23,6 +24,7 @@ var dlg = document.createElement('dialog'); dlg.id = 'rpt'; dlg.setAttribute('ar
 dlg.innerHTML = '<form><h2>문제 오류 신고</h2><p id="rptwhat"></p>' +
  WHY.map(function (w, i) { return '<label><input type="radio" name="why" value="' + i + '"' + (i ? '' : ' checked') + '>' + w + '</label>'; }).join('') +
  '<textarea name="memo" maxlength="500" placeholder="어디가 틀렸는지 적어 주시면 도움이 됩니다. (선택, 이름 등 개인 정보는 적지 마세요)"></textarea>' +
+ '<div class="quiz"><p>장난·자동 접수를 막기 위한 확인입니다. 계산한 답을 적어야 접수됩니다.</p><label><b id="rptq"></b><input name="calc" inputmode="numeric" autocomplete="off" maxlength="3" aria-labelledby="rptq"></label></div>' +
  '<input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><div id="rptbot"></div><p id="rptmsg" role="status"></p>' +
  '<div class="act"><button type="submit" class="main" id="rptsend">신고하기</button><button type="button" id="rptclose">닫기</button></div></form>';
 document.body.appendChild(dlg);
@@ -30,6 +32,14 @@ var form = dlg.querySelector('form'), msg = dlg.querySelector('#rptmsg'), send =
 var cur = null, widget = null, token = '', started = false, ready = false, sent = {};
 dlg.querySelector('#rptclose').onclick = function () { dlg.close(); };
 
+// 누를 때마다, 보낸 뒤마다 새 덧셈·곱셈. 맞아야 보낸다. (자동 프로그램은 Turnstile 이 따로 막는다)
+var answer = null;
+function quiz() {
+ var n = function () { return 2 + Math.floor(Math.random() * 8); }, a = n(), b = n(), times = Math.random() < 0.5;
+ answer = times ? a * b : a + b;
+ dlg.querySelector('#rptq').textContent = a + (times ? ' × ' : ' + ') + b + ' =';
+ form.elements.calc.value = '';
+}
 function loadTurnstile() {
  return window.turnstile ? Promise.resolve() : new Promise(function (ok, no) {
   var s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -57,12 +67,16 @@ function open(i) {
  var r = items[i]; if (!r) return;
  var key = r.t + '.' + r.s.toString(36);
  cur = { r: r, no: i + 1, key: key, done: !!sent[key], id: uuid(), unit: U.id, title: title(), n: document.getElementById('n').value };
- form.reset(); msg.textContent = cur.done ? '이미 신고한 문제입니다. 고맙습니다.' : '';
+ form.reset(); quiz(); dlg.querySelector('.quiz').hidden = cur.done; msg.textContent = cur.done ? '이미 신고한 문제입니다. 고맙습니다.' : '';
  dlg.querySelector('#rptwhat').textContent = cur.title + ' · ' + cur.no + '번';
  dlg.showModal(); arm();
 }
 form.onsubmit = function (e) {
  e.preventDefault(); if (!ready || !cur || cur.done) return;
+ var typed = form.elements.calc.value.trim();
+ if (!/^[0-9]+$/.test(typed) || +typed !== answer) {
+  quiz(); msg.textContent = typed ? '답이 맞지 않습니다. 새 문제를 풀어 주세요.' : '계산한 답을 적어 주세요.'; form.elements.calc.focus(); return;
+ }
  var c = cur, r = c.r, why = WHY[+form.elements.why.value] || WHY[4];
  var site = (document.querySelector('header .site b') || { textContent: '시험지 공장' }).textContent;
  var url = location.origin + location.pathname + '#u=' + encodeURIComponent(c.unit) + '&l=&n=' + c.n + '&p=' + c.key + '&ans=1';
@@ -76,8 +90,8 @@ form.onsubmit = function (e) {
   requestId: c.id, site: 'ko', category: 'error', website: form.elements.website.value, token: token,
   subject: cut('[' + site + '] ' + why + ' · ' + c.title + ' · ' + r.t, 140), message: text, email: '', worksheetUrl: url }) })
  .then(function (res) { return res.json().then(function (d) { if (!res.ok) throw Error(d.error || res.status); return d; }); })
- .then(function () { sent[c.key] = 1; c.done = true; msg.textContent = '접수되었습니다. 고맙습니다.'; mark(); })
- .catch(function (err) { send.disabled = false; msg.textContent = /too many|rate|429/i.test(err.message) ? '신고가 잠시 몰렸습니다. 조금 뒤에 다시 눌러 주세요.' : '접수하지 못했습니다. 다시 눌러 주세요.'; })
+ .then(function () { sent[c.key] = 1; c.done = true; dlg.querySelector('.quiz').hidden = true; msg.textContent = '접수되었습니다. 고맙습니다.'; mark(); })
+ .catch(function (err) { quiz(); send.disabled = false; msg.textContent = /too many|rate|429/i.test(err.message) ? '신고가 잠시 몰렸습니다. 조금 뒤에 다시 눌러 주세요.' : '접수하지 못했습니다. 다시 눌러 주세요.'; })
  .then(function () { if (widget !== null) { token = ''; ready = false; send.disabled = true; turnstile.reset(widget); } });
 };
 
