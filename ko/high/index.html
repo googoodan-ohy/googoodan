@@ -1,0 +1,137 @@
+<!doctype html><html lang="ko-KR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>고등학교 시험지 공장 · 수학 시험지 만들기·인쇄 | 구구단닷컴</title>
+<meta name="description" content="고등학교 시험지 공장: 고등학교 수학 시험지를 과목·단원·단계별로 골라 새 문제로 만들고, 정답지와 함께 인쇄하거나 PDF로 저장하세요.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://googoodan.com/ko/high/">
+<meta name="google-adsense-account" content="ca-pub-7207988463177751">
+<script defer src="/assets/site-metrics.js?v=2-20261007"></script>
+<link rel="stylesheet" href="vendor/katex/katex.min.css?v=3f94e1b7">
+<style>
+@font-face{font-family:'GGDm';font-weight:400;src:url(vendor/katex/fonts/KaTeX_Main-Regular.woff2) format('woff2');unicode-range:U+2212,U+22C5;}
+@font-face{font-family:'GGDk';font-weight:100 500;font-display:block;src:url(fonts/NanumGothic.ttf) format('truetype')}
+@font-face{font-family:'GGDk';font-weight:501 900;font-display:block;src:url(fonts/NanumGothicBold.ttf) format('truetype')}
+@font-face{font-family:'KaTeX_Main';font-style:normal;font-weight:400;font-display:block;src:url(fonts/NanumGothic.ttf) format('truetype');unicode-range:U+0021,U+0025,U+0028-0029,U+002B-003B,U+003D,U+003F,U+0041-005B,U+005D,U+0061-007A,U+007C,U+2013,U+00B1,U+00D7,U+00F7,U+2264,U+2265;ascent-override:90.3%;descent-override:27.2%;line-gap-override:0%}
+@font-face{font-family:'KaTeX_Main';font-style:normal;font-weight:700;font-display:block;src:url(fonts/NanumGothicBold.ttf) format('truetype');unicode-range:U+0021,U+0025,U+0028-0029,U+002B-003B,U+003D,U+003F,U+0041-005B,U+005D,U+0061-007A,U+007C,U+2013,U+00B1,U+00D7,U+00F7,U+2264,U+2265;ascent-override:95.1%;descent-override:26.8%;line-gap-override:0%}
+@font-face{font-family:'GGDi';font-style:normal;font-weight:400;font-display:block;src:url(fonts/NanumGothic.ttf) format('truetype');unicode-range:U+0041-005A,U+0061-007A;ascent-override:90.3%;descent-override:27.2%;line-gap-override:0%}
+@font-face{font-family:'GGDi';font-style:normal;font-weight:700;font-display:block;src:url(fonts/NanumGothicBold.ttf) format('truetype');unicode-range:U+0041-005A,U+0061-007A;ascent-override:95.1%;descent-override:26.8%;line-gap-override:0%}
+:root{--g:#176E5C;--o:#ED764B;--y:#F5B653;--c:#F5FBF8;--line:#cfe3dc;--ans:#d62828;--sol:#1c55b0;--font:'GGDk','GGDm',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--c);font-family:var(--font);color:#1f1f1f;display:flex;flex-direction:column}
+header{background:var(--g);color:#fff;padding:10px 20px;display:flex;gap:14px;align-items:baseline}
+.pf b i{color:var(--o);font-style:normal}header a.home{font-size:20px;font-weight:700;color:#fff;text-decoration:none}header a.home i{color:var(--o);font-style:normal}header h1.site{font-size:13px;margin:0;font-weight:400;opacity:.85}header h1.site b{font-weight:400}
+select,button{font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--g);background:#fff;color:#1f1f1f;cursor:pointer}
+button.main{background:var(--o);border-color:var(--o);color:#fff;font-weight:700}
+button.on{background:var(--g);color:#fff;font-weight:700}
+button:disabled{border-color:#ccd5d2;color:#b3bdba;background:#f2f4f3;cursor:default}
+main{flex:1;display:flex;min-height:0}
+#pick{width:330px;flex:none;overflow:auto;padding:4px 18px 18px;border-right:1px solid var(--line)}
+#pick h2{font-size:13px;color:var(--g);margin:14px 0 7px}
+#subjects,#levels{display:grid;gap:6px}#subjects{grid-template-columns:repeat(2,1fr)}#levels{grid-template-columns:repeat(4,1fr)}
+#subjects button,#levels button{padding:7px 0}
+#units{display:flex;flex-direction:column;gap:4px}#units button{text-align:left;border-color:var(--line);font-size:13px;padding:5px 10px;line-height:1.5}#units button.on{border-color:var(--g)}
+#pick small{display:block;color:#7a8783;font-size:11px;margin-top:6px}
+#view{flex:1;min-width:0;overflow:auto;padding:0 12px 30px;background:#e7ece9}
+#tools{position:sticky;top:0;z-index:3;background:#e7ece9;padding:10px 0 8px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:13px}
+#note{color:#a22;font-size:13px;text-align:center}
+#pages{display:flex;flex-direction:column;align-items:center;gap:14px}
+/* 문제지 */
+.page{width:794px;height:1122px;background:#fff;padding:36px 36px 26px;box-shadow:0 2px 10px #0002;display:flex;flex-direction:column;flex:none;overflow:hidden;line-height:1.6}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid var(--g);padding-bottom:7px;margin-bottom:8px}
+.ph h1{font-size:20px;margin:0;color:var(--g);font-weight:700}.ph h1 em{font-style:normal;font-size:13px;color:#fff;background:var(--o);border-radius:20px;padding:2px 11px;margin-right:10px;vertical-align:3px}
+.ph span{font-size:13px;color:#555;white-space:pre}
+.body{flex:1;min-height:0;position:relative;display:flex;justify-content:space-between}
+.body::after{content:'';position:absolute;left:50%;top:2px;bottom:4px;border-left:1.2px solid var(--line)}
+.col{width:348px;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.pf{font-size:11px;color:#888;display:flex;justify-content:space-between;padding-top:6px;border-top:1px solid var(--line)}
+/* 문항 사이 최소 44px(전 11px) = 아래 36 + 위 8, 단의 마지막은 아래 0 */
+.blk{flex:none;padding:8px 0 36px}.col>.blk:last-child{padding-bottom:0}
+.gh{display:flex;align-items:flex-start;gap:9px;font-size:15px;font-weight:700;margin:2px 0 6px}
+.gh i{font-style:normal;font-size:13px;color:#fff;background:var(--g);border-radius:4px;padding:0 8px;line-height:1.75;white-space:nowrap}.gh span{min-width:0;word-break:keep-all;overflow-wrap:anywhere;line-height:1.5}
+.row{display:grid;column-gap:14px;align-items:start}.c1{grid-template-columns:minmax(0,1fr)}.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.q{position:relative;min-height:52px;display:flex;gap:8px;min-width:0;font-size:15px}
+.no{flex:none;min-width:21px;font-size:17px;font-weight:700;color:var(--g);line-height:26px}
+.qb{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere;line-height:1.55}
+.stem{min-height:26px}
+.m{font-size:17px;word-break:normal;white-space:nowrap}
+.box .m,.stem .m{white-space:normal}
+.expr{font-size:17px;line-height:30px;white-space:nowrap}
+.calc .ch{margin-top:6px}
+.work{height:44px}
+.bx{display:inline-block;width:1.2em;height:1.2em;border:1.4px solid var(--g);border-radius:3px;vertical-align:-.24em;margin:0 1px;background:#fff}
+.expr .bx,.blank{width:2.5em;height:1.6em;vertical-align:-.45em}
+.blank{display:inline-block;border:1.4px solid var(--g);border-radius:4px;margin-left:2px}
+.fill{color:var(--ans);font-weight:700;border-bottom:1.4px solid var(--ans);padding:0 5px}
+.box{border:1.2px solid var(--line);border-radius:7px;padding:5px 12px;margin-top:4px;line-height:1.65}
+.fig{margin-top:8px;text-align:center}.fig.wide{margin-left:-29px}
+.fig svg{display:inline-block;vertical-align:top;overflow:visible}
+.fig svg text,.fig svg tspan{font-family:'GGDk','GGDm',sans-serif!important;font-weight:400!important}
+.ch{display:grid;align-items:center;margin-top:4px;column-gap:8px;row-gap:1px;line-height:1.55}.ch>div{min-width:0}
+.ch.k5{display:flex;flex-wrap:wrap;column-gap:22px;align-items:center}.ch.k5>div{white-space:nowrap}.ch.k3{grid-template-columns:repeat(3,1fr)}.ch.k2{grid-template-columns:1fr 1fr}.ch.k1{grid-template-columns:1fr}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.2;font-size:.95em}
+.f>span:first-child{border-bottom:1.2px solid currentColor}.f>span{padding:0 3px;white-space:nowrap}
+sup{font-size:.72em;line-height:0}.ol{border-top:1.1px solid currentColor;display:inline-block;line-height:1.15;white-space:nowrap}
+.bad{color:#a22}
+.ans{margin-top:4px}.a{color:var(--ans);font-weight:700;font-size:15px}
+.sol{font-size:13px;color:var(--sol);line-height:1.55;margin-top:2px}.sol .m{font-size:13px}
+.re{position:absolute;left:-2px;top:28px;width:23px;padding:0;font-size:13px;line-height:20px;border-radius:6px;border-color:var(--line);color:var(--g);opacity:.5}.re:hover{opacity:1}
+body.bw{--g:#111;--o:#555;--y:#999;--c:#fff;--line:#c4c4c4;--ans:#111;--sol:#333}
+body.bw .page .katex-error{color:#111!important}
+#go,#back{display:none}
+body.gal #pick,body.gal #tools,body.gal header{display:none}body.gal,body.gal #view{height:auto;overflow:visible}body.gal main{display:block}
+.katex{text-indent:0}.katex .hangul_fallback,.katex .cjk_fallback{font-family:'GGDk',sans-serif}
+.m{font-size:15px;white-space:normal}.sol .m{font-size:13px}.nb{white-space:nowrap}
+.ch>div .m,.ch>div .katex,.ch>div .katex-html{white-space:inherit}.ch{row-gap:4px}
+.body2{margin-top:2px}.work{height:84px}.work.short{height:22px}.q{min-height:44px}.box{text-align:left}
+.a .m{font-size:15px}
+#meas{position:absolute;left:-10000px;top:0;visibility:hidden;line-height:1.6;font-size:15px}
+/* 숫자·기호·영문 = 나눔고딕(위 @font-face), 변수 = 나눔고딕 기울임(합성), 확대 없음. 근호·큰 괄호·분수선·시그마는 KaTeX 모양에 굵기만 맞춤 */
+.katex,.katex .katex,.expr .katex,.sol .katex,.a .katex{font-size:1em}
+.m,.expr,.sol .m,.a .m{font-size:1em}.no{font-size:15px;line-height:23px}
+.katex .mathnormal,.katex .mathit{font-family:'GGDi','KaTeX_Math';font-style:italic}
+.katex .frac-line,.katex .overline-line,.katex .underline-line,.katex .hline{border-bottom-width:.062em!important}
+.katex .sqrt svg path{stroke:currentColor;stroke-width:22}
+.katex .delimsizing svg path{stroke:currentColor;stroke-width:22}
+.katex .delimsizing,.katex .op-symbol,.katex .delimcenter{-webkit-text-stroke:.012em currentColor}
+/* 절댓값 막대 굵기 */
+.katex .vb{-webkit-text-stroke:.03em currentColor}
+.mn{display:inline-block;width:.41em;margin:0 .122em;text-indent:0;transform:scaleX(1.86)}
+@media screen{body.rpon #pages .q{min-height:76px}}
+@media screen and (min-width:761px){#pages .q .rp{left:-2px;right:auto;top:52px;bottom:auto;width:23px;font-size:9.5px}}
+@media screen and (max-width:760px){
+ main{display:block;overflow:auto}#pick,#view{width:100%;border:0;overflow:visible}
+ body[data-screen=pick] #view{position:absolute;left:-10000px;top:0;visibility:hidden}body[data-screen=sheet] #pick{display:none}
+ #go{display:block;position:sticky;bottom:8px;width:100%;padding:13px;font-size:16px;margin-top:14px}#back{display:inline-block}
+}
+@page{size:A4;margin:0}
+@media print{
+ html,body{height:auto;background:#fff;display:block}header,#pick,#tools,#note,.re,#meas{display:none!important}
+ main{display:block}#view{display:block!important;width:auto;overflow:visible;padding:0;background:#fff;position:static!important;visibility:visible!important}#pages{display:block;zoom:1!important}
+ .page{box-shadow:none;break-after:page;width:210mm;height:296.6mm}.page:last-child{break-after:auto}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style><style>.sib{margin-left:auto;font-size:13px;text-decoration:none;color:inherit;border:1px solid currentColor;border-radius:6px;padding:4px 10px;white-space:nowrap}@media print{.sib{display:none!important}}@media(max-width:640px){header{flex-wrap:wrap}.sib{margin-left:0;flex:1 0 100%;text-align:center;order:9}}</style></head><body data-screen="pick">
+<header><a class="home" href="../../">googoodan<i>.com</i></a><h1 class="site"><b>고등학교 시험지 공장</b></h1><a class="sib" href="../middle/">← 중학교 시험지 공장</a></header>
+<main>
+<section id="pick">
+ <h2>과목</h2><div id="subjects"></div>
+ <h2>단원</h2><div id="units"></div>
+ <h2>단계</h2><div id="levels"></div>
+ <small>여러 단계를 함께 고를 수 있습니다. 단계는 추정입니다. 5~9단계 심화 문제는 준비 중입니다.</small>
+ <h2>문제 수</h2><select id="n" aria-label="문제 수"><option>8</option><option>12</option><option selected>16</option><option>20</option><option>30</option><option>40</option></select>
+ <button class="main" id="go">시험지 보기</button>
+</section>
+<section id="view">
+ <div id="tools"><button id="back">← 다시 고르기</button><button class="main" id="again">전체 바꾸기</button><button id="ans">정답지</button><button id="print">인쇄/PDF</button><label>인쇄 <select id="gk"><option value="color">컬러</option><option value="bw">흑백</option></select></label></div>
+ <div id="note"></div>
+ <div id="pages"></div>
+</section>
+</main>
+<div id="meas"></div>
+<script>window.__err=0;window.onerror=()=>{window.__err++};</script>
+<script src="vendor/katex/katex.min.js?v=4881bfc9"></script>
+<script src="lib.js?v=ffb2d872"></script>
+<script src="units.js?v=abbcc380"></script>
+<script src="cart.js?v=0d6539d4"></script>
+<script src="screen.js?v=f31dfa2c"></script>
+<script src="report.js?v=1533fd87"></script>
+</body></html>

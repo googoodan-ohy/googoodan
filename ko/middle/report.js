@@ -74,7 +74,7 @@ function arm() {
 function open(i) {
  var r = items[i]; if (!r) return;
  var key = r.t + '.' + r.s.toString(36);
- cur = { r: r, no: i + 1, key: key, done: !!sent[key], id: uuid(), unit: U.id, title: title(), n: document.getElementById('n').value };
+ cur = { r: r, no: i + 1, key: key, done: !!sent[key], id: uuid(), unit: typeof itemUnit === "function" ? itemUnit(r) : U.id, title: title(), n: document.getElementById('n').value };
  form.reset(); quiz(); dlg.querySelector('.quiz').hidden = cur.done; msg.textContent = cur.done ? '이미 신고한 문제입니다. 고맙습니다.' : '';
  dlg.querySelector('#rptwhat').textContent = cur.title + ' · ' + cur.no + '번';
  dlg.showModal(); arm();

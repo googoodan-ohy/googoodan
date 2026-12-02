@@ -1,0 +1,256 @@
+const $=id=>document.getElementById(id);
+const H0=new URLSearchParams(location.hash.slice(1));
+let U,LV=new Set(),items=[],showAns=false,counter=(+H0.get('seed')||Date.now()%1000000)>>>0;
+const nextSeed=()=>Math.imul(++counter,2654435761)>>>0;
+const rand=n=>{let t=nextSeed();t^=t>>>15;t=Math.imul(t,2246822519)>>>0;t^=t>>>13;return (t>>>0)%n;};
+const shuffle=a=>{const c=a.slice();for(let i=c.length-1;i>0;i--){const j=rand(i+1);[c[i],c[j]]=[c[j],c[i]];}return c;};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+// ---- 단원: 대단원 하나에 생성기 묶음 여러 개
+const RAW={};for(const u of UNITS)RAW[u.id]=u;
+const BOOK=BOOK_ALL.map(g=>{const types=[],obj={};for(const s of g.subs)for(const id in RAW[s].types){const lv=RAW[s].types[id];if(lv<=4){types.push({id,lv,sub:s});obj[id]=lv;}}return {...g,list:types,types:obj,title:g.big};});
+const SUBOF={},UNITOF={};for(const g of BOOK)for(const t of g.list){SUBOF[t.id]=t.sub;UNITOF[t.id]=g;}
+// 담아서 만든 문제지: MIX = 묶음 목록(없으면 고른 단원 하나)
+let MIX=null;
+const itemUnit=r=>UNITOF[r.t].id;
+const unitsOf=L=>[...new Set(L)];
+function loadUnits(L,cb){const q=L.slice();const go=()=>q.length?loadUnit(q.shift(),go):cb();go();}
+// ---- 파일 읽기
+const done={},wait={};
+function loadScript(src,cb){if(done[src])return cb();if(wait[src])return void wait[src].push(cb);wait[src]=[cb];const s=document.createElement('script');s.src=src;
+ s.onload=()=>{done[src]=1;const q=wait[src];delete wait[src];q.forEach(f=>f());};s.onerror=()=>{delete wait[src];s.remove();$('note').textContent='문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.';};document.body.appendChild(s);}
+function loadSub(id,cb){const u=RAW[id];const gen=()=>loadScript('gen/'+id+'.js?v='+u.v,()=>{if(!u.applied){if(u.words)GROUPS.filter(g=>g.types.some(t=>t.id in u.types)).forEach(g=>WORDS_GEN.apply(g));u.applied=1;}
+  u.fig?loadScript('fig/'+id+'.js?v='+u.v,cb):cb();});u.words?loadScript('words.js?v='+WORDS_V,gen):gen();}
+function loadUnit(g,cb){const L=g.subs.slice();const go=()=>L.length?loadSub(L.shift(),go):cb();go();}
+// ---- 글·수식
+const pair=p=>(p.match(/\\left(?![a-z])/g)||[]).length===(p.match(/\\right(?![a-z])/g)||[]).length?p:p.replace(/\\(left|right)(?![a-z])/g,'');
+// 수식 안의 길이 단위는 바로 세운다(cm^3 같은 표기)
+const units=p=>p.split(/(\\(?:text|mathrm)\{[^{}]*\})/).map((x,i)=>i%2?x:x.replace(/(^|[^a-zA-Z\\])(cm|mm|km)(?![a-zA-Z])/g,'$1\\mathrm{$2}')).join('');
+const tex=p=>katex.renderToString(units(pair(p)).replace(/(\^\{?)?\\frac(?![a-zA-Z])/g,(m,h)=>h?m:'\\dfrac'),{throwOnError:false,strict:'ignore',output:'html'});
+const rich=t=>String(t).split('$').map((p,i)=>i%2?'<span class="m">'+tex(p)+'</span>':esc(p).replace(/\n/g,'<br>')).join('');
+// 수식 한 덩이가 칸보다 넓으면 그 수식만 줄인다
+function shrinkMath(d){for(const m of d.querySelectorAll('.m')){m.style.fontSize='';const P=m.parentElement.closest('div'),c=getComputedStyle(P),room=P.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight);let w=0;m.querySelectorAll('.base').forEach(b=>w=Math.max(w,b.getBoundingClientRect().width/(+($('pages').style.zoom)||1)));
+ if(room>0&&w>room){const k=Math.max(.5,room/w*.97);m.style.fontSize=k+'em';m.dataset.k=k.toFixed(2);}}}
+// ---- 그림
+let figN=0;
+function halo(svg){svg=String(svg).replace(/<text\b([^>]*)>/g,(m,a)=>/paint-order|\/$/.test(a)?m:'<text'+a.replace(/\sstroke(-width|-linejoin)?="[^"]*"/g,'')+' stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round" paint-order="stroke">');if(!/<g\b|<defs\b/.test(svg)){const T=[];svg=svg.replace(/<text\b[\s\S]*?<\/text>/g,m=>{T.push(m);return'';}).replace(/<\/svg>\s*$/,()=>T.join('')+'</svg>');}return svg;}
+const safe=s=>typeof s==='string'&&s.startsWith('<svg')&&!/<script|<foreignObject|\son\w+=|href=["'](?!#)/i.test(s);
+function figSvg(r){const f=r.figure;if(!f)return '';try{let v=f.tool?halo(window.FIGS[SUBOF[r.t]](f.tool,JSON.parse(JSON.stringify(f.input)))):f;
+ if(!safe(v)||/NaN|undefined|Infinity/.test(v))throw new Error('그림 불량');v=GGD_THEME.paint(v,f.tool);const n=++figN;return v.replace(/(\sid="|url\(#|href="#)/g,'$1f'+n+'-');}catch(e){window.__err++;return '<span class="bad">그림 오류</span>';}}
+// 그림 속 보통 글자(중앙값)가 어느 문항에서나 같은 크기가 되도록
+const FS=15;
+function fitFig(box,maxW,maxH){const s=box.querySelector('svg');if(!s)return 1;
+ if(!s.dataset.fit){const v=s.viewBox.baseVal;const w=v&&v.width||parseFloat(s.getAttribute('width'))||300,h=v&&v.height||parseFloat(s.getAttribute('height'))||200;
+  if(!s.getAttribute('viewBox'))s.setAttribute('viewBox','0 0 '+w+' '+h);
+  s.removeAttribute('width');s.removeAttribute('height');s.style.cssText='width:'+w+'px;height:'+h+'px';
+  const sz=[...s.querySelectorAll('text')].filter(t=>t.textContent.trim()).map(t=>parseFloat(getComputedStyle(t).fontSize)).sort((a,b)=>a-b),med=sz.length?sz[sz.length>>1]:0;
+  for(const e of s.querySelectorAll('rect')){const f=(e.getAttribute('fill')||'').toLowerCase(),st=e.getAttribute('stroke');if((!st||st==='none')&&/^(#fff|#ffffff|white|none|transparent)$/.test(f)){const b=e.getBBox();if(b.width>=w*.9&&b.height>=h*.9)e.style.display='none';}}
+  let b=null;try{b=s.getBBox();}catch(e){}
+  let W=w,H=h;if(b&&b.width>5&&b.height>5){const p=7;W=b.width+2*p;H=b.height+2*p;s.setAttribute('viewBox',[b.x-p,b.y-p,W,H].join(' '));}
+  s.dataset.fit=[med,W,H].join(' ');}
+ const [med,w,h]=s.dataset.fit.split(' ').map(Number);
+ let k=med?FS/med:Math.min(1,300/w);const want=k;k=Math.min(k,maxW/w,maxH/h);
+ s.style.width=(w*k)+'px';s.style.height=(h*k)+'px';readable(s,k);box.dataset.need=Math.round(w*want);return med?k/want:1;}
+// 넓은 그림은 줄여도 글자는 10px 아래로 안 가게, 보기 기호가 축 이름 y 와 겹치면 왼쪽으로 비킨다
+function readable(s,k){const T=[...s.querySelectorAll('text')];
+ // 글자마다 그려지는 흰 테두리가 앞 글자를 지우지 않게 가늘게
+ for(const t of T){if(t.getAttribute('paint-order')==='stroke')t.setAttribute('stroke-width','1.6');
+  // 축 단위(km 등)는 바로 세운다
+  if(/^(km|cm|mm)$/.test(t.textContent))t.style.fontStyle='normal',t.setAttribute('font-style','normal');}
+ if(k<.65)for(const t of T)if(parseFloat(getComputedStyle(t).fontSize)*k<10)t.style.fontSize=(10/k)+'px';
+ const Y=T.filter(t=>t.textContent.trim()==='y');if(!Y.length)return;
+ for(const t of T){const x=t.textContent.trim(),jamo=/^[ㄱ-ㅎ]\.?$/.test(x);if(!jamo&&!/^\([가-마]\)$/.test(x))continue;const a=t.getBoundingClientRect();for(const y of Y){const b=y.getBoundingClientRect(),o=Math.min(a.right,b.right)-Math.max(a.left,b.left);
+   if(o>0&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)){t.setAttribute('transform','translate('+((jamo?b.left-a.right-2:b.right-a.left+4)/k)+' 0)');break;}}}}
+// ---- 문항 꼴: 발문(지시문)과 식을 나눠, 같은 지시문은 한 번만 쓴다. h 식 한 줄, f 그 밖
+const M1='^\\$([^$]+)\\$';
+const RULES=[
+ ['[을를] 계산하세요\\.?$','다음을 계산하세요.'],
+ ['[을를] 계산한 값을 (구하|고르)세요\\.?$','다음을 계산한 값을 $2세요.'],
+ ['의 계산 결과를 고르세요\\.?$','다음의 계산 결과를 고르세요.'],
+ ['[을를] 간단히 (?:한 것을|한 식을) 고르세요\\.?$','다음 식을 간단히 한 것을 고르세요.'],
+ ['[을를] 간단히 하세요\\.?$','다음 식을 간단히 하세요.'],
+ ['[을를] 전개한 (?:것을|식을) 고르세요\\.?$','다음 식을 전개한 것을 고르세요.'],
+ ['[을를] 전개하세요\\.?$','다음 식을 전개하세요.'],
+ ['[을를] 인수분해한 (?:것을|식을) 고르세요\\.?$','다음 식을 인수분해한 것을 고르세요.'],
+ ['[을를] 인수분해하세요\\.?$','다음 식을 인수분해하세요.']
+].map(([p,t])=>[new RegExp(M1+p),t]);
+const SOLVE=/^(?:다음 )?((?:일차|이차|연립)?(?:방정식|부등식)) \$([^$]+)\$[을를] 푸세요\.?$/;
+const PURE=/^\$[^$]+\$$/;
+function classify(r){const L=r.question.split('\n').filter(x=>x.trim());let instr=L[0],rest=L.slice(1);
+ if(L.length===1){let m;for(const [re,t] of RULES)if(m=L[0].match(re)){instr=t.replace('$2',m[2]||'');rest=['$'+m[1]+'$'];break;}
+  if(m=L[0].match(SOLVE)){instr='다음 '+m[1]+(/식$/.test(m[1])?'을':'을')+' 푸세요.';rest=['$'+m[2]+'$'];}}
+ else if(/^다음 .*(세요|시오)\.?$/.test(instr)&&!/\$/.test(instr))instr=instr.replace(/\s+/g,' ');
+ if(!r.figure&&rest.length===1&&PURE.test(rest[0])&&/(세요|시오)\.?$/.test(instr)){const e=rest[0].slice(1,-1),len=e.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g,(m,a,b)=>a.length>b.length?a:b).replace(/\\(left|right)/g,'').replace(/\\[a-z]+/g,'x').replace(/[ {}^_]/g,'').length;
+  return {kind:'h',instr,rest,cols:r.choices||len>15||/begin/.test(e)?1:2};}
+ return {kind:'f',instr,rest,cols:1};}
+const N='①②③④⑤';
+const vis=x=>String(x).replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g,(m,a,b)=>a.length>b.length?a:b).replace(/\\(left|right)/g,'').replace(/\\[a-zA-Z]+/g,'x').replace(/[$ {}^_]/g,'').length;
+function choiceHtml(r){const L=Math.max(...r.choices.map(vis));const k=L<=4?'k5':L<=8?'k3':L<=16?'k2':'k1';
+ return '<div class="ch '+k+'">'+r.choices.map((x,i)=>'<div>'+N[i]+' '+rich(x)+'</div>').join('')+'</div>';}
+const solHtml=r=>'<div class="sol">'+rich(r.solution)+'</div>';
+const answerText=a=>{a=String(a).replace(/^-(?=\d)/,'−');return a.includes('\\')&&!a.includes('$')?rich('$'+a+'$'):rich(a);};
+const ansHtml=r=>'<div class="ans"><span class="a">정답 '+(r.choices?N[r.answer-1]:answerText(r.answer))+'</span>'+solHtml(r)+'</div>';
+// 그림 속: 뺄셈표는 en dash 두 개를 겹쳐 본문과 같은 길이(.543em)로, 한 글자 단위(㎞ 등)는 풀어 쓴다. 수식의 | 는 굵게
+const UNIT={'\u339e':'km','\u339d':'cm','\u339c':'mm','\u338f':'kg','\u3396':'mL'},SIGN=/([\u2212\u2013]|-(?=\s*[0-9a-z]|$)|[\u339e\u339d\u339c\u338f\u3396])/;
+function fixFig(d){const bw=document.createTreeWalker(d,NodeFilter.SHOW_TEXT),B=[];for(let n;n=bw.nextNode();)if(n.data.includes('\u2223')&&n.parentElement.closest('.katex-html'))B.push(n);
+ for(const n of B){const f=document.createDocumentFragment();n.data.split(/(\u2223)/).forEach(x=>{if(x==='\u2223'){const e=document.createElement('span');e.className='vb';e.textContent=x;f.appendChild(e);}else if(x)f.appendChild(document.createTextNode(x));});n.replaceWith(f);}
+ for(const svg of d.querySelectorAll('.fig svg')){const w=document.createTreeWalker(svg,NodeFilter.SHOW_TEXT),L=[];for(let n;n=w.nextNode();)if(n.parentElement.closest('text')&&SIGN.test(n.data))L.push(n);
+  for(const n of L){const f=document.createDocumentFragment(),span=(t,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','tspan');e.textContent=t;for(const k in a)e.setAttribute(k,a[k]);f.appendChild(e);};
+   n.data.split(SIGN).forEach((x,i)=>{if(!x)return;if(!(i%2))f.appendChild(document.createTextNode(x));else if(UNIT[x])span(UNIT[x],{style:'font-style:normal',dx:'0.08em'});else{span('\u2013',{stroke:'none'});span('\u2013',{stroke:'none',dx:'-0.159em'});}});n.replaceWith(f);}}}
+// 뺄셈표(−)는 나눔고딕에 없어 같은 글꼴의 en dash 를 + 가로폭만큼 늘려 그린다
+function fixMinus(d){const w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT),L=[];for(let n;n=w.nextNode();)if(n.data.includes('−')&&!n.parentElement.closest('.katex-mathml'))L.push(n);
+ for(const n of L){if(n.parentElement.closest('svg'))continue;
+  const f=document.createDocumentFragment();n.data.split('−').forEach((x,i)=>{if(i){const s=document.createElement('span');s.className='mn';s.textContent='–';f.appendChild(s);}if(x)f.appendChild(document.createTextNode(x));});n.replaceWith(f);}}
+function cell(r,no,grouped){const d=document.createElement('div'),L=r.L;d.className='q'+(L.kind==='h'?' calc':'');d.dataset.t=r.t;d.dataset.kind=L.kind;
+ let h=grouped?'':'<div class="stem">'+rich(L.instr)+'</div>';
+ if(L.kind==='h')h+='<div class="expr">'+rich(L.rest[0])+'</div>';
+ else if(L.rest.length)h+=L.rest.length===1&&PURE.test(L.rest[0])?'<div class="expr">'+rich(L.rest[0])+'</div>':'<div class="box">'+L.rest.map(rich).join('<br>')+'</div>';
+ if(r.svg)h+='<div class="fig">'+r.svg+'</div>';
+ if(r.choices)h+=choiceHtml(r);
+ if(showAns)h+=ansHtml(r);else if(L.kind==='h'&&!r.choices)h+='<div class="work"></div>';
+ d.innerHTML='<span class="no">'+no+'</span><div class="qb">'+h+'</div><button class="re" title="이 문제 바꾸기">↻</button>';fixMinus(d);fixFig(d);return d;}
+// 2단 편집: 단 폭 348, 반 칸 2열(사이 14), 번호 자리 29
+const COL=348,colW=c=>(c===2?(COL-14)/2:COL)-29,FIGH=300,WIDEN=.8;
+function fixChoices(el){for(const c of el.querySelectorAll('.ch')){const D=[...c.children];for(const d of D)d.style.whiteSpace='nowrap';
+ const bad=()=>c.scrollWidth>c.clientWidth+1||D.some(d=>d.scrollWidth>d.clientWidth+1);
+ const wrapped=()=>D.some(d=>Math.abs(d.offsetTop-D[0].offsetTop)>14);
+ if(c.classList.contains('k5')&&wrapped()){c.style.columnGap='11px';if(wrapped()){c.style.columnGap='';c.className='ch k3';}}
+ if(c.classList.contains('k3')&&bad())c.className='ch k2';
+ if(c.classList.contains('k2')&&bad())c.className='ch k1';if(c.classList.contains('k1')&&bad())for(const d of D)d.style.whiteSpace='';}}
+const wider=d=>[...d.querySelectorAll('.qb,.expr,.ch>div,.stem,.box,.sol')].some(e=>e.scrollWidth>e.clientWidth+2);
+const make1=(t,s)=>{const r=REG[t].make(t,s);r.t=t;r.s=s;return r;};
+// 문항을 만들고 반 칸에 들어가는지 잰다
+function prepare(r){r.lv=UNITOF[r.t].types[r.t];r.L=classify(r);r.svg=figSvg(r);
+ if(r.L.cols===2){const m=$('meas'),keep=showAns,w=colW(2);let ok=true;for(const a of [false,true]){showAns=a;m.style.width=(w+29)+'px';m.innerHTML='';const d=cell(r,88,false);m.appendChild(d);
+   if([...d.querySelectorAll('.m .base')].some(b=>b.getBoundingClientRect().right>d.getBoundingClientRect().right+1))ok=false;}
+  showAns=keep;m.innerHTML='';if(!ok)r.L.cols=1;}return r;}
+const key=r=>r.question+JSON.stringify(r.figure||'')+(r.choices&&(!/[0-9]/.test(r.question)||/옳|아닌|보기|다음 중/.test(r.question))?[...r.choices].sort().join():'');
+function draw(t,used){for(let k=0;k<120;k++){let r;try{r=make1(t.id,nextSeed());}catch(e){continue;}if(CART.awkward(r))continue;if(used.has(key(r)))continue;used.add(key(r));return prepare(r);}return null;}
+const group=r=>r.L.kind+r.L.cols+r.L.instr;
+const groupable=r=>!r.solo&&(r.L.kind==='h'||!!r.svg||r.L.rest.length>0);
+const calc=r=>r.L.kind==='h'&&r.L.cols===2;
+// 고른 단계를 돌아가며, 단계 안 유형은 직전 시험지에 없던 것부터. 유형을 모두 쓴 뒤에만 되풀이한다
+// 한 단원에서 n 문항
+function pick(unit,lvs,n,used,here,prev){
+ const levels=shuffle(lvs).map(lv=>({order:shuffle(unit.list.filter(t=>t.lv===lv)).sort((a,b)=>prev.has(a.id)-prev.has(b.id)),i:0})).filter(l=>l.order.length);
+ const out=[];let miss=0,li=0,round=1;
+ const take=r=>{here.add(key(r));used.add(key(r));out.push(r);};
+ while(out.length<n&&levels.length&&miss<200){if(levels.every(l=>l.i>=round*l.order.length))round++;
+  const l=levels[li++%levels.length];if(l.i>=round*l.order.length)continue;const t=l.order[l.i++%l.order.length];
+  const r=draw(t,used)||draw(t,here);if(!r){miss++;continue;}
+  const have=out.some(x=>group(x)===group(r));take(r);
+  // 작은 계산 문항은 한 묶음(2열 4개)을 한 번에
+  if(calc(r)&&!have&&n-out.length>=3){let k=1;const pool=shuffle(unit.list.filter(x=>x.lv===t.lv));
+   for(let m=0;k<4&&m<pool.length*2;m++){const p=pool[m%pool.length],q=draw(p,used);if(q&&group(q)===group(r)){take(q);k++;}else if(q)used.delete(key(q));}}}
+ return arrange(out);}
+const wanted=()=>MIX?MIX.reduce((a,b)=>a+b.n,0):+$('n').value;
+let busy=false;
+function generate(){if(busy)return;const used=new Set(items.map(key)),here=new Set(),prev=new Set(items.map(r=>r.t));
+ items=MIX?MIX.flatMap(b=>pick(unitById(b.u),b.l.split('').map(Number),b.n,used,here,prev)):pick(U,[...LV],+$('n').value,used,here,prev);
+ const a=showAns;showAns=false;render('',true);if(a){showAns=true;render('');}saveHash();}
+// 낮은 단계부터. 같은 지시는 붙인다. 혼자 남은 반 칸 문항은 단 폭으로
+function arrange(list){for(const r of list)r.solo=false;const out=[];
+ for(const lv of [1,2,3,4]){const g=new Map();let u=0;for(const r of shuffle(list.filter(x=>x.lv===lv))){const k=groupable(r)?group(r):'s'+(u++);if(!g.has(k))g.set(k,[]);g.get(k).push(r);}
+  const G=[...g.values()];for(const v of G)if(v.length===1){v[0].solo=true;v[0].L.cols=1;}
+  for(const v of shuffle(G))out.push(...v);}
+ return out;}
+function blocks(){const B=[];let i=0;const run=i=>{let j=i+1;if(groupable(items[i]))while(j<items.length&&groupable(items[j])&&group(items[j])===group(items[i]))j++;return j-i;};
+ while(i<items.length){const n=run(i),cols=items[i].L.cols;
+  if(n>1){const g={n,text:items[i].L.instr};for(let s=0;s<n;s+=cols){const list=items.slice(i+s,i+Math.min(s+cols,n));B.push({cols:list.length<cols?1:cols,list,g,first:s===0});}i+=n;}
+  else{B.push({cols:1,list:[items[i]]});i++;}}
+ return B;}
+// 문제지 머리: 한 단원이면 그 단원, 여럿이면 「중2 수학 모음」
+function head(){const one=a=>[...new Set(a)];if(!MIX)return {em:'중'+U.grade+' '+U.sem+'학기',name:U.big,lv:[...LV]};
+ const G=MIX.map(b=>unitById(b.u)),lv=one(MIX.flatMap(b=>b.l.split('').map(Number)));
+ if(one(G).length===1)return {em:'중'+G[0].grade+' '+G[0].sem+'학기',name:G[0].big,lv};
+ const g=one(G.map(x=>x.grade));return {em:g.length===1?'중'+g[0]:'중학',name:'수학 모음',lv};}
+const title=()=>{const h=head(),L=h.lv.sort().join('·'),t=h.name==='수학 모음'?h.em+' '+h.name:h.em.slice(0,2)+' '+h.name;return t+(L?' · '+L+'단계':'');};
+// pack: 시험지를 처음 짤 때만, 쪽 끝에 안 들어가는 줄 대신 뒤의 짧은 줄을 당겨 온다(그 순서가 번호가 되고 정답지도 같다)
+function render(msg,pack){const box=$('pages');box.innerHTML='';box.style.zoom=1;$('note').textContent=msg||(items.length&&items.length<wanted()?'서로 다른 문제가 '+items.length+'개까지만 나옵니다.':'');
+ let body,page=0,side=1,minK=1,no=0;const order=[],heads=new Map();
+ const add=()=>{if(!side){side=1;body=body.nextElementSibling;return;}side=0;page++;const p=document.createElement('div');p.className='page';
+  p.innerHTML='<div class="ph"><h1><em>'+head().em+'</em>'+esc(head().name)+(showAns?' 정답':'')+'</h1><span>'+(page===1&&!showAns?'이름 ______________      월      일':'')+'</span></div><div class="body"><div class="col"></div><div class="col"></div></div><div class="pf"><b>googoodan<i>.com</i> · 중학교 시험지 공장</b><span>'+page+'</span></div>';
+  box.appendChild(p);body=p.querySelector('.col');};
+ const over=()=>body.scrollHeight>body.clientHeight+1;
+ const rp=()=>document.body.classList.contains('rpon');
+ const place=b=>{const el=document.createElement('div');el.className='blk';const row=document.createElement('div');row.className='row c'+b.cols;el.appendChild(row);
+  let head=null;if(b.g&&(b.first||(!side&&!body.children.length))){head=document.createElement('div');head.className='gh';head.innerHTML='<i>00 ~ 00</i><span>'+rich(b.g.text)+'</span>';fixMinus(head);el.prepend(head);}
+  b.list.forEach((r,k)=>row.appendChild(cell(r,no+k+1,!!b.g)));
+  body.appendChild(el);fixChoices(el);shrinkMath(el);
+  b.list.forEach((r,k)=>{const c=row.children[k],fg=c.querySelector('.fig');if(fg){const w=colW(b.cols);let q=fitFig(fg,w,FIGH);
+   // 단 폭에서 글자가 작아지는 그림은 번호 자리까지 넓힌다(단추들 아래에서 시작)
+   if(b.cols===1&&q<WIDEN){fg.classList.add('wide');q=fitFig(fg,COL,FIGH);const need=rp()?76:54,top=fg.getBoundingClientRect().top-c.getBoundingClientRect().top;if(top<need)fg.style.marginTop=(8+need-top)+'px';}
+   c.dataset.k=q.toFixed(2);}});
+  return {el,head};};
+ const shrink=(el,floor)=>{for(const c of el.querySelectorAll('.q')){const s=c.querySelector('.fig svg'),e=body.scrollHeight-body.clientHeight;if(!s||e<=0)continue;const h=parseFloat(s.style.height),w=parseFloat(s.style.width),q=+c.dataset.k||1,f=Math.max(Math.min(1,floor/q),(h-e-2)/h);if(f<1){s.style.height=h*f+'px';s.style.width=w*f+'px';c.dataset.k=(q*f).toFixed(2);}}};
+ const fits=b=>{const p=place(b);if(over())shrink(p.el,12/FS);if(over()){p.el.remove();return null;}return p;};
+ const commit=(b,p)=>{if(b.g){if(!heads.has(b.g))heads.set(b.g,{a:no+1,H:[]});if(p.head)heads.get(b.g).H.push(p.head);}
+  for(const c of p.el.querySelectorAll('.q')){c.querySelector('.re').dataset.i=no++;if(c.dataset.k)minK=Math.min(minK,+c.dataset.k);}order.push(...b.list);};
+ const Q=blocks();if(Q.length)add();
+ while(Q.length){const b=Q[0];let p=fits(b);
+  if(!p&&body.children.length){let found=false;
+   if(pack&&!(b.g&&!b.first))for(let k=1;k<Math.min(Q.length,16)&&!found;k++){const c=Q[k];if(c.g&&c.g.n>c.list.length)continue;if(c.list[0].lv>b.list[0].lv+1||itemUnit(c.list[0])!==itemUnit(b.list[0]))continue;
+    const t=fits(c);if(t){commit(c,t);Q.splice(k,1);found=true;}}
+   if(found)continue;add();continue;}
+  if(!p){p=place(b);shrink(p.el,.4);if(over()){const s=p.el.querySelector('.sol');if(s){s.style.fontSize='10.5px';s.style.lineHeight='1.45';shrinkMath(p.el);}}}
+  commit(b,p);Q.shift();}
+ items=order;for(const [g,v] of heads)for(const h of v.H)h.querySelector('i').textContent=v.a+' ~ '+(v.a+g.n-1);
+ const P=[...box.querySelectorAll('.col')],used=p=>[...p.children].reduce((a,c)=>a+c.offsetHeight,0),fill=P.map(p=>Math.round(100*used(p)/p.clientHeight));
+ P.forEach((p,i)=>{const left=p.clientHeight-used(p);if(left>0&&p.children.length){const x=Math.min(left/p.children.length,i<P.length-2?260:40);const e=Math.max(0,Math.floor(x)-1);for(const c of p.children)c.style.paddingBottom=((c===p.lastElementChild?0:36)+e)+'px';}});
+ // 번호를 채운 뒤 몇 px 넘치는 단은 문항 사이에서 그만큼만 줄인다
+ for(const p of P){const d=p.scrollHeight-p.clientHeight,c=[...p.children];if(d>0&&d<=8&&c.length>1){const each=Math.ceil(d/(c.length-1));for(const e of c.slice(0,-1))e.style.paddingBottom=(parseFloat(getComputedStyle(e).paddingBottom)-each)+'px';}}
+ let wide=0,tall=0;for(const q of box.querySelectorAll('.q'))if(wider(q))wide++;
+ for(const p of P)if(p.scrollHeight>p.clientHeight+1)tall++;
+ Object.assign(document.body.dataset,{n:items.length,uniq:new Set(items.map(key)).size,wide,over:tall,pages:page,err:window.__err,mink:minK.toFixed(2),fill:fill.join(',')});fit();}
+function fit(){const w=$('view').clientWidth-24;$('pages').style.zoom=w>0?Math.min(1,w/794):1;}
+// ---- 선택: 학년 -> 학기 -> 대단원 -> 단계
+function btns(box,list,on,cb){box.innerHTML='';for(const x of list){const b=document.createElement('button');b.textContent=x.label;b.className=on(x.v)?'on':'';b.disabled=!!x.off;b.setAttribute('aria-pressed',on(x.v));b.onclick=()=>cb(x.v);box.appendChild(b);}}
+const has=g=>g.list.length>0;
+const first=(g,s)=>BOOK.find(u=>has(u)&&u.grade===g&&u.sem===s)||BOOK.find(u=>has(u)&&u.grade===g);
+function paintPick(){btns($('grades'),[1,2,3].map(g=>({v:g,label:'중'+g,off:!BOOK.some(u=>has(u)&&u.grade===g)})),g=>g===U.grade,g=>setUnit(first(g,U.sem).id));
+ btns($('sems'),[1,2].map(s=>({v:s,label:s+'학기',off:!BOOK.some(u=>has(u)&&u.grade===U.grade&&u.sem===s)})),s=>s===U.sem,s=>setUnit(first(U.grade,s).id));
+ btns($('units'),BOOK.filter(g=>g.grade===U.grade&&g.sem===U.sem).map(g=>({v:g.id,label:g.big+(has(g)?'':' (준비 중)'),off:!has(g)})),id=>id===U.id,id=>setUnit(id));
+ btns($('levels'),[1,2,3,4].map(l=>({v:l,label:l+'단계',off:!U.list.some(t=>t.lv===l)})),l=>LV.has(l),l=>{if(LV.has(l)){if(LV.size>1)LV.delete(l);else return;}else LV.add(l);MIX=null;paintPick();generate();});}
+// 옛 주소의 단원 이름(m1_factor)은 그 단원이 든 대단원으로
+const unitById=id=>BOOK.find(g=>has(g)&&(g.id===id||g.subs.includes(id)));
+let want=0;
+function setUnit(id,lv,cb){const w=++want;busy=true;MIX=null;U=unitById(id)||BOOK.find(has);const have=[...new Set(U.list.map(t=>t.lv))];LV=new Set((lv||[]).filter(l=>have.includes(l)));if(!LV.size)LV=new Set(have);
+ items=[];paintPick();$('pages').innerHTML='';delete document.body.dataset.n;$('note').textContent='문제를 불러오는 중입니다.';loadUnit(U,()=>{if(w!==want)return;busy=false;$('note').textContent='';cb?cb():generate();});}
+function hashStr(){return 'u='+U.id+'&l='+[...LV].sort().join(',')+'&n='+$('n').value+'&p='+items.map(r=>r.t+'.'+r.s.toString(36)+'!'+(r.solo?'s':'')+r.L.cols).join('_')+(MIX?'&m='+CART.encode(MIX):'')+(showAns?'&ans=1':'')+($('gk').value==='bw'?'&gk=bw':'');}
+function saveHash(){try{history.replaceState(null,'','#'+hashStr());}catch(e){}}
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+function load(h,cb){const H=new URLSearchParams(h);
+ const ids=(H.get('p')||'').split('_').map(x=>{const f=x.split('!')[1],y=x.split('!')[0],k=y.lastIndexOf('.');return k<0?null:[y.slice(0,k),y.slice(k+1),f];}).filter(Boolean);
+ const known=ids.filter(a=>own(UNITOF,a[0])),mix=CART.decode(H.get('m'));
+ // 문항이 모두 한 단원이면 왼쪽 선택도 그 단원으로(옛 주소·신고 주소)
+ const only=unitsOf(known.map(a=>UNITOF[a[0]]));
+ const u0=!mix.length&&only.length===1?only[0]:unitById(H.get('u')||'')||only[0]||BOOK.find(has);
+ if([...$('n').options].some(o=>o.value==H.get('n')))$('n').value=H.get('n');showAns=H.get('ans')=='1';$('ans').textContent=showAns?'시험지':'정답지';
+ if(H.get('gk')){$('gk').value=H.get('gk');$('gk').onchange();}
+ setUnit(u0.id,(H.get('l')||'').split(',').map(Number),()=>{const w=want;busy=true;
+  loadUnits(unitsOf([...known.map(a=>UNITOF[a[0]]),...mix.map(b=>unitById(b.u))]),()=>{if(w!==want)return;busy=false;MIX=mix.length?mix:null;
+  const p=known;
+  if(p.length){items=p.slice(0,CART.MAX).map(([t,s,f])=>{const r=prepare(make1(t,parseInt(s,36)>>>0));if(f){r.solo=f[0]==='s';r.L.cols=+f.slice(-1)||r.L.cols;}return r;});document.body.dataset.screen='sheet';render(p.length<ids.length?'주소에 있는 문제 가운데 일부는 지금 낼 수 없어 빼고 보여 드립니다.':'');}
+  else{generate();if(ids.length)$('note').textContent='주소에 있는 문제는 지금 낼 수 없어 새 문제를 만들었습니다.';}
+  if(cb)cb();});});}
+function replace(i){if(busy)return;const cur=items[i],here=new Set(items.map(r=>r.t));
+ const same=UNITOF[cur.t].list.filter(t=>t.lv===cur.lv),cand=[...shuffle(same.filter(t=>!here.has(t.id))),...shuffle(same.filter(t=>here.has(t.id)&&t.id!==cur.t)),...same.filter(t=>t.id===cur.t)],used=new Set(items.map(key));
+ const done=()=>{render('');saveHash();};
+ if(calc(cur))for(const t of [same.find(t=>t.id===cur.t),...shuffle(same)]){const r=draw(t,used);if(r&&group(r)===group(cur)){items[i]=r;return done();}}
+ for(const t of cand){const r=draw(t,used);if(!r)continue;r.L.cols=1;r.solo=cur.solo||!(cur.L.cols===1&&group(r)===group(cur));items[i]=r;return done();}}
+$('n').onchange=()=>{MIX=null;generate();};$('again').onclick=()=>generate();
+$('ans').onclick=()=>{showAns=!showAns;$('ans').textContent=showAns?'시험지':'정답지';render('');saveHash();};
+$('print').onclick=()=>window.print();$('go').onclick=()=>{document.body.dataset.screen='sheet';fit();scrollTo(0,0);};$('back').onclick=()=>{document.body.dataset.screen='pick';};
+$('gk').onchange=()=>{const bw=$('gk').value==='bw';document.body.classList.toggle('bw',bw);document.body.dataset.gk=bw?'bw':'color';if(items.length)saveHash();};
+$('pages').onclick=e=>{const b=e.target.closest('.re');if(b)replace(+b.dataset.i);};
+addEventListener('resize',fit);addEventListener('beforeprint',()=>$('pages').style.zoom=1);addEventListener('afterprint',fit);
+addEventListener('hashchange',()=>load(location.hash.slice(1)));
+Promise.all(['400 16px GGDm','400 16px GGDi','400 16px GGDk','700 16px GGDk'].map(f=>document.fonts.load(f,'1가x−')).concat([...document.fonts].filter(f=>/(KaTeX_(Main|Math|AMS|Size[1-4])|GGDi)/.test(f.family)).map(f=>f.load())).map(p=>p.catch(()=>{})))
+ .then(()=>{CART.init(CART_API);load(location.hash.slice(1),()=>document.body.dataset.ready=1);});
+// 담기
+function makeMix(list){const w=++want;busy=true;items=[];$('pages').innerHTML='';delete document.body.dataset.n;$('note').textContent='문제를 불러오는 중입니다.';
+ document.body.dataset.screen='sheet';showAns=false;$('ans').textContent='정답지';
+ loadUnits(unitsOf(list.map(b=>unitById(b.u))),()=>{if(w!==want)return;busy=false;MIX=list;generate();$('view').scrollTop=0;document.querySelector('main').scrollTop=0;scrollTo(0,0);});}
+const CART_API={key:'ggdMidCart1',
+ current:()=>({u:U.id,l:[...LV].sort().join('')}),
+ info:b=>{const g=BOOK.find(x=>x.id===b.u&&has(x));return g&&b.l.split('').every(l=>g.list.some(t=>t.lv===+l))?{chip:'중'+g.grade,name:g.big}:null;},
+ make:makeMix};

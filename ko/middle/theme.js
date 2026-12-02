@@ -16,15 +16,6 @@ function css() {
     v.push('--gk-halo:transparent', '--g:' + p.g, '--o:' + p.o, '--y:' + p.y, '--c:' + p.bg, '--gk-desk:' + p.desk, '--gk-edge:' + p.edge);
     out += 'body[data-gk=color][data-pal=' + k + ']{' + v.join(';') + '}\n';
   });
-  out += 'body[data-gk] #view,body[data-gk] #tools{background:var(--gk-desk,#e8e8e8)}\n' +
-    'body[data-gk] #pick{border-color:var(--gk-edge,#ddd)}body[data-gk] label.t{border-color:var(--gk-edge,#ddd)}\n' +
-    'body[data-gk=color] label.t:has(input:checked){background:var(--gk-face);border-color:var(--g)}body[data-gk=color] input{accent-color:var(--g)}\n' +
-    'body[data-gk=color] .ph h1,body[data-gk=color] .no,body[data-gk=color] h3{color:var(--g)}\n' +
-    'body[data-gk=color] .no{display:inline-block;min-width:1.55em;text-align:center;background:var(--g);color:#fff;border-radius:5px;line-height:1.55;font-size:13.5px;padding:0 3px}\n' +
-    'body[data-gk=color] .col+.col{border-color:var(--gk-edge)}body[data-gk=color] .box{border-color:var(--g);background:var(--c)}\n' +
-    'body[data-gk=color] .a{color:#d32f2f}body[data-gk=color] .sol{color:#1f5fbf}\n' +
-	'body[data-gk=bw]{--g:#111;--o:#555;--y:#999;--c:#fff}body[data-gk=bw] .a,body[data-gk=bw] .sol,body[data-gk=bw] .nv{color:#000;border-color:#000}\n' +
-    '#gkprint{font:inherit;font-size:13px;padding:4px 6px}\n';
   return out;
 }
 var NUM = function (t, n) { var m = t.match(new RegExp('\\s' + n + '="([^"]*)"')); return m ? m[1] : null; };
@@ -117,33 +108,6 @@ function paint(svg, tool) {
 var api = { PALETTES: PALETTES, USE: USE, paint: paint, css: css };
 if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 root.GGD_THEME = api;
-var doc = root.document, st = doc.createElement('style'); st.id = 'gk-theme'; st.textContent = css(); doc.head.appendChild(st);
-var H = new URLSearchParams(root.location.hash.slice(1));
-var pal = PALETTES[H.get('pal')] ? H.get('pal') : USE;
-var screenMode = H.get('color') === 'bw' ? 'bw' : 'color';
-function mode(m) { doc.body.setAttribute('data-gk', m); }
-doc.body.setAttribute('data-pal', pal); mode(screenMode);
-var KEY = 'ggd_print_color';
-function pref() { try { return root.localStorage.getItem(KEY) === 'bw' ? 'bw' : 'color'; } catch (e) { return api.pref || 'color'; } }
-var tools = doc.getElementById('tools'), btn = doc.getElementById('print');
-if (tools && btn) {
-  var lab = doc.createElement('label');
-  lab.innerHTML = '인쇄 <select id="gkprint" aria-label="인쇄 색"><option value="color">컬러</option><option value="bw">흑백</option></select>';
-  btn.parentNode.insertBefore(lab, btn.nextSibling);
-  var sel = lab.querySelector('select'); sel.value = pref();
-  sel.onchange = function () { api.pref = sel.value; try { root.localStorage.setItem(KEY, sel.value); } catch (e) {} };
-}
-root.addEventListener('beforeprint', function () { var s = doc.getElementById('gkprint'); mode(s ? s.value : pref()); });
-root.addEventListener('afterprint', function () { mode(screenMode); });
-if (typeof root.figHtml === 'function') {
-  var base = root.figHtml;
-  root.figHtml = function (r) { var v = base(r); return v.indexOf('<svg') === 0 ? paint(v, r.figure && r.figure.tool) : v; };
-  doc.querySelectorAll('#pages .q').forEach(function (q, i) {
-    var box = q.querySelector('.fig'), s = box && box.firstElementChild;
-    if (!s) return;
-    var b = q.querySelector('.re'), r = null;
-    try { r = items[b ? +b.dataset.i : i]; } catch (e) {}
-    box.innerHTML = paint(s.outerHTML, r && r.figure && r.figure.tool);
-  });
-}
+var st = root.document.createElement('style'); st.textContent = css(); root.document.head.appendChild(st);
+root.document.body.setAttribute('data-pal', USE); root.document.body.setAttribute('data-gk', 'color');
 })(typeof window !== 'undefined' ? window : globalThis);
