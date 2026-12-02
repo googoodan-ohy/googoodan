@@ -1,0 +1,119 @@
+<!doctype html><html lang="ko-KR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>초등 연산 문제지 만들기·인쇄 | 구구단닷컴</title>
+<meta name="description" content="초등 1~6학년 수학 연산 문제지를 학년·학기·단원·단계별로 골라 새 문제로 만들고, 여러 단원을 담아 한 장으로 모아 정답지와 함께 인쇄하거나 PDF로 저장하세요.">
+<link rel="canonical" href="https://googoodan.com/ko/elementary-calc/">
+<meta name="google-adsense-account" content="ca-pub-7207988463177751">
+<script defer src="/assets/site-metrics.js?v=2-20261007"></script>
+<style>
+@font-face{font-display:block;font-family:'GGDx';font-weight:400;src:url(fonts/KaTeX_Main-Bold.woff2) format('woff2');unicode-range:U+2212,U+22EE,U+22EF,U+2248;}
+@font-face{font-display:block;font-family:'GGDk';font-weight:400;src:url(fonts/NanumMyeongjo-Regular.ttf) format('truetype');}
+@font-face{font-display:block;font-family:'GGDk';font-weight:700;src:url(fonts/NanumMyeongjo-Bold.ttf) format('truetype');}
+:root{--g:#176E5C;--o:#ED764B;--y:#F5B653;--c:#F5FBF8;--line:#cfe3dc;--ans:#d62828;--sol:#1c55b0;--font:'GGDk','GGDx',serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--c);font-family:var(--font);color:#1f1f1f;display:flex;flex-direction:column}
+header{background:var(--g);color:#fff;padding:10px 20px;display:flex;gap:14px;align-items:baseline}
+header b{font-size:20px}header b i,.pf b i{color:var(--o);font-style:normal}header span{font-size:13px;opacity:.85}
+select,button{font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--g);background:#fff;color:#1f1f1f;cursor:pointer}
+button.main{background:var(--o);border-color:var(--o);color:#fff;font-weight:700}
+button.on{background:var(--g);color:#fff;font-weight:700}
+button:disabled{border-color:#ccd5d2;color:#b3bdba;background:#f2f4f3;cursor:default}
+main{flex:1;display:flex;min-height:0}
+#pick{width:330px;flex:none;overflow:auto;padding:4px 18px 18px;border-right:1px solid var(--line)}
+#pick h2{font-size:13px;color:var(--g);margin:14px 0 7px}
+#grades,#sems,#levels{display:grid;gap:6px}#grades{grid-template-columns:repeat(6,1fr)}#sems{grid-template-columns:repeat(2,1fr)}#levels{grid-template-columns:repeat(4,1fr)}
+#grades button,#sems button,#levels button{padding:7px 0}
+#units{display:flex;flex-direction:column;gap:4px}#units button{text-align:left;border-color:var(--line);font-size:13px;padding:5px 10px;line-height:1.5}#units button.on{border-color:var(--g)}
+#pick small{display:block;color:#7a8783;font-size:11px;margin-top:6px}
+#view{flex:1;min-width:0;overflow:auto;padding:0 12px 30px;background:#e7ece9}
+#tools{position:sticky;top:0;z-index:3;background:#e7ece9;padding:10px 0 8px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:13px}
+#note{color:#a22;font-size:13px;text-align:center}
+#pages{display:flex;flex-direction:column;align-items:center;gap:14px}
+/* 문제지 */
+.page{width:794px;height:1122px;background:#fff;padding:36px 36px 26px;box-shadow:0 2px 10px #0002;display:flex;flex-direction:column;flex:none;overflow:hidden;line-height:1.5}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid var(--g);padding-bottom:7px;margin-bottom:8px}
+.ph h1{font-size:20px;margin:0;color:var(--g);font-weight:700}.ph h1 em{font-style:normal;font-size:13px;color:#fff;background:var(--o);border-radius:20px;padding:2px 11px;margin-right:10px;vertical-align:3px}
+.ph span{font-size:13px;color:#555;white-space:pre}
+.body{flex:1;min-height:0;position:relative;display:flex;justify-content:space-between}
+.body::after{content:'';position:absolute;left:50%;top:2px;bottom:4px;border-left:1.2px solid var(--line)}
+.col{width:348px;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.pf{font-size:11px;color:#888;display:flex;justify-content:space-between;padding-top:6px;border-top:1px solid var(--line)}
+.blk{flex:none;padding:2px 0}.blk+.blk{padding-top:40px}
+.gh{display:flex;align-items:flex-start;gap:9px;font-size:15px;font-weight:700;margin:0 0 6px}
+.gh i{font-style:normal;font-size:14.5px;color:#fff;background:var(--g);border-radius:4px;padding:0 8px;line-height:1.75;white-space:nowrap}.gh span{min-width:0;word-break:keep-all;overflow-wrap:anywhere;line-height:1.5}
+.row{display:grid;column-gap:14px;align-items:start}.c1{grid-template-columns:minmax(0,1fr)}.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.q{position:relative;min-height:60px;display:flex;gap:8px;min-width:0;font-size:15px}
+.no{-webkit-text-stroke:.45px currentColor;flex:none;min-width:21px;font-size:15px;font-weight:700;color:var(--g);line-height:23px}
+.qb{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere;line-height:1.55}
+.stem{min-height:23px}.ch>div:has(.f),.sol .f{padding-top:2px;padding-bottom:2px}
+.m{font-size:1em;word-break:normal;white-space:nowrap}
+.box .m,.stem .m{white-space:normal}
+.expr{font-size:15.5px;line-height:27px;white-space:nowrap}
+.calc .ch{margin-top:3px}
+.work{height:44px}
+.bx{display:inline-block;width:1.05em;height:1.05em;border:1.4px solid var(--g);border-radius:3px;vertical-align:-.17em;margin:0 1px;background:#fff}
+.expr .bx,.blank{width:2.5em;height:1.6em;vertical-align:-.45em}
+.blank{display:inline-block;border:1.4px solid var(--g);border-radius:4px;margin-left:2px}
+.fill{color:var(--ans);font-weight:700;border-bottom:1.4px solid var(--ans);padding:0 5px}
+.box{border:1.2px solid var(--line);border-radius:7px;padding:3px 12px;margin-top:4px;line-height:1.6}
+.fig{margin-top:5px;text-align:center}.fig.wide{margin-left:-29px}.fig.framed{border:1.4px solid #2b2f3a;border-radius:8px;padding:5px}body.bw .fig.framed{border-color:#111}
+.fig svg{display:inline-block;vertical-align:top;overflow:visible}
+.fig svg text,.fig svg tspan{font-family:'GGDk','GGDx',serif!important;font-weight:400!important}
+.ch{display:grid;align-items:center;margin-top:4px;column-gap:8px;row-gap:0;line-height:1.6}.ch>div{min-width:0}
+.ch.k5{display:flex;flex-wrap:wrap;column-gap:22px;align-items:center}.ch.k5>div{white-space:nowrap}.ch.k3{grid-template-columns:repeat(3,1fr)}.ch.k2{grid-template-columns:1fr 1fr}.ch.k1{grid-template-columns:1fr}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.2;font-size:1em}
+.f>span:first-child{border-bottom:1.2px solid currentColor}.f>span{padding:0 3px;white-space:nowrap}
+sup{font-size:.85em;line-height:0}.ol{border-top:1.1px solid currentColor;display:inline-block;line-height:1.15;white-space:nowrap}
+.bad{color:#a22}
+.ans{margin-top:4px}.a{color:var(--ans);font-weight:700;font-size:15px}
+.sol{font-size:14.5px;color:var(--sol);line-height:1.55;margin-top:1px}.sol .m{font-size:1em;white-space:normal}
+.re{position:absolute;left:-2px;top:24px;width:23px;padding:0;font-size:13px;line-height:17px;border-radius:6px;border-color:var(--line);color:var(--g);opacity:.5}.re:hover{opacity:1}
+/* 신고 단추(report.js): 번호 아래 ↻ 밑. 문제 글을 가리지 않는다 */
+#pages .q .rp{left:-2px;right:auto;top:45px;bottom:auto;width:23px;font-size:9.5px;line-height:14px}
+.addrow{display:flex;gap:8px}.addrow select{flex:1}.addrow button{flex:1}#added{color:var(--g)}#added:empty{display:none}
+header a.home{font-size:20px;font-weight:700;color:#fff;text-decoration:none}header a.home i{color:var(--o);font-style:normal}header h1.site{font-size:13px;margin:0;font-weight:400;opacity:.85}header h1.site b{font-weight:400}
+body.bw{--g:#111;--o:#555;--y:#999;--c:#fff;--line:#c4c4c4;--ans:#111;--sol:#333}
+body.bw .page .fig svg{filter:grayscale(1)}
+#go,#back{display:none}
+body.gal #pick,body.gal #tools,body.gal header{display:none}body.gal,body.gal #view{height:auto;overflow:visible}body.gal main{display:block}
+#meas{position:absolute;left:-10000px;top:0;visibility:hidden;line-height:1.5;font-size:15px}
+@media screen and (max-width:760px){
+ main{display:block;overflow:auto}#pick,#view{width:100%;border:0;overflow:visible}
+ body[data-screen=pick] #view{position:absolute;left:-10000px;top:0;visibility:hidden}body[data-screen=sheet] #pick{display:none}
+ #go{display:block;position:sticky;bottom:8px;width:100%;padding:13px;font-size:16px;margin-top:14px}#back{display:inline-block}
+ .col{overflow:clip;overflow-clip-margin:20px}#pages .q .rp{left:-14px;top:45px;width:42px;font-size:15px;line-height:24px}
+}
+@page{size:A4;margin:0}
+@media print{
+ html,body{height:auto;background:#fff;display:block}header,#pick,#tools,#note,.re,#meas{display:none!important}
+ .col{overflow:hidden}main{display:block}#view{display:block!important;width:auto;overflow:visible;padding:0;background:#fff;position:static!important;visibility:visible!important}#pages{display:block;zoom:1!important}
+ .page{box-shadow:none;break-after:page;width:210mm;height:296.6mm}.page:last-child{break-after:auto}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head><body data-screen="pick">
+<header><a class="home" href="../../">googoodan<i>.com</i></a><h1 class="site"><b>초등 연산 문제지</b></h1></header>
+<main>
+<section id="pick">
+ <h2>학년</h2><div id="grades"></div>
+ <h2>학기</h2><div id="sems"></div>
+ <h2>단원</h2><div id="units"></div>
+ <h2>단계</h2><div id="levels"></div>
+ <small>여러 단계를 함께 고를 수 있습니다. 단계는 추정입니다.</small>
+ <h2>문제 수</h2><div class="addrow"><select id="n" aria-label="문제 수"><option>4</option><option>8</option><option>12</option><option selected>16</option><option>20</option><option>30</option><option>40</option></select><button type="button" id="add">담기</button></div>
+ <small>여러 단원·학년을 「담기」로 모으면 한 장의 문제지로 만들 수 있습니다.</small><small id="added" role="status"></small>
+ <button class="main" id="go">문제지 보기</button>
+</section>
+<section id="view">
+ <div id="tools"><button id="back">← 다시 고르기</button><button class="main" id="again">전체 바꾸기</button><button id="ans">정답지</button><button id="print">인쇄/PDF</button><label>인쇄 <select id="gk"><option value="color">컬러</option><option value="bw">흑백</option></select></label></div>
+ <div id="note"></div>
+ <div id="pages"></div>
+</section>
+</main>
+<div id="meas"></div>
+<script>
+window.LAZY=1;window.VER={"gen/e101.js":"caa05e0c","gen/e102a.js":"fb682619","gen/e102b.js":"53cc78b9","gen/e103a.js":"8d294bf7","gen/e103b.js":"888f7bfb","gen/e103c.js":"3c75e9ab","gen/e104a.js":"acba9c6c","gen/e105a.js":"4d89d824","gen/e105b.js":"b191585f","gen/e105c.js":"5aa26259","gen/e105d.js":"4f3c788a","gen/e106a.js":"a8bd19bf","gen/e106b.js":"a3042713","gen/e107a.js":"a09662e1","gen/e201a.js":"d473e776","gen/e202a.js":"08e6eede","gen/e202b.js":"09321ed0","gen/e202c.js":"992f855b","gen/e202d.js":"554b5102","gen/e202e.js":"4dc6106d","gen/e203a.js":"44d184dc","gen/e204a.js":"54e5059e","gen/e204b.js":"ac923442","gen/e205a.js":"81f0edec","gen/e205b.js":"773059ff","gen/e205c.js":"933e0527","gen/e205d.js":"557f0818","gen/e205e.js":"8829d11e","gen/e301a.js":"6b5b4c38","gen/e301b.js":"a7d68904","gen/e301c.js":"41c210bc","gen/e302a.js":"381f5d92","gen/e303a.js":"999bc3c3","gen/e303b.js":"372ed5b4","gen/e304a.js":"03e16cc6","gen/e305a.js":"8e85f8b7","gen/e305b.js":"3e69a290","gen/e305c.js":"4019aaa8","gen/e306a.js":"fd2fa90a","gen/e306b.js":"fe3ff7fe","gen/e306c.js":"f826480c","gen/e307a.js":"5d657fd7","gen/e401a.js":"ab23cf7a","gen/e402a.js":"1a7a2395","gen/e402b.js":"78e55a4e","gen/e403a.js":"d573f8cb","gen/e403b.js":"acc015da","gen/e403c.js":"889c66a1","gen/e403d.js":"7253da32","gen/e404a.js":"4a63b264","gen/e404b.js":"a93b125e","gen/e404c.js":"e88f3587","gen/e405a.js":"6ec2215f","gen/e405b.js":"c979cd24","gen/e405c.js":"1a4d8156","gen/e405d.js":"43241284","gen/e405e.js":"cb054154","gen/e501a.js":"a702dd34","gen/e501b.js":"b6c0bffb","gen/e502a.js":"d65ca466","gen/e502b.js":"2377df09","gen/e503a.js":"85cba2c0","gen/e503b.js":"76050084","gen/e504a.js":"4c7480f3","gen/e504b.js":"a0a739c6","gen/e505a.js":"fd2204cb","gen/e506a.js":"1019b379","gen/e506b.js":"c1f9bfc3","gen/e506c.js":"dd8e30ec","gen/e506d.js":"3d146e07","gen/e507a.js":"e2f6a2cc","gen/e507b.js":"d981a5f1","gen/e507c.js":"e400853f","gen/e601a.js":"5fa288f3","gen/e601b.js":"3538047f","gen/e602a.js":"7062adae","gen/e602b.js":"51d4ba11","gen/e603a.js":"6175031c","gen/e603b.js":"f4db6221","gen/e603c.js":"5a918b56","gen/e604a.js":"0214b91d","gen/e604b.js":"9e6755bc","gen/e605a.js":"3b23350d","gen/e605b.js":"41d352d3","gen/e606a.js":"f0358784","gen/e606b.js":"e2146d9b","gen/e606c.js":"a296dbd5","gen/e606d.js":"ea0d02da","gen/f102.js":"14d84a27","gen/f104.js":"99043dc3","gen/f106.js":"b03758e6","gen/w101.js":"03197ae6","gen/w102.js":"92df9490","gen/w103.js":"45e8c90c","gen/w104.js":"1eb5e566","gen/w105.js":"b68b2a28","gen/w106.js":"003d0e8a","gen/w107.js":"e69e230f","gen/w108.js":"dee2c897","gen/w109.js":"c062a50a","gen/w110.js":"32076ab6","gen/w111.js":"180706c7","gen/w112.js":"b859cb06","gen/w113.js":"20ccc47e","fig/e1_addsub0_plus.js":"4b993336","fig/e2_gugu_plus.js":"c60683d5","fig/e3_div2_plus.js":"021180c4","fig/e5_decmul_plus.js":"0b406a1e","fig/e6_proportion_plus.js":"015326d7"};
+</script>
+<script src="core.js?v=e0f2ae91"></script>
+<script src="basket.js?v=be06341d"></script>
+<script src="screen.js?v=3484cecb"></script>
+<script src="report.js?v=3b1b2919"></script>
+</body></html>
