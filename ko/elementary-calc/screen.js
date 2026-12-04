@@ -316,7 +316,12 @@ $('n').onchange=()=>{if(!MIX)single();};$('again').onclick=()=>generate();
 // ---- 담기 (basket.js, 초·중·고 공통 규격)
 function checkEntry(e){const u=e&&unitById(String(e.u||''));if(!u||u.id!==e.u)return null;const lv=[...new Set(String(e.lv||''))].sort().filter(l=>u.types.some(t=>t.lv===+l)).join(''),n=Math.floor(+e.n);return lv&&n>=1?{u:u.id,lv,n:Math.min(n,100)}:null;}
 const BK=BasketUI.init({key:'ggdBasket.elem',max:100,check:checkEntry,label:e=>unitLabel(unitById(e.u))+' · '+[...e.lv].join('·')+'단계 · '+e.n+'문항',makeText:'문제지 만들기',
- onLayout:()=>fit(),make:list=>{const t=++ticket;document.body.dataset.screen='sheet';loadMany(list.map(e=>unitById(e.u)),()=>{if(t!==ticket)return;MIX=list;showAns=false;$('ans').textContent='정답지';generate();$('view').scrollTop=0;document.querySelector('main').scrollTop=0;fit();});}});
+ onLayout:()=>fit(),onRemove:out=>dropEntries(out),make:list=>{const t=++ticket;document.body.dataset.screen='sheet';loadMany(list.map(e=>unitById(e.u)),()=>{if(t!==ticket)return;const now=BK.list();list=list.filter(e=>now.some(x=>x.u===e.u&&x.lv===e.lv));if(!list.length)return closeMix();MIX=list;showAns=false;$('ans').textContent='정답지';generate();$('view').scrollTop=0;document.querySelector('main').scrollTop=0;fit();});}});
+// 담은 줄을 빼면 만들어 둔 시험지에서도 바로 뺀다(남는 문제의 숫자는 그대로)
+function dropEntries(out){if(!MIX)return;const dead=e=>out.some(x=>x.u===e.u&&x.lv===e.lv),map=new Map(),left=[];MIX.forEach((e,s)=>{if(!dead(e)){map.set(s,left.length);left.push(e);}});if(left.length===MIX.length)return;
+ if(!left.length)return closeMix();
+ items=items.filter(r=>map.has(r.seg));for(const r of items)r.seg=map.get(r.seg);MIX=left;asked=left.reduce((a,e)=>a+e.n,0);const a=showAns;showAns=false;render(true);render();if(a){showAns=true;render();}fit();}
+function closeMix(){MIX=null;items=[];showAns=false;$('ans').textContent='정답지';document.body.dataset.screen='pick';$('pages').innerHTML='';single(fit);}
 $('add').onclick=()=>{const n=BK.add({u:U.id,lv:[...LV].sort().join(''),n:+$('n').value});$('added').textContent=n?n+'문항을 담았습니다.':'더 담을 수 없습니다.';};
 const nth=i=>document.querySelectorAll('#pages .q')[i];
 $('ans').onclick=()=>{const top=$('tools').getBoundingClientRect().bottom,Q=[...document.querySelectorAll('#pages .q')],sc=[$('view'),document.querySelector('main')].find(e=>e.scrollTop>0);

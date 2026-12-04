@@ -4,7 +4,7 @@ const BasketUI = (function () {
   'use strict';
   function init(o) {
     // o: key(저장 이름), max(합계 상한), label(e) -> 「단원 · 단계 · n문항」, check(e) -> 바른 줄 또는 null,
-    //    make(entries), makeText, onLayout()
+    //    make(entries), makeText, onLayout(), onRemove(뺀 줄들)
     const MAX = o.max || 100, el = (t, id) => { const e = document.createElement(t); e.id = id; return e; };
     const clean = list => { const out = []; let sum = 0; for (const x of Array.isArray(list) ? list : []) { const e = x && o.check(x); if (!e) continue; e.n = Math.min(e.n, MAX - sum); if (e.n < 1) break; sum += e.n; out.push(e); } return out; };
     let list = [], folded = innerWidth < 1100, warn = '';
@@ -42,13 +42,14 @@ const BasketUI = (function () {
       if (o.onLayout) o.onLayout();
     }
     const change = () => { save(); paint(); };
-    q('bklist').onclick = e => { const b = e.target.closest('button'); if (!b) return; list.splice(+b.dataset.i, 1); warn = ''; change(); };
-    q('bkclear').onclick = () => { list = []; warn = ''; change(); };
+    const gone = old => { const out = old.filter(e => !list.some(y => y.u === e.u && y.lv === e.lv)); if (out.length && o.onRemove) o.onRemove(out); };
+    q('bklist').onclick = e => { const b = e.target.closest('button'); if (!b) return; const old = list.slice(); list.splice(+b.dataset.i, 1); warn = ''; change(); gone(old); };
+    q('bkclear').onclick = () => { const old = list; list = []; warn = ''; change(); gone(old); };
     q('bkfold').onclick = () => { folded = true; paint(); };
     q('bkopen').onclick = () => { folded = false; paint(); };
     q('bkmake').onclick = q('bkquick').onclick = () => { if (!list.length) return; if (innerWidth <= 760) { folded = true; paint(); } o.make(list.map(e => Object.assign({}, e))); };
     // 다른 탭에서 바꾼 것도 따라온다
-    addEventListener('storage', e => { if (e.key === o.key) { load(); paint(); } });
+    addEventListener('storage', e => { if (e.key === o.key) { const old = list; load(); paint(); gone(old); } });
     load(); paint();
     return {
       clean,
