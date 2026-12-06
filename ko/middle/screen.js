@@ -168,7 +168,7 @@ const title=()=>{const h=head(),L=h.lv.sort().join('·'),t=h.name==='수학 모�
 function render(msg,pack){const box=$('pages');box.innerHTML='';box.style.zoom=1;$('note').textContent=msg||(items.length&&items.length<wanted()?'서로 다른 문제가 '+items.length+'개까지만 나옵니다.':'');
  let body,page=0,side=1,minK=1,no=0;const order=[],heads=new Map();
  const add=()=>{if(!side){side=1;body=body.nextElementSibling;return;}side=0;page++;const p=document.createElement('div');p.className='page';
-  p.innerHTML='<div class="ph"><h1><em>'+head().em+'</em>'+esc(head().name)+(showAns?' 정답':'')+'</h1><span>'+(page===1&&!showAns?'이름 ______________      월      일':'')+'</span></div><div class="body"><div class="col"></div><div class="col"></div></div><div class="pf"><b>googoodan<i>.com</i> · 중학교 시험지 공장</b><span>'+page+'</span></div>';
+  p.innerHTML='<div class="ph"><h1><em>'+head().em+'</em>'+esc(head().name)+(showAns?' 정답':'')+'</h1><span>'+(page===1&&!showAns?'이름 ______________      월      일':'')+'</span></div><div class="body"><div class="col"></div><div class="col"></div></div><div class="pf"><b>googoodan<i>.com</i> · 중등단원평가</b><span>'+page+'</span></div>';
   box.appendChild(p);body=p.querySelector('.col');};
  const over=()=>body.scrollHeight>body.clientHeight+1;
  const rp=()=>document.body.classList.contains('rpon');
