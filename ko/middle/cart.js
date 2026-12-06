@@ -1,5 +1,5 @@
 // 담기(중등·고등 공통, 12/01): 단원·단계·문제 수 묶음을 담아 문제지 한 벌로. 목록 창은 화면을 따라다니고 인쇄에는 안 나온다.
-// screen.js 의 CART_API { key, current() -> {u,l}, info(b) -> {chip,name} 또는 null, make(list) } 를 쓰고, refresh() 로 다시 그린다.
+// screen.js 의 CART_API { key, current() -> {u,l}, info(b) -> {chip,name} 또는 null, make(list), removed(뺀 줄들) } 를 쓰고, refresh() 로 다시 그린다.
 const CART = (function () {
 'use strict';
 const MAX = 80;
@@ -100,9 +100,9 @@ function init(api) {
   try { const s = JSON.parse(sessionStorage.getItem(API.key)) || {}; list = decode(s.p); fold = !!s.fold; } catch (e) {}
   el('addbtn').onclick = add;
   el('cartmake').onclick = make; el('cartmake2').onclick = make;
-  el('cartclear').onclick = () => { list = []; warn = ''; draw(); };
+  el('cartclear').onclick = () => { const out = list; list = []; warn = ''; draw(); if (out.length && API.removed) API.removed(out); };
   el('cartfold').onclick = () => { fold = !fold; draw(); };
-  el('cartlist').onclick = e => { const b = e.target.closest('button'); if (!b) return; list.splice(+b.dataset.i, 1); warn = ''; draw(); };
+  el('cartlist').onclick = e => { const b = e.target.closest('button'); if (!b) return; const out = list.splice(+b.dataset.i, 1); warn = ''; draw(); if (API.removed) API.removed(out); };
   // 뒤로 가기로 돌아온 화면도 저장된 목록을 따른다
   addEventListener('pageshow', e => { if (!e.persisted) return; try { list = decode((JSON.parse(sessionStorage.getItem(API.key)) || {}).p); } catch (x) {} draw(); });
   addEventListener('resize', draw);

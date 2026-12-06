@@ -145,7 +145,7 @@ function pick(unit,lvs,n,used,here,prev){
 const wanted=()=>MIX?MIX.reduce((a,b)=>a+b.n,0):+$('n').value;
 let busy=false;
 function generate(){if(busy)return;const used=new Set(items.map(key)),here=new Set(),prev=new Set(items.map(r=>r.t));
- items=MIX?MIX.flatMap(b=>pick(unitById(b.u),b.l.split('').map(Number),b.n,used,here,prev)):pick(U,[...LV],+$('n').value,used,here,prev);
+ items=MIX?MIX.flatMap(b=>pick(unitById(b.u),b.l.split('').map(Number),b.n,used,here,prev).map(r=>(r.m=b.u+'.'+b.l,r))):pick(U,[...LV],+$('n').value,used,here,prev);
  const a=showAns;showAns=false;render('',true);if(a){showAns=true;render('');}saveHash();}
 // 낮은 단계부터. 같은 지시는 붙인다. 혼자 남은 반 칸 문항은 단 폭으로
 function arrange(list){for(const r of list)r.solo=false;const out=[];
@@ -235,8 +235,8 @@ function load(h,cb){const H=new URLSearchParams(h);
 function replace(i){if(busy)return;const cur=items[i],here=new Set(items.map(r=>r.t));
  const same=UNITOF[cur.t].list.filter(t=>t.lv===cur.lv),cand=[...shuffle(same.filter(t=>!here.has(t.id))),...shuffle(same.filter(t=>here.has(t.id)&&t.id!==cur.t)),...same.filter(t=>t.id===cur.t)],used=new Set(items.map(key));
  const done=()=>{render('');saveHash();};
- if(calc(cur))for(const t of [same.find(t=>t.id===cur.t),...shuffle(same)]){const r=draw(t,used);if(r&&group(r)===group(cur)){items[i]=r;return done();}}
- for(const t of cand){const r=draw(t,used);if(!r)continue;r.L.cols=1;r.solo=cur.solo||!(cur.L.cols===1&&group(r)===group(cur));items[i]=r;return done();}}
+ if(calc(cur))for(const t of [same.find(t=>t.id===cur.t),...shuffle(same)]){const r=draw(t,used);if(r&&group(r)===group(cur)){r.m=cur.m;items[i]=r;return done();}}
+ for(const t of cand){const r=draw(t,used);if(!r)continue;r.L.cols=1;r.solo=cur.solo||!(cur.L.cols===1&&group(r)===group(cur));r.m=cur.m;items[i]=r;return done();}}
 $('n').onchange=()=>{MIX=null;generate();};$('again').onclick=()=>generate();
 $('ans').onclick=()=>{showAns=!showAns;$('ans').textContent=showAns?'시험지':'정답지';render('');saveHash();};
 $('print').onclick=()=>window.print();$('go').onclick=()=>{document.body.dataset.screen='sheet';fit();scrollTo(0,0);};$('back').onclick=()=>{document.body.dataset.screen='pick';};
@@ -246,11 +246,19 @@ addEventListener('resize',fit);addEventListener('beforeprint',()=>$('pages').sty
 addEventListener('hashchange',()=>load(location.hash.slice(1)));
 Promise.all(['400 16px GGDm','400 16px GGDi','400 16px GGDk','700 16px GGDk'].map(f=>document.fonts.load(f,'1가x−')).concat([...document.fonts].filter(f=>/(KaTeX_(Main|Math|AMS|Size[1-4])|GGDi)/.test(f.family)).map(f=>f.load())).map(p=>p.catch(()=>{})))
  .then(()=>{CART.init(CART_API);load(location.hash.slice(1),()=>document.body.dataset.ready=1);});
+// 담은 줄을 빼면 만들어 둔 시험지에서도 바로 뺀다(남는 문제의 숫자는 그대로). r.m = 그 문항을 낸 담은 줄
+const mixId=b=>b.u+'.'+b.l;
+function dropEntries(out){if(!MIX||busy)return;const dead=new Set(out.map(mixId)),left=MIX.filter(b=>!dead.has(mixId(b)));if(left.length===MIX.length)return;
+ if(!left.length){showAns=false;$('ans').textContent='정답지';document.body.dataset.screen='pick';setUnit(U.id,[...LV]);return;}
+ const keep=new Set();for(const b of left){let need=b.n;const lv=b.l.split('').map(Number),u=unitById(b.u).id;
+  // 표시가 있는 문항을 먼저, 주소로 되살린 문항(표시 없음)은 단원·단계로 고른다
+  for(const marked of [true,false])for(const r of items){if(need<=0||keep.has(r))continue;if(marked?r.m!==mixId(b):(r.m!==undefined||itemUnit(r)!==u||!lv.includes(r.lv)))continue;keep.add(r);need--;}}
+ items=items.filter(r=>keep.has(r));MIX=left;const a=showAns;showAns=false;render('',true);if(a){showAns=true;render('');}saveHash();fit();}
 // 담기
 function makeMix(list){const w=++want;busy=true;items=[];$('pages').innerHTML='';delete document.body.dataset.n;$('note').textContent='문제를 불러오는 중입니다.';
  document.body.dataset.screen='sheet';showAns=false;$('ans').textContent='정답지';
- loadUnits(unitsOf(list.map(b=>unitById(b.u))),()=>{if(w!==want)return;busy=false;MIX=list;generate();$('view').scrollTop=0;document.querySelector('main').scrollTop=0;scrollTo(0,0);});}
+ loadUnits(unitsOf(list.map(b=>unitById(b.u))),()=>{if(w!==want)return;busy=false;const now=new Set(CART.list().map(mixId));list=list.filter(b=>now.has(mixId(b)));if(!list.length)return setUnit(U.id,[...LV]);MIX=list;generate();$('view').scrollTop=0;document.querySelector('main').scrollTop=0;scrollTo(0,0);});}
 const CART_API={key:'ggdMidCart1',
  current:()=>({u:U.id,l:[...LV].sort().join('')}),
  info:b=>{const g=BOOK.find(x=>x.id===b.u&&has(x));return g&&b.l.split('').every(l=>g.list.some(t=>t.lv===+l))?{chip:'중'+g.grade,name:g.big}:null;},
- make:makeMix};
+ make:makeMix,removed:dropEntries};
