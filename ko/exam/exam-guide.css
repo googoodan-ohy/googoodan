@@ -1,0 +1,61 @@
+/* 단원평가 안내 페이지 */
+@font-face{font-family:'GGDk';font-display:swap;src:url(/ko/middle/fonts/NanumGothic.ttf) format('truetype');font-weight:100 500}
+@font-face{font-family:'GGDk';font-display:swap;src:url(/ko/middle/fonts/NanumGothicBold.ttf) format('truetype');font-weight:501 900}
+.eg{max-width:760px;display:grid;gap:18px;padding-bottom:32px}
+.eg h1{margin:0;font-size:28px;line-height:1.3}
+.eg h2{margin:0 0 10px;font-size:19px}
+.eg h2 a{color:inherit}
+.eg h3{margin:0;font-size:17px}
+.eg-crumbs{font-size:14px;color:#5a6661}
+.eg-crumbs a{color:#176e5c}
+.eg-lead{font-size:17px;line-height:1.75;margin:0}
+.eg-box{background:#fff;border:1px solid #d6e6df;border-radius:12px;padding:16px 20px;min-width:0}
+.eg-box ul{margin:0;padding-left:20px;line-height:1.75}
+.eg-box li{margin:4px 0}
+.eg-cols{columns:2;column-gap:28px}
+@media (max-width:640px){.eg-cols{columns:1}}
+.eg-units{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.eg-units li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #e6efeb;padding:8px 0;margin:0}
+.eg-units li:last-child{border-bottom:0}
+.eg-units p{margin:2px 0 0;color:#5a6661;font-size:14px}
+.eg-unit{min-width:0}
+.eg-unit a{color:#176e5c}
+.eg-go{flex:none;border:1.5px solid #176e5c;color:#176e5c;border-radius:8px;padding:6px 12px;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.eg-cta{display:inline-block;background:#ed764b;color:#fff;border-radius:10px;padding:10px 18px;font-weight:700;text-decoration:none}
+.eg-cta:hover,.eg-go:hover{filter:brightness(.95)}
+.eg-ex{margin:0;padding-left:22px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.eg-ex>li,.eg-q .ch>div{min-width:0}
+.eg-ex p{margin:0 0 6px;line-height:1.7}
+.eg-choices{font-size:15px}
+.eg-ex details{background:#f3f8f6;border-radius:8px;padding:6px 12px;margin-top:6px}
+.eg-ex summary{cursor:pointer;color:#176e5c;font-weight:700;font-size:14px}
+.eg-ex details p{margin:6px 0 2px}
+.eg-note{color:#5a6661;font-size:14px;margin:0 0 8px}
+.eg-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0}
+.eg-links a{color:#176e5c}
+/* 문제 화면에서 가져온 예시 문제 모양 */
+.eg-q,.eg-a{line-height:1.7;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;max-width:100%}
+.eg-q .stem{margin-bottom:4px}
+.eg-q .expr{line-height:1.9}
+.eg-q .ch{display:grid;gap:2px 16px;margin-top:4px;line-height:1.55;grid-template-columns:repeat(5,auto);justify-content:start}
+.eg-q .ch.k3{grid-template-columns:repeat(3,auto)}
+.eg-q .ch.k2{grid-template-columns:repeat(2,auto)}
+.eg-q .ch.k1{grid-template-columns:1fr}
+@media (max-width:640px){.eg-q .ch,.eg-q .ch.k3{grid-template-columns:repeat(2,auto)}}
+.eg-q .box{line-height:1.65;margin-top:4px;border:1px solid #cfe3dc;border-radius:6px;padding:6px 10px}
+.eg-q .fig svg{display:inline-block;vertical-align:top;overflow:visible;max-width:100%;height:auto}
+.eg-q .fig svg text,.eg-q .fig svg tspan{font-family:'GGDk',sans-serif}
+.eg-q table{border-collapse:collapse}.eg-q td,.eg-q th{border:1px solid #cfe3dc;padding:2px 8px}
+.eg-a .a{color:#d9482b;font-weight:700}
+.eg-a .sol{color:#3b4a44;margin-top:4px}
+.eg-q .katex,.eg-a .katex{font-size:1.05em}
+.eg-sub{font-size:.6em;font-weight:400;color:#5a6661;margin-left:6px}
+.eg-names{margin:0;line-height:1.8}
+.eg-names a{color:#176e5c}
+.eg-elem .eg-unit p{color:#33403b;font-size:15px;line-height:1.7}
+.eg-elem .eg-unit p.eg-subs{color:#5a6661;font-size:13.5px}
+.eg-more{display:flex;flex-wrap:wrap;gap:4px 14px}
+.eg-more a{font-size:14px;color:#176e5c}
+.eg-elem li{align-items:flex-start}
+@media (max-width:560px){.eg-elem li{flex-direction:column;align-items:stretch;gap:8px}.eg-elem .eg-go{align-self:flex-start}}
+@media print{.eg-cta,.eg-go{display:none}}
