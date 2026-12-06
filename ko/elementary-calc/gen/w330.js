@@ -668,7 +668,7 @@ REGISTER((function (H) {
       const themes = [
         { title: '마을별 감자 수확량', cat: '마을', rowLb: '수확량(kg)', items: ['가', '나', '다', '라'], icon: 'potato', unit: 'kg', bigU: 100, smallU: 10 },
         { title: '농장별 고구마 수확량', cat: '농장', rowLb: '수확량(kg)', items: ['가', '나', '다', '라'], icon: 'sweetPotato', unit: 'kg', bigU: 100, smallU: 10 },
-        { title: '농장별 기르는 닭의 수', cat: '농장', rowLb: '닭의 수(마리)', items: ['가', '나', '다', '라'], icon: 'face', unit: '마리', bigU: 10, smallU: 1 },
+        { title: '농장별 체험에 참가한 사람 수', cat: '농장', rowLb: '사람 수(명)', items: ['가', '나', '다', '라'], icon: 'face', unit: '명', bigU: 10, smallU: 1 },
         { title: '반별 읽은 책의 수', cat: '반', rowLb: '책의 수(권)', items: ['1반', '2반', '3반', '4반'], icon: 'book', unit: '권', bigU: 10, smallU: 1 }
       ];
       const th = R.pick(themes);
@@ -863,13 +863,13 @@ REGISTER((function (H) {
           subject: '자전거 수가'
         },
         {
-          title: '마을별 기르는 돼지의 수',
-          colHeaders: ['마을', '돼지의 수'],
+          title: '마을별 도서관을 이용한 사람 수',
+          colHeaders: ['마을', '사람 수'],
           icon: '얼굴',
           items: ['햇빛', '푸른', '바람', '구름', '초원'],
           suffix: ' 마을',
-          unit: '마리',
-          subject: '기르는 돼지의 수가'
+          unit: '명',
+          subject: '도서관을 이용한 사람 수가'
         }
       ];
       const th = R.pick(themes);
