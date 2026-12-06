@@ -84705,8 +84705,18 @@ const NEW_TOOLS = {
       const headers = input.headers || null;
       const rows = input.rows || [];
       const cols = headers ? headers.length : (rows[0] ? rows[0].length : 1);
-      const W = Math.min(460, Math.max(360, cols * 52 + 32));
-      const cellW = (W - 32) / cols;
+      // 칸 너비: 글자(가장 긴 것)에 맞춰 열마다 정한다(긴 행 이름이 칸 밖으로 나오지 않게)
+      const colW0 = [];
+      for (let c = 0; c < cols; c++) {
+        let mw = headers ? measureInline(String(headers[c]), 17) : 0;
+        for (let r = 0; r < rows.length; r++) mw = Math.max(mw, measureInline(String(rows[r][c]), 17));
+        colW0.push(Math.max(52, mw + 20));
+      }
+      const sumW = colW0.reduce((a, b) => a + b, 0);
+      const W = Math.min(460, Math.max(360, sumW + 32));
+      const scaleW = (W - 32) / sumW;
+      const colW = colW0.map(w => w * scaleW);
+      const colX = []; { let acc = 16; for (let c = 0; c < cols; c++) { colX.push(acc); acc += colW[c]; } }
       const rowH = 38;
       const totalRows = (headers ? 1 : 0) + rows.length;
       const H = totalRows * rowH + 28;
@@ -84717,8 +84727,8 @@ const NEW_TOOLS = {
       if (headers) {
         s += `<rect x="${x0}" y="${ry}" width="${W - 32}" height="${rowH}" fill="${hc}"/>`;
         for (let c = 0; c < cols; c++) {
-          s += `<rect x="${x0 + c * cellW}" y="${ry}" width="${cellW}" height="${rowH}" fill="none" stroke="${INK}" stroke-width="1.6"/>`;
-          s += txt(headers[c], x0 + c * cellW + cellW / 2, ry + rowH / 2, 17);
+          s += `<rect x="${colX[c]}" y="${ry}" width="${colW[c]}" height="${rowH}" fill="none" stroke="${INK}" stroke-width="1.6"/>`;
+          s += txt(headers[c], colX[c] + colW[c] / 2, ry + rowH / 2, 17);
         }
         ry += rowH;
       }
@@ -84726,9 +84736,9 @@ const NEW_TOOLS = {
         for (let c = 0; c < cols; c++) {
           const isLH = input.leftHeader && c === 0;
           const fill = isLH ? hc : '#fff';
-          s += `<rect x="${x0 + c * cellW}" y="${ry}" width="${cellW}" height="${rowH}" fill="${fill}" stroke="${INK}" stroke-width="1.6"/>`;
+          s += `<rect x="${colX[c]}" y="${ry}" width="${colW[c]}" height="${rowH}" fill="${fill}" stroke="${INK}" stroke-width="1.6"/>`;
           const val = String(rows[r][c]);
-          s += renderInline(val, x0 + c * cellW + cellW / 2, ry + rowH / 2, 17, 'center');
+          s += renderInline(val, colX[c] + colW[c] / 2, ry + rowH / 2, 17, 'center');
         }
         ry += rowH;
       }
@@ -119705,7 +119715,7 @@ const NEW_TOOLS = {
       return svgDoc(W, H, s);
     }
     if (mode === 'grid') {
-      const { kind, color = '파랑', rows, cols, groupBy = 'none', groupCols = 2, shadedRows = 0, shadedCols = 0, shaded, outerBox, rightFrac, footer } = input;
+      const { kind, color = '파랑', rows, cols, groupBy = 'none', groupCols = 2, shadedRows = 0, shadedCols = 0, shaded, outerBox, rightFrac, footer, splitColors } = input;
       const cell = Math.min(36, Math.floor(320 / cols));
       const bw = cols * cell + 20, bh = rows * cell + 20;
       const W = Math.max(380, bw + (rightFrac ? 100 : 40));
@@ -119724,7 +119734,9 @@ const NEW_TOOLS = {
           if (shaded === 0) un = true;
           else if (shadedRows > 0 && r >= shadedRows) un = true;
           else if (shadedCols > 0 && c >= shadedCols) un = true;
-          s += drawItem(kind, x0 + 10 + c * cell + cell / 2, y0 + 10 + r * cell + cell / 2, cell * 0.8, color, un);
+          // splitColors: [앞 색, 뒤 색, 앞 색 열 수] — 두 가지 색으로 나눠 칠할 때(글의 색과 그림이 맞도록)
+          const itemColor = splitColors ? (c < splitColors[2] ? splitColors[0] : splitColors[1]) : color;
+          s += drawItem(kind, x0 + 10 + c * cell + cell / 2, y0 + 10 + r * cell + cell / 2, cell * 0.8, itemColor, un);
         }
       }
       if (rightFrac) s += drawFracInline('[ ]', '[ ]', x0 + bw + 40, y0 + bh / 2, 18).svg;
@@ -179654,7 +179666,16 @@ const NEW_TOOLS = {
       let out = FIGSTYLE.text(String(d), bx - 18, by + 20, { fontSize: 21 });
       out += divBracket92(bx, by, n * cw + 14);
       dividend.forEach((v, i) => { out += drawCell(v, bx + 22 + i * cw, by + 20); });
-      q.forEach((v, i) => { out += drawCell(v, bx + 22 + i * cw, by - 22); });
+      q.forEach((v, i) => {
+        // 몫 두 자리를 한 상자(㉠)로 묻는 경우: {wide:{start,span,label}}
+        if (v && typeof v === 'object' && v.wide) {
+          const qx = bx + 6 + v.wide.start * cw, qw = v.wide.span * cw - 6;
+          out += `<rect x="${qx}" y="${by - 22 - 16}" width="${qw}" height="32" rx="3" fill="#fff" stroke="${INK92}" stroke-width="1.5"/>`;
+          out += FIGSTYLE.text(String(v.wide.label).replace(/[\[\]]/g, ''), qx + qw / 2, by - 22, { fontSize: 18 });
+          return;
+        }
+        out += drawCell(v, bx + 22 + i * cw, by - 22);
+      });
       rows.forEach((row, rIdx) => {
         const cy = by + 58 + rIdx * rh;
         if (row.wide) {

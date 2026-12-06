@@ -608,7 +608,7 @@ REGISTER((function (H) {
         else lines.push(`${names[i]} : ${falseTexts[fIdx++]}`);
       }
       return {
-        question: `다음 시계($${h}$시 $${m}$분)를 보고 옳게 말한 사람을 고르세요.`,
+        question: `시계가 $${h}$시 $${m}$분을 나타낼 때, 옳게 말한 사람을 고르세요.`,
         figure: {
           tool: 'drawClockDiagramE52H',
           input: { mode: 'textBox', bullets: true, lines }

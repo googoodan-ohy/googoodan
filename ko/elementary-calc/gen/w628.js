@@ -16,7 +16,7 @@ function drawTreeMeasurew628(input) {
     ticks += `<line x1="${x}" y1="100" x2="${x}" y2="108" stroke="#1B3A5B" stroke-width="1.5"/>`;
     if (i < 7) {
       ticks += `<line x1="${x + 7}" y1="100" x2="${x + 7}" y2="105" stroke="#1B3A5B" stroke-width="1"/>`;
-      ticks += `<text x="${x}" y="120" font-size="11" fill="#1B3A5B" text-anchor="middle" font-family="sans-serif">${st + i}</text>`;
+      ticks += `<text x="${x}" y="120" font-size="9" letter-spacing="-0.3" fill="#1B3A5B" text-anchor="middle" font-family="sans-serif">${st + i}</text>`;
     }
   }
   const blankSvg = blank === '□'

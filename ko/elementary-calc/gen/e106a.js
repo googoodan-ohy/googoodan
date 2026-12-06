@@ -224,10 +224,12 @@ function drawMakeTenPicse106a(input) {
   const tx = 175, ty = 8;
   svg += `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="6" fill="#fff" stroke="#888" stroke-width="1.3"/>`;
   for (let i = 0; i < b; i++) {
-    const r = i < colsTop ? 0 : 1;
-    const c = i < colsTop ? i : (i - colsTop);
+    // b가 3 이하면 한 줄에 나란히(두 줄로 나누면 겹쳐 하나로 보인다)
+    const oneRow = b <= 3;
+    const r = oneRow ? 0 : (i < colsTop ? 0 : 1);
+    const c = oneRow ? i : (i < colsTop ? i : (i - colsTop));
     const cx = tx + 16 + c * 22;
-    const cy = ty + (b <= 3 ? 25 : (15 + r * 21));
+    const cy = ty + (oneRow ? 25 : (15 + r * 21));
     svg += _drawIteme106a(kind1, cx, cy, 9, color1);
   }
   // 화살표 (작은 상자 -> 10칸 배열판)

@@ -225,7 +225,8 @@ REGISTER((function (H) {
         [175, 130]
       ];
       const [longLen, shortLen] = R.pick(lenPairs);
-      const topIsLong = true;
+      // 거울 그림은 세로로 긴 모양이라 ㉡(세로)이 더 길다. 그림과 막대 길이가 어긋나지 않게 한다.
+      const topIsLong = kind !== '거울';
       const lenA = topIsLong ? longLen : shortLen;
       const lenB = topIsLong ? shortLen : longLen;
       const askTarget = R.pick(['㉠', '㉡']);

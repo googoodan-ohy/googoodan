@@ -172,7 +172,10 @@ function drawPourCompareW327(input) {
         : '') +
       '<ellipse cx="85" cy="' + topY + '" rx="39" ry="7" fill="#FFFFFF" stroke="#176E5C" stroke-width="2"/>' +
       '<text x="85" y="134" text-anchor="middle" font-size="16" fill="#1B3A5B" font-family="sans-serif">' + lLbl + '</text>' +
-      '<path d="M142,64 H172 M165,57 L174,64 L165,71" fill="none" stroke="#ED764B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      // 화살표는 물을 옮긴 방향(가득 채웠던 그릇 → 물이 담긴 그릇)을 가리킨다
+      (leftWater
+        ? '<path d="M172,64 H142 M149,57 L140,64 L149,71" fill="none" stroke="#ED764B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        : '<path d="M142,64 H172 M165,57 L174,64 L165,71" fill="none" stroke="#ED764B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>') +
       '<rect x="196" y="' + topY + '" width="78" height="' + h + '" rx="4" fill="#FFFFFF" stroke="#176E5C" stroke-width="2"/>' +
       (!leftWater
         ? '<rect x="197" y="' + wY + '" width="76" height="' + (botY - wY) + '" fill="#AEDDCF"/>' +

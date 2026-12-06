@@ -479,6 +479,7 @@ REGISTER((function (H) {
       const n1 = R.int(1, den - 1);
       const n2 = den - n1;
       const [c1, c2] = R.pick([['빨간색', '노란색'], ['분홍색', '파란색'], ['노란색', '보라색']]);
+      const CM = { '빨간색': '빨강', '노란색': '노랑', '분홍색': '분홍', '파란색': '파랑', '보라색': '보라' };
       const a1 = rows * n1;
       const a2 = rows * n2;
       const ans = `$${a1}$, $${a2}$`;
@@ -492,6 +493,7 @@ REGISTER((function (H) {
             mode: 'grid',
             kind: '꽃',
             color: '노랑',
+            splitColors: [CM[c1], CM[c2], n1],
             rows,
             cols,
             groupBy: 'none',
@@ -1011,6 +1013,7 @@ REGISTER((function (H) {
       const n1 = R.int(1, den - 1);
       const n2 = den - n1;
       const [c1, c2] = R.pick([['빨간색', '노란색'], ['분홍색', '노란색'], ['보라색', '빨간색']]);
+      const CM = { '빨간색': '빨강', '노란색': '노랑', '분홍색': '분홍', '파란색': '파랑', '보라색': '보라' };
       const a1 = rows * n1;
       const a2 = rows * n2;
       const ans = `$${a1}$, $${a2}$`;
@@ -1024,6 +1027,7 @@ REGISTER((function (H) {
             mode: 'grid',
             kind: '꽃',
             color: '분홍',
+            splitColors: [CM[c1], CM[c2], n1],
             rows,
             cols,
             groupBy: 'none',

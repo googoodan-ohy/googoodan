@@ -786,7 +786,7 @@ REGISTER((function (H) {
         question: `${person}는 반지름이 $${r}\\text{ cm}$인 원 모양의 ${food}${H.josa(food, '을를')} 똑같이 $8$조각으로 나누어 그중 $${eat * 2}$조각을 먹었습니다. 남은 부분의 넓이는 몇 $\\text{cm}^2$인지 구하세요. (원주율: $${pi}$)`,
         figure: {
           tool: 'drawCircleShadedE229H',
-          input: { mode: 'sectorCircle', rLabel: `${r} cm`, startDeg, endDeg: 270 }
+          input: { mode: 'sectorCircle', rLabel: `${r} cm`, n: 8, k: remain * 2 }
         },
         answer: ans,
         solution: `전체 원의 넓이는 $${r}\\times ${r}\\times ${pi}=${totalArea}(\\text{cm}^2)$이고, $8$조각 중 $${eat * 2}$조각을 먹었으므로 남은 부분은 전체의 $\\frac{${remain * 2}}{8}$이다. 따라서 남은 부분의 넓이는 $${totalArea}\\times \\frac{${remain * 2}}{8}=${ans}(\\text{cm}^2)$이다.`
