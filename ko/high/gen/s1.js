@@ -1407,6 +1407,8 @@ REGISTER((function (H) {
           sol = `좌변을 인수분해하면 $(a+c)(a^2+b^2-c^2)=0$에서 $a^2+b^2=c^2$이므로 빗변의 길이가 $c$인 직각삼각형이다.`;
         }
       }
+      // 정삼각형이 답일 때는 이등변삼각형 보기에서 정삼각형을 제외해 정답이 둘로 보이지 않게 한다
+      if (ansIdx === 3) { opts[0] = '$a=b\\ne c$인 이등변삼각형'; opts[1] = '$b=c\\ne a$인 이등변삼각형'; opts[2] = '$c=a\\ne b$인 이등변삼각형'; }
       const correct = opts[ansIdx];
       const wrongs = opts.filter((_, i) => i !== ansIdx);
       const ch = H.choices(R, correct, wrongs);

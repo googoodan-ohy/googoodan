@@ -786,7 +786,7 @@ REGISTER((function (H) {
         const fig = {
           tool: 'drawGeometryScene',
           input: {
-            points: { [A]: { x: 75, y: 55 }, [B]: { x: 35, y: 150 }, [C]: { x: 115, y: 150 }, [F]: { x: 185, y: 55 }, [D]: { x: 155, y: 150 }, [E]: { x: 235, y: 150 } },
+            points: { [A]: { x: 70, y: 60 }, [B]: { x: 20, y: 150 }, [C]: { x: 95, y: 150 }, [D]: { x: 220, y: 60 }, [E]: { x: 170, y: 150 }, [F]: { x: 245, y: 150 } },
             lines: [
               { from: A, to: B, label: `${s2} cm` }, { from: A, to: C, label: `${s1} cm` }, { from: B, to: C },
               { from: D, to: E, label: `${s2} cm` }, { from: D, to: F, label: `${s1} cm` }, { from: E, to: F }
@@ -818,7 +818,7 @@ REGISTER((function (H) {
         const fig = {
           tool: 'drawGeometryScene',
           input: {
-            points: { [A]: { x: 65, y: 105 }, [B]: { x: 30, y: 135 }, [C]: { x: 125, y: 135 }, [D]: { x: 205, y: 75 }, [E]: { x: 245, y: 75 }, [F]: { x: 155, y: 140 } },
+            points: { [A]: { x: 65, y: 105 }, [B]: { x: 30, y: 135 }, [C]: { x: 125, y: 135 }, [D]: { x: 210, y: 105 }, [E]: { x: 245, y: 75 }, [F]: { x: 150, y: 75 } },
             lines: [
               { from: A, to: B, label: `${s1} cm` }, { from: B, to: C, label: `${s2} cm` }, { from: C, to: A },
               { from: D, to: E, label: `${s1} cm` }, { from: E, to: F, label: `${s2} cm` }, { from: F, to: D }

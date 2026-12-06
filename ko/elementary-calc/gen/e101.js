@@ -60,7 +60,7 @@ REGISTER((function (H) {
       const ans = n + 1;
       const variant = R.int(0, 2);
       const qList = [
-        '그림을 보고 $' + n + '+1=$ □에서 □ 안에 공통으로 들어갈 수를 쓰세요.',
+        '그림의 화살표를 따라 $' + n + '+1=$ □에서 □ 안에 알맞은 수를 쓰세요.',
         H.m(n, '의') + ' 바로 다음 수를 구해 □ 안에 알맞은 수를 쓰세요.\n$' + n + '+1=$ □',
         '그림을 보고 $' + n + '+1=$ □에서 □ 안에 알맞은 수를 쓰세요.'
       ];
@@ -116,7 +116,7 @@ REGISTER((function (H) {
       const ans = n - 1;
       const variant = R.int(0, 2);
       const qList = [
-        '그림을 보고 $' + n + '-1=$ □에서 □ 안에 공통으로 들어갈 수를 쓰세요.',
+        '그림의 화살표를 따라 $' + n + '-1=$ □에서 □ 안에 알맞은 수를 쓰세요.',
         H.m(n, '의') + ' 바로 앞의 수를 구해 □ 안에 알맞은 수를 쓰세요.\n$' + n + '-1=$ □',
         '그림을 보고 $' + n + '-1=$ □에서 □ 안에 알맞은 수를 쓰세요.'
       ];
@@ -143,21 +143,24 @@ REGISTER((function (H) {
       const prev = n - 1, next = n + 1;
       const mode = R.int(0, 2);
       const useFlow = R.int(0, 1) === 1;
+      // 한 칸만 묻는 문제(mode 1, 2)는 묻지 않는 쪽에 실제 수를 보여 준다(빈칸이 둘로 보이지 않게)
+      const lo = mode === 2 ? String(prev) : '㉠', hi = mode === 1 ? String(next) : '㉡';
+      const blanks = mode === 0 ? [0, 2] : (mode === 1 ? [0] : [2]);
       const figure = useFlow
         ? {
             tool: 'drawFlowWS',
             input: {
-              nodes: ['㉠', String(n), '㉡'],
+              nodes: [lo, String(n), hi],
               arrows: [{ label: '−1', dir: -1 }, { label: '+1', dir: 1 }],
-              box: [0, 2]
+              box: blanks
             }
           }
         : {
             tool: 'drawCellsWS',
             input: {
-              cells: ['㉠', String(n), '㉡'],
+              cells: [lo, String(n), hi],
               shape: 'strip',
-              blank: [0, 2],
+              blank: blanks,
               arcs: [[1, 0], [1, 2]],
               captions: [{ at: 0, text: '이전 수' }, { at: 2, text: '다음 수' }]
             }

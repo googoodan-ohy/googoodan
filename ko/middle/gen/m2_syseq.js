@@ -519,7 +519,7 @@ REGISTER((function (H) {
         correct = '$' + R.pick(goods) + '$';
         wrongs = R.sample(bads, 4).map(s => '$' + s + '$');
         qText = '다음 중 미지수가 $2$개인 일차방정식을 고르세요.';
-        solText = `식을 정리하였을 때 $\\left($일차식$\\right)=0$ 꼴이고 미지수가 $2$개인 것은 ${correct}이다.`;
+        solText = `식을 정리하였을 때 (일차식)$=0$ 꼴이고 미지수가 $2$개인 것은 ${correct}이다.`;
       } else {
         correct = '$' + R.pick(bads) + '$';
         wrongs = R.sample(goods, 4).map(s => '$' + s + '$');
