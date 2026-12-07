@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>방문·유입 통계(읽기 전용)</title>
+<style>
+:root{color-scheme:light}
+body{margin:0;font:15px/1.5 system-ui,"Malgun Gothic",sans-serif;background:#f3f6f5;color:#1f2d2a}
+main{max-width:920px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px;color:#176e5c}h2{font-size:16px;margin:18px 0 6px;color:#176e5c}
+p.sub{margin:0 0 12px;color:#55645f;font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
+.bar select,.bar input,.bar button{padding:6px 10px;border:1px solid #176e5c;border-radius:8px;background:#fff;color:#1f2d2a;font:inherit}
+.bar button{color:#176e5c;cursor:pointer}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #d5e1dd;border-radius:10px;overflow:hidden;font-size:14px}
+th,td{padding:5px 10px;border-bottom:1px solid #e6eeeb;text-align:right}th:first-child,td:first-child{text-align:left;word-break:break-all}
+th{background:#eaf3f0;font-weight:600}
+.wrap{overflow-x:auto}
+#msg{margin:12px 0;color:#a3470d}
+</style>
+</head>
+<body>
+<main>
+<h1>방문·유입 통계 <small>(읽기 전용)</small></h1>
+<p class="sub">보기만 가능합니다. 개인 정보는 없고 집계 숫자만 나옵니다. 읽기 키는 주소 뒤 <b>#k=키</b> 로 넘깁니다. 하루는 한국 시간 기준입니다.</p>
+<div class="bar">
+ <label>사이트 <select id="site"><option value="ko">한국</option><option value="us">미국</option><option value="all">전체</option></select></label>
+ <label>기간 <select id="days"><option value="7">최근 7일</option><option value="14" selected>최근 14일</option><option value="30">최근 30일</option><option value="90">최근 90일</option></select></label>
+ <button id="go" type="button">불러오기</button>
+</div>
+<div id="msg" role="status"></div>
+<div id="out"></div>
+</main>
+<script>
+(function () {
+'use strict';
+var local = ['localhost', '127.0.0.1'].indexOf(location.hostname) >= 0;
+var api = local ? 'http://127.0.0.1:4208' : 'https://googoodan-community.googoodan-community.workers.dev';
+var m = /[#&]k=([A-Za-z0-9_.~-]{8,200})/.exec(location.hash), key = m ? m[1] : '';
+var $ = function (id) { return document.getElementById(id); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+var KINDS = [['visit', '방문'], ['pageview', '페이지뷰'], ['print', '인쇄'], ['pdf', 'PDF'], ['print_pdf', '인쇄·PDF']];
+var SRC = { google: '구글', naver: '네이버', daum: '다음', bing: '빙', direct: '직접 입력·북마크', other: '기타 사이트' };
+function kday(t) { var d = new Date(t + 9 * 3600e3); return d.toISOString().slice(0, 10); }
+function table(head, rows) { return '<div class="wrap"><table><thead><tr>' + head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + (rows.length ? rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + head.length + '">자료 없음</td></tr>') + '</tbody></table></div>'; }
+function load() {
+ if (!key) { $('msg').textContent = '주소 뒤에 #k=읽기키 를 붙여 열어 주세요.'; return; }
+ var end = kday(Date.now()), start = kday(Date.now() - (+$('days').value - 1) * 864e5), site = $('site').value;
+ $('msg').textContent = '불러오는 중…'; $('out').innerHTML = '';
+ fetch(api + '/metrics/bot-view', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ readKey: key, start: start, end: end, site: site }) })
+  .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw Error(d.error || r.status); return d; }); })
+  .then(function (d) {
+   var by = {}; (d.rows || []).forEach(function (r) { (by[r.day] = by[r.day] || {})[r.kind] = r.count; });
+   var days = Object.keys(by).sort().reverse();
+   var today = {}; (d.todayCounts || []).forEach(function (r) { today[r.kind] = r.count; });
+   var tot = {}; (d.totals || []).forEach(function (r) { tot[r.kind] = r.count; });
+   var h = '<h2>오늘(' + esc(d.today) + ') · 전체 누적</h2>' + table(['', '오늘'].concat(['누적']), KINDS.map(function (k) { return [k[1], today[k[0]] || 0, tot[k[0]] || 0]; }));
+   h += '<h2>날짜별 (' + esc(start) + ' ~ ' + esc(end) + ')</h2>' + table(['날짜'].concat(KINDS.map(function (k) { return k[1]; })), days.map(function (dd) { return [dd].concat(KINDS.map(function (k) { return by[dd][k[0]] || 0; })); }));
+   h += '<h2>유입 경로(방문 수)</h2>' + table(['경로', '방문'], (d.sources || []).map(function (r) { return [SRC[r.source] || r.source, r.count]; }));
+   h += '<h2>처음 들어온 페이지 상위 20</h2>' + table(['주소', '방문'], (d.landings || []).slice(0, 20).map(function (r) { return [r.path, r.count]; }));
+   var pv = {}; (d.pages || []).forEach(function (r) { if (r.kind === 'pageview') pv[r.path] = r.count; });
+   h += '<h2>페이지뷰 상위 20</h2>' + table(['주소', '페이지뷰'], Object.keys(pv).sort(function (a, b) { return pv[b] - pv[a]; }).slice(0, 20).map(function (p) { return [p, pv[p]]; }));
+   $('out').innerHTML = h; $('msg').textContent = d.firstDay ? '집계 시작일: ' + d.firstDay : '';
+  })
+  .catch(function () { $('msg').textContent = '불러오지 못했습니다. 읽기 키가 맞는지 확인해 주세요.'; });
+}
+$('go').onclick = load;
+load();
+})();
+</script>
+</body>
+</html>
