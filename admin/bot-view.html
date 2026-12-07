@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>오류 신고 목록(읽기 전용)</title>
+<style>
+:root{color-scheme:light}
+body{margin:0;font:15px/1.5 system-ui,"Malgun Gothic",sans-serif;background:#f3f6f5;color:#1f2d2a}
+main{max-width:880px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px;color:#176e5c}
+p.sub{margin:0 0 12px;color:#55645f;font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.bar button{padding:6px 12px;border:1px solid #176e5c;border-radius:8px;background:#fff;color:#176e5c;font:inherit;cursor:pointer}
+.bar button.on{background:#176e5c;color:#fff}
+.row{background:#fff;border:1px solid #d5e1dd;border-radius:10px;margin:6px 0}
+.row summary{padding:8px 12px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.tag{flex:none;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid #9bb;color:#456}
+.tag.new{border-color:#c2410c;color:#c2410c}.tag.closed{border-color:#176e5c;color:#176e5c}
+.ttl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.when{flex:none;font-size:12px;color:#667}
+.det{padding:0 12px 12px;white-space:pre-wrap;word-break:break-word;font-size:14px}
+.det a{color:#176e5c}
+#msg{margin:12px 0;color:#a3470d}
+</style>
+</head>
+<body>
+<main>
+<h1>오류 신고 목록 <small>(읽기 전용)</small></h1>
+<p class="sub">이 화면은 보기만 가능합니다. 상태 변경·삭제는 할 수 없고, 이메일 등 개인 정보는 보이지 않습니다. 읽기 키는 주소 뒤 <b>#k=키</b> 로 넘깁니다(서버 기록에 남지 않습니다).</p>
+<div class="bar" id="bar"></div>
+<div id="msg" role="status"></div>
+<div id="list"></div>
+<button id="more" hidden style="padding:8px 16px;font:inherit">더 보기</button>
+</main>
+<script>
+(function () {
+'use strict';
+var local = ['localhost', '127.0.0.1'].indexOf(location.hostname) >= 0;
+var api = local ? 'http://127.0.0.1:4208' : 'https://googoodan-community.googoodan-community.workers.dev';
+var m = /[#&]k=([A-Za-z0-9_.~-]{8,200})/.exec(location.hash), key = m ? m[1] : '';
+var all = [], next = null, filter = 'all', loading = false;
+var STATES = [['all', '전체'], ['new', '새 신고'], ['in-progress', '확인 중'], ['closed', '처리 완료']];
+var $ = function (id) { return document.getElementById(id); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+function when(t) { var d = new Date(Number(t)); return isNaN(d) ? '' : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function link(u) { try { var x = new URL(u); return /^https?:$/.test(x.protocol) ? '<a href="' + esc(x.href) + '" target="_blank" rel="noopener">' + esc(x.href) + '</a>' : esc(u); } catch (e) { return esc(u); } }
+function paintBar() {
+ $('bar').innerHTML = STATES.map(function (s) { return '<button type="button" data-s="' + s[0] + '" class="' + (filter === s[0] ? 'on' : '') + '">' + s[1] + '</button>'; }).join('');
+ [].forEach.call($('bar').querySelectorAll('button'), function (b) { b.onclick = function () { filter = b.getAttribute('data-s'); paintBar(); paint(); }; });
+}
+function paint() {
+ var rows = all.filter(function (r) { return filter === 'all' || r.status === filter; });
+ $('list').innerHTML = rows.length ? rows.map(function (r) {
+  return '<details class="row"><summary><span class="tag ' + esc(r.status) + '">' + esc({ 'new': '새 신고', 'in-progress': '확인 중', closed: '처리 완료' }[r.status] || r.status) + '</span><span class="ttl">' + esc(r.subject) + '</span><span class="when">' + esc(when(r.created_at)) + '</span></summary>' +
+   '<div class="det">' + esc(r.message) + (r.worksheet_url ? '\n\n주소: ' : '') + (r.worksheet_url ? link(r.worksheet_url) : '') + '</div></details>';
+ }).join('') : '<p>표시할 신고가 없습니다.</p>';
+ $('more').hidden = !next;
+}
+function load() {
+ if (loading) return; loading = true; $('msg').textContent = '불러오는 중…';
+ var body = { readKey: key }; if (next) { body.before = next.before; body.beforeId = next.beforeId; }
+ fetch(api + '/feedback/bot-list', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw Error(d.error || r.status); return d; }); })
+  .then(function (d) { all = all.concat(d.items || []); next = d.next; $('msg').textContent = ''; paint(); })
+  .catch(function () { $('msg').textContent = key ? '불러오지 못했습니다. 읽기 키가 맞는지 확인해 주세요.' : '주소 뒤에 #k=읽기키 를 붙여 열어 주세요.'; })
+  .then(function () { loading = false; });
+}
+$('more').onclick = load;
+paintBar();
+if (key) load(); else $('msg').textContent = '주소 뒤에 #k=읽기키 를 붙여 열어 주세요.';
+})();
+</script>
+</body>
+</html>

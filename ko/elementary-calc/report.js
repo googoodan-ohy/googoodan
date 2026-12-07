@@ -31,6 +31,8 @@ document.body.appendChild(dlg);
 var form = dlg.querySelector('form'), msg = dlg.querySelector('#rptmsg'), send = dlg.querySelector('#rptsend');
 var hint = dlg.querySelector('#rpthint'), FAIL = '확인에 실패했습니다. 새로고침 후 다시 눌러 주세요.';
 var cur = null, widget = null, token = '', started = false, ready = false, sent = {};
+// 자동 점검 프로그램 전용 비밀 키: 주소 해시(#botkey=...) 또는 세션에 있을 때만 사람 확인 단계를 건너뛴다(키는 서버가 따로 확인).
+var botKey = ''; try { var hm = /[#&]botkey=([A-Za-z0-9_.~-]{8,200})/.exec(location.hash); if (hm) sessionStorage.setItem('ggdBotKey', hm[1]); botKey = sessionStorage.getItem('ggdBotKey') || ''; } catch (e) {}
 dlg.querySelector('#rptclose').onclick = function () { dlg.close(); };
 
 // 누를 때마다, 보낸 뒤마다 새 덧셈·곱셈. 맞아야 보낸다. (자동 프로그램은 Turnstile 이 따로 막는다)
@@ -57,6 +59,7 @@ function arm() {
  paint();
  if (cur.done) return;
  if (started) return;
+ if (botKey) { started = true; ready = true; msg.textContent = ''; paint(); return; }
  started = true; msg.textContent = '연결 중…';
  fetch(api + '/feedback/status').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (c) {
   if (c.localPreview) { ready = true; msg.textContent = ''; paint(); return; }
@@ -75,14 +78,14 @@ function open(i) {
  var r = items[i]; if (!r) return;
  var key = r.t + '.' + r.s.toString(36);
  cur = { r: r, no: i + 1, key: key, done: !!sent[key], id: uuid(), unit: r.u || U.id, title: unitLabel(unitById(r.u || U.id)), n: document.getElementById('n').value };
- form.reset(); quiz(); dlg.querySelector('.quiz').hidden = cur.done; msg.textContent = cur.done ? '이미 신고한 문제입니다. 고맙습니다.' : '';
+ form.reset(); quiz(); dlg.querySelector('.quiz').hidden = cur.done || !!botKey; msg.textContent = cur.done ? '이미 신고한 문제입니다. 고맙습니다.' : '';
  dlg.querySelector('#rptwhat').textContent = cur.title + ' · ' + cur.no + '번';
  dlg.showModal(); arm();
 }
 form.onsubmit = function (e) {
  e.preventDefault(); if (!ready || !cur || cur.done) return;
  var typed = form.elements.calc.value.trim();
- if (!/^[0-9]+$/.test(typed) || +typed !== answer) {
+ if (!botKey && (!/^[0-9]+$/.test(typed) || +typed !== answer)) {
   quiz(); msg.textContent = typed ? '답이 맞지 않습니다. 새 문제를 풀어 주세요.' : '계산한 답을 적어 주세요.'; form.elements.calc.focus(); return;
  }
  var c = cur, r = c.r, why = WHY[+form.elements.why.value] || WHY[4];
@@ -95,7 +98,7 @@ form.onsubmit = function (e) {
   '정답: ' + (r.choices ? '①②③④⑤'[r.answer - 1] : cut(r.answer, 200)), '풀이: ' + cut(r.solution, 1200)].join('\n');
  send.disabled = true; msg.textContent = '보내는 중…';
  fetch(api + '/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-  requestId: c.id, site: 'ko', category: 'error', website: form.elements.website.value, token: token,
+  requestId: c.id, site: 'ko', category: 'error', website: form.elements.website.value, token: token, botKey: botKey || undefined,
   subject: cut('[' + site + '] ' + why + ' · ' + c.title + ' · ' + r.t, 140), message: text, email: '', worksheetUrl: url }) })
  .then(function (res) { return res.json().then(function (d) { if (!res.ok) throw Error(d.error || res.status); return d; }); })
  .then(function () { sent[c.key] = 1; c.done = true; dlg.querySelector('.quiz').hidden = true; msg.textContent = '접수되었습니다. 고맙습니다.'; mark(); })
