@@ -299,6 +299,8 @@ function btns(box,list,on,cb){box.innerHTML='';for(const x of list){const b=docu
 const has=u=>u.types.length>0;
 // 화면은 대단원까지만. 안의 유형은 소단원 구분 없이 섞는다(연결표는 UNITS 에 남김)
 const BOOK=[];for(const u of UNITS.filter(has)){const k=u.id.slice(0,5);let g=BOOK.find(x=>x.id===k);if(!g)BOOK.push(g={id:k,grade:u.grade,sem:u.sem,big:u.big,title:u.big,types:[],figs:[],calls:[],subs:[]});g.subs.push(u);g.types.push(...u.types);for(const f of u.figs)if(!g.figs.includes(f))g.figs.push(f);for(const c of u.calls)if(!g.calls.includes(c))g.calls.push(c);}
+// 단계 다시 매기기(임시, 유형이 더 늘어날 때까지): 대단원의 유형을 원래 단계 순(같으면 원래 순서)으로 줄 세운 뒤 정확히 4등분해 1~4단계로 다시 정한다. 원래 단계는 lv0 에 남겨 둔다.
+for(const g of BOOK){const ts=g.types.map((t,i)=>({t,i})).sort((a,b)=>(a.t.lv0===undefined?a.t.lv:a.t.lv0)-(b.t.lv0===undefined?b.t.lv:b.t.lv0)||a.i-b.i),n=ts.length;ts.forEach((x,k)=>{if(x.t.lv0===undefined)x.t.lv0=x.t.lv;x.t.lv=Math.min(4,Math.floor(k*4/n)+1);});}
 // 옛 소단원 주소(31-01-02)는 그 대단원으로
 const unitById=id=>id?BOOK.find(g=>g.id===id.slice(0,5)):undefined;
 const TYPE=new Map();for(const u of BOOK)for(const t of u.types)TYPE.set(t.id,{t,u});
