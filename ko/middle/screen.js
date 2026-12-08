@@ -244,8 +244,9 @@ $('gk').onchange=()=>{const bw=$('gk').value==='bw';document.body.classList.togg
 $('pages').onclick=e=>{const b=e.target.closest('.re');if(b)replace(+b.dataset.i);};
 addEventListener('resize',fit);addEventListener('beforeprint',()=>$('pages').style.zoom=1);addEventListener('afterprint',fit);
 addEventListener('hashchange',()=>load(location.hash.slice(1)));
-Promise.all(['400 16px GGDm','400 16px GGDi','400 16px GGDk','700 16px GGDk'].map(f=>document.fonts.load(f,'1가x−')).concat([...document.fonts].filter(f=>/(KaTeX_(Main|Math|AMS|Size[1-4])|GGDi)/.test(f.family)).map(f=>f.load())).map(p=>p.catch(()=>{})))
- .then(()=>{CART.init(CART_API);load(location.hash.slice(1),()=>document.body.dataset.ready=1);});
+// 글꼴을 다 받을 때까지 기다리되, 늦거나 멈추면 6초 뒤에는 먼저 화면을 그린다(빈 화면 방지). 한 번만 실행.
+const onceFonts=(p,fn,ms)=>{let d=false;const g=()=>{if(!d){d=true;fn();}};p.then(g,g);setTimeout(g,ms);};
+onceFonts(Promise.all(['400 16px GGDm','400 16px GGDi','400 16px GGDk','700 16px GGDk'].map(f=>document.fonts.load(f,'1가x−')).concat([...document.fonts].filter(f=>/(KaTeX_(Main|Math|AMS|Size[1-4])|GGDi)/.test(f.family)).map(f=>f.load())).map(p=>p.catch(()=>{}))),()=>{CART.init(CART_API);load(location.hash.slice(1),()=>document.body.dataset.ready=1);},6000);
 // 담은 줄을 빼면 만들어 둔 시험지에서도 바로 뺀다(남는 문제의 숫자는 그대로). r.m = 그 문항을 낸 담은 줄
 const mixId=b=>b.u+'.'+b.l;
 function dropEntries(out){if(!MIX||busy)return;const dead=new Set(out.map(mixId)),left=MIX.filter(b=>!dead.has(mixId(b)));if(left.length===MIX.length)return;

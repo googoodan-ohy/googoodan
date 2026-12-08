@@ -394,4 +394,6 @@ function selftest(only){const out=[];const all=UNITS.filter(u=>has(u)&&(only==='
      if(v.length){o.px=Math.round(v[v.length>>1]*10)/10;o.min=Math.round(v[0]*10)/10;o.w=Math.round(sc*sv.viewBox.baseVal.width);}
         // 글자끼리 겹침(두 글자 상자가 절반 넘게 겹치면 표시)
         const B=T.map(x=>x.getBoundingClientRect());let ov=0;for(let p=0;p<B.length;p++)for(let q=p+1;q<B.length;q++){const A=B[p],C=B[q],w=Math.min(A.right,C.right)-Math.max(A.left,C.left),h=Math.min(A.bottom,C.bottom)-Math.max(A.top,C.top);if(w>0&&h>0&&w*h>.25*Math.min(A.width*A.height,C.width*C.height))ov++;}if(ov)o.ov=ov;}}}}catch(e){o.bad='throw '+e.message;}out.push(o);}}step();});};step();}
-Promise.all([['400 16px GGDk','1가'],['700 16px GGDk','1가'],['400 16px GGDx','−']].map(f=>document.fonts.load(...f))).then(start,start);
+// 글꼴을 다 받을 때까지 기다리되, 늦거나 멈추면 6초 뒤에는 먼저 화면을 그린다(빈 화면 방지). 한 번만 실행.
+const onceFonts=(p,fn,ms)=>{let d=false;const g=()=>{if(!d){d=true;fn();}};p.then(g,g);setTimeout(g,ms);};
+onceFonts(Promise.all([['400 16px GGDk','1가'],['700 16px GGDk','1가'],['400 16px GGDx','−']].map(f=>document.fonts.load(...f))),start,6000);

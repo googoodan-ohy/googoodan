@@ -255,4 +255,6 @@ function sheettest(){const out=[];let run=0;
      const d=document.body.dataset,c=checkPages();if(+d.err||+d.wide||+d.over||c)o.bad=(o.bad||'')+a+':e'+d.err+'w'+d.wide+'o'+d.over+c+' '+items.map(r=>r.t).join(',')+' ';
      if(a==='Q'){o.got=items.length;o.fill=d.fill;o.k=+d.mink;o.pages=+d.pages;o.dup=items.length-new Set(items.map(key)).size;}}}catch(e){o.bad='throw '+e.message;}out.push(o);}}
  report(out);}
-Promise.all(['400 16px GGDm','400 16px GGDi','400 16px GGDk','700 16px GGDk','400 17px KaTeX_Main','700 17px KaTeX_Main','italic 400 17px KaTeX_Math','400 17px KaTeX_AMS','400 17px KaTeX_Size1','400 17px KaTeX_Size2','400 17px KaTeX_Size3','400 17px KaTeX_Size4'].map(f=>document.fonts.load(f,'1가x(+=A−'))).then(start,start);
+// 글꼴을 다 받을 때까지 기다리되, 늦거나 멈추면 6초 뒤에는 먼저 화면을 그린다(빈 화면 방지). 한 번만 실행.
+const onceFonts=(p,fn,ms)=>{let d=false;const g=()=>{if(!d){d=true;fn();}};p.then(g,g);setTimeout(g,ms);};
+onceFonts(Promise.all(['400 16px GGDm','400 16px GGDi','400 16px GGDk','700 16px GGDk','400 17px KaTeX_Main','700 17px KaTeX_Main','italic 400 17px KaTeX_Math','400 17px KaTeX_AMS','400 17px KaTeX_Size1','400 17px KaTeX_Size2','400 17px KaTeX_Size3','400 17px KaTeX_Size4'].map(f=>document.fonts.load(f,'1가x(+=A−'))),start,6000);

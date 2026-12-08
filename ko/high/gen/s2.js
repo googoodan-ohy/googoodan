@@ -6752,7 +6752,8 @@ REGISTER((function (H) {
       if (m * (r + s) + (r - s) === 0) r = -r;
       const x1 = a - r, y1 = b - s, x2 = a - s, y2 = b + r;
       const line = 'y=' + H.poly([[m, 'x'], [c, '']]);
-      const askDist = R.int(0, 1) === 1;
+      // 직선의 기울기가 -1이면 a+b가 직선 조건만으로 정해지므로 그때는 a^2+b^2를 묻는다
+      const askDist = R.int(0, 1) === 1 || m === -1;
       const ans = askDist ? a * a + b * b : a + b;
       return {
         question: `직선 $${line}$ 위에 있고 두 점 $\\mathrm{A}${pt(x1, y1)}$, $\\mathrm{B}${pt(x2, y2)}$에서 같은 거리에 있는 점을 $\\mathrm{P}(a, b)$라 할 때, ${askDist ? '$a^2+b^2$의 값을' : '$a+b$의 값을'} 구하세요.`,

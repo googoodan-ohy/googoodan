@@ -260,7 +260,7 @@ REGISTER((function (H) {
             O: { type: 'origin', x: 0, y: 0 },
             B: { type: 'origin', x: 9, y: 0 },
             P: { type: 'origin', x: 9, y: 4.2 },
-            A: { type: 'origin', x: 6.22, y: 6.50 }
+            A: { type: 'origin', x: 5.78, y: 6.90 }
           },
           lines: [
             { p1: 'O', p2: 'B', extendRight: 2.2 },

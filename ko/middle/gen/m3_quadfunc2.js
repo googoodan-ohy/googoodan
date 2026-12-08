@@ -190,12 +190,13 @@ REGISTER((function (H) {
           const p = R.pick([-5, -3, -1, 1, 3, 5]);
           const b = -s * p;
           const aVal = R.int(-10, 10);
-          const qNum = s * p * p + 2 * aVal;
+          const qNum = 2 * aVal - s * p * p;
           const qTex = H.frac(qNum, 2);
-          const eq = 'y=' + H.poly([[s, 2, 'x^{2}'], [b, 'x']]) + '+a';
+          // y = (s/2)x^2 + bx + a  (꼭짓점 x=p, 최대·최소 = a - s p^2/2)
+          const eq = 'y=' + (s < 0 ? '-' : '') + '\\frac{1}{2}x^{2}' + (b > 0 ? '+' : '-') + (Math.abs(b) === 1 ? '' : Math.abs(b)) + 'x+a';
           const mm = s < 0 ? '최댓값' : '최솟값';
           const question = `이차함수 ${H.m(eq, '의')} ${mm}이 ${H.m(qTex, '일')} 때, 상수 $a$의 값을 구하세요.`;
-          const solution = `주어진 식을 변형하면 꼭짓점의 $x$좌표는 $${p}$이고 ${mm}은 $a${H.sign(H.frac(s * p * p, 2))}=${qTex}$이다. 따라서 $a=${aVal}$이다.`;
+          const solution = `주어진 식을 변형하면 꼭짓점의 $x$좌표는 $${p}$이고 ${mm}은 $a${H.sign(H.frac(-s * p * p, 2))}=${qTex}$이다. 따라서 $a=${aVal}$이다.`;
           return { question, answer: aVal, solution };
         } else {
           const aCoeff = R.pick([-3, -2, -1, 1, 2, 3]);

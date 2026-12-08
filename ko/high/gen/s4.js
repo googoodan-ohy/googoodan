@@ -24411,12 +24411,17 @@ REGISTER((function (H) {
           solution: `지수법칙에 의하여 $${p}x${H.sign(s)}y=${u}$, $${q}x${H.sign(t)}y=${v}$이다. 연립하여 풀면 $x=${x}, y=${y}$이므로 $xy=${ans}$이다.`
         };
       }
-      const ps = [2, 3, 5], p = R.pick(ps), q = R.pick(ps.filter(v => v !== p));
-      const c = R.int(1, 3), d = -R.int(1, 3);
-      const xLo = R.int(-4, 1), xHi = xLo + R.int(1, 4);
-      const a = -Math.floor((c * xHi) / 2), b = -Math.ceil((-d * xLo) / 2);
-      let ans = 0;
-      for (let x = -20; x <= 20; x++) if (-2 * a - c * x >= 0 && -2 * b - d * x >= 0) ans += x;
+      // 조건을 만족하는 정수 x가 하나 이상 있고, 지수가 0인 인수(1)가 생기지 않을 때까지 다시 뽑는다
+      const ps = [2, 3, 5];
+      let p, q, c, d, a, b, ans, cnt = 0, tries = 0;
+      do {
+        p = R.pick(ps); q = R.pick(ps.filter(v => v !== p));
+        c = R.int(1, 3); d = -R.int(1, 3);
+        const xLo = R.int(-4, 1), xHi = xLo + R.int(1, 4);
+        a = -Math.floor((c * xHi) / 2); b = -Math.ceil((-d * xLo) / 2);
+        ans = 0; cnt = 0;
+        for (let x = -20; x <= 20; x++) if (-2 * a - c * x >= 0 && -2 * b - d * x >= 0) { ans += x; cnt++; }
+      } while ((cnt === 0 || cnt > 12 || a === 0 || b === 0) && ++tries < 200);
       const e1 = H.poly([[-2 * a, ''], [-c, 'x']]), e2 = H.poly([[-2 * b, ''], [-d, 'x']]);
       return {
         question: `${H.m(`(${pw(String(p), a)} \\cdot ${pw(String(q), b)})^{-2} \\div (${pw(String(p), c)} \\cdot ${pw(String(q), d)})^{x}`, '이가')} 자연수가 되도록 하는 모든 정수 $x$의 값의 합을 구하세요.`,

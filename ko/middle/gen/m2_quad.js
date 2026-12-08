@@ -1138,7 +1138,11 @@ REGISTER((function (H) {
     id: 'm2quadb7607',
     gen(R) {
       const [A, B, C, D] = R.pick(QNAMES);
-      const E = R.pick(['E', 'H', 'F']);
+      let E = R.pick(['E', 'H', 'F']);
+      // 수선의 발 이름(E)과 풀이에서 새로 쓰는 이름(F2)이 꼭짓점 이름과 겹치지 않게
+      const FREE = ['E', 'H', 'F', 'G', 'K', 'M', 'N', 'T'].filter(x => ![A, B, C, D].includes(x));
+      if ([A, B, C, D].includes(E)) E = FREE[0];
+      const F2 = FREE.find(x => x !== E);
       const ad = R.int(4, 16);
       const be = R.int(2, 9);
       const bc = ad + 2 * be;
@@ -1166,7 +1170,7 @@ REGISTER((function (H) {
           }
         };
         const question = `다음 그림과 같이 $\\overline{${A}${D}} \\parallel \\overline{${B}${C}}$인 등변사다리꼴 $${A}${B}${C}${D}$의 꼭짓점 $${A}$에서 $\\overline{${B}${C}}$에 내린 수선의 발을 $${E}$라 하자. $\\overline{${A}${D}}=${ad}$ cm, $\\overline{${B}${C}}=${bc}$ cm일 때, $\\overline{${B}${E}}$의 길이는 몇 cm인지 구하세요.`;
-        const solution = `꼭짓점 $${D}$에서 $\\overline{${B}${C}}$에 내린 수선의 발을 $F$라 하면 $\\triangle ${A}${B}${E} \\equiv \\triangle ${D}${C}F$ (RHA 합동)이므로 $\\overline{${B}${E}}=\\frac{1}{2}\\left(\\overline{${B}${C}}-\\overline{${A}${D}}\\right)=\\frac{1}{2}\\times(${bc}-${ad})=${be}$ (cm)이다.`;
+        const solution = `꼭짓점 $${D}$에서 $\\overline{${B}${C}}$에 내린 수선의 발을 $${F2}$라 하면 $\\triangle ${A}${B}${E} \\equiv \\triangle ${D}${C}${F2}$ (RHA 합동)이므로 $\\overline{${B}${E}}=\\frac{1}{2}\\left(\\overline{${B}${C}}-\\overline{${A}${D}}\\right)=\\frac{1}{2}\\times(${bc}-${ad})=${be}$ (cm)이다.`;
         return { question, figure, answer: be, solution };
       } else if (mode === 1) {
 
@@ -1186,7 +1190,7 @@ REGISTER((function (H) {
           }
         };
         const question = `다음 그림과 같이 $\\overline{${A}${D}} \\parallel \\overline{${B}${C}}$인 등변사다리꼴 $${A}${B}${C}${D}$의 꼭짓점 $${A}$에서 $\\overline{${B}${C}}$에 내린 수선의 발을 $${E}$라 하자. $\\overline{${A}${D}}=${ad}$ cm, $\\overline{${B}${E}}=${be}$ cm일 때, $\\overline{${B}${C}}$의 길이는 몇 cm인지 구하세요.`;
-        const solution = `꼭짓점 $${D}$에서 $\\overline{${B}${C}}$에 내린 수선의 발을 $F$라 하면 $\\triangle ${A}${B}${E} \\equiv \\triangle ${D}${C}F$ (RHA 합동)이므로 $\\overline{F${C}}=\\overline{${B}${E}}=${be}$ cm이고 $\\overline{${E}F}=\\overline{${A}${D}}=${ad}$ cm이다. 따라서 $\\overline{${B}${C}}=${be}+${ad}+${be}=${bc}$ (cm)이다.`;
+        const solution = `꼭짓점 $${D}$에서 $\\overline{${B}${C}}$에 내린 수선의 발을 $${F2}$라 하면 $\\triangle ${A}${B}${E} \\equiv \\triangle ${D}${C}${F2}$ (RHA 합동)이므로 $\\overline{${F2}${C}}=\\overline{${B}${E}}=${be}$ cm이고 $\\overline{${E}${F2}}=\\overline{${A}${D}}=${ad}$ cm이다. 따라서 $\\overline{${B}${C}}=${be}+${ad}+${be}=${bc}$ (cm)이다.`;
         return { question, figure, answer: bc, solution };
       } else {
 
@@ -1210,8 +1214,8 @@ REGISTER((function (H) {
         };
         const question = `다음 그림과 같이 $\\overline{${A}${D}} \\parallel \\overline{${B}${C}}$인 등변사다리꼴 $${A}${B}${C}${D}$의 꼭짓점 $${D}$에서 $\\overline{${B}${C}}$에 내린 수선의 발을 $${E}$라 하자. $\\overline{${A}${D}}=${ad}$ cm, $\\overline{${E}${C}}=${be}$ cm일 때, $${targetSeg}$의 길이는 몇 cm인지 구하세요.`;
         const solution = askBE
-          ? `꼭짓점 $${A}$에서 $\\overline{${B}${C}}$에 내린 수선의 발을 $F$라 하면 $\\overline{${B}F}=\\overline{${E}${C}}=${be}$ cm이고 $\\overline{F${E}}=\\overline{${A}${D}}=${ad}$ cm이므로 $\\overline{${B}${E}}=${be}+${ad}=${ans}$ (cm)이다.`
-          : `꼭짓점 $${A}$에서 $\\overline{${B}${C}}$에 내린 수선의 발을 $F$라 하면 $\\overline{${B}F}=\\overline{${E}${C}}=${be}$ cm이고 $\\overline{F${E}}=\\overline{${A}${D}}=${ad}$ cm이므로 $\\overline{${B}${C}}=${be}+${ad}+${be}=${bc}$ (cm)이다.`;
+          ? `꼭짓점 $${A}$에서 $\\overline{${B}${C}}$에 내린 수선의 발을 $${F2}$라 하면 $\\overline{${B}${F2}}=\\overline{${E}${C}}=${be}$ cm이고 $\\overline{${F2}${E}}=\\overline{${A}${D}}=${ad}$ cm이므로 $\\overline{${B}${E}}=${be}+${ad}=${ans}$ (cm)이다.`
+          : `꼭짓점 $${A}$에서 $\\overline{${B}${C}}$에 내린 수선의 발을 $${F2}$라 하면 $\\overline{${B}${F2}}=\\overline{${E}${C}}=${be}$ cm이고 $\\overline{${F2}${E}}=\\overline{${A}${D}}=${ad}$ cm이므로 $\\overline{${B}${C}}=${be}+${ad}+${be}=${bc}$ (cm)이다.`;
         return { question, figure, answer: ans, solution };
       }
     }
