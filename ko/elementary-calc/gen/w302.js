@@ -470,7 +470,10 @@ REGISTER((function (H) {
       const wrongs = ['<', '=', '>']
         .filter(x => x !== trueSign)
         .map(x => `$${a1} + ${b1} ${x} ${a2} + ${b2}$`);
-      const ch = H.choices(R, correct, wrongs);
+      const at = R.int(0, 2);
+      const cs = R.shuffle(wrongs);
+      cs.splice(at, 0, correct);
+      const ch = { choices: cs, answer: at + 1 };
 
       return {
         question: '두 값의 크기를 바르게 비교한 것을 고르세요.',

@@ -16,7 +16,7 @@ const loadMany=(list,cb)=>list.length?loadUnit(list[0],()=>loadMany(list.slice(1
 const rfFor=(figs,wb)=>(t,i)=>{const own=wb?WSW:WS;if(own[t])return own[t](JSON.parse(JSON.stringify(i)));let e=new Error('도구 없음');for(const f of figs){try{return window.FIGS[f](t,JSON.parse(JSON.stringify(i)));}catch(x){e=x;}}throw e;};
 
 // ---- 문항 꼴 판정: h 가로 계산식, v 세로셈, f 그 밖(그림·글)
-const PLAIN=/^(?![^㉠]*(그림|표를|표의|화살표|보기|과정|순서|차례|비교|검산|확인|반올림|이용|합이|공통|먼저|가장|더 |수직선|어림|나타|자리))[^㉠]*(계산|곱셈|나눗셈|덧셈|뺄셈|□ 안에 알맞은 (수|숫자)|몫)/;
+const PLAIN=/^(?![^㉠]*(그림|표를|표의|화살표|보기|과정|순서|잘못|바르게|차례|비교|검산|확인|반올림|이용|합이|공통|먼저|가장|더 |수직선|어림|나타|자리))[^㉠]*(계산|곱셈|나눗셈|덧셈|뺄셈|□ 안에 알맞은 (수|숫자)|몫)/;
 function toTex(s){return String(s).replace(/ /g,' ').replace(/\\text\{\s*□\s*\}/g,'□').replace(/M\((\w+),(\w+),(\w+)\)/g,'$1\\frac{$2}{$3}').replace(/F\(([\w.]+),([\w.]+)\)/g,'\\frac{$1}{$2}').replace(/\[([□㉠-㉭])\]/g,'$1');}
 const isExpr=s=>/\d/.test(s)&&/[+\-−×÷]|\\times|\\div/.test(s)&&/^(\\frac|\\times|\\div|\\square|\\cdots|[\d\s+\-−×÷=().{}\[\]□㉠-㉭…:,])+$/.test(s);
 function figExpr(f){if(!f||!f.input)return null;const i=f.input,k=Object.keys(i).filter(x=>!['mode','boxed','rounded','style','align','center','color'].includes(x));
