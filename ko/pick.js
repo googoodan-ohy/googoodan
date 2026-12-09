@@ -12,14 +12,26 @@ const PickUI=(function(){
   '#pk ol{flex:1;min-height:0;overflow:auto;list-style:none;margin:0;padding:0 10px}#pk li{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #eee}#pk li span{flex:1;min-width:0;font-size:13px;line-height:1.5}#pk .ft{padding:8px 10px 10px;border-top:1px solid #e3e3e3}#pk .warn{color:#a22;font-size:12.5px;margin-bottom:6px}#pk .warn:empty{display:none}#pk .mk{width:100%;padding:10px;font-size:15px;font-weight:700;background:#ee7a4a!important;border-color:#ee7a4a!important;color:#fff!important}'+
   '#pk.folded ol,#pk.folded .ft{display:none}#pk.pulse{animation:pkp .5s}@keyframes pkp{40%{transform:scale(1.08)}}'+
   '.pkfly{position:fixed;z-index:50;width:24px;height:30px;border:2px solid #0f5a49;border-radius:3px;background:#fff;box-shadow:0 2px 6px #0004;pointer-events:none}.pkfly:before{content:"";position:absolute;left:4px;right:4px;top:6px;height:2px;background:#0f5a49;box-shadow:0 6px #0f5a49,0 12px #0f5a49}'+
-  '#pksol{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}#pksol[hidden]{display:none}#pksol .pkbx{background:#fff;color:#1f1f1f;border-radius:12px;max-width:520px;width:100%;max-height:80vh;overflow:auto;padding:16px 18px;font-size:15px;line-height:1.7}#pksol .pktt{display:flex;align-items:center;margin-bottom:8px}#pksol .pktt b{flex:1;color:#0f5a49}#pksol button{font:inherit;padding:5px 12px;border:1px solid #9bbab0;border-radius:6px;background:#fff!important;color:#0f5a49!important;cursor:pointer}'+
-  '@media(max-width:760px){#pk{left:0;right:0;bottom:0;width:auto;border-radius:14px 14px 0 0;border-width:3px 0 0}}'+
-  '@media print{.qt,#pk,#pksol,.pkfly{display:none!important}}';
+    '@media(max-width:760px){#pk{left:0;right:0;bottom:0;width:auto;border-radius:14px 14px 0 0;border-width:3px 0 0}}'+
+  '.qt button[data-a=sol]{border-color:#e0524d;color:#c62828!important;border-radius:999px;font-weight:700}.qt button[data-a=sol]:hover{background:#fdecea!important}'+
+  '.pknote{position:absolute;z-index:40;width:min(300px,86%);background:#fff6b0;border:1px solid #e3cf5e;border-radius:3px;box-shadow:0 6px 14px #0004,0 1px 0 #fff8 inset;color:#c62828;font-size:14px;line-height:1.65;padding:0 12px 10px}.pknote .pkh{display:flex;align-items:center;gap:6px;margin:0 -12px 6px;padding:5px 8px 5px 12px;background:#f5e47a;border-bottom:1px solid #e3cf5e;cursor:move;touch-action:none}.pknote .pkh b{flex:1;color:#8a2a1c;font-size:13px}.pknote .pkh button{font:inherit;font-size:12px;line-height:1;padding:3px 7px;border:1px solid #c9b64a;border-radius:4px;background:#fffbd0!important;color:#8a2a1c!important;cursor:pointer}.pknote .pkn .a,.pknote .pkn .sol{color:#c62828}.pknote .pkn .ans{margin:0;padding:0;border:0;background:none}'+
+  '@media print{.qt,#pk,.pknote,.pkfly{display:none!important}}';
   document.head.appendChild(st);
   const box=document.createElement('aside');box.id='pk';box.hidden=true;box.setAttribute('aria-label','담은 문제');
   box.innerHTML='<div class="hd"><b id="pksum" aria-live="polite"></b><button type="button" id="pkclear">비우기</button><button type="button" id="pkfold">접기 ▼</button></div><ol id="pklist"></ol><div class="ft"><div class="warn" id="pkwarn" role="status"></div><button type="button" class="mk" id="pkmake">문제지 만들기</button></div>';
   document.body.appendChild(box);
-  const dlg=document.createElement('div');dlg.id='pksol';dlg.hidden=true;dlg.innerHTML='<div class="pkbx"><div class="pktt"><b></b><button type="button">✕ 닫기</button></div><div class="pkbody"></div></div>';document.body.appendChild(dlg);
+  const notes=new Map(),view=document.getElementById('view')||document.body;
+  function closeNotes(only){for(const [c,n] of notes)if(!only||c===only||!c.isConnected){n.remove();notes.delete(c);const b=c.querySelector('[data-a=sol]');if(b)b.textContent='📖 해설 보기';}}
+  function openNote(c,html,no){
+   if(getComputedStyle(view).position==='static')view.style.position='relative';
+   const n=document.createElement('div');n.className='pknote';n.innerHTML='<div class="pkh"><b>'+esc(no)+' 해설</b><button type="button" aria-label="해설 닫기">✕</button></div><div class="pkn">'+html+'</div>';view.appendChild(n);
+   const vr=view.getBoundingClientRect(),r=c.getBoundingClientRect(),w=n.offsetWidth;
+   let left=r.left-vr.left+view.scrollLeft+Math.min(34,Math.max(0,r.width-w)/2+10),top=r.top-vr.top+view.scrollTop+Math.min(r.height*.45,70);
+   left=Math.max(6,Math.min(left,view.scrollWidth-w-6));n.style.left=left+'px';n.style.top=top+'px';n.style.transform='rotate('+((notes.size%2?1:-1)*.7)+'deg)';
+   const h=n.querySelector('.pkh');let dx,dy,mv=0;
+   h.onpointerdown=e=>{if(e.target.closest('button'))return;mv=1;dx=e.clientX-n.offsetLeft;dy=e.clientY-n.offsetTop;h.setPointerCapture(e.pointerId);n.style.zIndex=45;};
+   h.onpointermove=e=>{if(mv){n.style.left=e.clientX-dx+'px';n.style.top=e.clientY-dy+'px';}};h.onpointerup=()=>{mv=0;};
+   n.querySelector('button').onclick=()=>closeNotes(c);notes.set(c,n);}
   const $=id=>box.querySelector('#'+id);
   function groups(){const g=new Map();for(const e of list){const k=o.info(e.t).label;g.set(k,(g.get(k)||0)+1);}return g;}
   function paint(){
@@ -42,7 +54,7 @@ const PickUI=(function(){
    const an=f.animate([{transform:'translate(0,0) scale(1) rotate(0)',opacity:1},{transform:'translate('+dx*.5+'px,'+(dy*.5-60)+'px) scale(1.15) rotate(-8deg)',opacity:1,offset:.45},{transform:'translate('+dx+'px,'+dy+'px) scale(.45) rotate(0)',opacity:.7}],{duration:650,easing:'ease-in'});
    an.onfinish=()=>{f.remove();box.classList.add('pulse');setTimeout(()=>box.classList.remove('pulse'),500);};
   }
-  function decorate(){const P=document.getElementById('pages');if(!P)return;for(const c of P.querySelectorAll('.q')){if(c.querySelector(':scope>.qt')||!c.dataset.t||!c.dataset.s)continue;const d=document.createElement('div');d.className='qt';d.innerHTML='<button type="button" data-a="add">담기</button><button type="button" data-a="sol">해설보기</button>';c.appendChild(d);}}
+  function decorate(){const P=document.getElementById('pages');if(!P)return;for(const c of P.querySelectorAll('.q')){if(c.querySelector(':scope>.qt')||!c.dataset.t||!c.dataset.s)continue;const d=document.createElement('div');d.className='qt';d.innerHTML='<button type="button" data-a="add">담기</button><button type="button" data-a="sol">📖 해설 보기</button>';c.appendChild(d);}}
   const P=document.getElementById('pages');if(P){new MutationObserver(()=>decorate()).observe(P,{childList:true,subtree:true});decorate();
    P.addEventListener('click',e=>{const b=e.target.closest('.qt button');if(!b)return;e.stopPropagation();const c=b.closest('.q'),t=c.dataset.t,s=c.dataset.s,i=o.info(t);if(!i)return;
     if(b.dataset.a==='add'){
@@ -50,11 +62,11 @@ const PickUI=(function(){
      if(list.length>=MAX){warn='한 벌에 '+MAX+'문항까지 담을 수 있습니다.';folded=false;paint();return;}
      warn='';list.push({id:++nid,t,s});folded=false;change();fly(b);
     }else{
-     const r=o.find(t,s);if(!r)return;dlg.querySelector('b').textContent=(c.querySelector('.no')?c.querySelector('.no').textContent+'번 ':'')+'해설';dlg.querySelector('.pkbody').innerHTML=o.ans(r);dlg.hidden=false;
+     if(notes.has(c))return closeNotes(c);const r=o.find(t,s);if(!r)return;openNote(c,o.ans(r),(c.querySelector('.no')?c.querySelector('.no').textContent+'번':''));b.textContent='📖 해설 접기';
     }
    },true);}
-  dlg.onclick=e=>{if(e.target===dlg||e.target.closest('.pktt button'))dlg.hidden=true;};
-  addEventListener('keydown',e=>{if(e.key==='Escape')dlg.hidden=true;});
+  new MutationObserver(()=>{for(const c of [...notes.keys()])if(!c.isConnected)closeNotes();}).observe(document.getElementById('pages')||document.body,{childList:true,subtree:true});
+  addEventListener('keydown',e=>{if(e.key==='Escape')closeNotes();});
   load();paint();
  }
  return {init};
