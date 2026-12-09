@@ -348,7 +348,7 @@ REGISTER((function (H) {
       const ans = a - b;
       return {
         question: '벌집에 꿀벌이 $' + a + '$마리 있었는데 $' + b + '$마리가 날아갔습니다. 벌집에 남아 있는 꿀벌은 몇 마리인지 구하세요.',
-        figure: { tool: 'drawSubModelE36H', input: { mode: 'beehive', bees: 2 } },
+        figure: { tool: 'drawSubModelE36H', input: { mode: 'blocks', a, b } },
         answer: ans,
         solution: '$' + a + ' - ' + b + ' = ' + ans + '$이므로 벌집에 남아 있는 꿀벌은 $' + ans + '$마리이다.'
       };

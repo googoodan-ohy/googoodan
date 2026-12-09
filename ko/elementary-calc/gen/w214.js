@@ -238,7 +238,7 @@ REGISTER((function (H) {
         },
         choices: ch.choices,
         answer: ch.answer,
-        solution: `긴바늘이 가리키는 숫자 $${mNum}$${H.josa(mNum, '은는')} $${min}$분을 나타내므로 올바른 시각은 $${h}$시 $${min}$분이다.`
+        solution: `긴바늘이 가리키는 숫자는 $${mNum}$이고, $${mNum}$은 $${min}$분을 나타내므로 올바른 시각은 $${h}$시 $${min}$분이다.`
       };
     }
   });

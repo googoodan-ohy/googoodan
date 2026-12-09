@@ -187,7 +187,7 @@ REGISTER((function (H) {
       }
 
       const { choices, answer } = H.choices(R, ansStr, Array.from(wrongs));
-      const question = `쌓기나무로 쌓은 모양을 층별로 나타낸 모양입니다. 위에서 본 모양의 ㉠~㉤에 알맞은 수와 똑같은 모양으로 쌓는 데 필요한 쌓기나무의 개수를 바르게 짝 지은 것을 고르세요.`;
+      const question = `각 층 그림과 위에서 본 그림을 비교해 ㉠~㉤에 알맞은 높이와 쌓기나무의 전체 개수를 바르게 짝 지은 것을 고르세요.`;
       const solution = `1층, 2층, 3층에 놓인 쌓기나무를 겹쳐서 세어 보면 ㉠은 $${shufH[0]}$, ㉡은 $${shufH[1]}$, ㉢은 $${shufH[2]}$, ㉣은 $${shufH[3]}$, ㉤은 $${shufH[4]}$이므로 필요한 쌓기나무는 모두 $${sum}$개이다.`;
 
       return {
@@ -1128,7 +1128,7 @@ REGISTER((function (H) {
       const c3 = l3.flat().reduce((a, b) => a + b, 0);
       const total = c1 + c2 + c3;
 
-      const question = `쌓기나무로 쌓은 모양을 층별로 나타낸 모양입니다. 똑같은 모양으로 쌓는 데 필요한 쌓기나무는 몇 개인지 구하세요.`;
+      const question = `층별로 나타낸 그림을 보고 쌓기나무가 모두 몇 개인지 구하세요.`;
       const solution = `1층에 $${c1}$개, 2층에 $${c2}$개, 3층에 $${c3}$개이므로 필요한 쌓기나무는 모두 $${c1}+${c2}+${c3}=${total}$(개)이다.`;
 
       return {

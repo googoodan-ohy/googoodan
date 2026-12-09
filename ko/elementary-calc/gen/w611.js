@@ -69,9 +69,8 @@ REGISTER((function (H) {
       const wrongs = [
         `$${a}$, $${b}$, $\\frac{${a}}{${b}}$, $${dec}$`,
         `$${b}$, $${a}$, $\\frac{${b}}{${a}}$, $${dec}$`,
-        `$${a}$, $${b}$, $\\frac{${b}}{${a}}$, $${dec}$`,
         `$${b}$, $${a}$, $\\frac{${a}}{${b}}$, $${Number((dec * 10).toFixed(3))}$`,
-        `$${a}$, $${b}$, $\\frac{${a}}{${b}}$, $${Number((dec / 10).toFixed(4))}$`
+        `$${a}$, $${b}$, $\\frac{${b}}{${a}}$, $${Number((dec / 10).toFixed(4))}$`
       ];
       const { choices, answer } = H.choices(R, correct, wrongs);
       const solution = `$${a} : ${b}$에서 기준량(㉠)은 $${b}$, 비교하는 양(㉡)은 $${a}$이고, 비율은 분수로 $\\frac{${a}}{${b}}$, 소수로 $${dec}$이다.`;
@@ -999,7 +998,7 @@ REGISTER((function (H) {
       const pct = R.int(45, 92);
       const part = mult * pct;
 
-      const question = `${ev}에 참가한 사람은 $${total}$명입니다. 그중에서 $${part}$명이 ${desc} 사람입니다. ${ev}에 참가한 사람 수에 대한 ${desc} 사람 수의 비율은 몇 $\\%$인지 구하세요.`;
+      const question = `${ev}에 참가한 사람은 $${total}$명입니다. 그중에서 ${desc} 사람은 $${part}$명입니다. 참가한 사람 수에 대한 ${desc} 사람 수의 비율은 몇 $\\%$인지 구하세요.`;
       const answer = pct;
       const solution = `참가한 사람 수에 대한 ${desc} 사람 수의 비율은 $\\frac{${part}}{${total}} \\times 100 = ${pct}(\\%)$이다.`;
       return { question, answer, solution };

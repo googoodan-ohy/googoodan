@@ -230,7 +230,6 @@ REGISTER((function (H) {
       if (rt === t) rt = (rt % 9) + 1;
       const refNum = rh * 100 + rt * 10 + o;
       const ans = h * 100 + t * 10 + o;
-      const tVal = t * 10;
       return {
         question: kid.name + H.josa(kid.name, '이가') + ' 만든 세 자리 수를 쓰세요.',
         figure: {
@@ -239,9 +238,9 @@ REGISTER((function (H) {
             name: kid.name,
             role: kid.role,
             lines: [
-              '내가 만든 수는 100이 ' + h + '개인 세 자리',
-              '수야. 십의 자리 숫자는 ' + tVal + '을 나타내고,',
-              refNum + H.josa(refNum, '과와') + ' 일의 자리 숫자는 똑같아.'
+              '내가 만든 수는 세 자리 수야.',
+              '100이 ' + h + '개이고, 십의 자리는 ' + t + '야.',
+              '일의 자리는 ' + refNum + '의 일의 자리와 같아.'
             ]
           }
         },
@@ -324,7 +323,7 @@ REGISTER((function (H) {
 
       const { choices, answer } = H.choices(R, '$' + ansNum + '$', wrongs);
       return {
-        question: '다음 수 배열표에서 십의 자리 숫자가 $' + targetT + '$인 수를 모두 찾아 ' + c1 + '으로 색칠하고, 일의 자리 숫자가 $' + targetO + '$인 수를 모두 찾아 ' + c2 + '으로 색칠하였습니다. 두 가지 색이 모두 칠해진 수를 고르세요.',
+        question: '다음 수 배열표에서 십의 자리 숫자가 $' + targetT + '$인 수는 ' + c1 + '으로, 일의 자리 숫자가 $' + targetO + '$인 수는 ' + c2 + '으로 색칠하려고 합니다. 두 가지 색을 모두 칠해야 하는 수를 고르세요.',
         figure: {
           tool: 'drawNumberGridE32H',
           input: { mode: 'grid', rows }

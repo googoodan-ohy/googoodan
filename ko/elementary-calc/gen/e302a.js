@@ -265,7 +265,7 @@ REGISTER((function (H) {
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: '두 나눗셈의 몫인 ㉠, ㉢과 ○ 안의 ㉡에 들어갈 기호($>$, $=$, $<$)를 차례로 바르게 짝 지은 것을 고르세요.\n$' + a1 + '\\div' + d1 + '=$ ㉠,   $' + a2 + '\\div' + d2 + '=$ ㉢',
+        question: '두 나눗셈의 몫 ㉠, ㉢과 두 몫을 비교하는 기호 ㉡을 차례로 바르게 짝 지은 것을 고르세요.\n$' + a1 + '\\div' + d1 + '=$ ㉠,   $' + a2 + '\\div' + d2 + '=$ ㉢',
         figure: {
           tool: 'drawMulDiagramE48H',
           input: {

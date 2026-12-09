@@ -147,7 +147,8 @@ REGISTER((function (H) {
             total: total,
             rows: 2,
             cols: total / 2,
-            groups: groups
+            groups: groups,
+            trays: Array.from({ length: groups }, () => ({ label: item.container, rows: 1, cols: total / groups }))
           }
         },
         answer: perGroup,
@@ -536,7 +537,7 @@ REGISTER((function (H) {
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: `${item.kind} $${total}$개를 ${item.container}에 $${perGroup}$개씩 나누어 담으려면 ${item.cName}${H.josa(item.cName, '은는')} 모두 몇 ${item.unit} 필요한지 알아보려고 합니다. ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
+        question: `${item.kind} $${total}$개를 ${item.container}에 $${perGroup}$개씩 나누어 담으려고 합니다. 필요한 ${item.cName} 수와 나눗셈식의 빈칸 ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
         figure: {
           tool: 'drawDivItemsE69H',
           input: {
@@ -635,7 +636,7 @@ REGISTER((function (H) {
         : { tool: 'drawDivItemsE69H', input: { mode: 'grid', kind: item.kind, color: item.color, rows: rows, cols: cols, boxed: true } };
 
       return {
-        question: `${item.kind} $${total}$개를 ${item.target}에 $${perGroup}$개씩 나누어 주려고 합니다. 모두 몇 ${item.unit}에게 줄 수 있는지 구하세요.`,
+        question: `${item.kind} $${total}$개를 ${item.target}에 $${perGroup}$개씩 나누어 주려고 합니다. ${item.unit === '명' ? `모두 몇 명에게 나누어 줄 수 있는지` : `필요한 ${item.unit} 수가 몇인지`} 구하세요.`,
         figure: fig,
         answer: ans,
         solution: `${item.kind} $${total}$개를 $${perGroup}$개씩 나누면 $${total} \\div ${perGroup} = ${ans}$(${item.unit})이 된다.`

@@ -189,7 +189,6 @@ REGISTER((function (H) {
             choices: figChoices
           }
         },
-        choices: ['①', '②', '③', '④', '⑤'],
         answer: ans,
         solution: `모양 조각을 ${d.name}으로 뒤집으면 ${d.dir === 'R' || d.dir === 'L' ? '왼쪽과 오른쪽' : '위쪽과 아래쪽'}이 서로 바뀌므로 알맞은 모양은 ${['①', '②', '③', '④', '⑤'][ans - 1]}이다.`
       };
@@ -289,7 +288,7 @@ REGISTER((function (H) {
       const ch = H.choices(R, correct, allPairs);
 
       return {
-        question: `${dir}으로 뒤집었을 때 모양이 ${askSame ? '변하지 않는' : '변하는'} 모양 조각을 모두 찾아 기호를 고르세요.`,
+        question: `${dir}으로 뒤집었을 때 모양이 ${askSame ? '변하지 않는' : '변하는'} 조각을 모두 찾아 기호를 고르세요.`,
         figure: {
           tool: 'drawShapePatternE154H',
           input: {
@@ -546,7 +545,7 @@ REGISTER((function (H) {
       const ans = idxs.indexOf(0) + 1;
 
       return {
-        question: `어떤 도형을 ${dirName}으로 $90^\\circ$만큼 $${count}$번 돌렸더니 오른쪽의 움직인 도형과 같아졌습니다. 처음 도형을 고르세요.`,
+        question: `어떤 도형을 ${dirName}으로 $90^\\circ$만큼 $${count}$번 돌렸더니 오른쪽 그림과 같이 되었습니다. 처음 도형을 고르세요.`,
         figure: {
           tool: 'drawGridMoveE154H',
           input: {
@@ -556,7 +555,6 @@ REGISTER((function (H) {
             choices: idxs.map(i => ({ cols: 4, rows: 4, polys: [{ pts: pool[i] }] }))
           }
         },
-        choices: ['①', '②', '③', '④', '⑤'],
         answer: ans,
         solution: `$90^\\circ$만큼 $4$번 돌리면 처음 도형과 같으므로 $${count}$번 돌린 것은 $${count % 4}$번 돌린 것과 같다. 거꾸로 되돌리면 처음 도형은 ${['①', '②', '③', '④', '⑤'][ans - 1]}이다.`
       };
@@ -840,7 +838,6 @@ REGISTER((function (H) {
             choices: idxs.map(i => ({ cols: 4, rows: 4, polys: [{ pts: uniq[i] }] }))
           }
         },
-        choices: ['①', '②', '③', '④', '⑤'],
         answer: ans,
         solution: `도형을 밀면 모양은 변하지 않고 위치만 바뀌므로 처음 도형과 모양이 같은 ${['①', '②', '③', '④', '⑤'][ans - 1]}이다.`
       };
@@ -880,7 +877,6 @@ REGISTER((function (H) {
               choices: idxs.map(i => cList[i])
             }
           },
-          choices: ['①', '②', '③', '④', '⑤'],
           answer: ans,
           solution: `도형을 ${dir}으로 밀었을 때의 도형은 처음 도형과 모양과 방향이 같으므로 ${['①', '②', '③', '④', '⑤'][ans - 1]}이다.`
         };
@@ -917,7 +913,6 @@ REGISTER((function (H) {
               choices: idxs.map(i => ({ cols: 4, rows: 4, cells: uniq[i] }))
             }
           },
-          choices: ['①', '②', '③', '④', '⑤'],
           answer: ans,
           solution: `도형을 ${dir}으로 밀어도 모양은 변하지 않으므로 처음 도형과 모양이 같은 ${['①', '②', '③', '④', '⑤'][ans - 1]}이다.`
         };
@@ -974,7 +969,6 @@ REGISTER((function (H) {
             }))
           }
         },
-        choices: ['①', '②', '③', '④', '⑤'],
         answer: ans,
         solution: `도형을 왼쪽과 오른쪽으로 밀어도 도형의 모양과 방향은 변하지 않으므로 가운데 도형과 똑같은 모양이 양쪽에 그려진 ${['①', '②', '③', '④', '⑤'][ans - 1]}이다.`
       };
@@ -1223,7 +1217,6 @@ REGISTER((function (H) {
             choices: idxs.map(i => ({ cols: 4, rows: 4, polys: [{ pts: uniq[i] }] }))
           }
         },
-        choices: ['①', '②', '③', '④', '⑤'],
         answer: ans,
         solution: `도형을 ${dir.name}으로 뒤집으면 도형의 ${dir.axis === 'H' ? '왼쪽과 오른쪽' : '위쪽과 아래쪽'}이 서로 바뀌므로 ${['①', '②', '③', '④', '⑤'][ans - 1]}이 된다.`
       };
@@ -1494,7 +1487,7 @@ REGISTER((function (H) {
       const askSingle = R.pick([0, 1, 2]);
       if (askSingle === 1) {
         return {
-          question: `왼쪽 도형을 시계 방향으로 몇 도($^\\circ$)만큼 돌리면 오른쪽 도형과 같아지는지 구하세요.`,
+          question: `왼쪽 도형을 모눈의 가운데 점을 중심으로 시계 방향으로 몇 도($^\\circ$)만큼 돌리면 오른쪽 도형과 같아지는지 구하세요.`,
           figure: {
             tool: 'drawGridShapeE153H',
             input: {
@@ -1508,7 +1501,7 @@ REGISTER((function (H) {
         };
       } else if (askSingle === 2) {
         return {
-          question: `왼쪽 도형을 시계 반대 방향으로 몇 도($^\\circ$)만큼 돌리면 오른쪽 도형과 같아지는지 구하세요.`,
+          question: `왼쪽 도형을 모눈의 가운데 점을 중심으로 시계 반대 방향으로 몇 도($^\\circ$)만큼 돌리면 오른쪽 도형과 같아지는지 구하세요.`,
           figure: {
             tool: 'drawGridShapeE153H',
             input: {
@@ -1533,7 +1526,7 @@ REGISTER((function (H) {
         const ch = H.choices(R, correct, wrongs);
 
         return {
-          question: `그림을 보고 ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
+          question: `모눈의 가운데 점을 중심으로 돌린 그림을 보고 ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
           figure: {
             tool: 'drawGridMoveE154H',
             input: {

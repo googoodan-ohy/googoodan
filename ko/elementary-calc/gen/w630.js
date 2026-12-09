@@ -454,7 +454,7 @@ REGISTER((function (H) {
       const area = round2(r * r * pi);
       const color = R.pick(COLORS);
       return {
-        question: `원을 한없이 잘게 잘라 붙여 직사각형을 만들었습니다. 이 직사각형의 넓이를 이용하여 원의 넓이는 몇 $\\text{cm}^2$인지 구하세요. (원주율: $${pi}$)`,
+        question: `원을 한없이 잘게 나누어 붙여 직사각형을 만들었습니다. 이 직사각형의 넓이를 이용하여 원의 넓이는 몇 $\\text{cm}^2$인지 구하세요. (원주율: $${pi}$)`,
         figure: {
           tool: 'drawCircleAreaEstE226H',
           input: { mode: 'rectCut', rLabel: `${r} cm`, color }

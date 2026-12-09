@@ -641,7 +641,7 @@ REGISTER((function (H) {
         figure: {
           tool: 'drawSubPictureWS102a',
           input: {
-            mode: cfg.mode,
+            mode: 'takeAway',
             kind: cfg.kind,
             color: cfg.color,
             kind2: cfg.kind2 || '피자',

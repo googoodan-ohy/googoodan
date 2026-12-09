@@ -407,14 +407,14 @@ REGISTER((function (H) {
       const wrongs = [askMore ? lessVessel : moreVessel, '두 그릇의 들이가 같습니다.', '비교할 수 없습니다.', '물의 양이 달라졌습니다.'];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: srcVessel + '에 물을 가득 채워 ' + dstVessel + '에 모두 옮겼더니 다음 그림과 같았습니다. 어느 그릇의 들이가 더 ' + word + '지 고르세요.',
+        question: '화살표 방향으로 물을 모두 옮겼더니 다음 그림과 같았습니다. 두 그릇 중 들이가 더 ' + word + ' 그릇을 고르세요.',
         figure: {
           tool: 'drawPourCompareW327',
           input: { mode: 'twoCups', leftLabel: lblPair[2], rightLabel: lblPair[3], fillRatio: ratio, leftWater: leftWater }
         },
         choices: ch.choices,
         answer: ch.answer,
-        solution: srcVessel + '에 가득 채운 물을 ' + dstVessel + '에 모두 옮겼을 때 ' + dstVessel + '에 빈 공간이 남았으므로 ' + dstVessel + '의 들이가 더 많다. 따라서 들이가 더 ' + word + ' 그릇은 ' + correct + '이다.'
+          solution: '화살표 방향으로 물을 모두 옮겼을 때 물을 받은 그릇에 빈 공간이 남았으므로 물을 받은 그릇의 들이가 더 많다. 따라서 들이가 더 ' + word + ' 그릇은 ' + correct + '이다.'
       };
     }
   });
@@ -494,8 +494,7 @@ REGISTER((function (H) {
         }
         const correct = names[bestIdx];
         const others = names.filter((_, idx) => idx !== bestIdx);
-        const extra = pool.find(p => !names.includes(p));
-        const ch = H.choices(R, correct, [...others, extra]);
+        const ch = H.choices(R, correct, [...others, '모두 같습니다.']);
         return {
           question: '다음 표는 크기가 같은 컵으로 각각의 용기에 물을 가득 채우기 위해 물을 부은 횟수를 나타낸 것입니다. 들이가 가장 ' + word + ' 용기를 고르세요.',
           figure: {

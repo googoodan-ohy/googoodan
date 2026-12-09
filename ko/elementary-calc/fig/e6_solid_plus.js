@@ -59347,39 +59347,50 @@ const NEW_TOOLS = {
 
   drawUnderlineNumE109H: function (input) {
     if (!input || !input.mode) throw new Error('Invalid input');
+    const uh = Number(input.underlineHeight || 3.4);
+    const uc = String(input.underlineColor || '#000000');
     if (input.mode === 'single') {
       const d = String(input.digits), marks = input.marks || [];
       const fs = 22, cw = 18, totW = d.length * cw;
-      const W = Math.max(380, totW + 60), H = 104, sx = (W - totW) / 2;
+      const W = Math.max(380, totW + 60), H = 108, sx = (W - totW) / 2;
       let s = `<rect x="16" y="12" width="${W - 32}" height="${H - 24}" rx="6" fill="#ffffff" stroke="${INK}" stroke-width="2"/>`;
       for (let i = 0; i < d.length; i++) {
         s += _txt(d[i], sx + i * cw + cw / 2, 36, fs);
       }
       marks.forEach(m => {
         const cx = sx + m.idx * cw + cw / 2;
-        s += `<line x1="${cx - 7}" y1="50" x2="${cx + 7}" y2="50" stroke="${INK}" stroke-width="2.4"/>`;
-        s += _txt(m.label, cx, 70, 17);
+        s += `<rect x="${(cx - 7.5).toFixed(1)}" y="50" width="15" height="${uh}" rx="1.2" fill="${uc}"/>`;
+        s += _txt(m.label, cx, 74, 17);
       });
       return _wrapSvg(W, H, s);
     }
 
     if (input.mode === 'labeledList') {
-      const items = input.items || [], cols = input.cols || 1, fs = 19, lh = 40;
+      const items = input.items || [], cols = input.cols || 1, fs = 19, lh = 44, cw = 12;
       const rows = cols === 2 ? Math.ceil(items.length / 2) : items.length;
-      const W = 420, H = rows * lh + 38;
+      const W = 440, H = rows * lh + 40;
       let s = `<rect x="16" y="12" width="${W - 32}" height="${H - 24}" rx="6" fill="#ffffff" stroke="${INK}" stroke-width="2"/>`;
       items.forEach((it, i) => {
         const c = cols === 2 ? i % 2 : 0, r = cols === 2 ? Math.floor(i / 2) : i;
         const cx = cols === 2 ? 16 + (W - 32) * (c === 0 ? 0.26 : 0.74) : W / 2;
         const cy = 26 + r * lh + lh / 2;
-        const full = `${it.label} ${it.text}`;
-        const tot = _tw(full, fs);
-        const startX = cx - tot / 2;
-        s += _txt(full, cx, cy, fs);
-        const pre = `${it.label} ` + it.text.slice(0, it.uStart);
-        const sub = it.text.slice(it.uStart, (it.uEnd ?? it.uStart + 1));
-        const ux = startX + _tw(pre, fs), uw = _tw(sub, fs);
-        s += `<line x1="${ux.toFixed(1)}" y1="${cy + 13}" x2="${(ux + uw).toFixed(1)}" y2="${cy + 13}" stroke="${INK}" stroke-width="2.4"/>`;
+        const txtStr = String(it.text || '');
+        const labelStr = String(it.label || '');
+        const lblW = labelStr ? _tw(labelStr + ' ', fs) : 0;
+        const numW = txtStr.length * cw;
+        const sx = cx - (lblW + numW) / 2;
+        if (labelStr) s += _txt(labelStr, sx + lblW / 2 - 2, cy, fs);
+        const numStartX = sx + lblW;
+        for (let k = 0; k < txtStr.length; k++) {
+          s += _txt(txtStr[k], numStartX + k * cw + cw / 2, cy, fs);
+        }
+        const uS = Math.max(0, Number(it.uStart || 0));
+        const uE = Math.min(txtStr.length, Number(it.uEnd != null ? it.uEnd : uS + 1));
+        if (uE > uS) {
+          const ux = numStartX + uS * cw + 0.6;
+          const uw = (uE - uS) * cw - 1.2;
+          s += `<rect x="${ux.toFixed(1)}" y="${(cy + 12.5).toFixed(1)}" width="${uw.toFixed(1)}" height="${uh}" rx="1.2" fill="${uc}"/>`;
+        }
       });
       return _wrapSvg(W, H, s);
     }
@@ -59387,17 +59398,30 @@ const NEW_TOOLS = {
     if (input.mode === 'choices5') {
       const items = input.items || [];
       if (items.length !== 5) throw new Error('5 items required');
-      const labels = ['①', '②', '③', '④', '⑤'], fs = 18, W = 450, H = 96;
+      const labels = ['①', '②', '③', '④', '⑤'];
+      const fs = 18, cw = 11.2, labelW = 22;
+      const maxLen = Math.max(...items.map(it => String(it.text || '').length), 7);
+      const colW = Math.max(152, labelW + maxLen * cw + 22);
+      const W = Math.round(colW * 3 + 24), H = 112;
       let s = '';
       items.forEach((it, i) => {
         const col = i < 3 ? i : i - 3, row = i < 3 ? 0 : 1;
-        const cx = 82 + col * 144, cy = 28 + row * 40;
-        const full = `${labels[i]} ${it.text}`, tot = _tw(full, fs);
-        const sx = cx - tot / 2;
-        s += _txt(full, cx, cy, fs);
-        const ux = sx + _tw(`${labels[i]} ` + it.text.slice(0, it.uIdx), fs);
-        const uw = _tw(it.text[it.uIdx], fs);
-        s += `<line x1="${ux.toFixed(1)}" y1="${cy + 12}" x2="${(ux + uw).toFixed(1)}" y2="${cy + 12}" stroke="${INK}" stroke-width="2.2"/>`;
+        const cx = 12 + col * colW + colW / 2;
+        const cy = 32 + row * 48;
+        const txtStr = String(it.text || '');
+        const totW = labelW + txtStr.length * cw;
+        const sx = cx - totW / 2;
+        s += _txt(labels[i], sx + 9, cy, fs);
+        const numStartX = sx + labelW;
+        for (let k = 0; k < txtStr.length; k++) {
+          const dx = numStartX + k * cw + cw / 2;
+          s += _txt(txtStr[k], dx, cy, fs);
+        }
+        const uIdx = Number(it.uIdx);
+        if (Number.isInteger(uIdx) && uIdx >= 0 && uIdx < txtStr.length) {
+          const dx = numStartX + uIdx * cw + cw / 2;
+          s += `<rect x="${(dx - cw * 0.48).toFixed(1)}" y="${(cy + 12.5).toFixed(1)}" width="${(cw * 0.96).toFixed(1)}" height="${uh}" rx="1.2" fill="${uc}"/>`;
+        }
       });
       return _wrapSvg(W, H, s);
     }
@@ -103882,6 +103906,98 @@ const NEW_TOOLS = {
       s += txt(input.leftLabel, 104, 82, 18) + txt(input.rightLabel, 296, 82, 18);
       return wrapSvg(400, 102, s);
     }
+    if (m === 'beehive') {
+      const hasSplit = input.total != null || input.flew != null || input.remain != null || Number(input.bees || 0) > 6;
+      const drawMiniBee = (bx, by, sc) => {
+        const k = sc || 1;
+        let b = '';
+        b += `<ellipse cx="${(bx - 4 * k).toFixed(1)}" cy="${(by - 8 * k).toFixed(1)}" rx="${(5.5 * k).toFixed(1)}" ry="${(3.5 * k).toFixed(1)}" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`;
+        b += `<ellipse cx="${(bx + 4 * k).toFixed(1)}" cy="${(by - 8 * k).toFixed(1)}" rx="${(5.5 * k).toFixed(1)}" ry="${(3.5 * k).toFixed(1)}" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`;
+        b += `<ellipse cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" rx="${(9.5 * k).toFixed(1)}" ry="${(6.8 * k).toFixed(1)}" fill="#ffd43b" stroke="${INK}" stroke-width="1.5"/>`;
+        b += `<line x1="${(bx - 2.5 * k).toFixed(1)}" y1="${(by - 6.2 * k).toFixed(1)}" x2="${(bx - 2.5 * k).toFixed(1)}" y2="${(by + 6.2 * k).toFixed(1)}" stroke="${INK}" stroke-width="1.8"/>`;
+        b += `<line x1="${(bx + 2.8 * k).toFixed(1)}" y1="${(by - 6.2 * k).toFixed(1)}" x2="${(bx + 2.8 * k).toFixed(1)}" y2="${(by + 6.2 * k).toFixed(1)}" stroke="${INK}" stroke-width="1.8"/>`;
+        b += `<circle cx="${(bx - 5.8 * k).toFixed(1)}" cy="${(by - 1.2 * k).toFixed(1)}" r="${(1.4 * k).toFixed(1)}" fill="${INK}"/>`;
+        return b;
+      };
+      let s = '';
+      if (!hasSplit) {
+        const bees = Math.max(0, Math.floor(Number(input.bees || 3)));
+        s += `<rect x="0" y="0" width="380" height="180" rx="12" fill="#e8f6ff"/>`;
+        s += `<path d="M120,0 Q200,55 380,30 L380,0 Z" fill="#a6e3a1" stroke="#3a9a4a" stroke-width="2"/>`;
+        s += `<path d="M230,25 L360,55" stroke="#7a4a2a" stroke-width="14" stroke-linecap="round"/>`;
+        s += `<path d="M250,40 C190,45 170,130 220,160 C270,170 305,115 280,50 Z" fill="#ffd43b" stroke="${INK}" stroke-width="2.4"/>`;
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+          s += `<circle cx="${212 + c * 18}" cy="${76 + r * 22}" r="6" fill="#c97a16" stroke="${INK}" stroke-width="1.4"/>`;
+        }
+        const cols = Math.min(3, Math.max(1, bees));
+        const dx = cols === 1 ? 0 : Math.min(50, 110 / (cols - 1));
+        for (let i = 0; i < bees; i++) {
+          const r = Math.floor(i / 3), c = i % 3;
+          const bx = 42 + c * dx + (r % 2) * 14;
+          const by = bees <= 3 ? (92 + (i % 2) * 28) : (78 + r * 44);
+          s += drawMiniBee(bx, by, 1.25);
+        }
+        return wrapSvg(380, 180, s);
+      }
+      let flew = input.flew != null ? Number(input.flew) : null;
+      let remain = input.remain != null ? Number(input.remain) : null;
+      const total = input.total != null ? Number(input.total) : null;
+      if (flew == null && remain == null) {
+        if (total != null) { flew = 0; remain = total; }
+        else { flew = Number(input.bees || 0); remain = 0; }
+      } else if (flew != null && remain == null) {
+        remain = total != null ? Math.max(0, total - flew) : 0;
+      } else if (flew == null && remain != null) {
+        flew = total != null ? Math.max(0, total - remain) : 0;
+      }
+      flew = Math.max(0, Math.min(100, Math.floor(flew)));
+      remain = Math.max(0, Math.min(100, Math.floor(remain)));
+      const W = 460, H = 264;
+      s += `<rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="#e8f6ff"/>`;
+      s += `<path d="M210,0 Q300,44 ${W},24 L${W},0 Z" fill="#a6e3a1" stroke="#3a9a4a" stroke-width="2"/>`;
+      s += `<path d="M265,24 L446,42" stroke="#7a4a2a" stroke-width="12" stroke-linecap="round"/>`;
+      const drawTenBadge = (cx, cy, inHive) => {
+        let g = inHive
+          ? `<rect x="${(cx - 16).toFixed(1)}" y="${(cy - 15).toFixed(1)}" width="32" height="30" rx="8" fill="#ffe066" stroke="#c97a16" stroke-width="1.6"/>`
+          : `<rect x="${(cx - 16).toFixed(1)}" y="${(cy - 15).toFixed(1)}" width="32" height="30" rx="11" fill="#ffffff" stroke="#d9ab12" stroke-width="1.6" stroke-dasharray="3,2"/>`;
+        g += drawMiniBee(cx, cy - 4.5, 0.62) + txt('10', cx, cy + 8.5, 12);
+        return g;
+      };
+      const drawGroup = (x0, w, topY, h, count, inHive) => {
+        let g = '';
+        const cx = x0 + w / 2, tens = Math.floor(count / 10), ones = count % 10;
+        const tenRows = tens > 5 ? 2 : (tens > 0 ? 1 : 0), oneRows = ones > 5 ? 2 : (ones > 0 ? 1 : 0);
+        let curY = topY + 24;
+        if (tenRows === 1 && oneRows <= 1) curY = topY + 38;
+        for (let i = 0; i < tens; i++) {
+          const r = Math.floor(i / 5), c = i % 5, rowCnt = r === 0 ? Math.min(5, tens) : tens - 5;
+          g += drawTenBadge(cx - ((rowCnt - 1) * 35) / 2 + c * 35, curY + r * 36, inHive);
+        }
+        if (tens > 0 && ones > 0) {
+          const divY = curY + (tenRows - 1) * 36 + 22;
+          g += `<line x1="${x0 + 10}" y1="${divY}" x2="${x0 + w - 10}" y2="${divY}" stroke="${inHive ? '#e6c278' : '#b8d8ee'}" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+        }
+        const oneStartY = tens === 0 ? (topY + (oneRows === 1 ? h / 2 : h / 2 - 14)) : (curY + (tenRows - 1) * 36 + (tenRows === 2 ? 40 : 48));
+        const oneGapY = tenRows === 2 && oneRows === 2 ? 27 : 30;
+        for (let i = 0; i < ones; i++) {
+          const r = Math.floor(i / 5), c = i % 5, rowCnt = r === 0 ? Math.min(5, ones) : ones - 5;
+          g += drawMiniBee(cx - ((rowCnt - 1) * 34) / 2 + c * 34, oneStartY + r * oneGapY, 0.95);
+        }
+        return g;
+      };
+      s += `<rect x="14" y="14" width="198" height="24" rx="12" fill="#ffffff" stroke="#8cb8d8" stroke-width="1.4"/>` + txt('날아간 벌', 113, 26, 14);
+      s += `<rect x="14" y="46" width="198" height="204" rx="12" fill="#f5fbff" stroke="#a6cde8" stroke-width="1.4" stroke-dasharray="5,3"/>`;
+      s += drawGroup(16, 194, 52, 192, flew, false);
+      [114, 168].forEach(ay => {
+        s += `<path d="M244,${ay} Q230,${ay - 10} 217,${ay}" fill="none" stroke="#c97a16" stroke-width="2" stroke-dasharray="3,2"/>`;
+        s += `<polygon points="214,${ay} 222,${ay - 4.5} 222,${ay + 4.5}" fill="#c97a16"/>`;
+      });
+      s += `<rect x="248" y="38" width="200" height="214" rx="28" fill="#ffd43b" stroke="${INK}" stroke-width="2.4"/>`;
+      s += `<rect x="256" y="46" width="184" height="198" rx="22" fill="#fff8d6" stroke="#c97a16" stroke-width="1.4"/>`;
+      s += `<rect x="308" y="30" width="80" height="22" rx="11" fill="#ffd43b" stroke="${INK}" stroke-width="1.8"/>` + txt('벌집', 348, 41, 14);
+      s += drawGroup(258, 180, 56, 184, remain, true);
+      return wrapSvg(W, H, s);
+    }
     throw new Error('Unknown drawDiagramE26H mode: ' + m);
   },
 
@@ -107676,29 +107792,106 @@ const NEW_TOOLS = {
 
   drawSceneE35H: function (input) {
     if (!input || input.mode !== 'potatoField') throw new Error('Invalid input');
-    const { leftName, rightName } = input;
-    let s = `<rect x="10" y="10" width="400" height="200" rx="14" fill="#edd3b0" stroke="#d4b48c" stroke-width="2"/>`;
-    for (let i = 0; i < 6; i++) {
-      const px = 55 + i * 60;
-      s += `<line x1="${px}" y1="48" x2="${px}" y2="24" stroke="#3a9a4a" stroke-width="3"/>`;
-      s += `<ellipse cx="${px - 10}" cy="30" rx="10" ry="5" fill="#5cc46a" stroke="${INK}" stroke-width="1.6"/>`;
-      s += `<ellipse cx="${px + 10}" cy="34" rx="10" ry="5" fill="#5cc46a" stroke="${INK}" stroke-width="1.6"/>`;
+    const leftName = input.leftName || '시우';
+    const rightName = input.rightName || '도희';
+    const hasCount = input.leftCount != null || input.rightCount != null || input.a != null || input.b != null;
+    if (!hasCount) {
+      let s = `<rect x="10" y="10" width="400" height="200" rx="14" fill="#edd3b0" stroke="#d4b48c" stroke-width="2"/>`;
+      for (let i = 0; i < 6; i++) {
+        const px = 55 + i * 60;
+        s += `<line x1="${px}" y1="48" x2="${px}" y2="24" stroke="#3a9a4a" stroke-width="3"/>`;
+        s += `<ellipse cx="${px - 10}" cy="30" rx="10" ry="5" fill="#5cc46a" stroke="${INK}" stroke-width="1.6"/>`;
+        s += `<ellipse cx="${px + 10}" cy="34" rx="10" ry="5" fill="#5cc46a" stroke="${INK}" stroke-width="1.6"/>`;
+      }
+      const basket = (bx, by) => {
+        let b = `<ellipse cx="${bx}" cy="${by + 28}" rx="34" ry="8" fill="#000" opacity=".1"/>`;
+        b += `<path d="M${bx - 28},${by} L${bx + 28},${by} L${bx + 22},${by + 30} L${bx - 22},${by + 30} Z" fill="#9c7a56" stroke="${INK}" stroke-width="2"/>`;
+        [-14, 0, 14].forEach(dx => {
+          b += `<ellipse cx="${bx + dx}" cy="${by - 2}" rx="9" ry="6" fill="#d9a86c" stroke="${INK}" stroke-width="1.6"/>`;
+        });
+        return b;
+      };
+      s += basket(85, 118);
+      s += basket(335, 152);
+      s += PEOPLE.person(165, 162, { role: 'boy', pose: 'sit', height: 84, seed: leftName, shirt: '빨강', bag: false });
+      s += PEOPLE.person(255, 168, { role: 'girl', pose: 'sit', height: 82, seed: rightName, shirt: '분홍', bag: false });
+      s += FIGSTYLE.text(leftName, 165, 184, { fontSize: 16 });
+      s += FIGSTYLE.text(rightName, 255, 190, { fontSize: 16 });
+      return svgWrap(420, 220, s);
     }
-    const basket = (bx, by) => {
-      let b = `<ellipse cx="${bx}" cy="${by + 28}" rx="34" ry="8" fill="#000" opacity=".1"/>`;
-      b += `<path d="M${bx - 28},${by} L${bx + 28},${by} L${bx + 22},${by + 30} L${bx - 22},${by + 30} Z" fill="#9c7a56" stroke="${INK}" stroke-width="2"/>`;
-      [-14, 0, 14].forEach(dx => {
-        b += `<ellipse cx="${bx + dx}" cy="${by - 2}" rx="9" ry="6" fill="#d9a86c" stroke="${INK}" stroke-width="1.6"/>`;
-      });
+
+    const leftCount = Math.max(0, Math.min(100, Math.floor(Number(input.leftCount ?? input.a ?? 0))));
+    const rightCount = Math.max(0, Math.min(100, Math.floor(Number(input.rightCount ?? input.b ?? 0))));
+    const W = 460, H = 264;
+    let s = `<rect x="8" y="8" width="${W - 16}" height="${H - 16}" rx="14" fill="#edd3b0" stroke="#d4b48c" stroke-width="2"/>`;
+    for (let i = 0; i < 7; i++) {
+      const px = 46 + i * 61;
+      s += `<line x1="${px}" y1="42" x2="${px}" y2="20" stroke="#3a9a4a" stroke-width="2.6"/>`;
+      s += `<ellipse cx="${px - 9}" cy="26" rx="9" ry="4.5" fill="#5cc46a" stroke="${INK}" stroke-width="1.4"/>`;
+      s += `<ellipse cx="${px + 9}" cy="29" rx="9" ry="4.5" fill="#5cc46a" stroke="${INK}" stroke-width="1.4"/>`;
+    }
+
+    const drawSack = (cx, cy) => {
+      let b = '';
+      b += `<path d="M${cx - 6},${cy - 13} L${cx + 6},${cy - 13} L${cx + 4},${cy - 8} L${cx - 4},${cy - 8} Z" fill="#b8864b" stroke="${INK}" stroke-width="1.4"/>`;
+      b += `<rect x="${cx - 14}" y="${cy - 9}" width="28" height="23" rx="8" fill="#c89a64" stroke="${INK}" stroke-width="1.6"/>`;
+      b += `<line x1="${cx - 7}" y1="${cy - 9}" x2="${cx + 7}" y2="${cy - 9}" stroke="#7a5230" stroke-width="2.2"/>`;
+      b += `<rect x="${cx - 10}" y="${cy - 4}" width="20" height="14" rx="4" fill="#fff8ee" stroke="#9c7a56" stroke-width="1"/>`;
+      b += FIGSTYLE.text('10', cx, cy + 3, { fontSize: 12 });
       return b;
     };
-    s += basket(85, 118);
-    s += basket(335, 152);
-    s += PEOPLE.person(165, 162, { role: 'boy', pose: 'sit', height: 84, seed: leftName, shirt: '빨강', bag: false });
-    s += PEOPLE.person(255, 168, { role: 'girl', pose: 'sit', height: 82, seed: rightName, shirt: '분홍', bag: false });
-    s += FIGSTYLE.text(leftName, 165, 184, { fontSize: 16 });
-    s += FIGSTYLE.text(rightName, 255, 190, { fontSize: 16 });
-    return svgWrap(420, 220, s);
+    const drawPotato = (cx, cy) => {
+      let p = `<ellipse cx="${cx}" cy="${cy}" rx="9.5" ry="6" fill="#d9a86c" stroke="${INK}" stroke-width="1.5"/>`;
+      p += `<circle cx="${cx - 3.5}" cy="${cy - 1}" r="0.9" fill="#8b5a2b"/>`;
+      p += `<circle cx="${cx + 3}" cy="${cy + 1.5}" r="0.9" fill="#8b5a2b"/>`;
+      return p;
+    };
+
+    const drawSide = (x0, w, name, role, shirt, count) => {
+      let g = '';
+      const cx = x0 + w / 2;
+      g += PEOPLE.person(x0 + 46, 98, { role, pose: 'sit', height: 54, seed: name, shirt, bag: false });
+      g += `<rect x="${x0 + 82}" y="62" width="106" height="30" rx="15" fill="#fff8ee" stroke="#c8a278" stroke-width="1.6"/>`;
+      g += FIGSTYLE.text(name, x0 + 135, 77, { fontSize: 16 });
+      const matY = 104, matH = 140;
+      g += `<rect x="${x0}" y="${matY}" width="${w}" height="${matH}" rx="10" fill="#fff8ee" stroke="#c8a278" stroke-width="1.6"/>`;
+
+      const tens = Math.floor(count / 10);
+      const ones = count % 10;
+      const tenRows = tens > 5 ? 2 : (tens > 0 ? 1 : 0);
+      const oneRows = ones > 5 ? 2 : (ones > 0 ? 1 : 0);
+
+      let curY = matY + 24;
+      if (tenRows === 1 && oneRows <= 1) curY = matY + 34;
+      for (let i = 0; i < tens; i++) {
+        const r = Math.floor(i / 5), c = i % 5;
+        const rowCnt = r === 0 ? Math.min(5, tens) : tens - 5;
+        const sx = cx - ((rowCnt - 1) * 35) / 2 + c * 35;
+        const sy = curY + r * 35;
+        g += drawSack(sx, sy);
+      }
+
+      if (tens > 0 && ones > 0) {
+        const divY = curY + (tenRows - 1) * 35 + 21;
+        g += `<line x1="${x0 + 12}" y1="${divY}" x2="${x0 + w - 12}" y2="${divY}" stroke="#e2ccb0" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+      }
+
+      const oneStartY = tens === 0 ? (matY + (oneRows === 1 ? 70 : 54)) : (curY + (tenRows - 1) * 35 + (tenRows === 2 ? 36 : 42));
+      const oneGapY = tenRows === 2 && oneRows === 2 ? 20 : 24;
+      for (let i = 0; i < ones; i++) {
+        const r = Math.floor(i / 5), c = i % 5;
+        const rowCnt = r === 0 ? Math.min(5, ones) : ones - 5;
+        const px = cx - ((rowCnt - 1) * 28) / 2 + c * 28;
+        const py = oneStartY + r * oneGapY;
+        g += drawPotato(px, py);
+      }
+      return g;
+    };
+
+    s += drawSide(18, 206, leftName, 'boy', '빨강', leftCount);
+    s += `<line x1="230" y1="54" x2="230" y2="242" stroke="#d4b48c" stroke-width="1.5" stroke-dasharray="4,4"/>`;
+    s += drawSide(236, 206, rightName, 'girl', '분홍', rightCount);
+    return svgWrap(W, H, s);
   }
 };
 
@@ -107890,24 +108083,125 @@ const NEW_TOOLS = {
       return _svg(420, 260, s);
     }
     if (input.mode === 'beehive') {
-      const bees = input.bees || 3;
-      s += `<rect x="0" y="0" width="380" height="180" rx="12" fill="#e8f6ff"/>`;
-      s += `<path d="M120,0 Q200,55 380,30 L380,0 Z" fill="#a6e3a1" stroke="#3a9a4a" stroke-width="2"/>`;
-      s += `<path d="M230,25 L360,55" stroke="#7a4a2a" stroke-width="14" stroke-linecap="round"/>`;
-      s += `<path d="M250,40 C190,45 170,130 220,160 C270,170 305,115 280,50 Z" fill="#ffd43b" stroke="${INK}" stroke-width="2.4"/>`;
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
-        s += `<circle cx="${212 + c * 18}" cy="${76 + r * 22}" r="6" fill="#c97a16" stroke="${INK}" stroke-width="1.4"/>`;
+      const hasSplit = input.total != null || input.flew != null || input.remain != null || Number(input.bees || 0) > 6;
+      const drawMiniBee = (bx, by, sc) => {
+        const k = sc || 1;
+        let b = '';
+        b += `<ellipse cx="${(bx - 4 * k).toFixed(1)}" cy="${(by - 8 * k).toFixed(1)}" rx="${(5.5 * k).toFixed(1)}" ry="${(3.5 * k).toFixed(1)}" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`;
+        b += `<ellipse cx="${(bx + 4 * k).toFixed(1)}" cy="${(by - 8 * k).toFixed(1)}" rx="${(5.5 * k).toFixed(1)}" ry="${(3.5 * k).toFixed(1)}" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`;
+        b += `<ellipse cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" rx="${(9.5 * k).toFixed(1)}" ry="${(6.8 * k).toFixed(1)}" fill="#ffd43b" stroke="${INK}" stroke-width="1.5"/>`;
+        b += `<line x1="${(bx - 2.5 * k).toFixed(1)}" y1="${(by - 6.2 * k).toFixed(1)}" x2="${(bx - 2.5 * k).toFixed(1)}" y2="${(by + 6.2 * k).toFixed(1)}" stroke="${INK}" stroke-width="1.8"/>`;
+        b += `<line x1="${(bx + 2.8 * k).toFixed(1)}" y1="${(by - 6.2 * k).toFixed(1)}" x2="${(bx + 2.8 * k).toFixed(1)}" y2="${(by + 6.2 * k).toFixed(1)}" stroke="${INK}" stroke-width="1.8"/>`;
+        b += `<circle cx="${(bx - 5.8 * k).toFixed(1)}" cy="${(by - 1.2 * k).toFixed(1)}" r="${(1.4 * k).toFixed(1)}" fill="${INK}"/>`;
+        return b;
+      };
+
+      if (!hasSplit) {
+        const bees = Math.max(0, Math.floor(Number(input.bees || 3)));
+        s += `<rect x="0" y="0" width="380" height="180" rx="12" fill="#e8f6ff"/>`;
+        s += `<path d="M120,0 Q200,55 380,30 L380,0 Z" fill="#a6e3a1" stroke="#3a9a4a" stroke-width="2"/>`;
+        s += `<path d="M230,25 L360,55" stroke="#7a4a2a" stroke-width="14" stroke-linecap="round"/>`;
+        s += `<path d="M250,40 C190,45 170,130 220,160 C270,170 305,115 280,50 Z" fill="#ffd43b" stroke="${INK}" stroke-width="2.4"/>`;
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+          s += `<circle cx="${212 + c * 18}" cy="${76 + r * 22}" r="6" fill="#c97a16" stroke="${INK}" stroke-width="1.4"/>`;
+        }
+        const cols = Math.min(3, Math.max(1, bees));
+        const dx = cols === 1 ? 0 : Math.min(50, 110 / (cols - 1));
+        for (let i = 0; i < bees; i++) {
+          const r = Math.floor(i / 3), c = i % 3;
+          const bx = 42 + c * dx + (r % 2) * 14;
+          const by = bees <= 3 ? (92 + (i % 2) * 28) : (78 + r * 44);
+          s += drawMiniBee(bx, by, 1.25);
+        }
+        return _svg(380, 180, s);
       }
-      for (let i = 0; i < bees; i++) {
-        const bx = 70 + i * 52, by = 95 + (i % 2) * 32;
-        s += `<ellipse cx="${bx - 6}" cy="${by - 12}" rx="8" ry="5" fill="#fff" stroke="${INK}" stroke-width="1.6"/>`;
-        s += `<ellipse cx="${bx + 6}" cy="${by - 12}" rx="8" ry="5" fill="#fff" stroke="${INK}" stroke-width="1.6"/>`;
-        s += `<ellipse cx="${bx}" cy="${by}" rx="14" ry="10" fill="#ffd43b" stroke="${INK}" stroke-width="2"/>`;
-        s += `<line x1="${bx - 4}" y1="${by - 9}" x2="${bx - 4}" y2="${by + 9}" stroke="${INK}" stroke-width="2.5"/>`;
-        s += `<line x1="${bx + 4}" y1="${by - 9}" x2="${bx + 4}" y2="${by + 9}" stroke="${INK}" stroke-width="2.5"/>`;
-        s += `<circle cx="${bx - 8}" cy="${by - 2}" r="2" fill="${INK}"/>`;
+
+      let flew = input.flew != null ? Number(input.flew) : null;
+      let remain = input.remain != null ? Number(input.remain) : null;
+      const total = input.total != null ? Number(input.total) : null;
+      if (flew == null && remain == null) {
+        if (total != null) { flew = 0; remain = total; }
+        else { flew = Number(input.bees || 0); remain = 0; }
+      } else if (flew != null && remain == null) {
+        remain = total != null ? Math.max(0, total - flew) : 0;
+      } else if (flew == null && remain != null) {
+        flew = total != null ? Math.max(0, total - remain) : 0;
       }
-      return _svg(380, 180, s);
+      flew = Math.max(0, Math.min(100, Math.floor(flew)));
+      remain = Math.max(0, Math.min(100, Math.floor(remain)));
+
+      const W = 460, H = 264;
+      s += `<rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="#e8f6ff"/>`;
+      s += `<path d="M210,0 Q300,44 ${W},24 L${W},0 Z" fill="#a6e3a1" stroke="#3a9a4a" stroke-width="2"/>`;
+      s += `<path d="M265,24 L446,42" stroke="#7a4a2a" stroke-width="12" stroke-linecap="round"/>`;
+
+      const drawTenBadge = (cx, cy, inHive) => {
+        let g = '';
+        if (inHive) {
+          g += `<rect x="${(cx - 16).toFixed(1)}" y="${(cy - 15).toFixed(1)}" width="32" height="30" rx="8" fill="#ffe066" stroke="#c97a16" stroke-width="1.6"/>`;
+        } else {
+          g += `<rect x="${(cx - 16).toFixed(1)}" y="${(cy - 15).toFixed(1)}" width="32" height="30" rx="11" fill="#ffffff" stroke="#d9ab12" stroke-width="1.6" stroke-dasharray="3,2"/>`;
+        }
+        g += drawMiniBee(cx, cy - 4.5, 0.62);
+        g += FIGSTYLE.text('10', cx, cy + 8.5, { fontSize: 12 });
+        return g;
+      };
+
+      const drawGroup = (x0, w, topY, h, count, inHive) => {
+        let g = '';
+        const cx = x0 + w / 2;
+        const tens = Math.floor(count / 10);
+        const ones = count % 10;
+        const tenRows = tens > 5 ? 2 : (tens > 0 ? 1 : 0);
+        const oneRows = ones > 5 ? 2 : (ones > 0 ? 1 : 0);
+
+        let curY = topY + 24;
+        if (tenRows === 1 && oneRows <= 1) curY = topY + 38;
+        for (let i = 0; i < tens; i++) {
+          const r = Math.floor(i / 5), c = i % 5;
+          const rowCnt = r === 0 ? Math.min(5, tens) : tens - 5;
+          const bx = cx - ((rowCnt - 1) * 35) / 2 + c * 35;
+          const by = curY + r * 36;
+          g += drawTenBadge(bx, by, inHive);
+        }
+
+        if (tens > 0 && ones > 0) {
+          const divY = curY + (tenRows - 1) * 36 + 22;
+          g += `<line x1="${x0 + 10}" y1="${divY}" x2="${x0 + w - 10}" y2="${divY}" stroke="${inHive ? '#e6c278' : '#b8d8ee'}" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+        }
+
+        const oneStartY = tens === 0 ? (topY + (oneRows === 1 ? h / 2 : h / 2 - 14)) : (curY + (tenRows - 1) * 36 + (tenRows === 2 ? 40 : 48));
+        const oneGapY = tenRows === 2 && oneRows === 2 ? 27 : 30;
+        for (let i = 0; i < ones; i++) {
+          const r = Math.floor(i / 5), c = i % 5;
+          const rowCnt = r === 0 ? Math.min(5, ones) : ones - 5;
+          const bx = cx - ((rowCnt - 1) * 34) / 2 + c * 34;
+          const by = oneStartY + r * oneGapY;
+          g += drawMiniBee(bx, by, 0.95);
+        }
+        return g;
+      };
+
+      // 왼쪽: 날아간 벌 영역
+      s += `<rect x="14" y="14" width="198" height="24" rx="12" fill="#ffffff" stroke="#8cb8d8" stroke-width="1.4"/>`;
+      s += FIGSTYLE.text('날아간 벌', 113, 26, { fontSize: 14 });
+      s += `<rect x="14" y="46" width="198" height="204" rx="12" fill="#f5fbff" stroke="#a6cde8" stroke-width="1.4" stroke-dasharray="5,3"/>`;
+      s += drawGroup(16, 194, 52, 192, flew, false);
+
+      // 가운데: 날아가는 방향 화살표 (벌집 -> 왼쪽)
+      [114, 168].forEach(ay => {
+        s += `<path d="M244,${ay} Q230,${ay - 10} 217,${ay}" fill="none" stroke="#c97a16" stroke-width="2" stroke-dasharray="3,2"/>`;
+        s += `<polygon points="214,${ay} 222,${ay - 4.5} 222,${ay + 4.5}" fill="#c97a16"/>`;
+      });
+
+      // 오른쪽: 벌집 영역
+      s += `<rect x="248" y="38" width="200" height="214" rx="28" fill="#ffd43b" stroke="${INK}" stroke-width="2.4"/>`;
+      s += `<rect x="256" y="46" width="184" height="198" rx="22" fill="#fff8d6" stroke="#c97a16" stroke-width="1.4"/>`;
+      s += `<rect x="308" y="30" width="80" height="22" rx="11" fill="#ffd43b" stroke="${INK}" stroke-width="1.8"/>`;
+      s += FIGSTYLE.text('벌집', 348, 41, { fontSize: 14 });
+      s += drawGroup(258, 180, 56, 184, remain, true);
+
+      return _svg(W, H, s);
     }
     if (input.mode === 'kidPaper') {
       s += PEOPLE.person(180, 145, { role: 'boy', pose: 'hold', item: 'book', itemColor: '파랑', height: 115, name: input.name || '지민', seed: input.seed || 'kp1' });

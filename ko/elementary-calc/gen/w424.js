@@ -1191,7 +1191,7 @@ REGISTER((function (H) {
       const d1 = R.int(1, 9);
       const B2 = d0 * 10 + d1;
       const A2 = B2 + diff;
-      const correct = '$' + (A2 / 10).toFixed(1) + ' - ' + (B2 / 10).toFixed(1) + '$';
+      const correct = '$' + ansVal + '$';
 
       const wrongs = [];
       const offsets = [-6, -3, -1, 1, 3, 6];
@@ -1200,19 +1200,19 @@ REGISTER((function (H) {
         if (wDiff <= 0) continue;
         const wB = R.int(11, 39);
         const wA = wB + wDiff;
-        wrongs.push('$' + (wA / 10).toFixed(1) + ' - ' + (wB / 10).toFixed(1) + '$');
+        wrongs.push('$' + (wDiff / 10).toFixed(1) + '$');
       }
 
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: '다음 식과 계산 결과가 같은 식을 고르세요.',
+        question: '다음 뺄셈식을 계산한 값을 고르세요.',
         figure: {
           tool: 'drawDecBoxTableE142H',
           input: { mode: 'box', lines: [givenExpr], align: 'center' }
         },
         choices: ch.choices,
         answer: ch.answer,
-        solution: '$' + givenTex + ' = ' + ansVal + '$이고, ' + correct + ' $= ' + ansVal + '$이므로 계산 결과가 같다.'
+        solution: '$' + givenTex + ' = ' + ansVal + '$이므로 계산한 값은 $' + ansVal + '$이다.'
       };
     }
   });

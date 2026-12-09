@@ -692,7 +692,7 @@ REGISTER((function (H) {
       return {
         question: '<보기>와 같은 규칙에 따라 도형을 그린 것입니다. 빈 곳에 알맞은 모양을 고르세요.',
         figure,
-        choices: ['①', '②', '③', '④', '⑤'],
+        choices: figChoices.map(c => c.count === 0 ? '색칠하지 않음' : `${c.count}칸 색칠`),
         answer,
         solution: `<보기>는 색칠한 부분이 ${pat.desc}이므로 빈 곳에는 $${ansCount}$칸 색칠된 ${['①', '②', '③', '④', '⑤'][answer - 1]}이 알맞다.`
       };
@@ -1989,11 +1989,11 @@ REGISTER((function (H) {
       const { choices, answer } = H.choices(R, correct, wrongs);
 
       return {
-        question: `${veh.v} 출발 시간표에서 규칙을 찾아 ${targetRound}회 ${veh.v}가 출발하는 시각을 고르세요.`,
+        question: `${veh.v} 출발 시간표에서 규칙을 찾아 ${targetRound}번째 운행의 출발 시각을 고르세요.`,
         figure,
         choices,
         answer,
-        solution: `${veh.v}가 $${stepHour}$시간 간격으로 출발하므로 ${targetRound}회 ${veh.v}가 출발하는 시각은 ${correct}이다.`
+        solution: `${veh.v}가 $${stepHour}$시간 간격으로 출발하므로 ${targetRound}번째 운행의 출발 시각은 ${correct}이다.`
       };
     }
   });
@@ -2058,11 +2058,11 @@ REGISTER((function (H) {
       const { choices, answer } = H.choices(R, correct, wrongs);
 
       return {
-        question: `${ev.e} 시작 시간표에서 규칙을 찾아 5회 ${ev.e}${H.josa(ev.e, '이가')} 시작하는 시각을 고르세요.`,
+        question: `${ev.e} 시간표에서 규칙을 찾아 다섯 번째 회차의 시작 시각을 고르세요.`,
         figure,
         choices,
         answer,
-        solution: `${ev.e}${H.josa(ev.e, '은는')} $${stepH}$시간 $${stepM}$분 간격으로 시작하므로 5회 ${ev.e}${H.josa(ev.e, '이가')} 시작하는 시각은 ${correct}이다.`
+        solution: `${ev.e}${H.josa(ev.e, '은는')} $${stepH}$시간 $${stepM}$분 간격으로 시작하므로 다섯 번째 회차의 시작 시각은 ${correct}이다.`
       };
     }
   });

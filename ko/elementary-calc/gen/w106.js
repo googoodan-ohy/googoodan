@@ -645,7 +645,8 @@ REGISTER((function (H) {
     level: 3,
     gen(R) {
       const tens = R.int(6, 9);
-      const ones = R.int(1, 9);
+      let ones = R.int(1, 9);
+      while (ones === tens) ones = R.int(1, 9);
       const num = tens * 10 + ones;
       const sino = readSino(num);
       const nat = readNat(num);
@@ -654,13 +655,17 @@ REGISTER((function (H) {
       const rev = ones * 10 + tens;
 
       const correct = '$' + num + '$, ' + nat;
-      const wrongs = [
-        '$' + num + '$, ' + NAT_TENS[t2] + NAT_ONES[ones],
-        '$' + num + '$, ' + NAT_TENS[tens] + NAT_ONES[o2],
-        '$' + rev + '$, ' + readNat(rev),
-        '$' + (t2 * 10 + ones) + '$, ' + NAT_TENS[t2] + NAT_ONES[ones],
-        '$' + (tens * 10 + o2) + '$, ' + nat
-      ];
+      const wrongNums = [];
+      const candidates = [rev, num + 10, num - 10, num + 1, num - 1, num + 2, num - 2, num + 3, num - 3];
+      for (const n of candidates) {
+        if (n >= 60 && n <= 99 && n !== num && !wrongNums.includes(n)) wrongNums.push(n);
+      }
+      if (wrongNums.length < 4) {
+        const remaining = [];
+        for (let n = 60; n <= 99; n++) if (n !== num && !wrongNums.includes(n)) remaining.push(n);
+        wrongNums.push(...R.sample(remaining, 4 - wrongNums.length));
+      }
+      const wrongs = wrongNums.slice(0, 4).map(n => '$' + n + '$, ' + readNat(n));
       const ch = H.choices(R, correct, wrongs);
       return {
         question: '상자 안의 말을 수로 쓰고 다른 방법으로 읽은 것을 바르게 짝 지은 것을 고르세요.',

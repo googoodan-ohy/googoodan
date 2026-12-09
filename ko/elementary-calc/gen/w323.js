@@ -947,9 +947,9 @@ REGISTER((function (H) {
           };
 
       return {
-        question: `주어진 선분을 반지름으로 하는 원을 바르게 그린 것을 고르세요.`,
+        question: `그림에서 주어진 선분을 반지름으로 하는 원의 번호를 고르세요.`,
         figure,
-        choices: circled,
+        choices: [],
         answer: ansIdx + 1,
         solution: `주어진 선분의 한 끝점을 원의 중심으로 하고 다른 끝점이 원 위에 오도록 그린 것은 ${circled[ansIdx]}이다.`
       };

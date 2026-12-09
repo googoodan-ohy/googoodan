@@ -221,7 +221,7 @@ REGISTER((function (H) {
         `전체 무게가 $${fake2}\\text{ g}$이므로 추가 요금을 내야 합니다.`
       ];
       const ch = H.choices(R, correct, wrongs);
-      const question = `${item.name} 한 ${item.unit}의 무게는 $${w}\\text{ g}$입니다. ${item.name} $${cnt}$${item.unit}를 택배로 보내려고 할 때 $${limitKg}\\text{ kg}$이 넘으면 추가 요금을 내야 합니다. 바르게 설명한 것을 고르세요. (단, 상자의 무게는 생각하지 않습니다.)`;
+      const question = `${item.name} $${cnt}$${item.unit}${H.josa(item.unit, '을를')} 택배 상자에 담아 보내려고 합니다. ${item.name} 한 ${item.unit}의 무게는 $${w}\\text{ g}$이고, 물건의 전체 무게가 $${limitKg}\\text{ kg}$을 넘으면 추가 요금을 내야 합니다. 바르게 설명한 것을 고르세요. (단, 상자의 무게는 생각하지 않습니다.)`;
       const solution = `${item.name} $${cnt}$${item.unit}의 무게는 $${w} \\times ${cnt} = ${total}\\text{ (g)}$이고, $${limitKg}\\text{ kg} = ${limitG}\\text{ g}$이므로 추가 요금을 ${overNow ? '내야 한다' : '내지 않아도 된다'}.`;
       return { question, choices: ch.choices, answer: ch.answer, solution };
     }
@@ -260,7 +260,7 @@ REGISTER((function (H) {
         b = R.int(23, 86);
         if (b % 10 === 0) b += R.int(2, 8);
         ans = a * b;
-        question = `${person}이네 농장에서 딴 ${fr.name}를 한 상자에 $${a}$${fr.unit}씩 $${b}$상자에 담아 포장을 했습니다. 포장한 ${fr.name}는 모두 몇 ${fr.unit}인지 구하세요.`;
+        question = `${person}이네 농장에서 딴 ${fr.name}${H.josa(fr.name, '을를')} 한 상자에 $${a}$${fr.unit}씩 $${b}$상자에 담았습니다. 포장한 ${fr.name}${H.josa(fr.name, '은는')} 모두 몇 ${fr.unit}인지 구하세요.`;
         solution = `(포장한 ${fr.name} 수) $= ${a} \\times ${b} = ${ans}$(${fr.unit})이다.`;
       }
       return { question, answer: ans, solution };
@@ -960,13 +960,13 @@ REGISTER((function (H) {
         }
       };
       const correct = `㉠ $${a2}$, ㉡ $${a3}$, ㉢ $60$`;
-      const wrongs = [
+      const wrongs = [...new Set([
         `㉠ $${a2}$, ㉡ $${a3 + 10}$, ㉢ $60$`,
         `㉠ $${a3}$, ㉡ $${a2}$, ㉢ $60$`,
         `㉠ $${a2}$, ㉡ $${a3}$, ㉢ $90$`,
         `㉠ $${a1}$, ㉡ $${a3}$, ㉢ $60$`,
         `㉠ $${a2}$, ㉡ $${a3 - 10}$, ㉢ $180$`
-      ];
+      ].filter(x => x !== correct))];
       const ch = H.choices(R, correct, wrongs);
       const question = `다음 도형이 정삼각형이 아닌 이유를 쓴 것입니다. ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요.\n[이유] 나머지 한 각의 크기는 $180^\\circ - ${a1}^\\circ -$ ㉠$^\\circ =$ ㉡$^\\circ$입니다. 따라서 세 각의 크기가 모두 ㉢$^\\circ$가 아니므로 정삼각형이 아닙니다.`;
       const solution = `나머지 한 각의 크기는 $180^\\circ - ${a1}^\\circ - ${a2}^\\circ = ${a3}^\\circ$이고, 정삼각형은 세 각의 크기가 모두 $60^\\circ$여야 하므로 ㉠은 $${a2}$, ㉡은 $${a3}$, ㉢은 $60$이다.`;
@@ -1022,14 +1022,12 @@ REGISTER((function (H) {
       ];
       const rightPool = [
         [[18, 16], [18, 82], [82, 82]],
-        [[16, 20], [84, 20], [84, 82]],
-        [[82, 16], [18, 82], [82, 82]]
+        [[16, 20], [84, 20], [84, 82]]
       ];
       const obtusePool = [
         [[14, 18], [38, 80], [88, 80]],
         [[50, 50], [10, 82], [90, 82]],
-        [[10, 50], [90, 50], [38, 80]],
-        [[14, 82], [86, 18], [52, 82]]
+        [[10, 50], [90, 50], [38, 80]]
       ];
       const ac = R.sample(acutePool, 2).map(pts => ({ pts, type: '예각삼각형' }));
       const ri = R.sample(rightPool, 2).map(pts => ({ pts, type: '직각삼각형' }));

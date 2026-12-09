@@ -551,7 +551,7 @@ REGISTER((function (H) {
       }
 
       return {
-        question: '모눈종이 위의 다섯 삼각형 ①, ②, ③, ④, ⑤ 중에서 넓이가 나머지 셋과 다른 삼각형을 고르세요.',
+        question: '모눈종이 위의 다섯 삼각형 ①, ②, ③, ④, ⑤ 중에서 넓이가 나머지 네 삼각형과 다른 삼각형을 고르세요.',
         figure: {
           tool: 'drawAreaGridE175H',
           input: {
@@ -689,7 +689,7 @@ REGISTER((function (H) {
       };
 
       return {
-        question: '그림과 같이 밑변과 높이가 각각 같은 삼각형 가, 나, 다의 넓이는 모두 몇 $\\text{cm}^2$로 같은지 구하세요.',
+        question: '그림과 같이 밑변과 높이가 각각 같은 삼각형 가, 나, 다의 넓이는 각각 몇 $\\text{cm}^2$인지 구하세요.',
         figure: { tool: 'drawAreaGeoE175H', input },
         answer: area,
         solution: `삼각형은 모양이 서로 다르더라도 밑변의 길이와 높이가 각각 같으면 넓이가 모두 같으므로 $${b} \\times ${h} \\div 2 = ${area}(\\text{cm}^2)$이다.`
@@ -779,7 +779,7 @@ REGISTER((function (H) {
       const ch = H.choices(R, correct, wrongs);
 
       return {
-        question: '모눈종이 위의 마름모에서 두 대각선의 길이를 길이가 긴 대각선부터 차례로 짝 지은 것을 고르세요.',
+        question: '모눈종이 위의 마름모에서 긴 대각선의 길이와 짧은 대각선의 길이를 차례로 짝 지은 것을 고르세요.',
         figure: {
           tool: 'drawAreaGridE175H',
           input: {
@@ -1075,7 +1075,7 @@ REGISTER((function (H) {
       const ch = H.choices(R, correct, wrongs);
 
       return {
-        question: '모눈종이 위의 사다리꼴 가, 나를 보고 표의 ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
+        question: '모눈종이 위의 사다리꼴 가, 나를 보고 표의 ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요. 표의 길이 단위는 cm입니다.',
         figure: {
           tool: 'drawAreaGridE175H',
           input: {
@@ -1109,7 +1109,7 @@ REGISTER((function (H) {
             table: {
               headers: ['사다리꼴', '가', '나'],
               rows: [
-                ['윗변+아랫변(cm)', sum, '㉠'],
+                ['윗변+아랫변', sum, '㉠'],
                 ['높이(cm)', '㉡', h],
                 ['넓이(cm²)', '㉢', area]
               ]

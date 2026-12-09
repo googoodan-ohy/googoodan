@@ -666,7 +666,7 @@ REGISTER((function (H) {
       const askType = R.int(0, 1);
       let question, correct, wrongs, solution;
       if (askType === 0) {
-        question = `${pr.p1}${H.josa(pr.p1, '과와')} ${pr.p2}이 저금을 하려고 합니다. ${pr.p1}은 가지고 있던 $${pr.init}$원을 먼저 저금통에 넣었고, 두 사람은 ${nextLabel} ${timeLabel} $${pr.step}$원씩 저금을 하기로 했습니다. 표의 ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요.`;
+        question = `${pr.p1}${H.josa(pr.p1, '과와')} ${pr.p2}이 저금을 하려고 합니다. ${pr.p1}${H.josa(pr.p1, '은는')} 가지고 있던 $${pr.init}$원을 먼저 저금통에 넣었고, 두 사람은 ${nextLabel} ${timeLabel} $${pr.step}$원씩 저금을 하기로 했습니다. 표의 ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요.`;
         correct = `㉠ $${a3}$, ㉡ $${a4}$, ㉢ $${b2}$`;
         wrongs = [
           `㉠ $${a3}$, ㉡ $${a4}$, ㉢ $${b3}$`,
@@ -675,9 +675,9 @@ REGISTER((function (H) {
           `㉠ $${a3}$, ㉡ $${a4 + pr.step}$, ㉢ $${b2 - pr.step}$`,
           `㉠ $${b3}$, ㉡ $${b4}$, ㉢ $${a3}$`
         ];
-        solution = `${pr.p1}이 모은 돈은 ${pr.p2}이 모은 돈보다 항상 $${pr.init}$원 더 많고 ${timeLabel} $${pr.step}$원씩 늘어난다. 따라서 ㉠은 $${a3}$, ㉡은 $${a4}$, ㉢은 $${b2}$이다.`;
+        solution = `${pr.p1}${H.josa(pr.p1, '이가')} 모은 돈은 ${pr.p2}${H.josa(pr.p2, '이가')} 모은 돈보다 항상 $${pr.init}$원 더 많고 ${timeLabel} $${pr.step}$원씩 늘어난다. 따라서 ㉠은 $${a3}$, ㉡은 $${a4}$, ㉢은 $${b2}$이다.`;
       } else {
-        question = `${pr.p1}${H.josa(pr.p1, '과와')} ${pr.p2}이 저금을 하려고 합니다. ${pr.p1}은 가지고 있던 $${pr.init}$원을 먼저 저금통에 넣었고, 두 사람은 ${nextLabel} ${timeLabel} $${pr.step}$원씩 저금을 하기로 했습니다. 표의 ㉢, ㉣, ㉤에 알맞은 수를 차례로 짝 지은 것을 고르세요.`;
+        question = `${pr.p1}${H.josa(pr.p1, '과와')} ${pr.p2}이 저금을 하려고 합니다. ${pr.p1}${H.josa(pr.p1, '은는')} 가지고 있던 $${pr.init}$원을 먼저 저금통에 넣었고, 두 사람은 ${nextLabel} ${timeLabel} $${pr.step}$원씩 저금을 하기로 했습니다. 표의 ㉢, ㉣, ㉤에 알맞은 수를 차례로 짝 지은 것을 고르세요.`;
         correct = `㉢ $${b2}$, ㉣ $${b3}$, ㉤ $${b4}$`;
         wrongs = [
           `㉢ $${b2}$, ㉣ $${b3}$, ㉤ $${b4 + pr.step}$`,
@@ -1049,7 +1049,7 @@ REGISTER((function (H) {
       ];
 
       const ch = H.choices(R, correct, wrongs);
-      const question = `정사각형의 가로와 세로를 각각 같은 수(${s1})로 나누어 작은 정사각형(${s2})을 만들 때, ${s1}${H.josa(s1, '과와')} ${s2} 사이의 대응 관계를 나타낸 표입니다. ${s1}${H.josa(s1, '과와')} ${s2} 사이의 대응 관계를 식으로 바르게 나타낸 것을 고르세요.`;
+      const question = `정사각형의 가로와 세로를 각각 같은 수(${s1})로 나눌 때 생기는 작은 정사각형(${s2})의 수를 나타낸 표입니다. ${s1}${H.josa(s1, '과와')} ${s2} 사이의 대응 관계를 식으로 바르게 나타낸 것을 고르세요.`;
       const figure = {
         tool: 'drawCorrespTableE162H',
         input: {

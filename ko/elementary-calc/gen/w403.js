@@ -289,7 +289,7 @@ REGISTER((function (H) {
       };
       const ansStr = askFirst ? v1 : v2;
       const korStr = askFirst ? r1 : r2;
-      const wrongs = askFirst
+      const wrongsRaw = askFirst
         ? [
             String(m1) + '0' + pad4(u1),
             String(m1 * 10) + pad4(u1),
@@ -304,6 +304,7 @@ REGISTER((function (H) {
             String(j2) + pad4(e2) + String(m2) + '0000',
             String(j2) + pad4(e2 + 1) + pad4(m2) + '0000'
           ];
+      const wrongs = [...new Set(wrongsRaw.filter(x => x !== ansStr))];
       const { choices, answer } = H.choices(R, '$' + ansStr + '$', wrongs.map(x => '$' + x + '$'));
       return {
         question: '표를 보고 □ 안에 알맞은 수를 고르세요.',

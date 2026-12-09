@@ -445,17 +445,13 @@ REGISTER((function (H) {
         op: '-'
       };
       const items = wrongFirst ? [itemWrong, itemRight] : [itemRight, itemWrong];
-      const otherNames = ['민호', '유진', '태양', '채원', '준서'].filter(n => !names.includes(n));
-      const { choices, answer } = H.choices(R, names[0], [names[1], ...otherNames]);
-
       return {
-        question: '다음 중 잘못 계산한 친구를 찾아 이름을 고르세요.',
+        question: '다음 중 잘못 계산한 친구의 이름을 쓰세요.',
         figure: {
           tool: 'drawTimeCalcE78H',
           input: { mode: 'twoVertCompare', items }
         },
-        choices,
-        answer,
+        answer: names[0],
         solution: `${names[0]}${H.josa(names[0], '은는')} 시간의 단위를 맞추지 않고 계산했으므로 잘못 계산했다. 바르게 계산하면 $${rightH}$시 $${rightM}$분 $${rightS}$초이다.`
       };
     }
@@ -1560,7 +1556,7 @@ REGISTER((function (H) {
           input: {
             mode: 'lines',
             rounded: true,
-            lines: [`[${num}/${den}]${H.josa(num, '은는')} [1/${den}]이 [□]개입니다.`]
+            lines: [`[${num}/${den}]${H.josa(num, '은는')} 단위분수 [1/${den}]을 [□]번 모은 것입니다.`]
           }
         },
         answer: num,

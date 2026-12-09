@@ -567,7 +567,7 @@ REGISTER((function (H) {
       const d = R.int(2, 5);
       // (a ÷ b + c) × d 가 가장 크다
       const correct = `$(${a} \\div ${b} + ${c}) \\times ${d}$`;
-      const w1 = `$${a} \\div ${b} + (${c} \\times ${d})$`;
+      const w1 = `$${a} \\div (${b} + ${c}) \\times ${d}$`;
       const w2 = `$(${a} \\div ${b}) + ${c} \\times ${d}$`;
       const w3 = `$${a} \\div ${b} \\times ${d} + ${c}$`;
       const w4 = `$${a} \\div ${b} + ${c} + ${d}$`;
@@ -1001,7 +1001,7 @@ REGISTER((function (H) {
       const correct = texOps[opIdx];
       const ch = H.choices(R, correct, [...texOps, '$=$']);
       return {
-        question: '식이 성립하도록 □ 안에 $+$, $-$, $\\times$, $\\div$의 기호를 알맞게 써넣으려고 합니다. □ 안에 알맞은 기호를 고르세요.',
+        question: '식이 성립하도록 □에 들어갈 연산 기호를 고르세요.',
         figure: {
           tool: 'drawCalcBoxE156H',
           input: { mode: 'box', lines: [`${a} [□] ${b} × (${c} + ${d}) = ${res}`] }

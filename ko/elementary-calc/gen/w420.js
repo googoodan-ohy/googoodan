@@ -483,6 +483,7 @@ REGISTER((function (H) {
         [[50, 5], [85, 28], [50, 70], [15, 28]]
       ];
       const askNot = R.int(0, 1) === 0;
+      const labels = ['가', '나', '다', '라', '마'];
       let items, answer, question, sol;
       if (askNot) {
         const pickedTraps = R.sample(traps, 4);
@@ -496,7 +497,7 @@ REGISTER((function (H) {
         }
         answer = ansIdx + 1;
         question = '다음 중 사다리꼴이라고 할 수 없는 것은 어느 것인지 고르세요.';
-        sol = `평행한 변이 한 쌍이라도 있는 사각형이 사다리꼴이다. 평행한 변이 없는 사각형은 ${['①', '②', '③', '④', '⑤'][ansIdx]}이다.`;
+        sol = `평행한 변이 한 쌍이라도 있는 사각형이 사다리꼴이다. 평행한 변이 없는 사각형은 ${labels[ansIdx]}이다.`;
       } else {
         const pickedNon = R.sample(nonTraps, 4);
         const pickedTrap = R.pick(traps);
@@ -509,15 +510,24 @@ REGISTER((function (H) {
         }
         answer = ansIdx + 1;
         question = '다음 중 사다리꼴은 어느 것인지 고르세요.';
-        sol = `평행한 변이 있는 사각형인 사다리꼴은 ${['①', '②', '③', '④', '⑤'][ansIdx]}이다.`;
+        sol = `평행한 변이 있는 사각형인 사다리꼴은 ${labels[ansIdx]}이다.`;
       }
+      const labeledItems = items.map((it, i) => {
+        const xs = it.pts.map(([x]) => x), ys = it.pts.map(([, y]) => y);
+        const minX = Math.min(...xs), minY = Math.min(...ys);
+        return {
+          label: labels[i],
+          ly: 108,
+          pts: it.pts.map(([x, y]) => [+(6 + (x - minX) * 0.68).toFixed(1), +(8 + (y - minY) * 0.68).toFixed(1)])
+        };
+      });
       return {
         question,
         figure: {
-          tool: 'drawQuadGridE138H',
-          input: { mode: 'choices5', items }
+          tool: 'drawQuadGridE139H',
+          input: { mode: 'labeledShapes', items: labeledItems }
         },
-        choices: ['①', '②', '③', '④', '⑤'],
+        choices: labels,
         answer,
         solution: sol
       };
@@ -784,18 +794,27 @@ REGISTER((function (H) {
       const pickedPara = R.pick(paras);
       const pickedNon = R.sample(nonParas, 4);
       const ansIdx = R.int(0, 4);
+      const labels = ['가', '나', '다', '라', '마'];
       const items = [];
       let nIdx = 0;
       for (let i = 0; i < 5; i++) {
         if (i === ansIdx) items.push({ pts: pickedPara });
         else items.push({ pts: pickedNon[nIdx++] });
       }
-      const labels = ['①', '②', '③', '④', '⑤'];
+      const labeledItems = items.map((it, i) => {
+        const xs = it.pts.map(([x]) => x), ys = it.pts.map(([, y]) => y);
+        const minX = Math.min(...xs), minY = Math.min(...ys);
+        return {
+          label: labels[i],
+          ly: 108,
+          pts: it.pts.map(([x, y]) => [+(6 + (x - minX) * 0.68).toFixed(1), +(8 + (y - minY) * 0.68).toFixed(1)])
+        };
+      });
       return {
         question: '다음 중 평행사변형을 바르게 그린 것은 어느 것인지 고르세요.',
         figure: {
           tool: 'drawQuadGridE139H',
-          input: { mode: 'choices5', items }
+          input: { mode: 'labeledShapes', items: labeledItems }
         },
         choices: labels,
         answer: ansIdx + 1,

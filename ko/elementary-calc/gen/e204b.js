@@ -404,7 +404,7 @@ REGISTER((function (H) {
     level: 1,
     gen(R) {
       const names = ['지민', '민서', '현우', '서윤', '예준', '수아'];
-      const goods = ['롤케이크', '카스테라', '파이', '타르트', '케이크'];
+      const goods = ['케이크', '카스테라', '파이', '타르트', '빵'];
       const name = R.pick(names);
       const item = R.pick(goods);
       const c1000 = R.int(3, 8);
@@ -473,7 +473,7 @@ REGISTER((function (H) {
         { no: '04', name: set[3][0], qty: set[3][1], price: String(p4) }
       ];
       return {
-        question: `영수증을 보고 ${set[0][0]} $${set[0][1]}$${H.josa(set[0][1], '을를')} 사고 낸 돈은 $1000$원짜리 지폐 몇 장인지 구하세요.`,
+        question: `영수증을 보고 ${set[0][0]} $${set[0][1]}$${H.josa(set[0][1], '을를')} 살 때 $1000$원짜리 지폐만 내고 거스름돈을 받지 않았다면, 지폐를 몇 장 냈는지 구하세요.`,
         figure: { tool: 'drawReceipte204b', input: { shop, items } },
         answer: c1000,
         solution: `${set[0][0]} $${set[0][1]}$의 가격은 $${p1}$원이므로 $1000$원짜리 지폐 $${c1000}$장이다.`

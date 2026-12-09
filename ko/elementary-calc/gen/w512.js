@@ -355,7 +355,7 @@ REGISTER((function (H) {
       const unit = sc === 'paper' ? 'kg' : 'm';
       const qText = sc === 'paper'
         ? `헌 종이를 ${people[0].name}이는 $${people[0].tex}\\text{ kg}$, ${people[1].name}이는 $${people[1].tex}\\text{ kg}$, ${people[2].name}이는 $${people[2].tex}\\text{ kg}$ 모았습니다. 많이 모은 사람부터 차례로 이름을 바르게 나열한 것을 고르세요.`
-        : `끈을 ${people[0].name}${H.josa(people[0].name, '은는')} $${people[0].tex}\\text{ m}$, ${people[1].name}${H.josa(people[1].name, '은는')} $${people[1].tex}\\text{ m}$, ${people[2].name}${H.josa(people[2].name, '은는')} $${people[2].tex}\\text{ m}$ 가지고 있습니다. 가지고 있는 끈의 길이가 긴 사람부터 차례로 이름을 바르게 나열한 것을 고르세요.`;
+        : `${people[0].name}${H.josa(people[0].name, '은는')} 끈을 $${people[0].tex}\\text{ m}$, ${people[1].name}${H.josa(people[1].name, '은는')} 끈을 $${people[1].tex}\\text{ m}$, ${people[2].name}${H.josa(people[2].name, '은는')} 끈을 $${people[2].tex}\\text{ m}$ 가지고 있습니다. 가지고 있는 끈의 길이가 긴 사람부터 차례로 이름을 바르게 나열한 것을 고르세요.`;
 
       return {
         question: qText,

@@ -513,7 +513,7 @@ REGISTER((function (H) {
       const c1 = R.pick(['분홍', '노랑', '초록', '파랑']);
       const c2 = R.pick(['초록', '파랑', '노랑', '분홍']);
       return {
-        question: `정육면체와 직육면체의 겉넓이의 합은 몇 $\\text{cm}^2$인지 구하세요.`,
+        question: `정육면체의 겉넓이와 직육면체의 겉넓이를 더하면 몇 $\\text{cm}^2$인지 구하세요.`,
         figure: {
           tool: 'drawCuboidE208H',
           input: {
@@ -677,7 +677,14 @@ REGISTER((function (H) {
         `$${Number((mVal / 10).toFixed(3))}\\text{ m}^3$ - $${cmVal}\\text{ cm}^3$`,
         `$${mVal}\\text{ m}^3$ - $${Math.round(cmVal / 100)}\\text{ cm}^3$`
       ];
-      const ch = H.choices(R, correct, wrongs);
+      const uniqueWrongs = [...new Set(wrongs)].filter(value => value !== correct);
+      let offset = 1;
+      while (uniqueWrongs.length < 5) {
+        const candidate = `$${Number((mVal + offset / 100).toFixed(2))}\\text{ m}^3$ - $${cmVal}\\text{ cm}^3$`;
+        if (candidate !== correct && !uniqueWrongs.includes(candidate)) uniqueWrongs.push(candidate);
+        offset++;
+      }
+      const ch = H.choices(R, correct, uniqueWrongs);
       return {
         question: `다음 중 부피가 같은 것끼리 바르게 짝 지은 것을 고르세요.`,
         choices: ch.choices,

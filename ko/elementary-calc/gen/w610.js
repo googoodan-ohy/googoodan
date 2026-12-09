@@ -930,7 +930,7 @@ REGISTER((function (H) {
 
       const expr = (a, b, style) => {
         if (style === 0) return `$${b}$에 대한 $${a}$의 비`;
-        if (style === 1) return `$${a}$의 $${b}$에 대한 비`;
+        if (style === 1) return `$${b}$에 대한 $${a}$의 비`;
         if (style === 2) return `$${a}$${H.josa(a, '과와')} $${b}$의 비`;
         if (style === 3) return `$${a}$ 대 $${b}$`;
         return `$${a} : ${b}$`;
@@ -1238,7 +1238,7 @@ REGISTER((function (H) {
       const ch = H.choices(R, correct, wrongs);
 
       return {
-        question: `어느 지도에서 거리가 $${mapCm}\\text{ cm}$이면 실제 거리는 $${realM}\\text{ m}$입니다. 실제 거리에 대한 지도에서 거리의 비율을 기약분수로 바르게 나타낸 것을 고르세요.`,
+        question: `어느 지도에서 지도상의 거리가 $${mapCm}\\text{ cm}$이면 실제 거리는 $${realM}\\text{ m}$입니다. 실제 거리에 대한 지도상의 거리의 비율을 기약분수로 바르게 나타낸 것을 고르세요.`,
         choices: ch.choices,
         answer: ch.answer,
         solution: `$1\\text{ m} = 100\\text{ cm}$이므로 실제 거리 $${realM}\\text{ m}$는 $${realCm}\\text{ cm}$이다. 따라서 실제 거리에 대한 지도에서 거리의 비율은 $\\frac{${mapCm}}{${realCm}} = \\frac{1}{${den}}$이다.`
@@ -1279,7 +1279,7 @@ REGISTER((function (H) {
       const ch = H.choices(R, correct, wrongs);
 
       return {
-        question: `어느 ${it.place}에서 ${it.item}${H.josa(it.item, '을를')} 생산하고 있습니다. 생산한 ${it.item} $${total}$${it.unit} 중에서 $${badCnt}$${it.unit}의 비율로 ${it.bad} 있습니다. 이 ${it.place}에서 생산한 전체 ${it.item} 수에 대한 ${it.badShort} 수의 비율을 기약분수로 나타낸 것을 고르세요.`,
+          question: `어느 ${it.place}에서 ${it.item}${H.josa(it.item, '을를')} 생산하고 있습니다. 생산한 ${it.item} $${total}$${it.unit} 중 ${it.badShort}${H.josa(it.badShort, '이가')} $${badCnt}$${it.unit}입니다. 전체 ${it.item} 수에 대한 ${it.badShort} 수의 비율을 기약분수로 나타낸 것을 고르세요.`,
         choices: ch.choices,
         answer: ch.answer,
         solution: `전체 ${it.item} 수($${total}$${it.unit})가 기준량이고 ${it.badShort} 수($${badCnt}$${it.unit})가 비교하는 양이므로 비율은 $\\frac{${badCnt}}{${total}} = \\frac{${num}}{${den}}$이다.`
@@ -1348,9 +1348,9 @@ REGISTER((function (H) {
         if (base * rate !== comp || comp === base) return this.gen(R);
 
         return {
-          question: `지난달에 동화책을 ${n1}는 $${base}$권, ${n2}는 $${comp}$권 읽었습니다. ${n1}가 읽은 동화책 수에 대한 ${n2}가 읽은 동화책 수의 비율을 소수로 나타내세요.`,
+          question: `지난달에 ${n1}${H.josa(n1, '은는')} 동화책을 $${base}$권, ${n2}${H.josa(n2, '은는')} $${comp}$권 읽었습니다. ${n1}${H.josa(n1, '이가')} 읽은 동화책 수에 대한 ${n2}${H.josa(n2, '이가')} 읽은 동화책 수의 비율을 소수로 나타내세요.`,
           answer: rate,
-          solution: `${n1}가 읽은 동화책 수($${base}$권)가 기준량이고 ${n2}가 읽은 동화책 수($${comp}$권)가 비교하는 양이므로 비율은 $\\frac{${comp}}{${base}} = ${rate}$이다.`
+          solution: `${n1}${H.josa(n1, '이가')} 읽은 동화책 수($${base}$권)가 기준량이고 ${n2}${H.josa(n2, '이가')} 읽은 동화책 수($${comp}$권)가 비교하는 양이므로 비율은 $\\frac{${comp}}{${base}} = ${rate}$이다.`
         };
       } else {
         const names = ['희우', '민서', '준호', '지아', '태민', '유나'];

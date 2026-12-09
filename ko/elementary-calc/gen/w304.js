@@ -324,8 +324,8 @@ REGISTER((function (H) {
       }
 
       const pool = [];
-      if (kind !== 'seg') pool.push(`선분 ${p1}${p2}`, `선분 ${p2}${p1}`);
-      if (kind !== 'line') pool.push(`직선 ${p1}${p2}`, `직선 ${p2}${p1}`);
+      if (kind !== 'seg') pool.push(`선분 ${p1}${p2}`);
+      if (kind !== 'line') pool.push(`직선 ${p1}${p2}`);
       if (kind !== 'rayR') pool.push(`반직선 ${p1}${p2}`);
       if (kind !== 'rayL') pool.push(`반직선 ${p2}${p1}`);
       pool.push(`각 ${p1}${p2}`);
@@ -370,9 +370,8 @@ REGISTER((function (H) {
       const wrongs = [
         `반직선 ${passPt}${startPt}`,
         `선분 ${p1}${p2}`,
-        `선분 ${p2}${p1}`,
         `직선 ${p1}${p2}`,
-        `직선 ${p2}${p1}`
+        `각 ${p1}${p2}`
       ];
       const { choices, answer } = H.choices(R, correct, wrongs);
 

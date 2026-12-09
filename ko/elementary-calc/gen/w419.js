@@ -280,7 +280,6 @@ REGISTER((function (H) {
       const lineNames = R.pick([['가', '나'], ['다', '라'], ['마', '바']]);
       const segLabels = R.pick([
         ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ'],
-        ['가', '나', '다', '라', '마'],
         ['㉠', '㉡', '㉢', '㉣', '㉤']
       ]);
       const pairPool = [[0, 2], [0, 3], [0, 4], [1, 3], [1, 4], [2, 4]];
@@ -590,6 +589,7 @@ REGISTER((function (H) {
         [1, 1], [7, 1], [13, 1],
         [3, 6], [10, 6]
       ];
+      const choiceLabels = labels.map((label, i) => `${i + 1}번 도형 (${label})`);
       const shapes = [];
       let correctLabel = '';
       if (askNot) {
@@ -606,7 +606,7 @@ REGISTER((function (H) {
             pts: base.map(([x, y]) => [x + ox, y + oy])
           });
         }
-        const { choices, answer } = H.choices(R, correctLabel, labels.filter(l => l !== correctLabel));
+        const { choices, answer } = H.choices(R, choiceLabels[idx], choiceLabels.filter((_, i) => i !== idx));
         return {
           question: '도형을 보고 사다리꼴이 아닌 것을 고르세요.',
           figure: { tool: 'drawQuadChoicesE137H', input: { mode: 'gridShapes', cols: 18, rows: 11, cell: 16, shapes } },
@@ -628,13 +628,13 @@ REGISTER((function (H) {
             pts: base.map(([x, y]) => [x + ox, y + oy])
           });
         }
-        const { choices, answer } = H.choices(R, correctLabel, labels.filter(l => l !== correctLabel));
+        const { choices, answer } = H.choices(R, choiceLabels[idx], choiceLabels.filter((_, i) => i !== idx));
         return {
-          question: '도형을 보고 사다리꼴을 찾아 기호를 고르세요.',
+          question: '도형을 보고 사다리꼴인 도형의 이름을 고르세요.',
           figure: { tool: 'drawQuadChoicesE137H', input: { mode: 'gridShapes', cols: 18, rows: 11, cell: 16, shapes } },
           choices,
           answer,
-          solution: `평행한 변이 한 쌍이라도 있는 사각형을 찾으면 ${correctLabel}이다.`
+          solution: `평행한 변이 한 쌍이라도 있는 사각형은 ${correctLabel}이다.`
         };
       }
     }
@@ -1232,7 +1232,7 @@ REGISTER((function (H) {
           .map(p => `${labels[p[0]]}, ${labels[p[1]]}`);
         const { choices, answer } = H.choices(R, correctStr, wrongs);
         return {
-          question: '도형을 보고 마름모를 모두 찾아 바르게 짝 지은 것을 고르세요.',
+          question: '마름모인 두 도형의 기호를 바르게 나열한 것을 고르세요.',
           figure: { tool: 'drawQuadGridE139H', input: { mode: 'labeledShapes', items: shapes } },
           choices,
           answer,
@@ -1260,7 +1260,7 @@ REGISTER((function (H) {
         }
         const { choices, answer } = H.choices(R, correctStr, allPairs);
         return {
-          question: '도형을 보고 마름모를 모두 찾아 바르게 짝 지은 것을 고르세요.',
+          question: '마름모인 두 도형의 기호를 바르게 나열한 것을 고르세요.',
           figure: { tool: 'drawQuadGridE139H', input: { mode: 'labeledShapes', items: shapes } },
           choices,
           answer,

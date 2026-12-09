@@ -646,7 +646,7 @@ REGISTER((function (H) {
       const B = b1 * 100 + b2 * 10 + b3;
       const ans = A - B;
       return {
-        question: '그림을 보고 □ 안에 알맞은 수를 쓰세요.',
+        question: '시작 수에서 뺄셈을 한 결과를 그림의 □ 안에 쓰세요.',
         figure: {
           tool: 'drawSubDiagramE36H',
           input: {

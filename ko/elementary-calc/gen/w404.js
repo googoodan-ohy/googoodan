@@ -119,15 +119,8 @@ REGISTER((function (H) {
       const altLarge = largeNum + R.pick([1000, 10000, 100000]);
 
       const correct = `$${A} ${sign} ${B}$`;
-      const wrongs = [
-        `$${A} ${oppSign} ${B}$`,
-        `$${A} = ${B}$`,
-        `$${B} ${sign} ${A}$`,
-        `$${smallNum} > ${altLarge}$`,
-        `$${altSmall} > ${largeNum}$`
-      ];
-
-      const { choices, answer } = H.choices(R, correct, wrongs);
+      const choices = R.shuffle([correct, `$${A} ${oppSign} ${B}$`, `$${A} = ${B}$`]);
+      const answer = choices.indexOf(correct) + 1;
       const question = '두 수의 크기를 바르게 비교한 것을 고르세요.';
       const solution = `$${A}$${H.josa(A, '은는')} ${swap ? lenLarge : lenSmall}자리 수이고, $${B}$${H.josa(B, '은는')} ${swap ? lenSmall : lenLarge}자리 수이므로 자리 수가 더 많은 $${largeNum}$${H.josa(largeNum, '이가')} 더 크다.`;
 
@@ -174,9 +167,6 @@ REGISTER((function (H) {
 
       const pool = R.shuffle([num1, num2, num3]);
       const labels = ['가', '나', '다', '라', '마'];
-      const extra1 = `${prefix}${midB + 1}${R.int(1, 9)}${makeTail(tailLen - 1, false)}`;
-      const extra2 = `${prefix}0${R.int(1, 9)}${makeTail(tailLen, false)}`;
-
       const askMax = R.int(0, 1) === 0;
       const items3 = [
         { label: '가.', text: pool[0] },
@@ -197,16 +187,9 @@ REGISTER((function (H) {
       const ansIdx = askMax ? bigIdx : smallIdx;
       const ansNum = pool[ansIdx];
 
-      const correct = `${labels[ansIdx]} ($${ansNum}$)`;
-      const wrongs = [];
-      for (let i = 0; i < 3; i++) {
-        if (i !== ansIdx) wrongs.push(`${labels[i]} ($${pool[i]}$)`);
-      }
-      wrongs.push(`가 ($${extra1}$)`);
-      wrongs.push(`나 ($${extra2}$)`);
-      wrongs.push(`다 ($${extra1}$)`);
-
-      const { choices, answer } = H.choices(R, correct, wrongs);
+      const choiceItems = R.shuffle(pool.map((num, i) => ({ text: `${labels[i]} ($${num}$)`, isAnswer: i === ansIdx })));
+      const choices = choiceItems.map(item => item.text);
+      const answer = choiceItems.findIndex(item => item.isAnswer) + 1;
       const question = `세 수 중에서 가장 ${askMax ? '큰' : '작은'} 수를 고르세요.`;
       const solution = `세 수의 자리 수와 높은 자리의 숫자를 차례로 비교하면 가장 ${askMax ? '큰' : '작은'} 수는 ${labels[ansIdx]}인 $${ansNum}$이다.`;
 

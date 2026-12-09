@@ -87,8 +87,6 @@ REGISTER((function (H) {
           solution: `(${it.name}의 전체 길이)$\\div$(한 ${it.piece}의 길이)$=${totalStr}\\div${dStr}=${total10}\\div${d10}=${q}$(${it.piece})이다.`
         };
       } else {
-        const plants = ['강낭콩 줄기', '해바라기', '옥수수', '대나무 순', '완두콩 줄기'];
-        const pl = R.pick(plants);
         let d10 = R.int(12, 45);
         if (d10 % 10 === 0) d10 += 3;
         const q = R.int(12, 35);
@@ -96,7 +94,7 @@ REGISTER((function (H) {
         const dStr = (d10 / 10).toFixed(1);
         const totalStr = (total10 / 10).toFixed(1);
         return {
-          question: `어떤 ${pl}${H.josa(pl, '이가')} 하루에 $${dStr}\\text{ mm}$씩 자란다면, 이 식물이 $${totalStr}\\text{ mm}$ 자라는 데 며칠이 걸리는지 구하세요.`,
+          question: `어떤 식물의 줄기가 하루에 $${dStr}\\text{ mm}$씩 자란다면, 이 식물의 줄기가 $${totalStr}\\text{ mm}$ 자라는 데 며칠이 걸리는지 구하세요.`,
           answer: q,
           solution: `$${totalStr}\\div${dStr}=${total10}\\div${d10}=${q}$이므로 $${q}$일이 걸린다.`
         };
@@ -1269,7 +1267,7 @@ REGISTER((function (H) {
         const dStr = (d100 / 100).toFixed(2);
 
         return {
-          question: `그림을 보고 □ 안에 알맞은 수를 쓰세요.`,
+          question: `${aStr}을 ${dStr}로 나눈 몫을 □에 쓰세요.`,
           figure: {
             tool: 'drawDecFlowE218H',
             input: { mode: 'arc', nodes: [String(a), '[□]'], ops: [`÷ ${dStr}`], color: R.pick(colors) }
@@ -1287,7 +1285,7 @@ REGISTER((function (H) {
         const dStr = (d10 / 10).toFixed(1);
 
         return {
-          question: `그림을 보고 □ 안에 알맞은 수를 쓰세요.`,
+          question: `${aStr}을 ${dStr}로 나눈 몫을 □에 쓰세요.`,
           figure: {
             tool: 'drawDecFlowE218H',
             input: { mode: 'arc', nodes: [aStr, '[□]'], ops: [`÷ ${dStr}`], color: R.pick(colors) }

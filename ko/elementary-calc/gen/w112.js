@@ -742,7 +742,7 @@ REGISTER((function (H) {
       const ansLabel = labels[order.indexOf(0)];
       const ch = H.choices(R, ansLabel, labels.filter(l => l !== ansLabel));
       return {
-        question: c1.name + ', ' + c2.name + H.josa(c2.name, '이가') + ' 반복되는 규칙을 만든 것을 고르세요.',
+        question: c1.name + '과 ' + c2.name + '이 차례로 반복되는 배열을 고르세요.',
         figure: { tool: 'drawPatternStripE28H', input: { mode: 'choices', items: figItems } },
         choices: ch.choices,
         answer: ch.answer,
@@ -786,7 +786,7 @@ REGISTER((function (H) {
       const ruleStr = unit.map(x => x.name).join(', ');
       const ch = H.choices(R, ansLabel, labels.filter(l => l !== ansLabel));
       return {
-        question: ruleStr + H.josa(unit[2].name, '이가') + ' 반복되는 규칙을 만든 것을 고르세요.',
+        question: ruleStr + ' 순서가 반복되는 배열을 고르세요.',
         figure: { tool: 'drawPatternStripE28H', input: { mode: 'choices', items: figItems } },
         choices: ch.choices,
         answer: ch.answer,
@@ -834,7 +834,7 @@ REGISTER((function (H) {
       const ruleText = unit.join(', ');
       const ch = H.choices(R, ansLabel, labels.filter(l => l !== ansLabel));
       return {
-        question: ruleText + H.josa(unit[2], '이가') + ' 반복되는 규칙을 만든 것을 고르세요.',
+        question: ruleText + ' 순서가 반복되는 배열을 고르세요.',
         figure: { tool: 'drawPatternStripE28H', input: { mode: 'choices', items: figItems } },
         choices: ch.choices,
         answer: ch.answer,
@@ -1221,7 +1221,7 @@ REGISTER((function (H) {
     pages: [24],
     level: 4,
     gen(R) {
-      const objName = R.pick(['옷', '티셔츠', '앞치마', '조끼']);
+      const objName = '티셔츠';
       const [s1, s2] = R.sample(['○', '♡', '◇', '□', '△'], 2);
       const [c1, c2] = R.sample(['연두색', '분홍색', '하늘색', '노란색', '보라색'], 2);
       const A = { shape: s1, color: c1, label: s1 };

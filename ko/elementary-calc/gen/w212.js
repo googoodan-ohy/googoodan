@@ -264,10 +264,12 @@ REGISTER((function (H) {
     pages: [9, 10],
     level: 3,
     gen(R) {
-      const names = R.sample(['지윤', '성민', '하영', '은성', '여경', '하진', '민서', '도윤'], 3);
+      const names = R.sample(['지윤', '성민', '하영', '은성', '여경', '하진', '민서', '도윤'], 5);
       const m1 = R.int(2, 9), c1 = R.int(2, 9); // m1 m c1 cm -> wrong: m1*100 + c1*10 cm
       const m2 = R.int(2, 9), c2 = R.int(1, 8) * 10 + R.int(1, 9); // correct!
       const m3 = R.int(2, 9), c3 = R.int(2, 9); // m3*100+c3 cm -> wrong: m3*10 m c3 cm
+      const m4 = R.int(2, 9), c4 = R.int(2, 9);
+      const m5 = R.int(2, 9), c5 = R.int(2, 9);
 
       const dir = R.int(0, 1) === 0;
       const statements = [
@@ -285,6 +287,16 @@ REGISTER((function (H) {
           correct: false,
           text: `${m3 * 100 + c3} cm는 ${m3 * 10} m ${c3} cm야.`,
           fix: `$${m3 * 100 + c3}\\text{ cm}$는 $${m3}\\text{ m }${c3}\\text{ cm}$`
+        },
+        {
+          correct: false,
+          text: `${m4} m ${c4} cm는 ${m4 * 1000 + c4} cm야.`,
+          fix: `$${m4}\\text{ m }${c4}\\text{ cm}$는 $${m4 * 100 + c4}\\text{ cm}$`
+        },
+        {
+          correct: false,
+          text: `${m5 * 100 + c5} cm는 ${m5} m ${c5 * 10} cm야.`,
+          fix: `$${m5 * 100 + c5}\\text{ cm}$는 $${m5}\\text{ m }${c5}\\text{ cm}$`
         }
       ];
 
@@ -293,8 +305,7 @@ REGISTER((function (H) {
       const ansName = names[ansIdx];
 
       const lines = shuffled.map((s, i) => `${names[i]}: ${s.text}`);
-      const otherNames = ['민준', '서연', '지호', '수아'].filter(n => !names.includes(n));
-      const ch = H.choices(R, ansName, [...names.filter(n => n !== ansName), ...otherNames]);
+      const ch = H.choices(R, ansName, names.filter(n => n !== ansName));
 
       return {
         question: '바르게 말한 사람을 찾아 이름을 고르세요.',

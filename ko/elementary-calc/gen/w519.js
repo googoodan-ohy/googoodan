@@ -64,11 +64,11 @@ REGISTER((function (H) {
 
       const ch = H.choices(R, ans, ['가', '나', '같다', '알 수 없다', '가와 나']);
       return {
-        question: `넓이가 더 ${askLarger ? '넓은' : '좁은'} 평행사변형의 기호를 고르세요.`,
+        question: `넓이가 더 ${askLarger ? '큰' : '작은'} 평행사변형의 기호를 고르세요.`,
         figure,
         choices: ch.choices,
         answer: ch.answer,
-        solution: `가의 넓이는 $${b1} \\times ${h1} = ${a1}\\text{ (cm}^2\\text{)}$이고, 나의 넓이는 $${b2} \\times ${h2} = ${a2}\\text{ (cm}^2\\text{)}$이므로 넓이가 더 ${askLarger ? '넓은' : '좁은'} 평행사변형은 ${ans}이다.`
+        solution: `가의 넓이는 $${b1} \\times ${h1} = ${a1}\\text{ (cm}^2\\text{)}$이고, 나의 넓이는 $${b2} \\times ${h2} = ${a2}\\text{ (cm}^2\\text{)}$이므로 넓이가 더 ${askLarger ? '큰' : '작은'} 평행사변형은 ${ans}이다.`
       };
     }
   });
@@ -301,7 +301,7 @@ REGISTER((function (H) {
       const ch = H.choices(R, correct, wrongs);
 
       return {
-        question: '삼각형의 넓이를 구하는 과정을 그림으로 나타낸 것입니다. ㉠, ㉡, ㉢에 알맞은 말이나 수를 차례로 짝 지은 것을 고르세요.',
+        question: '삼각형의 넓이를 구하는 과정을 그림으로 나타낸 것입니다. ㉠, ㉡, ㉢에 들어갈 답을 순서대로 바르게 짝 지은 것을 고르세요.',
         figure,
         choices: ch.choices,
         answer: ch.answer,
@@ -457,7 +457,7 @@ REGISTER((function (H) {
       const ch = H.choices(R, correct, wrongs);
 
       return {
-        question: '밑변과 높이가 같은 여러 가지 삼각형의 넓이를 비교하려고 합니다. ㉠, ㉡에 알맞은 수나 말을 차례로 짝 지은 것을 고르세요.',
+        question: '밑변과 높이가 같은 여러 가지 삼각형의 넓이를 비교하려고 합니다. ㉠, ㉡에 들어갈 답을 순서대로 바르게 짝 지은 것을 고르세요.',
         figure,
         choices: ch.choices,
         answer: ch.answer,
@@ -926,11 +926,11 @@ REGISTER((function (H) {
 
       const ch = H.choices(R, ans, [n1, n2, '같다', '알 수 없다', `${n1}, ${n2}`]);
       return {
-        question: `${n1}${H.josa(n1, '과와')} ${n2}${H.josa(n2, '은는')} 각각 다음 길이를 두 대각선으로 하는 마름모를 그렸습니다. 누가 그린 마름모의 넓이가 더 ${askLarger ? '넓은지' : '좁은지'} 고르세요.`,
+        question: `${n1}${H.josa(n1, '과와')} ${n2}${H.josa(n2, '은는')} 각각 다음 길이를 두 대각선으로 하는 마름모를 그렸습니다. 누가 그린 마름모의 넓이가 더 ${askLarger ? '큰지' : '작은지'} 고르세요.`,
         figure,
         choices: ch.choices,
         answer: ch.answer,
-        solution: `${n1}이가 그린 마름모의 넓이는 $${d1a} \\times ${d1b} \\div 2 = ${a1}\\text{ (cm}^2\\text{)}$이고, ${n2}가 그린 마름모의 넓이는 $${d2a} \\times ${d2b} \\div 2 = ${a2}\\text{ (cm}^2\\text{)}$이므로 ${ans}이가 그린 마름모의 넓이가 더 ${askLarger ? '넓다' : '좁다'}.`
+        solution: `${n1}이가 그린 마름모의 넓이는 $${d1a} \\times ${d1b} \\div 2 = ${a1}\\text{ (cm}^2\\text{)}$이고, ${n2}가 그린 마름모의 넓이는 $${d2a} \\times ${d2b} \\div 2 = ${a2}\\text{ (cm}^2\\text{)}$이므로 ${ans}이가 그린 마름모의 넓이가 더 ${askLarger ? '크다' : '작다'}.`
       };
     }
   });

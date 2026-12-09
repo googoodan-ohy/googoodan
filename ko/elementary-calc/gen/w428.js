@@ -489,12 +489,12 @@ REGISTER((function (H) {
       const wrongType = R.pick(['axis', 'step', 'shape']);
 
       const stmts = [
-        `가로는 ${t.xLabel}${H.josa(t.xLabel, '을를')}, 세로는 ${t.yLabel}${H.josa(t.yLabel, '을를')} 나타낸 것이 같아.`,
+        `두 그래프는 가로에 ${t.xLabel}${H.josa(t.xLabel, '을를')}, 세로에 ${t.yLabel}${H.josa(t.yLabel, '을를')} 나타낸 점이 같아.`,
         `두 그래프는 세로 눈금 한 칸의 크기가 같아.`,
         `막대그래프는 막대로, 꺾은선그래프는 점을 선분으로 이어 나타냈어.`
       ];
       const wrongStmts = {
-        axis: `가로는 ${t.xLabel}${H.josa(t.xLabel, '을를')}, 세로는 ${t.yLabel}${H.josa(t.yLabel, '을를')} 나타낸 것이 달라.`,
+        axis: `두 그래프는 가로에 ${t.xLabel}${H.josa(t.xLabel, '을를')}, 세로에 ${t.yLabel}${H.josa(t.yLabel, '을를')} 나타낸 점이 달라.`,
         step: `두 그래프는 세로 눈금 한 칸의 크기가 달라.`,
         shape: `두 그래프 모두 수량을 막대의 길이로 나타냈어.`
       };
@@ -1316,13 +1316,13 @@ REGISTER((function (H) {
         const askDay = days[askIdx];
         const correctVal = vals[askIdx].toFixed(1);
         const correct = `$${correctVal}$℃`;
-        const wrongNums = [
+        const wrongNums = Array.from(new Set([
           (vals[askIdx] + 0.1).toFixed(1),
           (vals[askIdx] - 0.1).toFixed(1),
           (vals[askIdx] + 0.2).toFixed(1),
           (vals[askIdx] - 0.2).toFixed(1),
           (vals[askIdx] + 0.5).toFixed(1)
-        ];
+        ])).filter(v => v !== correctVal);
         const ch = H.choices(R, correct, wrongNums.map(w => `$${w}$℃`));
 
         return {

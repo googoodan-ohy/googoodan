@@ -882,7 +882,7 @@ REGISTER((function (H) {
       const color = R.pick(COLORS);
 
       return {
-        question: `어느 해 $${monthInfo.month}$월 달력입니다. $${monthInfo.month}$월 $${baseDate}$일부터 $${weeks}$주일 ${isAfter ? '후는' : '전은'} 며칠인지 수를 쓰세요.\n□$\\text{일}$`,
+        question: `어느 해 $${monthInfo.month}$월 달력입니다. $${monthInfo.month}$월 $${baseDate}$일을 기준으로 $${weeks}$주일 ${isAfter ? '후' : '전'}는 며칠인지 수를 쓰세요.\n□$\\text{일}$`,
         figure: {
           tool: 'drawCalendarE53H',
           input: {

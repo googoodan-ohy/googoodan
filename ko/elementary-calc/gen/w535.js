@@ -1038,7 +1038,7 @@ REGISTER((function (H) {
         { name: '빈 생수병', unit: '개', action: '옮기려고' },
         { name: '색도화지', unit: '장', action: '묶어 포장하려고' },
         { name: '플라스틱 컵', unit: '개', action: '상자에 담으려고' },
-        { name: '종이봉투', unit: '장', action: '묶음으로 만들려고' },
+        { name: '종이봉투', unit: '장', action: '묶음으로 포장하려고' },
         { name: '고무지우개', unit: '개', action: '포장하려고' },
         { name: '건전지', unit: '개', action: '상자에 넣으려고' }
       ];

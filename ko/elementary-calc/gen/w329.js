@@ -764,7 +764,7 @@ REGISTER((function (H) {
           items[0],
           '두 물건의 무게가 같습니다',
           '비교할 수 없습니다',
-          '$' + w1 + '\\text{ g}$인 ' + items[0]
+          '더 무거운 물건은 없습니다'
         ]);
         return {
           question: items[0] + '의 무게는 $' + w1 + '\\text{ g}$이고 ' + items[1] + '의 무게는 $' + kg2 + '\\text{ kg } ' + g2 + '\\text{ g}$입니다. ' + items[0] + H.josa(items[0], '과와') + ' ' + items[1] + ' 중에서 더 무거운 것을 고르세요.',

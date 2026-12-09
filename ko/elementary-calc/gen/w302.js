@@ -466,17 +466,10 @@ REGISTER((function (H) {
       }
 
       const trueSign = sum1 > sum2 ? '>' : sum1 < sum2 ? '<' : '=';
-      const wrongSign1 = trueSign === '>' ? '<' : '>';
-      const wrongSign2 = trueSign === '=' ? '<' : '=';
-
-      const c1 = R.int(200, 499) + R.int(200, 499);
       const correct = `$${a1} + ${b1} ${trueSign} ${a2} + ${b2}$`;
-      const wrongs = [...new Set([
-        ...['<', '=', '>'].filter(x => x !== trueSign).map(x => `$${a1} + ${b1} ${x} ${a2} + ${b2}$`),
-        `$${a1} + ${b1} = ${sum1 + 10}$`,
-        `$${a2} + ${b2} = ${sum2 - 10}$`,
-        `$${a1} + ${b1} = ${sum1 - 10}$`,
-      ])];
+      const wrongs = ['<', '=', '>']
+        .filter(x => x !== trueSign)
+        .map(x => `$${a1} + ${b1} ${x} ${a2} + ${b2}$`);
       const ch = H.choices(R, correct, wrongs);
 
       return {

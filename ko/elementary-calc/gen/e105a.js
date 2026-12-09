@@ -329,8 +329,8 @@ REGISTER((function (H) {
       const num = tens * 10;
       const form = R.int(0, 1);
       const line = form === 0
-        ? num + H.josa(num, '은는') + ' 10개씩 묶음 □개입니다.'
-        : '10개씩 묶음 □개는 ' + num + '입니다.';
+        ? num + '은 10개씩 묶으면 □묶음입니다.'
+        : '10개씩 묶으면 ' + num + '은 □묶음입니다.';
 
       return {
         question: '□ 안에 알맞은 수를 쓰세요.',
@@ -519,7 +519,7 @@ REGISTER((function (H) {
       const tens = R.int(5, 9);
       const ones = R.int(1, 9);
       const num = tens * 10 + ones;
-      const line = num + H.josa(num, '은는') + ' 10개씩 묶음 ㉠개와 낱개 ㉡개입니다.';
+       const line = num + '은 10개씩 묶음 ㉠개와 낱개 ㉡개입니다.';
 
       const correct = '㉠ $' + tens + '$, ㉡ $' + ones + '$';
       const wrongs = [];

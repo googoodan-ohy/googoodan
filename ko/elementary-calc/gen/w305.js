@@ -648,7 +648,7 @@ REGISTER((function (H) {
 
         const numChar = ['①', '②', '③', '④', '⑤'][ansIdx];
         return {
-          question: `삼각형 ${mPt}${b1}${b2}의 꼭짓점 ${mPt}을 옮겨 직각삼각형을 만들려고 합니다. 꼭짓점 ${mPt}을 어느 점으로 옮겨야 하나요?`,
+          question: `삼각형 ${mPt}${b1}${b2}에서 점 ${mPt}을 옮겨 직각삼각형을 만들려고 합니다. 어느 점으로 옮겨야 하나요?`,
           figure: {
             tool: 'drawGridGeoE67H',
             input: {
@@ -736,7 +736,7 @@ REGISTER((function (H) {
 
         const numChar = ['①', '②', '③', '④', '⑤'][ansIdx];
         return {
-          question: `삼각형 ${b1}${b2}${mPt}의 꼭짓점 ${mPt}을 옮겨 직각삼각형을 만들려고 합니다. 꼭짓점 ${mPt}을 어느 점으로 옮겨야 하나요?`,
+          question: `삼각형 ${b1}${b2}${mPt}에서 점 ${mPt}을 옮겨 직각삼각형을 만들려고 합니다. 어느 점으로 옮겨야 하나요?`,
           figure: {
             tool: 'drawGridGeoE67H',
             input: {

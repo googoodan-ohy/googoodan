@@ -90,7 +90,7 @@ REGISTER((function (H) {
       const b = R.int(1, 9);
       const d = a + '.' + b;
       const ans = Number('0.' + b);
-      const line = d + H.josa(d, '은는') + ' ' + a + H.josa(a, '과와') + ' [□]만큼입니다.';
+      const line = d + H.josa(d, '은는') + ' ' + a + '보다 [□]만큼 큰 수입니다.';
       return {
         question: '□ 안에 알맞은 소수를 쓰세요.',
         figure: { tool: 'drawDecimalDiagE83H', input: { mode: 'box', lines: [line] } },
@@ -110,7 +110,7 @@ REGISTER((function (H) {
       const a = R.int(1, 9);
       const b = R.int(1, 9);
       const d = a + '.' + b;
-      const line = d + H.josa(d, '은는') + ' [□]만큼과 0.' + b + '만큼인 수입니다.';
+      const line = d + H.josa(d, '은는') + ' 0.' + b + '보다 [□]만큼 큰 수입니다.';
       return {
         question: '□ 안에 알맞은 수를 쓰세요.',
         figure: { tool: 'drawDecimalDiagE83H', input: { mode: 'box', lines: [line] } },
@@ -759,13 +759,13 @@ REGISTER((function (H) {
             mode: 'single',
             shape: { type: 'rectGrid', rows: 2, cols: 5, shaded: idxs, color },
             footerLines: [
-              '전체를 똑같이 10으로 나눈 것 중의 [□]입니다.',
+              '색칠한 칸은 [□]칸입니다.',
               '0.1이 [□]개인 수입니다.'
             ]
           }
         },
         answer: k,
-        solution: '색칠한 부분은 전체를 똑같이 $10$으로 나눈 것 중의 $' + k + '$이므로 $0.1$이 $' + k + '$개인 수이다.'
+        solution: '색칠한 칸은 $' + k + '$칸이고, $0.1$이 $' + k + '$개인 수이다.'
       };
     }
   });

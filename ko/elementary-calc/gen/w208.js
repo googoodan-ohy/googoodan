@@ -352,7 +352,7 @@ REGISTER((function (H) {
         [v1, v2, Math.max(1, gB - 1)],
         [v1 + stepA, v2 + stepA, gB + 1]
       ]);
-      const question = kind + H.josa(kind, '은는') + ' 모두 몇 개인지 여러 가지 방법으로 세어 보려고 합니다. ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요.\n• ' + H.m(bundleB) + '씩 묶어 세기: ' + H.m(bundleB) + '씩 ㉢묶음';
+      const question = kind + H.josa(kind, '을를') + ' 여러 가지 방법으로 세어 보려고 합니다. ' + kind + H.josa(kind, '은는') + ' 모두 몇 개입니까? ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요.\n• ' + H.m(bundleB) + '씩 묶어 세기: ' + H.m(bundleB) + '씩 ㉢묶음';
       const solution = H.m(stepA) + '씩 뛰어 세면 ㉠은 ' + H.m(v1) + ', ㉡은 ' + H.m(v2) + '이고, ' + H.m(bundleB) + '씩 묶으면 ' + H.m(gB) + '묶음이므로 ㉢은 ' + H.m(gB) + '이다.';
       return { question, figure, choices, answer, solution };
     }
@@ -551,7 +551,7 @@ REGISTER((function (H) {
         tool: 'drawClassifyBoxE41H',
         input: { mode: 'itemsAndBox', cols, items, boxLines: stmts }
       };
-      const question = kind + H.josa(kind, '이가') + ' ' + H.m(total) + '개 있습니다. 바르게 설명한 사람을 모두 고른 것을 고르세요.';
+      const question = kind + H.josa(kind, '이가') + ' ' + H.m(total) + '개 있습니다. 바르게 설명한 사람을 모두 고르세요.';
       const solution = kind + H.josa(kind, '은는') + ' 모두 ' + H.m(total) + '개이므로 ' + H.m(d1) + '씩 ' + H.m(total / d1) + '묶음이다. 따라서 바르게 설명한 사람은 ' + correct + H.josa(rightNames[1], '이다') + '.';
       return { question, figure, choices, answer, solution };
     }
@@ -1003,7 +1003,7 @@ REGISTER((function (H) {
         tool: 'drawClassifyBoxE41H',
         input: { mode: 'itemsAndBox', cols: c, items, boxLines }
       };
-      const question = kind + '의 수를 잘못 설명한 사람을 고르세요.';
+      const question = kind + '의 곱셈식이나 덧셈식을 잘못 설명한 사람을 고르세요.';
       const solution = reason + ' 따라서 잘못 설명한 사람은 ' + wrongName + H.josa(wrongName, '이다') + '.';
       return { question, figure, choices, answer, solution };
     }
@@ -1035,7 +1035,7 @@ REGISTER((function (H) {
           footer: [
             '(1) ' + a + '씩 [㉠]묶음입니다.',
             '(2) ' + addParts,
-            '(3) ' + a + ' × [㉠] = [㉢]'
+            '(3) [㉠] × ' + a + ' = [㉢]'
           ]
         }
       };
@@ -1106,7 +1106,7 @@ REGISTER((function (H) {
           ]
         }
       };
-      const question = '그림을 보고 만들 수 있는 곱셈식을 모두 고른 것을 고르세요.';
+      const question = '그림에서 만들 수 있는 곱셈식을 모두 찾아 고르세요.';
       const solution = '그림의 ' + kind + H.josa(kind, '은는') + ' 모두 ' + H.m(total) + '개이므로 곱이 ' + H.m(total) + '인 곱셈식은 ' + correct + '이다.';
       return { question, figure, choices, answer, solution };
     }

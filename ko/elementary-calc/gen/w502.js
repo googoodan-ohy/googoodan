@@ -552,7 +552,7 @@ REGISTER((function (H) {
       ];
       const ch = H.choices(R, `$${ans}$`, wrongs.map((w) => `$${w}$`));
       return {
-        question: `다음 식을 계산한 값을 고르세요.`,
+        question: `식의 값으로 알맞은 수를 고르세요.`,
         figure: {
           tool: 'drawCalcBoxE156H',
           input: {
@@ -658,7 +658,7 @@ REGISTER((function (H) {
       const winVal = dGa < dNa ? v1 : v2;
 
       return {
-        question: `가와 나 중에서 계산 결과가 $${target}$에 더 가까운 식의 계산 결과를 구하세요.`,
+        question: `가와 나 중에서 계산 결과가 $${target}$에 더 가까운 식의 값을 구하세요.`,
         figure: {
           tool: 'drawCalcBoxE157H',
           input: {

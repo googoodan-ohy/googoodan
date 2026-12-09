@@ -242,6 +242,7 @@ REGISTER((function (H) {
         }
       ];
       const sc = R.pick(scenarios);
+      sc.goodLines[2] = target + '의 ' + sc.goodLines[2];
       const boyIsGood = R.int(0, 1) === 1;
       const correctName = boyIsGood ? boyName : girlName;
       const wrongName = boyIsGood ? girlName : boyName;

@@ -591,7 +591,7 @@ REGISTER((function (H) {
       ];
 
       const { choices, answer } = H.choices(R, correct, wrongs);
-      const question = '$\\frac{' + a + '}{' + b + '}$' + H.josa('\\frac{' + a + '}{' + b + '}', '과와') + ' $\\frac{' + c + '}{' + d + '}$' + H.josa('\\frac{' + c + '}{' + d + '}', '을를') + ' 가장 작은 수를 공통분모로 하여 바르게 통분한 것을 고르세요.';
+      const question = '$\\frac{' + a + '}{' + b + '}$' + H.josa('\\frac{' + a + '}{' + b + '}', '과와') + ' $\\frac{' + c + '}{' + d + '}$' + H.josa('\\frac{' + c + '}{' + d + '}', '을를') + ' 두 분모의 최소공배수를 공통분모로 하여 바르게 통분한 것을 고르세요.';
       const solution = '$' + b + '$' + H.josa(b, '과와') + ' $' + d + '$의 최소공배수는 $' + L + '$이므로 통분하면 $\\left(\\frac{' + n1 + '}{' + L + '}, \\frac{' + n2 + '}{' + L + '}\\right)$이다.';
       return { question, figure, choices, answer, solution };
     }

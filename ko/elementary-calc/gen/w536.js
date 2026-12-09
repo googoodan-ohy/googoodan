@@ -369,7 +369,7 @@ REGISTER((function (H) {
       }
       const labels = ['①', '②', '③', '④', '⑤'];
       return {
-        question: `정육면체에서 색칠한 면을 ${faceInfo.dir} 본 모양은 어느 것인지 고르세요.`,
+        question: `정육면체의 한 면과 모양이 같은 도형은 어느 것인지 고르세요.`,
         figure: {
           tool: 'drawSolidChoicesE192H',
           input: {
@@ -1060,7 +1060,7 @@ REGISTER((function (H) {
           input: {
             mode: 'single',
             w: 95,
-            d: 55,
+            d: 95,
             h: 95,
             color,
             dims

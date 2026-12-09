@@ -131,7 +131,7 @@ REGISTER((function (H) {
       const fSmall = texM(wSmall, n2, d2);
 
       return {
-        question: `${it.subj} ${it.mat}${H.josa(it.mat, '을를')} ${p1}${H.josa(p1, '은는')} $${f1}$${u} 사용했고, ${p2}${H.josa(p2, '은는')} $${f2}$${u} 사용했습니다. 누가 ${it.mat}${H.josa(it.mat, '을를')} 얼마나 더 많이 사용했는지 바르게 짝 지은 것을 고르세요.`,
+        question: `${it.subj} ${it.mat}${H.josa(it.mat, '을를')} ${p1}${H.josa(p1, '은는')} $${f1}$${u} 사용했고, ${p2}${H.josa(p2, '은는')} $${f2}$${u} 사용했습니다. 누가 ${it.mat}${H.josa(it.mat, '을를')} 더 많이 사용했는지, 두 사람이 사용한 양의 차이는 얼마인지 바르게 짝 지은 것을 고르세요.`,
         choices,
         answer,
         solution: `$${fBig} > ${fSmall}$이므로 ${winner}${H.josa(winner, '이가')} $${fBig} - ${fSmall} = ${ansTex}$(${u}) 더 많이 사용했다.`
@@ -1141,6 +1141,12 @@ REGISTER((function (H) {
       const D = [cfg.d[0], cfg.d[1], cfg.d[2]];
 
       const fmtTool = ([w, n, d]) => w ? `${w} ${n}/${d}` : `${n}/${d}`;
+      const addPair = ([w1, n1, d1], [w2, n2, d2]) => {
+        const L = H.lcm(d1, d2);
+        const v1 = (w1 * d1 + n1) * (L / d1);
+        const v2 = (w2 * d2 + n2) * (L / d2);
+        return [v1 + v2, L];
+      };
       const subPair = ([w1, n1, d1], [w2, n2, d2]) => {
         const L = H.lcm(d1, d2);
         const v1 = (w1 * d1 + n1) * (L / d1);
@@ -1148,8 +1154,8 @@ REGISTER((function (H) {
         return [v1 - v2, L];
       };
 
-      const [r1N, r1D] = subPair(A, B);
-      const [r2N, r2D] = subPair(C, D);
+      const [r1N, r1D] = addPair(A, B);
+      const [r2N, r2D] = addPair(C, D);
       const [c1N, c1D] = subPair(A, C);
       const [c2N, c2D] = subPair(B, D);
 
@@ -1158,13 +1164,9 @@ REGISTER((function (H) {
         input: {
           mode: 'opGrid',
           style: 'arrows',
-          top: ['-'],
-          left: ['-'],
-          cells: [
-            [fmtTool(A), fmtTool(B), '[㉠]'],
-            [fmtTool(C), fmtTool(D), '[㉡]'],
-            ['[㉢]', '[㉣]', '']
-          ]
+          top: [fmtTool(A), fmtTool(B), '[㉠]'],
+          left: [fmtTool(C), fmtTool(D), '[㉡]'],
+          cells: [['[㉢]', '[㉣]', '']]
         }
       };
 
@@ -1182,11 +1184,11 @@ REGISTER((function (H) {
         ];
         const { choices, answer } = H.choices(R, correct, wrongs);
         return {
-          question: '화살표 방향으로 계산할 때 빈칸 ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
+          question: '가로 방향으로 더할 때 빈칸 ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
           figure,
           choices,
           answer,
-          solution: `가로 방향으로 빼면 ㉠은 $${t1}$, ㉡은 $${t2}$이다.`
+          solution: `가로 방향으로 더하면 ㉠은 $${t1}$, ㉡은 $${t2}$이다.`
         };
       } else {
         const w3 = texF(c1N + 1, c1D), w4 = texF(c2N + 1, c2D);
@@ -1200,7 +1202,7 @@ REGISTER((function (H) {
         ];
         const { choices, answer } = H.choices(R, correct, wrongs);
         return {
-          question: '화살표 방향으로 계산할 때 빈칸 ㉢, ㉣에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
+          question: '세로 방향으로 뺄 때 빈칸 ㉢, ㉣에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
           figure,
           choices,
           answer,

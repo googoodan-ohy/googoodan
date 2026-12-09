@@ -127,7 +127,7 @@ REGISTER((function (H) {
       const { choices, answer } = H.choices(R, correct, wrongs);
 
       return {
-        question: '㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
+        question: '㉠과 ㉡에 들어갈 수를 차례로 바르게 짝 지은 보기를 고르세요.',
         figure: {
           tool: 'drawDecVertE143H',
           input: {

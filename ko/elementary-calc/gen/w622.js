@@ -571,13 +571,26 @@ REGISTER((function (H) {
       }
 
       const correct = `$${q}$${ctx.pack}, $${remStr}\\text{ ${ctx.unit}}$`;
-      const wrongs = [
+      const wrongCandidates = [
         `$${q}$${ctx.pack}, $${rem10}\\text{ ${ctx.unit}}$`,
         `$${q + 1}$${ctx.pack}, $${remStr}\\text{ ${ctx.unit}}$`,
         `$${q}$${ctx.pack}, $${f1s(rem10 + 2)}\\text{ ${ctx.unit}}$`,
         `$${exact1}$${ctx.pack}, $${remStr}\\text{ ${ctx.unit}}$`,
         `$${q - 1}$${ctx.pack}, $${f1s(rem10 + 1)}\\text{ ${ctx.unit}}$`
       ];
+      const seenChoices = new Set([correct]);
+      const wrongs = wrongCandidates.filter((choice) => {
+        if (seenChoices.has(choice)) return false;
+        seenChoices.add(choice);
+        return true;
+      });
+      for (let offset = 2; wrongs.length < 5; offset++) {
+        const choice = `$${q + offset}$${ctx.pack}, $${remStr}\\text{ ${ctx.unit}}$`;
+        if (!seenChoices.has(choice)) {
+          seenChoices.add(choice);
+          wrongs.push(choice);
+        }
+      }
       const ch = H.choices(R, correct, wrongs);
       const solution = `$${totalStr} - ${d} \\times ${q} = ${remStr}$이므로 $${q}$${ctx.pack}가 되고 $${remStr}\\text{ ${ctx.unit}}$가 남는다.`;
       return { question: prefix, choices: ch.choices, answer: ch.answer, solution };

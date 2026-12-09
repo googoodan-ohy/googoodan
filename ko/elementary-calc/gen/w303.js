@@ -282,7 +282,7 @@ REGISTER((function (H) {
       const ans = a - b;
       const wrong = ans + 100; // 백의 자리 받아내림을 빼지 않은 흔한 실수
       return {
-        question: '계산에서 틀린 곳을 찾아 바르게 계산한 값을 구하세요.',
+        question: '세로셈의 잘못된 계산을 바르게 고쳐, 결과를 오른쪽 네모에 쓰세요.',
         figure: {
           tool: 'drawSubVertE62H',
           input: { mode: 'wrongFix', a: a, b: b, wrong: wrong }
@@ -507,7 +507,7 @@ REGISTER((function (H) {
       const p2Neun = p2 + H.josa(p2, '은는');
       const itemReul = item.name + H.josa(item.name, '을를');
       return {
-        question: `${itemReul} ${p1}${H.josa(p1, '은는') === '은' ? '이는' : '는'} $${small}$${item.unit} 모았고, ${p2Neun} $${big}$${item.unit} 모았습니다. ${p1}${H.josa(p1, '은는') === '은' ? '이의' : '의'} ${item.name} 수가 ${p2Wa} 같아지려면 ${p1}${H.josa(p1, '은는') === '은' ? '이는' : '는'} ${itemReul} 몇 ${item.unit} 더 모아야 하는지 구하세요.`,
+        question: `${p1}${H.josa(p1, '은는') === '은' ? '이는' : '는'} ${itemReul} $${small}$${item.unit} 모았고, ${p2Neun} $${big}$${item.unit} 모았습니다. ${p1}${H.josa(p1, '은는') === '은' ? '이의' : '의'} ${item.name} 수가 ${p2Wa} 같아지려면 ${p1}${H.josa(p1, '은는') === '은' ? '이는' : '는'} ${itemReul} 몇 ${item.unit} 더 모아야 하는지 구하세요.`,
         answer: ans,
         solution: `$${big}-${small}=${ans}$이므로 $${ans}$${item.unit} 더 모아야 한다.`
       };
@@ -757,7 +757,7 @@ REGISTER((function (H) {
       const b = h2 * 100 + t2 * 10 + o2;
       const ans = a - b;
       return {
-        question: '빈 곳에 알맞은 수를 쓰세요.',
+        question: '시작 수에서 빼는 수를 뺀 결과를 오른쪽 빈칸에 쓰세요.',
         figure: {
           tool: 'drawSubDiagramE36H',
           input: {
@@ -832,7 +832,7 @@ REGISTER((function (H) {
     pages: [62],
     level: 4,
     gen(R) {
-      const names = ['일권', '지우', '하준', '서윤', '민재', '도윤'];
+      const names = ['일원', '지우', '하준', '서윤', '민재', '도윤'];
       const name = R.pick(names);
       const grade = R.int(1, 6);
       const h1 = R.int(3, 6), t1 = R.int(4, 8), o1 = R.int(2, 9);

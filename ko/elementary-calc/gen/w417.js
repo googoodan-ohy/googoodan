@@ -232,7 +232,7 @@ REGISTER((function (H) {
 
         const { choices, answer } = H.choices(R, ans, wrongs);
         return {
-          question: `${mat} $${w1}\\frac{${n1}}{${d}}\\text{ m}$로 ${s1}을 만들고, $${w2}\\frac{${n2}}{${d}}\\text{ m}$로 ${s2}을 만들었습니다. ${s1}과 ${s2}을 만드는 데 사용한 ${mat}의 길이는 모두 몇 $\\text{m}$인지 고르세요.`,
+          question: `${mat} $${w1}\\frac{${n1}}{${d}}\\text{ m}$를 사용하여 ${s1}을 만들고, ${mat} $${w2}\\frac{${n2}}{${d}}\\text{ m}$를 사용하여 ${s2}을 만들었습니다. ${s1}과 ${s2}을 만드는 데 사용한 ${mat}의 길이는 모두 몇 $\\text{m}$인지 고르세요.`,
           choices,
           answer,
           solution: `사용한 ${mat}의 길이는 $${w1}\\frac{${n1}}{${d}}+${w2}\\frac{${n2}}{${d}}=${w1 + w2}\\frac{${n1 + n2}}{${d}}=${sumW}\\frac{${sumN}}{${d}}(\\text{m})$이다.`
@@ -562,7 +562,7 @@ REGISTER((function (H) {
       };
 
       return {
-        question: '다음을 계산한 값을 고르세요.',
+        question: '다음 식을 계산한 값을 고르세요.',
         figure,
         choices,
         answer,

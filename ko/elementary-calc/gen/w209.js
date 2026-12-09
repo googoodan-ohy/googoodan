@@ -208,7 +208,7 @@ REGISTER((function (H) {
             }
           };
       return {
-        question: `그림이 나타내는 수보다 얼마만큼 더 큰 수가 $1000$인지 구하세요.`,
+        question: `$1000$은 그림이 나타내는 수보다 얼마만큼 더 큰지 구하세요.`,
         figure,
         answer: ans,
         solution: `그림이 나타내는 수는 $${cnt * 100}$이므로 $1000$이 되려면 $${ans}$만큼 더 커야 한다.`
@@ -321,15 +321,14 @@ REGISTER((function (H) {
     pages: [13, 14],
     level: 3,
     gen(R) {
-      const k = R.int(2, 9);
+      const k = R.int(2, 3);
       const val = k * 1000;
       const totalH = k * 10;
-      const drawn = R.int(5, Math.min(25, totalH - 4));
       return {
-        question: `$100$원짜리 동전으로 ${H.m(val, '을를')} 나타내려고 합니다. ${H.m(val, '은는')} $100$이 몇 개인 수인지 구하세요.`,
+        question: `수 모형으로 나타낸 수가 $100$이 몇 개인 수인지 구하세요.`,
         figure: {
-          tool: 'drawBaseTenAndCoinsE43H',
-          input: { mode: 'coins', c100: drawn, c10: 0 }
+          tool: 'drawBlocksCountE31H',
+          input: { mode: 'hundredsRow', hundreds: totalH, color: '분홍' }
         },
         answer: totalH,
         solution: `$1000$은 $100$이 $10$개인 수이므로 $${val}$은 $100$이 $${totalH}$개인 수이다.`
@@ -444,7 +443,6 @@ REGISTER((function (H) {
           tool: 'drawMoneyCoinsE44H',
           input: { mode: 'tokenChoices', choices: list }
         },
-        choices: ['①', '②', '③', '④', '⑤'],
         answer: ansIdx + 1,
         solution: `$${num}$은 $1000$이 $${th}$개, $100$이 $${hu}$개, $10$이 $${te}$개, $1$이 $${on}$개인 수이므로 바르게 나타낸 것은 ${['①', '②', '③', '④', '⑤'][ansIdx]}이다.`
       };

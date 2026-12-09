@@ -1061,7 +1061,7 @@ REGISTER((function (H) {
     level: 2,
     gen(R) {
       const color = R.pick(COLORS);
-      const tilt = R.pick([false, true]);
+      const tilt = false;
       const triples = [
         [3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10],
         [5, 12, 13], [12, 5, 13], [9, 12, 15], [12, 9, 15],

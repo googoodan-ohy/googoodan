@@ -975,7 +975,7 @@ REGISTER((function (H) {
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: `$${a} \\times ${b}$${H.m(b, '을를').slice(b.toString().length + 2)} 어림하여 ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요. (단, 몇십몇은 가까운 몇십으로 어림합니다.)`,
+        question: `$${a} \\times ${b}$${H.m(b, '을를').slice(b.toString().length + 2)} 어림하여 ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요. (곱하는 두 수는 각각 가까운 몇십으로 어림합니다.)`,
         figure: {
           tool: 'drawMulDiagramE87H',
           input: {

@@ -116,8 +116,8 @@ REGISTER((function (H) {
       if (mode === 'two_12') {
         const b = R.int(2, den - 1);
         rows = [
-          { num: 1, topVal: '㉠' },
-          { num: b, topVal: '㉡' }
+          { num: 1, topVal: '?' },
+          { num: b, topVal: '?' }
         ];
         correct = `$1$, $${b}$`;
         wrongs = [
@@ -127,8 +127,8 @@ REGISTER((function (H) {
           `$1$, $${den}$`,
           `$${den}$, $${b}$`
         ];
-        qText = '그림을 보고 ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.';
-        solText = `$1 \\div ${den} = \\frac{1}{${den}}$이고, $${b} \\div ${den}$은 $\\frac{1}{${den}}$이 $${b}$개이므로 $\\frac{${b}}{${den}}$이다. 따라서 ㉠은 $1$, ㉡은 $${b}$이다.`;
+        qText = '그림의 물음표에 알맞은 수를 위에서부터 차례로 짝 지은 것을 고르세요.';
+        solText = `$1 \\div ${den} = \\frac{1}{${den}}$이고, $${b} \\div ${den}$은 $\\frac{1}{${den}}$이 $${b}$개이므로 $\\frac{${b}}{${den}}$이다. 따라서 위에서부터 $1$, $${b}$이다.`;
       } else if (mode === 'two_23') {
         const pairs = [];
         for (let a = 2; a < den; a++) {
@@ -137,8 +137,8 @@ REGISTER((function (H) {
         const [a, b] = R.pick(pairs);
         rows = [
           { num: 1, topVal: '1' },
-          { num: a, topVal: '㉠' },
-          { num: b, topVal: '㉡' }
+          { num: a, topVal: '?' },
+          { num: b, topVal: '?' }
         ];
         correct = `$${a}$, $${b}$`;
         wrongs = [
@@ -148,8 +148,8 @@ REGISTER((function (H) {
           `$1$, $${a}$`,
           `$${a + 1}$, $${b + 1}$`
         ];
-        qText = '그림을 보고 ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.';
-        solText = `$1 \\div ${den} = \\frac{1}{${den}}$이므로 $${a} \\div ${den} = \\frac{${a}}{${den}}$, $${b} \\div ${den} = \\frac{${b}}{${den}}$이다. 따라서 ㉠은 $${a}$, ㉡은 $${b}$이다.`;
+        qText = '그림의 물음표에 알맞은 수를 위에서부터 차례로 짝 지은 것을 고르세요.';
+        solText = `$1 \\div ${den} = \\frac{1}{${den}}$이므로 $${a} \\div ${den} = \\frac{${a}}{${den}}$, $${b} \\div ${den} = \\frac{${b}}{${den}}$이다. 따라서 위에서부터 $${a}$, $${b}$이다.`;
       } else {
         const d = Math.max(5, den);
         const triples = [];
@@ -161,9 +161,9 @@ REGISTER((function (H) {
         const [a, b, c] = R.pick(triples);
         rows = [
           { num: 1, topVal: '1' },
-          { num: a, topVal: '㉠' },
-          { num: b, topVal: '㉡' },
-          { num: c, topVal: '㉢' }
+          { num: a, topVal: '?' },
+          { num: b, topVal: '?' },
+          { num: c, topVal: '?' }
         ];
         correct = `$${a}$, $${b}$, $${c}$`;
         wrongs = [
@@ -173,8 +173,8 @@ REGISTER((function (H) {
           `$${c}$, $${b}$, $${a}$`,
           `$${a}$, $${c}$, $${b}$`
         ];
-        qText = '그림을 보고 ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요.';
-        solText = `$1 \\div ${d} = \\frac{1}{${d}}$이므로 ㉠은 $${a}$, ㉡은 $${b}$, ㉢은 $${c}$이다.`;
+        qText = '그림의 물음표에 알맞은 수를 위에서부터 차례로 짝 지은 것을 고르세요.';
+        solText = `$1 \\div ${d} = \\frac{1}{${d}}$이므로 위에서부터 $${a}$, $${b}$, $${c}$이다.`;
         return {
           question: qText,
           figure: { tool: 'drawStackedBarsDivw601', input: { den: d, rows } },

@@ -446,13 +446,13 @@ REGISTER((function (H) {
       const cm = R.int(2, 9);
       const mm = R.int(1, 9);
       const correct = cm + ' 센티미터 ' + mm + ' 밀리미터';
-      const wrongs = [
+      const wrongs = [...new Set([
         cm + ' 밀리미터 ' + mm + ' 센티미터',
         cm + ' 미터 ' + mm + ' 밀리미터',
         cm + ' 센티미터 ' + mm + ' 미터',
         (cm * 10 + mm) + ' 센티미터',
         mm + ' 센티미터 ' + cm + ' 밀리미터'
-      ];
+      ])].filter(x => x !== correct);
       const ch = H.choices(R, correct, wrongs);
       return {
         question: '주어진 길이를 바르게 읽은 것을 고르세요.',
@@ -1006,7 +1006,7 @@ REGISTER((function (H) {
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: p1 + '에서 ' + p2 + '까지의 거리는 $' + totalM + '\\text{ m}$입니다. ' + p1 + '에서 ' + p2 + '까지의 거리는 몇 $\\text{km}$ 몇 $\\text{m}$인지 고르세요.',
+        question: p1 + '에서 ' + p2 + '까지의 거리는 $' + totalM + '\\text{ m}$입니다. 이 거리를 몇 $\\text{km}$ 몇 $\\text{m}$로 나타낸 것을 고르세요.',
         choices: ch.choices,
         answer: ch.answer,
         solution: '$1000\\text{ m}=1\\text{ km}$이므로 $' + totalM + '\\text{ m}=' + km + '\\text{ km } ' + m + '\\text{ m}$이다.'
@@ -1330,7 +1330,7 @@ REGISTER((function (H) {
       const ch = H.choices(R, correct, wrongs);
 
       return {
-        question: centerName + '에서 ' + leftPlace + '까지의 거리는 약 $500\\text{ m}$입니다. ' + centerName + '에서 아래쪽으로 약 ' + askDistText + ' 떨어진 곳에는 어떤 장소가 있는지 고르세요.',
+        question: centerName + '에서 ' + leftPlace + '까지의 거리는 약 $500\\text{ m}$입니다. 그림에서 한 칸은 약 $500\\text{ m}$를 나타냅니다. ' + centerName + '에서 아래쪽으로 약 ' + askDistText + ' 떨어진 곳에는 어떤 장소가 있는지 고르세요.',
         figure: {
           tool: 'drawPlaceMapScaleW310',
           input: {

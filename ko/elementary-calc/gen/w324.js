@@ -109,6 +109,12 @@ REGISTER((function (H) {
   function fracW(n, d) {
     const S = new Set();
     const out = [];
+    const gcd = (a, b) => b ? gcd(b, a % b) : a;
+    const reduced = (a, b) => {
+      const g = gcd(a, b);
+      return `${a / g}/${b / g}`;
+    };
+    S.add(reduced(n, d));
     const cand = [
       `\\frac{${d}}{${n}}`,
       `\\frac{${n}}{${d * 2}}`,
@@ -121,8 +127,10 @@ REGISTER((function (H) {
     ];
     for (const c of cand) {
       const s = `$${c}$`;
-      if (c !== `\\frac{${n}}{${d}}` && !S.has(s)) {
-        S.add(s);
+      const [, a, b] = c.match(/\\frac\{(\d+)\}\{(\d+)\}/) || [];
+      const value = a ? reduced(Number(a), Number(b)) : c;
+      if (!S.has(value)) {
+        S.add(value);
         out.push(s);
       }
     }
@@ -476,7 +484,8 @@ REGISTER((function (H) {
       const rows = R.int(2, 3);
       const total = rows * cols;
       const den = cols;
-      const n1 = R.int(1, den - 1);
+      let n1 = R.int(1, den - 1);
+      while (n1 === den - n1) n1 = R.int(1, den - 1);
       const n2 = den - n1;
       const [c1, c2] = R.pick([['빨간색', '노란색'], ['분홍색', '파란색'], ['노란색', '보라색']]);
       const CM = { '빨간색': '빨강', '노란색': '노랑', '분홍색': '분홍', '파란색': '파랑', '보라색': '보라' };
@@ -492,7 +501,7 @@ REGISTER((function (H) {
           input: {
             mode: 'grid',
             kind: '꽃',
-            color: '노랑',
+            color: CM[c1],
             splitColors: [CM[c1], CM[c2], n1],
             rows,
             cols,
@@ -516,7 +525,8 @@ REGISTER((function (H) {
     gen(R) {
       const pairs = [[6, 3], [8, 4], [9, 3], [10, 5], [12, 3], [12, 4], [12, 6]];
       const [total, den] = R.pick(pairs);
-      const n1 = R.int(1, den - 1);
+      let n1 = R.int(1, den - 1);
+      while (n1 === den - n1) n1 = R.int(1, den - 1);
       const n2 = den - n1;
       const [c1, c2] = R.pick([['노란색', '초록색'], ['파란색', '분홍색'], ['주황색', '보라색']]);
       const a1 = (total / den) * n1;
@@ -525,7 +535,7 @@ REGISTER((function (H) {
       const wrongs = pairW(a1, a2, [[n1, n2], [den, total - den]]);
       const { choices, answer } = H.choices(R, ans, wrongs);
       return {
-        question: `${c1}과 ${c2}으로 수만큼 색칠하려고 합니다. ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.\n• ${c1} 칸의 수: ㉠칸\n• ${c2} 칸의 수: ㉡칸`,
+        question: `띠 모양의 전체 칸을 ${c1}과 ${c2} 두 가지 색으로 나누어 색칠합니다. 그림의 조건에 맞는 ㉠, ㉡의 수를 차례로 짝 지은 것을 고르세요.\n• ${c1}으로 색칠한 칸 수: ㉠칸\n• ${c2}로 색칠한 칸 수: ㉡칸`,
         figure: {
           tool: 'drawFracDiagramE100H',
           input: {
@@ -1010,7 +1020,8 @@ REGISTER((function (H) {
       const rows = R.int(2, 3);
       const total = rows * cols;
       const den = cols;
-      const n1 = R.int(1, den - 1);
+      let n1 = R.int(1, den - 1);
+      while (n1 === den - n1) n1 = R.int(1, den - 1);
       const n2 = den - n1;
       const [c1, c2] = R.pick([['빨간색', '노란색'], ['분홍색', '노란색'], ['보라색', '빨간색']]);
       const CM = { '빨간색': '빨강', '노란색': '노랑', '분홍색': '분홍', '파란색': '파랑', '보라색': '보라' };
@@ -1026,7 +1037,7 @@ REGISTER((function (H) {
           input: {
             mode: 'grid',
             kind: '꽃',
-            color: '분홍',
+            color: CM[c1],
             splitColors: [CM[c1], CM[c2], n1],
             rows,
             cols,

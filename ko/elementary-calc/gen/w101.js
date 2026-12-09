@@ -67,14 +67,10 @@ REGISTER((function (H) {
       return {
         question: `위쪽의 모양과 같은 모양의 물건은 어느 것인지 고르세요.`,
         figure: {
-          tool: 'drawShapeChoicesE04H',
-          input: {
-            mode: 'shapeToObjects',
-            targetShape,
-            choices: all.map(x => x.item)
-          }
+          tool: 'drawObjectCollectionE04H',
+          input: { mode: 'countTarget', targetShape, items: all.map(x => x.item) }
         },
-        choices: circles,
+        choices: all.map(x => x.item.kind),
         answer: ansIdx + 1,
         solution: `${targetShape} 모양인 물건은 ${circles[ansIdx]} (${targetItem.kind})이다.`
       };
@@ -104,14 +100,10 @@ REGISTER((function (H) {
       return {
         question: `위쪽의 모양이 아닌 것을 찾아 고르세요.`,
         figure: {
-          tool: 'drawShapeChoicesE04H',
-          input: {
-            mode: 'shapeToObjects',
-            targetShape,
-            choices: all.map(x => x.item)
-          }
+          tool: 'drawObjectCollectionE04H',
+          input: { mode: 'countTarget', targetShape, items: all.map(x => x.item) }
         },
-        choices: circles,
+        choices: all.map(x => x.item.kind),
         answer: ansIdx + 1,
         solution: `${circles[ansIdx]} (${diffItem.kind})${H.josa(diffItem.kind, '은는')} ${otherShape} 모양이므로 ${targetShape} 모양이 아니다.`
       };
@@ -146,7 +138,7 @@ REGISTER((function (H) {
       }
 
       const correctLabel = labels[badIdx];
-      const wrongs = ['가', '나', '다', '라', '마'].filter(x => x !== correctLabel);
+      const wrongs = ['가와 나', '가와 다', '나와 다', '가, 나, 다'];
       const ch = H.choices(R, correctLabel, wrongs);
 
       return {
@@ -192,7 +184,7 @@ REGISTER((function (H) {
       }
 
       const correctLabel = labels[goodIdx];
-      const wrongs = ['가', '나', '다', '라', '마'].filter(x => x !== correctLabel);
+      const wrongs = ['가와 나', '가와 다', '나와 다', '가, 나, 다'];
       const ch = H.choices(R, correctLabel, wrongs);
 
       return {
@@ -235,31 +227,15 @@ REGISTER((function (H) {
       ]);
       const ansIdx = all.findIndex(x => x.isAns);
       const circles = ['①', '②', '③', '④', '⑤'];
-      const useCompareLeft = R.int(0, 1) === 0;
-
-      const figInput = useCompareLeft
-        ? {
-            mode: 'compareLeftToChoices',
-            leftObject: targetObject,
-            choices: all.map(x => x.item)
-          }
-        : {
-            mode: 'objectToObjects',
-            targetObject,
-            choices: all.map(x => x.item)
-          };
-
-      const qText = useCompareLeft
-        ? `왼쪽 물건과 같은 모양의 물건은 어느 것인지 고르세요.`
-        : `위쪽의 ${targetObject.kind}${H.josa(targetObject.kind, '과와')} 같은 모양의 물건은 어느 것인지 고르세요.`;
+      const qText = `위쪽의 모양과 같은 모양의 물건은 어느 것인지 고르세요.`;
 
       return {
         question: qText,
         figure: {
-          tool: 'drawShapeChoicesE04H',
-          input: figInput
+          tool: 'drawObjectCollectionE04H',
+          input: { mode: 'countTarget', targetShape, items: all.map(x => x.item) }
         },
-        choices: circles,
+        choices: all.map(x => x.item.kind),
         answer: ansIdx + 1,
         solution: `${targetObject.kind}${H.josa(targetObject.kind, '은는')} ${targetShape} 모양이므로 같은 모양의 물건은 ${circles[ansIdx]} (${ansObject.kind})이다.`
       };
@@ -382,13 +358,10 @@ REGISTER((function (H) {
       return {
         question: feat.q,
         figure: {
-          tool: 'drawShapeChoicesE04H',
-          input: {
-            mode: 'objectChoices',
-            choices: all.map(x => x.item)
-          }
+          tool: 'drawObjectCollectionE04H',
+          input: { mode: 'countTarget', targetShape: feat.targetShape, items: all.map(x => x.item) }
         },
-        choices: circles,
+        choices: all.map(x => x.item.kind),
         answer: ansIdx + 1,
         solution: `${feat.solDesc}이므로 알맞은 물건은 ${circles[ansIdx]} (${targetItem.kind})이다.`
       };
@@ -813,7 +786,7 @@ REGISTER((function (H) {
         parts: m.parts.map(p => Object.assign({}, p, { x: p.x - 75 }))
       }));
 
-      const wrongs = ['가', '나', '다', '라', '마'].filter(l => l !== correctLabel);
+      const wrongs = ['가와 나', '가와 다', '나와 다', '가, 나, 다'];
       const ch = H.choices(R, correctLabel, wrongs);
 
       return {

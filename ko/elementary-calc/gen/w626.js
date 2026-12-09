@@ -198,14 +198,32 @@ REGISTER((function (H) {
       const A = a * k, B = b * k;
       const sA = (A / 100).toFixed(2), sB = (B / 100).toFixed(2);
       const correct = `$${a} : ${b}$`;
-      const wrongs = [
+      const wrongCandidates = [
         `$${b} : ${a}$`,
         `$${A} : ${B}$`,
         `$${a * 2} : ${b * 2}$`,
         `$${a + 1} : ${b}$`,
         `$${a} : ${b + 1}$`,
-        `$${a + 2} : ${b + 1}$`
+        `$${a + 2} : ${b + 1}$`,
+        `$${a + 1} : ${b + 2}$`
       ];
+      const seenRatios = new Set([`${a}/${b}`]);
+      const wrongs = [];
+      const addWrong = (x, y) => {
+        if (x * b === y * a) return;
+        const g = H.gcd(x, y);
+        const key = `${x / g}/${y / g}`;
+        if (seenRatios.has(key)) return;
+        seenRatios.add(key);
+        wrongs.push(`$${x} : ${y}$`);
+      };
+      for (const choice of wrongCandidates) {
+        const match = choice.match(/\$(\d+) : (\d+)\$/);
+        addWrong(Number(match[1]), Number(match[2]));
+      }
+      for (let x = 1; wrongs.length < 5; x++) {
+        for (let y = 1; y <= Math.max(a, b) + 5 && wrongs.length < 5; y++) addWrong(x, y);
+      }
       const ch = H.choices(R, correct, wrongs);
       return {
         question: `다음 비를 가장 간단한 자연수의 비로 나타낸 것을 고르세요.`,

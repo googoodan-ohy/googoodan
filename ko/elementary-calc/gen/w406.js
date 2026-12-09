@@ -521,10 +521,16 @@ REGISTER((function (H) {
       const naAngle = 360 / naSlices;
       const diff = Math.abs(gaAngle - naAngle);
       return {
-        question: `똑같이 나눈 피자 조각이 $2$개 있습니다. 가는 전체를 똑같이 $${gaSlices}$조각으로 나눈 것 중 $1$조각이고, 나는 전체를 똑같이 $${naSlices}$조각으로 나눈 것 중 $1$조각일 때, 두 피자 조각의 각도의 차는 몇 도인지 수를 쓰세요.`,
+        question: `원을 가와 나처럼 똑같이 나누었을 때 각 조각의 크기를 부채꼴로 나타냈습니다. 가는 전체를 $${gaSlices}$조각으로 나눈 것 중 $1$조각이고, 나는 전체를 $${naSlices}$조각으로 나눈 것 중 $1$조각일 때, 두 조각의 각도의 차는 몇 도인지 수를 쓰세요.`,
         figure: {
-          tool: 'drawAngleExact',
-          input: { kind: 'group', cols: 2, items: [['가', gaSlices], ['나', naSlices]].map(([label, n]) => ({ label, kind: 'rays', base: 'round', pieces: true, angles: Array(n).fill({ v: 360 / n, show: '' }) })) }
+          tool: 'drawAngleE102H',
+          input: {
+            mode: 'fanScissor',
+            items: [
+              { kind: '부채', label: '가', deg: gaAngle, color: '주황' },
+              { kind: '부채', label: '나', deg: naAngle, color: '주황' }
+            ]
+          }
         },
         answer: diff,
         solution: `원 한 바퀴는 $360^\\circ$이므로 가 조각의 각도는 $360^\\circ \\div ${gaSlices} = ${gaAngle}^\\circ$, 나 조각의 각도는 $360^\\circ \\div ${naSlices} = ${naAngle}^\\circ$이다. 따라서 두 조각의 각도의 차는 $${Math.max(gaAngle, naAngle)}^\\circ - ${Math.min(gaAngle, naAngle)}^\\circ = ${diff}^\\circ$이다.`

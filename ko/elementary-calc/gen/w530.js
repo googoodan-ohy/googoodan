@@ -437,7 +437,7 @@ REGISTER((function (H) {
       }
 
       return {
-        question: `직선 ${A}${B}${H.josa(B, '을를')} 대칭축으로 하는 선대칭도형입니다. □ 안에 알맞은 수를 쓰세요.`,
+        question: `직선 ${A}${B}을 대칭축으로 하는 선대칭도형입니다. □ 안에 알맞은 수를 쓰세요.`,
         figure,
         answer: len,
         solution: `선대칭도형에서 대응변의 길이는 서로 같으므로 □ 안에 알맞은 수는 $${len}$이다.`
@@ -526,7 +526,7 @@ REGISTER((function (H) {
       const ch = H.choices(R, corr, wrongs);
 
       return {
-        question: `직선 ${A}${B}${H.josa(B, '을를')} 대칭축으로 하는 선대칭도형입니다. ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
+        question: `직선 ${A}${B}을 대칭축으로 하는 선대칭도형입니다. ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
         figure,
         choices: ch.choices,
         answer: ch.answer,
@@ -621,7 +621,7 @@ REGISTER((function (H) {
       };
 
       return {
-        question: `선분 ${A}${D}${H.josa(D, '을를')} 대칭축으로 하는 선대칭도형입니다. 각 ${askAngle}의 크기는 몇 도인지 구하세요.`,
+        question: `선분 ${A}${D}을 대칭축으로 하는 선대칭도형입니다. 각 ${askAngle}의 크기는 몇 도인지 구하세요.`,
         figure,
         answer: ang,
         solution: `선대칭도형에서 대응각의 크기는 서로 같으므로 각 ${askAngle}의 크기는 $${ang}^\\circ$이다.`
@@ -771,7 +771,7 @@ REGISTER((function (H) {
       };
 
       return {
-        question: `선분 ${A}${D}${H.josa(D, '을를')} 대칭축으로 하는 선대칭도형입니다. ${askName}의 길이는 몇 $\\text{cm}$인지 구하세요.`,
+        question: `선분 ${A}${D}을 대칭축으로 하는 선대칭도형입니다. ${askName}의 길이는 몇 $\\text{cm}$인지 구하세요.`,
         figure,
         answer: ans,
         solution: `선대칭도형에서 대응변의 길이는 서로 같으므로 ${askName}의 길이는 $${ans}\\text{ cm}$이다.`
@@ -835,7 +835,7 @@ REGISTER((function (H) {
       };
 
       return {
-        question: `다음 이등변삼각형은 선분 ${A}${D}${H.josa(D, '을를')} 대칭축으로 하는 선대칭도형입니다. ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
+        question: `다음 이등변삼각형은 선분 ${A}${D}을 대칭축으로 하는 선대칭도형입니다. ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
         figure,
         choices: ch.choices,
         answer: ch.answer,
@@ -939,7 +939,7 @@ REGISTER((function (H) {
       const ch = H.choices(R, it.ans, R.sample(it.wrongs, 5));
 
       return {
-        question: `거울을 대칭축에 대면 선대칭도형이 됩니다. 대칭축을 따라 완성하였을 때 숨겨진 ${it.kind}은 무엇인지 고르세요.`,
+        question: `대칭축에 거울을 대고 나머지 부분을 비추어 완성한 ${it.kind}은 무엇인지 고르세요.`,
         figure: { tool: it.tool, input: it.input },
         choices: ch.choices,
         answer: ch.answer,

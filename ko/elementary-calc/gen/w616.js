@@ -627,14 +627,14 @@ REGISTER((function (H) {
       const wrongs = allChoices.filter(x => x !== correct);
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: '직접 맞대었을 때 부피를 비교할 수 있는 두 상자를 바르게 짝 지은 것을 고르세요.',
+        question: '가로와 세로의 길이가 각각 같은 두 상자를 바르게 짝 지은 것을 고르세요.',
         figure: {
           tool: 'drawMultiCuboidE211H',
           input: { items }
         },
         choices: ch.choices,
         answer: ch.answer,
-        solution: '직접 맞대어 부피를 비교하려면 가로, 세로, 높이 중에서 두 종류 이상의 길이가 같아야 한다. ' + correct + '는 가로가 $' + w + '\\text{ }\\text{cm}$, 세로가 $' + d + '\\text{ }\\text{cm}$로 같으므로 직접 맞대어 비교할 수 있다.'
+        solution: correct + '는 가로가 $' + w + '\\text{ }\\text{cm}$, 세로가 $' + d + '\\text{ }\\text{cm}$로 각각 같으므로 부피를 비교할 수 있다.'
       };
     }
   });
@@ -661,13 +661,14 @@ REGISTER((function (H) {
       const vol = w * d * h;
       const shapeName = (w === d && d === h) ? '정육면체' : '직육면체';
       const correct = '㉠ ' + w + ', ㉡ ' + d + ', ㉢ ' + h + ', ㉣ ' + vol;
-      const wrongs = [
-        '㉠ ' + w + ', ㉡ ' + d + ', ㉢ ' + h + ', ㉣ ' + (w * d * 6),
-        '㉠ ' + w + ', ㉡ ' + d + ', ㉢ ' + h + ', ㉣ ' + (w + d + h),
-        '㉠ ' + w + ', ㉡ ' + d + ', ㉢ ' + (h + 1) + ', ㉣ ' + (w * d * (h + 1)),
-        '㉠ ' + (w + 1) + ', ㉡ ' + d + ', ㉢ ' + h + ', ㉣ ' + ((w + 1) * d * h),
-        '㉠ ' + w + ', ㉡ ' + d + ', ㉢ ' + h + ', ㉣ ' + (w * d * 2)
-      ];
+      const wrongVols = [...new Set([w * d * 6, w + d + h, w * d * (h + 1), (w + 1) * d * h, w * d * 2].filter(v => v !== vol))];
+      let offset = 1;
+      while (wrongVols.length < 4) {
+        const candidate = vol + offset;
+        if (!wrongVols.includes(candidate)) wrongVols.push(candidate);
+        offset++;
+      }
+      const wrongs = wrongVols.slice(0, 4).map(v => '㉠ ' + w + ', ㉡ ' + d + ', ㉢ ' + h + ', ㉣ ' + v);
       const ch = H.choices(R, correct, wrongs);
       return {
         question: '부피가 $1\\text{ }\\text{cm}^3$인 쌓기나무를 사용하여 그림과 같이 가로가 $' + w + '\\text{ }\\text{cm}$, 세로가 $' + d + '\\text{ }\\text{cm}$, 높이가 $' + h + '\\text{ }\\text{cm}$인 ' + shapeName + '를 쌓았습니다. ㉠, ㉡, ㉢, ㉣에 알맞은 수를 차례로 짝 지은 것을 고르세요.\n(1) 쌓기나무의 개수는 ㉠ $\\times$ ㉡ $\\times$ ㉢ $=$ ㉣(개)입니다.\n(2) ' + shapeName + '의 부피는 ㉠ $\\times$ ㉡ $\\times$ ㉢ $=$ ㉣($\\text{cm}^3$)입니다.',

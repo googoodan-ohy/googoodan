@@ -1243,12 +1243,12 @@ REGISTER((function (H) {
         {
           q: '반 친구들이 좋아하는 과일 우유를 조사하였습니다. 우유를 맛에 따라 분류하고 그 수를 세어 ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
           mode: 'box',
-          cats: ['바나나 맛', '딸기 맛', '초콜릿 맛'],
+          cats: ['바나나 맛', '딸기 맛', '메론 맛'],
           rowTitle: '우유 수(개)',
           pools: [
             [{ kind: '우유', color: '노랑', subLabel: '바나나' }],
             [{ kind: '우유', color: '분홍', subLabel: '딸기' }],
-            [{ kind: '우유', color: '갈색', subLabel: '초콜릿' }]
+            [{ kind: '우유', color: '초록', subLabel: '메론' }]
           ],
           totalMin: 8,
           totalMax: 12
@@ -1677,7 +1677,8 @@ REGISTER((function (H) {
             { name: '바닐라 맛', item: { kind: '아이스크림', color: '노랑', label: '바닐라 맛' } },
             { name: '메론 맛', item: { kind: '아이스크림', color: '초록', label: '메론 맛' } },
             { name: '포도 맛', item: { kind: '아이스크림', color: '보라', label: '포도 맛' } }
-          ]
+          ],
+          boxLines: ['색과 맛: 빨강-딸기, 갈색-초콜릿, 노랑-바닐라', '초록-메론, 보라-포도']
         },
         {
           q: '친구들이 좋아하는 구기 운동을 조사하였습니다. 친구들과 운동을 한다면 어떤 운동을 하는 것이 가장 좋을지 고르세요.',
@@ -1740,7 +1741,8 @@ REGISTER((function (H) {
             input: {
               mode: 'itemsAndBox',
               cols: sc.cols,
-              items: shuffled
+              items: shuffled,
+              boxLines: sc.boxLines
             }
           }
         : {

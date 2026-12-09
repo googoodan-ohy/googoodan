@@ -268,7 +268,7 @@ REGISTER((function (H) {
       const scenario = R.pick([
         { title: '턱걸이 횟수', header: '횟수(번)', unit: '번', target: R.int(15, 25), dec: false },
         { title: '윗몸일으키기 횟수', header: '횟수(번)', unit: '번', target: R.int(30, 45), dec: false },
-        { title: '친구들의 몸무게', header: '몸무게(kg)', unit: 'kg', target: R.int(38, 45), dec: true },
+        { title: '몸무게', header: '몸무게(kg)', unit: 'kg', target: R.int(38, 45), dec: true },
         { title: '제기차기 기록', header: '횟수(번)', unit: '번', target: R.int(18, 28), dec: false }
       ]);
       const target = scenario.target;
@@ -360,7 +360,7 @@ REGISTER((function (H) {
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: `${names[0]}네 모둠 학생들이 놀이기구를 타려고 줄을 서 있습니다. 이 놀이기구를 탈 수 있는 학생을 모두 고른 것을 찾으세요.`,
+        question: `${names[0]}네 모둠 학생들이 놀이기구를 타려고 줄을 서 있습니다. 이 놀이기구를 탈 수 있는 학생을 모두 고르세요.`,
         figure: {
           tool: 'drawSignTablew521',
           input: {
@@ -1079,7 +1079,7 @@ REGISTER((function (H) {
       const ch = H.choices(R, correct, wrongs);
 
       return {
-        question: `${mainName}네 학교 남자 태권도 선수들의 몸무게와 체급별 몸무게를 나타낸 표입니다. ${mainName}${H.josa(mainName, "과와")} 같은 체급에 속한 학생들을 모두 고른 것을 찾으세요.`,
+        question: `${mainName}네 학교 남자 태권도 선수들의 몸무게와 체급별 몸무게를 나타낸 표입니다. ${mainName}${H.josa(mainName, "과와")} 같은 체급에 속한 학생을 모두 고르세요.`,
         figure: {
           tool: 'drawRangeTableE176H',
           input: {

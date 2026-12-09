@@ -446,7 +446,7 @@ REGISTER((function (H) {
           input: {
             mode: 'kidSpeech',
             name,
-            role: 'boy',
+            role: name === '서연' || name === '하은' ? 'girl' : 'boy',
             steps: [
               'F(3,20) × 16 =',
               { type: 'frac', n: '3 × 16', d: '20', nSlash: true, nTop: '4', dSlash: true, dBot: '5' },
@@ -762,7 +762,7 @@ REGISTER((function (H) {
         ];
         const { choices, answer } = H.choices(R, `$${ansTex}\\text{ km}$`, wrongs);
         return {
-          question: `${name}${H.josa(name, '은는')} 매일 아침마다 $\\frac{${num}}{${den}}\\text{ km}$씩 달립니다. ${name}${H.josa(name, '이가')} $${month}$월 한 달 동안 아침마다 달린 거리는 모두 몇 $\\text{km}$인지 고르세요.`,
+          question: `${name}${H.josa(name, '은는')} 매일 아침 $\\frac{${num}}{${den}}\\text{ km}$씩 달립니다. ${name}${H.josa(name, '이가')} $${month}$월 한 달 동안 아침마다 달린 거리는 모두 몇 $\\text{km}$인지 고르세요.`,
           choices,
           answer,
           solution: `$${month}$월은 $${days}$일까지 있으므로 달린 거리는 $\\frac{${num}}{${den}} \\times ${days} = ${ansTex}(\\text{km})$이다.`

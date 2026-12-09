@@ -155,7 +155,7 @@ REGISTER((function (H) {
       }
       const ch = pairChoices(R, g, n, 9, 9, 0, 0);
       return {
-        question: `㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
+        question: `㉠과 ㉡에 들어갈 수를 차례로 바르게 짝 지은 보기를 고르세요.`,
         figure: {
           tool: 'drawDecVertE143H',
           input: { mode: 'puzzleVert', op: '-', rows }
@@ -836,7 +836,7 @@ REGISTER((function (H) {
         question: `빈칸에 두 수의 차를 쓰세요.`,
         figure: {
           tool: 'drawDecDiagramE143H',
-          input: { mode: 'diffTable', left: aStr, right: bStr, blank: '□' }
+          input: { mode: 'diffTable', left: aStr, right: bStr, blank: '□□□□' }
         },
         answer: ans,
         solution: `$${aStr}-${bStr}=${ans}$이다.`

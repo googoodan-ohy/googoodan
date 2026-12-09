@@ -157,7 +157,7 @@ REGISTER((function (H) {
       };
       const ch = H.choices(R, correct, [w1, w2, w3, w4, w5]);
       return {
-        question: '비 $' + a + ' : ' + b + '$의 전항과 후항에 $0$이 아닌 같은 수를 곱하여 만들 수 있는 비율이 같은 비를 $2$개 고르세요.',
+        question: '비 $' + a + ' : ' + b + '$의 전항과 후항에 $0$이 아닌 같은 수를 곱하여 만들 수 있는 비를 $2$개 고르세요.',
         figure,
         choices: ch.choices,
         answer: ch.answer,
@@ -200,7 +200,7 @@ REGISTER((function (H) {
       };
       const ch = H.choices(R, correct, [w1, w2, w3, w4, w5]);
       return {
-        question: '비 $' + a + ' : ' + b + '$의 전항과 후항을 $0$이 아닌 같은 수로 나누어 만들 수 있는 비율이 같은 비를 $2$개 고르세요.',
+        question: '비 $' + a + ' : ' + b + '$의 전항과 후항을 $0$이 아닌 같은 수로 나누어 만들 수 있는 비를 $2$개 고르세요.',
         figure,
         choices: ch.choices,
         answer: ch.answer,

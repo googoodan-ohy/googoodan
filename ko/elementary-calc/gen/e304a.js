@@ -628,7 +628,7 @@ REGISTER((function (H) {
         }
       };
       return {
-        question: '소수를 읽은 것입니다. □ 안에 알맞은 소수를 쓰세요.',
+        question: '다음은 소수를 읽은 것입니다. 읽는 말을 소수로 나타내어 □ 안에 쓰세요.',
         figure,
         answer,
         solution: '「' + ko + '」은 소수로 $' + decStr(n10) + '$이라 쓴다.'
@@ -746,7 +746,7 @@ REGISTER((function (H) {
     level: 1,
     gen(R) {
       const units = R.pick([1, 2, 3]);
-      const shape = R.pick(['grid', 'circle', 'pentagon']);
+      const shape = R.pick(['grid', 'pentagon']);
       const color = R.pick(COLORS);
       const minT = (units - 1) * 10 + 1;
       const maxT = units * 10 - 1;
@@ -775,7 +775,7 @@ REGISTER((function (H) {
       ];
       const { choices, answer } = H.choices(R, correct, wrongs);
       return {
-        question: '그림을 보고 두 소수의 크기를 바르게 비교한 것을 고르세요.',
+        question: '그림의 두 소수 사이에 알맞은 비교 기호를 넣어 바르게 비교한 것을 고르세요.',
         figure,
         choices,
         answer,

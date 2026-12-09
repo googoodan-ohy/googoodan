@@ -535,7 +535,7 @@ REGISTER((function (H) {
         figure: {
           tool: 'drawMakeTenPicse106a',
           input: {
-            mode: 'moveIntoFrame',
+            mode: 'twoBoxes',
             a, b,
             kind1: item.k, color1: item.c,
             eq

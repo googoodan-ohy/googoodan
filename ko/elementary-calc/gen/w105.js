@@ -324,7 +324,7 @@ REGISTER((function (H) {
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: '그림을 보고 ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.\n$10$개씩 묶음 ㉠개는 ㉡입니다.',
+        question: '그림을 보고 ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.\n$10$개씩 묶음이 ㉠개이면 물건은 모두 ㉡개입니다.',
         figure: { tool: 'drawObjectBundleE09H', input: { mode: 'tensOnes', style: 'items', kind, tens: k, ones: 0, bundleBorder: true } },
         choices: ch.choices,
         answer: ch.answer,

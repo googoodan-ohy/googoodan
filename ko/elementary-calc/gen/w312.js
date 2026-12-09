@@ -374,7 +374,7 @@ REGISTER((function (H) {
         { text: '50 m를 달리는 데 걸리는 시간 : 10', num: 10 },
         { text: '기지개를 켜는 시간 : 5', num: 5 },
         { text: '손수건을 접는 시간 : 6', num: 6 },
-        { text: '횡단보도를 건너는 시간 : 15', num: 15 },
+        { text: '길을 건너는 시간 : 15', num: 15 },
         { text: '심호흡을 한 번 하는 시간 : 4', num: 4 }
       ];
       const ex = R.pick(examples);
@@ -524,15 +524,9 @@ REGISTER((function (H) {
       const minSec = Math.min(...totalSecs);
       const minIdx = totalSecs.indexOf(minSec);
       const correct = names[minIdx];
-      const otherNames = namePool.filter(n => n !== correct);
-      const wrongs = [
-        ...names.filter(n => n !== correct),
-        ...otherNames
-      ];
-      const { choices, answer } = H.choices(R, correct, wrongs);
 
       return {
-        question: `${names[0]}이와 친구들의 달리기 기록을 나타낸 표입니다. 가장 빠른 사람은 누구인지 고르세요.`,
+        question: `${names[0]}이와 친구들의 달리기 기록을 나타낸 표입니다. 가장 빠른 사람의 이름을 쓰세요.`,
         figure: {
           tool: 'drawTimeDiagramE78H',
           input: {
@@ -544,8 +538,7 @@ REGISTER((function (H) {
             ]
           }
         },
-        choices,
-        answer,
+        answer: correct,
         solution: `$1$분 $= 60$초이므로 $${baseMin}$분 $= ${baseMin * 60}$초이다. 세 사람의 기록을 초로 나타내면 각각 $${totalSecs[0]}$초, $${totalSecs[1]}$초, $${totalSecs[2]}$초이므로 걸린 시간이 가장 짧은 ${correct}${H.josa(correct, '이가')} 가장 빠르다.`
       };
     }
@@ -1152,7 +1145,7 @@ REGISTER((function (H) {
       const { choices, answer } = H.choices(R, winner, [...names.filter(n => n !== winner), ...otherNames]);
 
       return {
-        question: `${names[0]}이네 모둠 학생들이 각각 어림하여 $${targetMin}$분 동안 말하기를 했습니다. $${targetMin}$분에 가장 가깝게 말한 학생은 누구인지 고르세요.`,
+        question: `${names[0]}이네 모둠 학생들이 말한 시간을 재어 표에 나타냈습니다. 말한 시간이 목표 시간인 $${targetMin}$분에 가장 가까운 학생은 누구인지 고르세요.`,
         figure: {
           tool: 'drawTimeDiagramE78H',
           input: {
@@ -1573,7 +1566,7 @@ REGISTER((function (H) {
 
       const scenes = [
         `인공위성을 쏘아 올리기 위한 로켓이 $${h1}$시 $${m1}$분 $${s1}$초에 발사되었습니다. 인공위성이 지구 궤도에 들어간 시각은 $${h2}$시 $${m2}$분 $${s2}$초입니다. 인공위성이 지구 궤도에 들어가는 데 걸린 시간은 몇 시간 몇 분 몇 초인지 고르세요.`,
-        `마라톤 경기가 열렸습니다. 어떤 선수가 $${h1}$시 $${m1}$분 $${s1}$초에 출발점을 출발하여 $${h2}$시 $${m2}$분 $${s2}$초에 결승점에 도착하였습니다. 이 선수가 달린 시간은 몇 시간 몇 분 몇 초인지 고르세요.`,
+        `마라톤 경기가 열렸습니다. 어떤 선수가 $${h1}$시 $${m1}$분 $${s1}$초에 출발하여 $${h2}$시 $${m2}$분 $${s2}$초에 결승점에 도착하였습니다. 이 선수가 달린 시간은 몇 시간 몇 분 몇 초인지 고르세요.`,
         `등산 대회에서 민준이가 $${h1}$시 $${m1}$분 $${s1}$초에 산 입구를 출발하여 $${h2}$시 $${m2}$분 $${s2}$초에 정상에 도착하였습니다. 민준이가 정상까지 올라가는 데 걸린 시간은 몇 시간 몇 분 몇 초인지 고르세요.`,
         `자전거 여행에서 수현이가 $${h1}$시 $${m1}$분 $${s1}$초에 출발하여 쉬지 않고 달려서 $${h2}$시 $${m2}$분 $${s2}$초에 목적지에 도착하였습니다. 수현이가 자전거를 탄 시간은 몇 시간 몇 분 몇 초인지 고르세요.`
       ];

@@ -496,7 +496,7 @@ REGISTER((function (H) {
       const ordered = R.shuffle(picked);
       const spIdx = R.int(0, 3);
       const others = [0, 1, 2, 3].filter(i => i !== spIdx);
-      const qPair = R.sample(others, 2);
+      const qPair = R.shuffle([spIdx, ...R.sample(others, 1)]);
       const itemA = ordered[qPair[0]], itemB = ordered[qPair[1]];
       const sp = ordered[spIdx];
       const kidName = R.pick(KIDS);
@@ -514,7 +514,7 @@ REGISTER((function (H) {
       const spLine1 = sp.item + H.josa(sp.item, '은는') + ' ' + sp.short;
       return {
         question: kidName + H.josa(kidName, '이가') + ' 이야기한 것을 보고 진열대에 있는 ' +
-          itemA.item + H.josa(itemA.item, '과와') + ' ' + itemB.item + '의 모양을 차례로 바르게 짝 지은 것을 고르세요.',
+          '말풍선에서 설명한 모양을 참고하여 ' + itemA.item + H.josa(itemA.item, '과와') + ' ' + itemB.item + '의 모양을 차례로 바르게 짝 지은 것을 고르세요.',
         figure: {
           tool: 'drawShelfScenew107',
           input: {
@@ -918,12 +918,12 @@ REGISTER((function (H) {
           shape: '세모 모양',
           trues: [
             '곧은 선이 모두 $3$개야.',
-            '뾰족한 곳이 모두 $3$군데야.',
+            '뾰족한 부분이 모두 $3$개야.',
             '둥근 부분이 없고 곧은 선이 $3$개야.'
           ],
           falses: [
             '뾰족한 곳이 없어.',
-            '뾰족한 곳이 모두 $4$군데야.',
+            '뾰족한 부분이 모두 $4$개야.',
             '곧은 선이 모두 $4$개야.',
             '굴리면 어느 쪽으로나 잘 굴러가.',
             '곧은 선과 둥근 선이 모두 있어.'
@@ -933,12 +933,12 @@ REGISTER((function (H) {
           shape: '네모 모양',
           trues: [
             '곧은 선이 모두 $4$개야.',
-            '뾰족한 곳이 모두 $4$군데야.',
+            '뾰족한 부분이 모두 $4$개야.',
             '둥근 부분이 없고 곧은 선이 $4$개야.'
           ],
           falses: [
             '뾰족한 곳이 없어.',
-            '뾰족한 곳이 모두 $3$군데야.',
+            '뾰족한 부분이 모두 $3$개야.',
             '곧은 선이 모두 $3$개야.',
             '굴리면 어느 쪽으로나 잘 굴러가.',
             '곧은 선과 둥근 선이 모두 있어.'
@@ -952,8 +952,8 @@ REGISTER((function (H) {
             '뾰족한 곳도 없고 곧은 선도 없어.'
           ],
           falses: [
-            '뾰족한 곳이 모두 $3$군데야.',
-            '뾰족한 곳이 모두 $4$군데야.',
+            '뾰족한 부분이 모두 $3$개야.',
+            '뾰족한 부분이 모두 $4$개야.',
             '곧은 선이 모두 $3$개야.',
             '곧은 선이 모두 $4$개야.',
             '곧은 선으로만 둘러싸여 있어.'
@@ -996,9 +996,9 @@ REGISTER((function (H) {
       const conds = [
         { desc: '뾰족한 곳이 없는 모양', target: '동그라미 모양', others: ['네모 모양', '세모 모양'] },
         { desc: '곧은 선이 없는 둥근 모양', target: '동그라미 모양', others: ['네모 모양', '세모 모양'] },
-        { desc: '뾰족한 곳이 $3$군데인 모양', target: '세모 모양', others: ['네모 모양', '동그라미 모양'] },
+        { desc: '뾰족한 부분이 $3$개인 모양', target: '세모 모양', others: ['네모 모양', '동그라미 모양'] },
         { desc: '곧은 선이 $3$개인 모양', target: '세모 모양', others: ['네모 모양', '동그라미 모양'] },
-        { desc: '뾰족한 곳이 $4$군데인 모양', target: '네모 모양', others: ['세모 모양', '동그라미 모양'] },
+        { desc: '뾰족한 부분이 $4$개인 모양', target: '네모 모양', others: ['세모 모양', '동그라미 모양'] },
         { desc: '곧은 선이 $4$개인 모양', target: '네모 모양', others: ['세모 모양', '동그라미 모양'] }
       ];
       const cond = R.pick(conds);

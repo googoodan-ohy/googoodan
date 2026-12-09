@@ -810,7 +810,7 @@ REGISTER((function (H) {
 
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: '규칙에 따라 뛰어 세어 ㉠, ㉡에 알맞은 수나 말을 차례로 짝 지은 것을 고르세요.',
+        question: '규칙에 따라 뛰어 세었을 때 ㉠, ㉡에 들어갈 수나 말을 차례로 바르게 짝 지은 보기를 고르세요.',
         figure: {
           tool: 'drawJumpChainE111H',
           input: { mode: 'chain', items, perRow: 3, color: '초록' }

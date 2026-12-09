@@ -1298,7 +1298,7 @@ REGISTER((function (H) {
 
       const ch = H.choices(R, presetInfo.ans, presetInfo.wrongs);
       return {
-        question: `다음 모양에서 찾을 수 있는 입체도형의 이름을 모두 짝 지은 것을 고르세요.`,
+        question: `다음 모양에서 찾을 수 있는 입체도형의 이름을 모두 바르게 짝 지은 것을 고르세요.`,
         figure: {
           tool: 'drawCompoundToyw632',
           input: { preset: presetInfo.preset, showBlanks: false }

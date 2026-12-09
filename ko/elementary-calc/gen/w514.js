@@ -312,7 +312,7 @@ REGISTER((function (H) {
       const ch = H.choices(R, cor, wrongs);
 
       return {
-        question: `${item.place}를 ${p1}는 $\\frac{${n1}}{${d1}}\\text{ ${item.unit}}$ ${item.verb}고, ${p2}이는 $\\frac{${n2}}{${d2}}\\text{ ${item.unit}}$ ${item.verb}습니다. 누가 몇 $\\text{${item.unit}}$ 더 많이 ${item.verb}는지 바르게 짝 지은 것을 고르세요.`,
+        question: `${p1}${H.josa(p1, '은는')} ${item.place}를 $\\frac{${n1}}{${d1}}\\text{ ${item.unit}}$ ${item.verb}고, ${p2}${H.josa(p2, '은는')} $\\frac{${n2}}{${d2}}\\text{ ${item.unit}}$ ${item.verb}습니다. 누가 몇 $\\text{${item.unit}}$ 더 많이 ${item.verb}는지 바르게 짝 지은 것을 고르세요.`,
         choices: ch.choices,
         answer: ch.answer,
         solution: `$\\frac{${n1}}{${d1}}=\\frac{${a}}{${L}}$, $\\frac{${n2}}{${d2}}=\\frac{${b}}{${L}}$이므로 ${win}가 $\\frac{${diff}}{${L}}=${fStr}\\text{ (${item.unit})}$ 더 많이 ${item.verb}다.`
@@ -552,7 +552,7 @@ REGISTER((function (H) {
             title: '<보기>',
             exLines: [
               'M(2,5,6) − M(1,1,8) = F(17,6) − F(9,8) = F(68,24) − F(27,24)',
-              '= F(41,24) = M(1,17,24)'
+              '= F(41,24)'
             ],
             probLines: [`M(${w1},${n1},${d1}) − M(${w2},${n2},${d2})`]
           }

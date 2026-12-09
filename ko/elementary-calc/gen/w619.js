@@ -954,7 +954,7 @@ REGISTER((function (H) {
         const wrongs = [
           '$' + n + ' \\div \\frac{1}{' + d + '}$에서 몫은 나누어지는 수 $' + n + '$보다 작아집니다.',
           '$' + n + ' \\times ' + (d + 1) + '$' + H.josa(d + 1, '으로') + ' 바꾸어 계산할 수 있습니다.',
-          '$' + n + '$' + H.josa(n, '을를') + ' 똑같이 $' + d + '$' + H.josa(d, '으로') + ' 나눈 것 중의 $1$이므로 $' + texMix(n, d) + '$입니다.',
+          '$' + n + '$을 똑같이 $' + d + '$등분했을 때 한 부분의 양이므로 $' + texMix(n, d) + '$입니다.',
           '$1 \\div ' + n + '$' + H.josa(n, '으로') + ' 계산한 값과 같습니다.',
           '$' + d + ' \\div ' + n + '$' + H.josa(n, '으로') + ' 계산한 값과 같습니다.'
         ];
@@ -1082,7 +1082,7 @@ REGISTER((function (H) {
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: '어떤 수에 $\\frac{' + a + '}{' + b + '}$' + H.josa('\\frac{' + a + '}{' + b + '}', '을를') + ' 곱했더니 $' + m + '$' + H.josa(m, '이가') + ' 되었습니다. 어떤 수를 기약분수로 바르게 구한 것을 고르세요.',
+        question: '어떤 수에 $\\frac{' + a + '}{' + b + '}$' + H.josa('\\frac{' + a + '}{' + b + '}', '을를') + ' 곱했더니 $' + m + '$' + H.josa(m, '이가') + ' 되었습니다. 어떤 수를 구하세요. 답은 기약분수로 나타내세요.',
         choices: ch.choices,
         answer: ch.answer,
         solution: '$(\\text{어떤 수}) = ' + m + ' \\div \\frac{' + a + '}{' + b + '} = ' + m + ' \\times \\frac{' + b + '}{' + a + '} = ' + texMix(fn, fd) + '$이다.'
@@ -1208,7 +1208,7 @@ REGISTER((function (H) {
       const d = R.int(c + 1, c + 7);
       if (H.gcd(c, d) !== 1) return this.gen(R);
       const fn = k0 * d, fd = c0;
-      const cards = R.int(0, 1) === 0 ? ['F(' + c + ',' + d + ')', String(n)] : [String(n), 'F(' + c + ',' + d + ')'];
+      const cards = [String(n), 'F(' + c + ',' + d + ')'];
       const correct = '$' + texMix(fn, fd) + '$';
       const wrongs = [
         '$' + texMix(fd, fn) + '$',

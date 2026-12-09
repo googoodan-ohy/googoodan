@@ -233,27 +233,27 @@ REGISTER((function (H) {
       const [a, b, c, g] = R.pick(cands);
       const prodD = b * c;
       const ansN = a / g, ansD = prodD / g;
-      const correct = fracChoiceQuad('$' + ansN + '$', '$' + ansD + '$', '$' + ansN + '$', '$' + ansD + '$');
+      const correct = '$' + ansN + '$, $' + ansD + '$';
       const wrongs = [
-        fracChoiceQuad('$' + ansN + '$', '$' + (ansD + 2) + '$', '$' + ansN + '$', '$' + (ansD + 2) + '$'),
-        fracChoiceQuad('$' + a + '$', '$' + ansD + '$', '$' + a + '$', '$' + ansD + '$'),
-        fracChoiceQuad('$' + ansN + '$', '$' + (ansD + b) + '$', '$' + ansN + '$', '$' + (ansD + b) + '$'),
-        fracChoiceQuad('$' + (ansN + 1) + '$', '$' + ansD + '$', '$' + (ansN + 1) + '$', '$' + ansD + '$'),
-        fracChoiceQuad('$' + g + '$', '$' + ansD + '$', '$' + g + '$', '$' + ansD + '$')
+        '$' + ansN + '$, $' + (ansD + 2) + '$',
+        '$' + a + '$, $' + ansD + '$',
+        '$' + ansN + '$, $' + (ansD + b) + '$',
+        '$' + (ansN + 1) + '$, $' + ansD + '$',
+        '$' + g + '$, $' + ansD + '$'
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: '곱을 구한 다음 약분하여 계산하려고 합니다. ㉠, ㉡, ㉢, ㉣에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
+        question: '곱을 구한 다음 약분한 결과의 분자 ㉠과 분모 ㉡을 바르게 짝 지은 것을 고르세요.',
         figure: {
           tool: 'drawFracCalcE182H',
           input: {
             mode: 'calc',
-            tokens: ['F(' + a + ',' + b + ') × F(1,' + c + ') = BIGF(' + a + '_×_1|' + b + '_×_' + c + ') = F(S(' + a + ',[㉠],t),S(' + prodD + ',[㉡],b)) = F([㉢],[㉣])']
+            tokens: ['F(' + a + ',' + b + ') × F(1,' + c + ') = BIGF(' + a + '_×_1|' + b + '_×_' + c + ') = BIGF(' + a + '_÷_' + g + '|' + prodD + '_÷_' + g + ') = F([㉠],[㉡])']
           }
         },
         choices: ch.choices,
         answer: ch.answer,
-        solution: '$\\frac{' + a + '}{' + b + '} \\times \\frac{1}{' + c + '} = \\frac{' + a + '}{' + prodD + '}$에서 분자와 분모를 $' + g + '$' + H.josa(g, '으로') + ' 약분하면 $\\frac{' + ansN + '}{' + ansD + '}$이다.'
+        solution: '$\\frac{' + a + '}{' + b + '} \\times \\frac{1}{' + c + '} = \\frac{' + a + '}{' + prodD + '}$에서 분자와 분모를 $' + g + '$' + H.josa(g, '으로') + ' 나누면 $\\frac{' + ansN + '}{' + ansD + '}$이다.'
       };
     }
   });
@@ -278,27 +278,27 @@ REGISTER((function (H) {
       const [a, b, c, g] = R.pick(cands);
       const aRed = a / g, cRed = c / g;
       const ansN = aRed, ansD = b * cRed;
-      const correct = fracChoiceQuad('$1$', '$' + b + '$', '$' + ansN + '$', '$' + ansD + '$');
+      const correct = '$' + ansN + '$, $' + ansD + '$';
       const wrongs = [
-        fracChoiceQuad('$1$', '$' + b + '$', '$' + a + '$', '$' + (b * c) + '$'),
-        fracChoiceQuad('$1$', '$' + c + '$', '$' + ansN + '$', '$' + (c * cRed) + '$'),
-        fracChoiceQuad('$' + c + '$', '$' + b + '$', '$' + (aRed * c) + '$', '$' + ansD + '$'),
-        fracChoiceQuad('$1$', '$' + b + '$', '$' + ansN + '$', '$' + (b + cRed) + '$'),
-        fracChoiceQuad('$' + aRed + '$', '$' + b + '$', '$' + ansN + '$', '$' + (b * c) + '$')
+        '$' + a + '$, $' + (b * c) + '$',
+        '$' + ansN + '$, $' + (c * cRed) + '$',
+        '$' + (aRed * c) + '$, $' + ansD + '$',
+        '$' + ansN + '$, $' + (b + cRed) + '$',
+        '$' + aRed + '$, $' + (b * c) + '$'
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: '곱을 구하는 과정에서 약분하여 계산하려고 합니다. ㉠, ㉡, ㉢, ㉣에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
+        question: '곱을 구하는 과정에서 약분한 결과의 분자 ㉠과 분모 ㉡을 바르게 짝 지은 것을 고르세요.',
         figure: {
           tool: 'drawFracCalcE182H',
           input: {
             mode: 'calc',
-            tokens: ['F(' + a + ',' + b + ') × F(1,' + c + ') = BIGF(S(' + a + ',' + aRed + ',t)_×_[㉠]|[㉡]_×_S(' + c + ',' + cRed + ',b)) = F([㉢],[㉣])']
+            tokens: ['F(' + a + ',' + b + ') × F(1,' + c + ') = BIGF(' + a + '_×_1|' + b + '_×_' + c + ') = BIGF(' + a + '_÷_' + g + '|' + b + '_×_(' + c + '_÷_' + g + ')) = F([㉠],[㉡])']
           }
         },
         choices: ch.choices,
         answer: ch.answer,
-        solution: '$\\frac{' + a + ' \\times 1}{' + b + ' \\times ' + c + '}$에서 $' + a + '$' + H.josa(a, '과와') + ' $' + c + '$' + H.josa(c, '을를') + ' $' + g + '$' + H.josa(g, '으로') + ' 약분하면 $\\frac{' + ansN + '}{' + ansD + '}$이다.'
+        solution: '$\\frac{' + a + ' \\times 1}{' + b + ' \\times ' + c + '}$에서 $' + a + '$' + H.josa(a, '과와') + ' $' + c + '$' + H.josa(c, '을를') + ' $' + g + '$' + H.josa(g, '으로') + ' 나누어 약분하면 $\\frac{' + ansN + '}{' + ansD + '}$이다.'
       };
     }
   });
@@ -559,27 +559,27 @@ REGISTER((function (H) {
       const pN = a * c, pD = b * d;
       const ansN = pN / g, ansD = pD / g;
       const ansTex = rawFracTex(ansN, ansD);
-      const correct = fracChoiceTriple('$' + ansN + '$', '$' + ansD + '$', ansTex);
+      const correct = '$' + ansN + '$, $' + ansD + '$';
       const wrongs = [
-        fracChoiceTriple('$' + ansN + '$', '$' + (ansD + 1) + '$', rawFracTex(ansN, ansD + 1)),
-        fracChoiceTriple('$' + (ansN + 1) + '$', '$' + ansD + '$', rawFracTex(ansN + 1, ansD)),
-        fracChoiceTriple('$' + pN + '$', '$' + ansD + '$', rawFracTex(pN, ansD)),
-        fracChoiceTriple('$' + ansN + '$', '$' + pD + '$', rawFracTex(ansN, pD)),
-        fracChoiceTriple('$' + g + '$', '$' + ansD + '$', rawFracTex(g, ansD))
+        '$' + ansN + '$, $' + (ansD + 1) + '$',
+        '$' + (ansN + 1) + '$, $' + ansD + '$',
+        '$' + pN + '$, $' + ansD + '$',
+        '$' + ansN + '$, $' + pD + '$',
+        '$' + g + '$, $' + ansD + '$'
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: '곱을 구한 다음 약분하여 계산하려고 합니다. ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
+        question: '곱을 구한 다음 약분한 결과의 분자 ㉠과 분모 ㉡을 바르게 짝 지은 것을 고르세요.',
         figure: {
           tool: 'drawFracCalcE182H',
           input: {
             mode: 'calc',
-            tokens: ['F(' + a + ',' + b + ') × F(' + c + ',' + d + ') = BIGF(' + a + '_×_' + c + '|' + b + '_×_' + d + ') = F(S(' + pN + ',[㉠],t),S(' + pD + ',[㉡],b)) = [㉢]']
+            tokens: ['F(' + a + ',' + b + ') × F(' + c + ',' + d + ') = BIGF(' + a + '_×_' + c + '|' + b + '_×_' + d + ') = BIGF(' + pN + '_÷_' + g + '|' + pD + '_÷_' + g + ') = F([㉠],[㉡])']
           }
         },
         choices: ch.choices,
         answer: ch.answer,
-        solution: '$\\frac{' + a + ' \\times ' + c + '}{' + b + ' \\times ' + d + '} = \\frac{' + pN + '}{' + pD + '}$에서 분자와 분모를 $' + g + '$' + H.josa(g, '으로') + ' 약분하면 $\\frac{' + ansN + '}{' + ansD + '}$이다.'
+        solution: '$\\frac{' + a + ' \\times ' + c + '}{' + b + ' \\times ' + d + '} = \\frac{' + pN + '}{' + pD + '}$에서 분자와 분모를 $' + g + '$' + H.josa(g, '으로') + ' 나누면 $\\frac{' + ansN + '}{' + ansD + '}$이다.'
       };
     }
   });

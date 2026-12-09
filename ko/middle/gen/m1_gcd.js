@@ -1631,7 +1631,7 @@ REGISTER((function (H) {
         ];
         const ch = H.choices(R, ans, wrongs);
         return {
-          question: `두 자연수의 최대공약수가 $${g}$일 때, 두 수의 공약수를 모두 구한 것을 고르세요.\n$${g}$`,
+          question: `두 자연수의 최대공약수가 $${g}$일 때, 두 수의 공약수를 모두 구한 것을 고르세요.`,
           choices: ch.choices,
           answer: ch.answer,
           solution: `두 수의 공약수는 최대공약수인 ${H.m(g, '의')} 약수이므로 $${divs.join(', ')}$이다.`
@@ -1641,13 +1641,13 @@ REGISTER((function (H) {
         const askSum = R.int(0, 1) === 0;
         if (askSum) {
           return {
-            question: `최소공배수가 $${l}$인 두 자연수의 공배수 중 가장 작은 수부터 차례로 $3$개를 구하여 그 합을 구하세요.\n$${l}$`,
+            question: `최소공배수가 $${l}$인 두 자연수의 공배수 중 가장 작은 수부터 차례로 $3$개를 구하여 그 합을 구하세요.`,
             answer: 6 * l,
             solution: `공배수는 ${H.m(l, '의')} 배수이므로 작은 것부터 $3$개는 $${l}, ${2 * l}, ${3 * l}$이고 그 합은 $${6 * l}$이다.`
           };
         } else {
           return {
-            question: `최소공배수가 $${l}$인 두 자연수의 공배수 중 세 번째로 작은 수를 구하세요.\n$${l}$`,
+            question: `최소공배수가 $${l}$인 두 자연수의 공배수 중 세 번째로 작은 수를 구하세요.`,
             answer: 3 * l,
             solution: `공배수는 ${H.m(l, '의')} 배수이므로 작은 것부터 차례로 $${l}, ${2 * l}, ${3 * l}, \\cdots$이고 세 번째로 작은 수는 $${3 * l}$이다.`
           };

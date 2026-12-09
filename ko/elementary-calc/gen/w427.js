@@ -187,18 +187,14 @@ REGISTER((function (H) {
       const color = R.pick(['분홍', '파랑', '초록']);
 
       const correct = `㉠ ${th.xLabel}, ㉡ ${th.yLabel}`;
-      const xu = th.xUnit.replace(/[()]/g, '');
       const yu = th.yUnit.replace(/[()]/g, '');
       const wrongs = [
         `㉠ ${th.yLabel}, ㉡ ${th.xLabel}`,
-        `㉠ ${xu}, ㉡ ${yu}`,
-        `㉠ ${yu}, ㉡ ${xu}`,
-        `㉠ ${th.xLabel}, ㉡ ${yu}`,
-        `㉠ ${xu}, ㉡ ${th.yLabel}`,
+        `㉠ ${th.xLabel}, ㉡ ${th.xLabel}`,
+        `㉠ ${th.yLabel}, ㉡ ${th.yLabel}`,
+        `㉠ ${yu}, ㉡ ${th.yLabel}`,
         `㉠ ${th.yLabel}, ㉡ ${yu}`,
-        `㉠ ${th.yLabel}, ㉡ ${xu}`,
-        `㉠ ${yu}, ㉡ ${th.xLabel}`,
-        `㉠ ${xu}, ㉡ ${th.xLabel}`
+        `㉠ ${yu}, ㉡ ${th.xLabel}`
       ];
       const { choices, answer } = H.choices(R, correct, wrongs);
 
@@ -394,13 +390,13 @@ REGISTER((function (H) {
         ? [
             `점점 늘어나고 있으므로 ${sc.nextCat}에는 늘어날 것입니다.`,
             `변화가 없으므로 ${sc.nextCat}에도 변하지 않을 것입니다.`,
-            `점점 줄어들고 있으므로 ${sc.nextCat}에는 크게 늘어날 것입니다.`,
+            `점점 줄어들고 있으므로 ${sc.nextCat}에는 늘어날 것입니다.`,
             `점점 늘어나고 있으므로 ${sc.nextCat}에는 줄어들 것입니다.`
           ]
         : [
             `점점 줄어들고 있으므로 ${sc.nextCat}에는 줄어들 것입니다.`,
             `변화가 없으므로 ${sc.nextCat}에도 변하지 않을 것입니다.`,
-            `점점 늘어나고 있으므로 ${sc.nextCat}에는 크게 줄어들 것입니다.`,
+            `점점 늘어나고 있으므로 ${sc.nextCat}에는 줄어들 것입니다.`,
             `점점 줄어들고 있으므로 ${sc.nextCat}에는 늘어날 것입니다.`
           ];
       const { choices, answer } = H.choices(R, correct, wrongs);
@@ -1046,7 +1042,7 @@ REGISTER((function (H) {
         cats = [0, 1, 2, 3, 4].map(i => String(mStart + i));
         const base = R.int(32, 38);
         vals = [0, 0.2, 0.8, 0.9, 1.7].map(d => Number((base + d).toFixed(1)));
-        askText = '몸무게가 가장 많이 나가는 때는 몇 월인지';
+        askText = '몸무게가 가장 많이 나가는 월을';
       } else if (mode === 1) {
         desc = `${name}네 집의 월별 수도 사용량을 조사하여 나타낸 표입니다.`;
         title = '수도 사용량';
@@ -1060,7 +1056,7 @@ REGISTER((function (H) {
         cats = [0, 1, 2, 3, 4].map(i => String(mStart + i));
         const pool = R.sample([22, 26, 28, 30, 34, 40, 44, 48], 5);
         vals = pool;
-        askText = '수도 사용량이 가장 많은 때는 몇 월인지';
+        askText = '수도 사용량이 가장 많은 월을';
       } else {
         desc = `${(name.charCodeAt(name.length - 1) - 44032) % 28 ? name + '이' : name}가 매월 읽은 책의 수를 조사하여 나타낸 표입니다.`;
         title = '읽은 책의 수';
@@ -1073,7 +1069,7 @@ REGISTER((function (H) {
         const mStart = R.pick([3, 4, 5, 6]);
         cats = [0, 1, 2, 3, 4].map(i => String(mStart + i));
         vals = R.sample([12, 15, 18, 21, 24, 27, 30], 5);
-        askText = '책을 가장 많이 읽은 때는 몇 월인지';
+        askText = '책을 가장 많이 읽은 월을';
       }
 
       let maxIdx = 0;
@@ -1083,7 +1079,7 @@ REGISTER((function (H) {
       const ans = Number(cats[maxIdx]);
 
       return {
-        question: `${desc} 표를 보고 꺾은선그래프로 나타냈을 때, ${askText} 수를 쓰세요.`,
+        question: `${desc} 표를 보고 꺾은선그래프로 나타냈을 때, ${askText} 쓰세요.`,
         figure: {
           tool: 'drawTableBlankGraphw427',
           input: {

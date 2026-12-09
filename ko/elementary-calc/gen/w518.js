@@ -348,7 +348,7 @@ REGISTER((function (H) {
       const winner = askWider
         ? (area1 > area2 ? n1 : n2)
         : (area1 < area2 ? n1 : n2);
-      const askWord = askWider ? '그린 마름모의 넓이가 더 넓은 사람의 마름모 넓이는' : '그린 마름모의 넓이가 더 좁은 사람의 마름모 넓이는';
+      const askWord = askWider ? '그린 마름모의 넓이가 더 큰 사람의 마름모 넓이는' : '그린 마름모의 넓이가 더 작은 사람의 마름모 넓이는';
       const ans = askWider ? Math.max(area1, area2) : Math.min(area1, area2);
 
       return {
@@ -554,7 +554,7 @@ REGISTER((function (H) {
       const col2 = R.pick(COLORS);
       const askWider = R.int(0, 1) === 0;
       const ans = askWider ? Math.max(area1, area2) : Math.min(area1, area2);
-      const word = askWider ? '더 넓은' : '더 좁은';
+      const word = askWider ? '더 큰' : '더 작은';
       const targetLabel = (askWider ? area1 > area2 : area1 < area2) ? '가' : '나';
 
       return {

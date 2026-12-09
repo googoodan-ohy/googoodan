@@ -440,27 +440,10 @@ REGISTER((function (H) {
       const sym = vL > vR ? '>' : '<';
       const wrongSym = vL > vR ? '<' : '>';
 
-      const c1 = R.int(2, 8);
-      const c2 = R.int(11, 44);
-      const d1 = c2 * 2;
-      const d2 = Math.floor(c1 / 2) || 1;
-      const eqA1 = `0.${d2 * 2}`;
-      const eqA2 = `0.${c2}`;
-      const eqB1 = `0.${d1}`;
-      const eqB2 = `0.${d2}`;
-
-      const correct = `$${leftA} \\times ${leftB} ${sym} ${rightA} \\times ${rightB}$`;
-      const wrongs = [
-        `$${leftA} \\times ${leftB} ${wrongSym} ${rightA} \\times ${rightB}$`,
-        `$${leftA} \\times ${leftB} = ${rightA} \\times ${rightB}$`,
-        `$${eqA1} \\times ${eqA2} > ${eqB1} \\times ${eqB2}$`,
-        `$${eqA1} \\times ${eqA2} < ${eqB1} \\times ${eqB2}$`,
-        `$0.${a1} \\times 0.${b2} > 0.${a1} \\times 0.${b2 + 1}$`
-      ];
-      const ch = H.choices(R, correct, wrongs);
+      const choices = ['<', '=', '>'];
 
       return {
-        question: `두 곱셈식의 계산 결과를 바르게 비교한 것을 고르세요.`,
+        question: `두 곱셈식의 계산 결과를 바르게 비교한 기호를 고르세요.`,
         figure: {
           tool: 'drawDivBoxE160H',
           input: {
@@ -469,8 +452,8 @@ REGISTER((function (H) {
             right: `${rightA} × ${rightB}`
           }
         },
-        choices: ch.choices,
-        answer: ch.answer,
+        choices,
+        answer: sym,
         solution: `$${leftA} \\times ${leftB} = ${vL}$, $${rightA} \\times ${rightB} = ${vR}$이므로 $${leftA} \\times ${leftB} ${sym} ${rightA} \\times ${rightB}$이다.`
       };
     }

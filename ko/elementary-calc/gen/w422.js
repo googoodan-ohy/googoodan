@@ -181,7 +181,7 @@ REGISTER((function (H) {
       const wrongs = all.filter(x => x !== correct);
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: '소수를 바르게 설명한 사람을 모두 짝 지은 것을 고르세요.',
+        question: '소수를 바르게 설명한 사람을 모두 고르세요.',
         figure: {
           tool: 'drawDecBoxCardsE141H',
           input: {

@@ -29,7 +29,7 @@ function classify(r){const q=r.question.split('\n'),first=q[0];let tex=null,own=
  else if(r.figure&&q.length===1)tex=figExpr(r.figure);
  const plain=own||PLAIN.test(first);
  if(tex){if(!r.choices&&!/□/.test(tex))tex=tex.replace(/\s*=\s*$/,'')+' =';
-  const instr=!plain?first:/몫을 (구|쓰)/.test(first)?'나눗셈의 몫을 구하세요.':r.choices?(/㉠/.test(first+tex)?first:'계산한 값을 고르세요.'):/□/.test(tex)?'□ 안에 알맞은 수를 쓰세요.':'계산을 하세요.';
+  const instr=!plain?first:/몫을 (구|쓰)/.test(first)?'나눗셈의 몫을 구하세요.':r.choices?(/㉠/.test(first+tex)?first:/□/.test(tex)?'□ 안에 알맞은 수를 고르세요.':'계산한 값을 고르세요.'):/□/.test(tex)?'□ 안에 알맞은 수를 쓰세요.':'계산을 하세요.';
   const len=tex.replace(/\\frac\{(\w+)\}\{(\w+)\}/g,'$1').replace(/\\\w+/g,'x').length;
   return {kind:'h',tex,instr,cols:r.choices||len>15?1:2};}
  if(r.figure&&!r.choices&&q.length===1&&/vert|longdiv/i.test(r.figure.tool||'')&&PLAIN.test(first)&&!/[□㉠]/.test(JSON.stringify(r.figure.input)))

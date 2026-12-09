@@ -193,7 +193,7 @@ REGISTER((function (H) {
       const ans = a / d;
       const color = R.pick(['초록', '노랑', '파랑', '분홍', '보라']);
       return {
-        question: '□ 안에 알맞은 수를 쓰세요.',
+        question: '그림은 $' + a + ' \\div ' + d + '$를 나타냅니다. □ 안에 알맞은 몫을 쓰세요.',
         figure: {
           tool: 'drawDivDiagramE91H',
           input: {
@@ -257,7 +257,7 @@ REGISTER((function (H) {
           mode: 'steps',
           d: d,
           dividend: [String(t), String(o)],
-          q: [{ wide: { start: 0, span: 2, label: '[㉠]' } }],
+          q: ['[㉠]', '[ ]'],
           rows: [
             { cells: ['[㉡]', null], line: true },
             { cells: [null, '[㉢]'] },

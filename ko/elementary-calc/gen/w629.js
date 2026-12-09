@@ -389,13 +389,13 @@ REGISTER((function (H) {
       const cs = ds.map(d => Number((d * pi).toFixed(3)));
 
       return {
-        question: `여러 가지 원 모양의 단추가 있습니다. 상자에 단추를 모두 넣을 수 있도록 구멍을 내려면 상자 구멍의 길이는 최소 몇 $\\text{cm}$이어야 하는지 쓰세요. (원주율: $${pi}$)`,
+        question: `여러 가지 원 모양의 단추가 있습니다. 단추를 모두 넣을 수 있도록 상자에 원 모양 구멍을 만들려면, 구멍의 지름은 최소 몇 $\\text{cm}$이어야 하는지 쓰세요. (원주율: $${pi}$)`,
         figure: {
           tool: 'drawButtonTableW629',
           input: { circs: cs, unit: 'cm' }
         },
         answer: d3,
-        solution: `모든 단추를 넣으려면 가장 큰 단추의 지름만큼 구멍을 내야 한다. 원주가 가장 긴 단추의 지름은 $${cs[2]}\\div ${pi}=${d3}(\\text{cm})$이므로 구멍의 길이는 최소 $${d3}\\text{ cm}$이어야 한다.`
+        solution: `모든 단추를 넣으려면 가장 큰 단추의 지름만큼 원 모양 구멍을 내야 한다. 원주가 가장 긴 단추의 지름은 $${cs[2]}\\div ${pi}=${d3}(\\text{cm})$이므로 구멍의 지름은 최소 $${d3}\\text{ cm}$이어야 한다.`
       };
     }
   });
@@ -502,7 +502,7 @@ REGISTER((function (H) {
       const useOuterSide = R.int(0, 1) === 0;
 
       const fig = useOuterSide
-        ? { tool: 'drawCircleAreaEstE226H', input: { mode: 'approxSquares', sideLabel: `${d} cm` } }
+        ? { tool: 'drawCircleAreaEstE226H', input: { mode: 'approxSquares', rLabel: `${r} cm` } }
         : { tool: 'drawCircleEstE229H', input: { mode: 'inOutSquare', rLabel: `${r} cm`, split: false } };
 
       const correct = `㉠ $${innerA}$, ㉡ $${outerA}$`;
@@ -588,7 +588,7 @@ REGISTER((function (H) {
       const ch = H.choices(R, correct, wrongs);
 
       return {
-        question: `원의 넓이를 구하는 식을 보고 원의 넓이를 구하려고 합니다. ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요. (원주율: $${pi}$)\n$$(\\text{원의 넓이})=(\\text{반지름})\\times(\\text{반지름})\\times(\\text{원주율})$$\n$$=㉠\\times ㉡\\times ${pi}=㉢(\\text{cm}^2)$$`,
+        question: `원의 넓이를 구하는 식을 보고 ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요. (원주율: $${pi}$)\n$$(\\text{원의 넓이})=(\\text{반지름})\\times(\\text{반지름})\\times(\\text{원주율})$$\n$$=㉠\\times ㉡\\times ${pi}=㉢(\\text{cm}^2)$$`,
         figure: {
           tool: 'drawCircleBasicE229H',
           input: { mode: 'singleCircle', dimType: 'r', label: `${r} cm`, color }

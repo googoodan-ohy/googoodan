@@ -186,7 +186,7 @@ REGISTER((function (H) {
       const decA = `0.${a}`;
       const color = R.pick(['주황', '노랑', '초록', '파랑', '분홍', '보라']);
       return {
-        question: '소수와 자연수의 곱을 구하여 □ 안에 알맞은 수를 쓰세요.',
+        question: '$' + decA + ' \\times ' + b + '$의 값을 구하여 □ 안에 쓰세요.',
         figure: {
           tool: 'drawDecMulFlowE189H',
           input: {
@@ -217,7 +217,7 @@ REGISTER((function (H) {
       const ans = fmtDec(a * b, 10);
       const decA = `0.${a}`;
       return {
-        question: '빈 곳에 알맞은 수를 쓰세요.',
+        question: '$' + decA + ' \\times ' + b + '$의 값을 빈 곳에 쓰세요.',
         figure: {
           tool: 'drawArcMulBoxe507a',
           input: {

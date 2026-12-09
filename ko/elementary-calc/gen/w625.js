@@ -300,7 +300,7 @@ REGISTER((function (H) {
       ];
       const { choices, answer } = H.choices(R, correct, wrongs);
       return {
-        question: `비율이 $${qA} : ${qB}$${H.josa(qB, '과와')} 같은 비는 어느 것인지 고르세요.`,
+        question: `비 $${qA} : ${qB}$와 같은 비를 고르세요.`,
         choices,
         answer,
         solution: `$${qA} : ${qB}$의 비율은 $\\frac{${a}}{${b}}$이고, $${ansA} : ${ansB}$의 비율도 $\\frac{${ansA}}{${ansB}} = \\frac{${a}}{${b}}$이므로 두 비의 비율이 같다.`

@@ -577,7 +577,7 @@ REGISTER((function (H) {
       const nSub = name + H.josa(name, '이는');
       const actObj = act + H.josa(act, '을를');
       return {
-        question: nSub + ' ' + actObj + ' ' + tA + '에 $' + a + '$번, ' + tB + '에 $' + b + '$번 했습니다. ' + nSub + ' ' + tAll + ' ' + actObj + ' 모두 몇 번 했는지 구하세요.',
+        question: nSub + ' ' + (tA === '어제' ? '어제 ' : tA + '에 ') + actObj + ' $' + a + '$번, ' + (tB === '오늘' ? '오늘은 ' : tB + '에는 ') + '$' + b + '$번 했습니다. ' + nSub + ' ' + tAll + ' ' + actObj + ' 모두 몇 번 했는지 구하세요.',
         figure: { tool: 'drawSceneInfoW111', input: { mode: 'kidActivity' } },
         answer: ans,
         solution: '$' + a + '+' + b + '=' + ans + '$이므로 모두 $' + ans + '$번 했다.'

@@ -180,7 +180,7 @@ REGISTER((function (H) {
           tool: 'drawMulGroupsE46H',
           input: {
             mode: 'groups',
-            kind: item.kind,
+            kind: '원',
             color: item.color,
             container: item.container,
             groups,
@@ -491,7 +491,7 @@ REGISTER((function (H) {
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: `${item.name}의 수를 곱셈식으로 나타내려고 합니다. ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.\n$3 \\times$ ㉠ $=$ ㉡`,
+        question: `${item.name}${H.josa(item.name, '이가')} 몇 묶음 있는지 곱셈식으로 나타내려고 합니다. ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.\n$3 \\times$ ㉠ $=$ ㉡`,
         figure: {
           tool: 'drawMulGroupsE46H',
           input: {
@@ -543,7 +543,7 @@ REGISTER((function (H) {
           tool: 'drawMulGroupsE46H',
           input: {
             mode: 'groups',
-            kind: item.kind,
+            kind: '원',
             color: item.color,
             container: item.container,
             groups,
@@ -632,7 +632,7 @@ REGISTER((function (H) {
           tool: 'drawMultGroupsE47H',
           input: {
             mode: 'grid',
-            kind: item.kind,
+            kind: '원',
             rows,
             cols
           }
@@ -668,7 +668,7 @@ REGISTER((function (H) {
           tool: 'drawMulGroupsE46H',
           input: {
             mode: 'groups',
-            kind: item.kind,
+            kind: '원',
             color: item.color,
             container: item.container,
             groups: totalGroups,

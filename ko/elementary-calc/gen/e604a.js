@@ -519,7 +519,7 @@ REGISTER((function (H) {
       ];
       const { choices, answer } = H.choices(R, correct, wrongs);
       return {
-        question: '두 나눗셈의 크기를 바르게 비교한 것을 고르세요.',
+        question: '두 나눗셈의 계산 결과를 바르게 비교한 것을 고르세요.',
         figure,
         choices,
         answer,

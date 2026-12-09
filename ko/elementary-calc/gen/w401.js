@@ -1081,7 +1081,7 @@ REGISTER((function (H) {
       const val = targetDigit * placeValues[targetPos];
 
       return {
-        question: `다음 수에서 밑줄 친 숫자 $${targetDigit}$${H.josa(targetDigit, '이가')} 나타내는 값이 $${mainNum}$의 숫자 $${targetDigit}$${H.josa(targetDigit, '과와')} 같은 것을 고르세요.`,
+        question: `다음 수에서 밑줄 친 숫자 $${targetDigit}$${H.josa(targetDigit, '이가')} 나타내는 값과 $${mainNum}$에서 숫자 $${targetDigit}$${H.josa(targetDigit, '이')} 나타내는 값이 같은 것을 고르세요.`,
         figure: {
           tool: 'drawUnderlineNumE109H',
           input: {

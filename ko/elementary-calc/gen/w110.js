@@ -1146,18 +1146,18 @@ T.push({
     gen(R) {
       const [a, b] = R.pick(SUB_PAIRS);
       const ones = a - 10, rem = b - ones, diff = a - b;
-      const correct = '$' + diff + '$, $' + rem + '$';
+      const correct = diff + ', ' + rem;
       const wrongs = [
-        '$' + (diff + 1) + '$, $' + rem + '$',
-        '$' + Math.max(1, diff - 1) + '$, $' + rem + '$',
-        '$' + diff + '$, $' + (rem + 1) + '$',
-        '$' + diff + '$, $' + Math.max(1, rem === 1 ? 3 : rem - 1) + '$',
-        '$' + rem + '$, $' + diff + '$',
-        '$' + (diff + 1) + '$, $' + (rem + 1) + '$'
+        (diff + 1) + ', ' + rem,
+        Math.max(1, diff - 1) + ', ' + rem,
+        diff + ', ' + (rem + 1),
+        diff + ', ' + Math.max(1, rem === 1 ? 3 : rem - 1),
+        rem + ', ' + diff,
+        (diff + 1) + ', ' + (rem + 1)
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: '그림을 보고 ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
+        question: '그림에서 받아내림을 계산한 결과, ㉠과 ㉡에 들어갈 수를 차례로 짝 지은 것을 고르세요.',
         figure: { tool: 'drawTenSubW110', input: { mode: 'cubeSubSteps', a, b, l1: '㉠', l2: '㉡' } },
         choices: ch.choices,
         answer: ch.answer,
@@ -1279,7 +1279,7 @@ T.push({
       const correct = '$' + c + ' - ' + d + '$';
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: '다음 뺄셈식과 차가 같은 식을 고르세요.',
+        question: '그림에 나타난 뺄셈식과 차가 같은 뺄셈식을 고르세요.',
         figure: { tool: 'drawSplitCalcW110', input: { mode: 'textBox', lines: [a + ' − ' + b] } },
         choices: ch.choices,
         answer: ch.answer,
@@ -1344,7 +1344,7 @@ T.push({
       const diff = a - b;
       const sc = R.pick([
         { unit: '자루', q: '어린이 $' + a + '$명에게 연필을 한 자루씩 나누어 주려고 합니다. 연필이 $' + b + '$자루 있다면 연필은 몇 자루 더 필요한지 구하세요.' },
-        { unit: '봉지', q: name + '네 학년 $' + a + '$개 반에 사탕을 한 봉지씩 나누어 주려고 합니다. 사탕이 $' + b + '$봉지 있다면 사탕은 몇 봉지 더 필요한지 구하세요.' },
+        { unit: '봉지', q: name + '가 다니는 학교의 한 학년에 있는 $' + a + '$개 반에 사탕을 한 봉지씩 나누어 주려고 합니다. 사탕이 $' + b + '$봉지 있다면 사탕은 몇 봉지 더 필요한지 구하세요.' },
         { unit: '권', q: '학생 $' + a + '$명에게 공책을 한 권씩 나누어 주려고 합니다. 공책이 $' + b + '$권 있다면 공책은 몇 권 더 필요한지 구하세요.' },
         { unit: '개', q: '친구 $' + a + '$명에게 우유를 한 개씩 나누어 주려고 합니다. 우유가 $' + b + '$개 있다면 우유는 몇 개 더 필요한지 구하세요.' }
       ]);

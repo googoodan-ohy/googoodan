@@ -1158,7 +1158,7 @@ REGISTER((function (H) {
       const { choices, answer } = H.choices(R, ansLabel, ['가', '나', '다', '가, 나', '나, 다'].filter(x => x !== ansLabel));
 
       return {
-        question: '친구들이 말한 일이 일어날 가능성을 비교하려고 합니다. 일이 일어날 가능성이 \'불가능하다\'와 같은 상황에서 일이 일어날 가능성이 \'확실하다\'가 되도록 친구의 말을 바꾼 것의 기호를 고르세요.',
+        question: '처음에는 일어날 가능성이 \'불가능하다\'인 상황을, 바꾼 뒤에는 \'확실하다\'인 상황으로 말한 친구를 고르세요.',
         figure: {
           tool: 'drawProbBoxTableE196H',
           input: {
@@ -1385,7 +1385,7 @@ REGISTER((function (H) {
       const { choices, answer } = H.choices(R, ansLabel, ['가', '나', '다', '가, 나', '나, 다'].filter(x => x !== ansLabel));
 
       return {
-        question: '다음과 같은 회전판이 있습니다. 회전판을 $' + total + '$번 돌려 화살이 멈춘 횟수를 나타낸 표에서 일이 일어날 가능성이 가장 비슷한 것의 기호를 고르세요.',
+        question: '다음 회전판을 $' + total + '$번 돌렸습니다. 회전판의 각 색 칸 넓이가 나타내는 가능성과 화살이 멈춘 횟수의 비율이 가장 비슷한 표의 기호를 고르세요.',
         figure: {
           tool: 'drawSpinnerProbE196H',
           input: {

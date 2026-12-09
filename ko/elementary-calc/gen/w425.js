@@ -160,7 +160,7 @@ REGISTER((function (H) {
         winName = swap ? n1 : n2;
         loseName = swap ? n2 : n1;
         diffStr = ((Math.round(slowVal * 100) - Math.round(fastVal * 100)) / 100).toFixed(2);
-        qText = '$100\\text{ m}$를 ' + n1 + '이는 $' + v1 + '$초에 달렸고, ' + n2 + '이는 $' + v2 + '$초에 달렸습니다. $100\\text{ m}$를 누가 몇 초 더 빨리 달렸는지 구해 보세요.';
+        qText = '$100\\text{ m}$ 달리기에서 ' + n1 + H.josa(n1, '은는') + ' $' + v1 + '$초에 달렸고, ' + n2 + H.josa(n2, '은는') + ' $' + v2 + '$초에 달렸습니다. 누가 몇 초 더 빨리 달렸는지 구해 보세요.';
       } else if (mode === 1) {
         // 키 비교 (클수록 큼)
         unit = 'm';
@@ -1281,13 +1281,9 @@ REGISTER((function (H) {
       ptsObj[M[1]] = pm1;
 
       // 그릴 선분들:
-      // 대각선: V1-V4, V2-V4, V2-V5
+      // 대각선: V1-V4 한 개만 제시
       // 대각선이 아닌 선분: V0-M1, M0-V5
-      const diagList = [
-        '선분 ' + V[1] + V[4],
-        '선분 ' + V[2] + V[4],
-        '선분 ' + V[2] + V[5]
-      ];
+      const diagList = ['선분 ' + V[1] + V[4]];
       const nonDiagList = [
         '선분 ' + V[0] + M[1],
         '선분 ' + M[0] + V[5],
@@ -1328,9 +1324,7 @@ REGISTER((function (H) {
             lines: [
               { a: pv0, b: pm1 },
               { a: pm0, b: pv5 },
-              { a: pv1, b: pv4 },
-              { a: pv2, b: pv4 },
-              { a: pv2, b: pv5 }
+              { a: pv1, b: pv4 }
             ],
             pts: ptsObj
           }

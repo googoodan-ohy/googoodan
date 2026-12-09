@@ -360,7 +360,7 @@ REGISTER((function (H) {
       if (mode === 0) {
         cut = R.int(20, 45);
         const sport = R.pick(['줄넘기', '윗몸말아올리기', '턱걸이', '제기차기']);
-        qText = sport + ' 시험에서 ' + H.m(cut) + '회 미만이면 재시험을 봐야 한다고 합니다. 재시험을 보는 횟수의 범위를 수직선에 바르게 나타낸 기호를 고르세요.';
+        qText = sport + ' 시험에서 ' + H.m(cut) + '회 미만이면 재시험을 봐야 한다고 합니다. 재시험을 보는 횟수가 ' + H.m(cut) + '회보다 적은 범위를 수직선에 바르게 나타낸 기호를 고르세요.';
       } else {
         cut = R.pick([12, 15, 18, 19]);
         const place = R.pick(['어느 영화는', '이 공연은', '이 놀이기구는']);
@@ -699,7 +699,7 @@ REGISTER((function (H) {
       }
 
       return {
-        question: '다음 소수를 올림하여 ' + placeName + '까지 나타낸 수를 쓰세요.',
+        question: '보기의 ⇨ 뒤에 있는 소수 ' + H.m(numStr) + H.josa(numStr, '을를') + ' 올림하여 ' + placeName + '까지 나타낸 수를 쓰세요.',
         figure: {
           tool: 'drawRoundBoxE179H',
           input: {

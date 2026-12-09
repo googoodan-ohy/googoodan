@@ -504,7 +504,7 @@ REGISTER((function (H) {
             ]
           },
           choices: allChoices.map((c, i) => ({
-            label: labels[i],
+            label: ' ',
             color,
             scale: 10,
             grid: { cols: 2 * d + 2 * w + 2, rows: 2 * d + h + 3 },
@@ -949,7 +949,7 @@ REGISTER((function (H) {
         let vIdx = 0;
         for (let i = 0; i < 5; i++) {
           list.push({
-            label: labels[i],
+            label: ' ',
             color,
             scale: 18,
             rects: i === ansIdx ? pickedInvalid : pickedValid[vIdx++]

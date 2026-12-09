@@ -157,12 +157,12 @@ REGISTER((function (H) {
           tool: 'drawDivBoxE118H',
           input: {
             mode: 'box',
-            lines: [`한 사람에게 [㉠]${it.unit}씩 주고,`, `[㉡]${it.unit}가 남습니다.`]
+            lines: [`한 사람에게 [㉠]${it.unit}씩 주고,`, `[㉡]${it.unit}${H.josa(it.unit, '이가')} 남습니다.`]
           }
         },
         choices: ch.choices,
         answer: ch.answer,
-        solution: `$${total} \\div ${d} = ${q} \\cdots ${r}$이므로 한 사람에게 $${q}$${it.unit}씩 주고, $${r}$${it.unit}가 남는다.`
+        solution: `$${total} \\div ${d} = ${q} \\cdots ${r}$이므로 한 사람에게 $${q}$${it.unit}씩 주고, $${r}$${it.unit}${H.josa(it.unit, '이가')} 남는다.`
       };
     }
   });
@@ -480,7 +480,7 @@ REGISTER((function (H) {
         ];
         const ch = H.choices(R, correct, wrongs);
         return {
-          question: `길이가 $${total}\\text{ cm}$인 ${it.mat}${H.josa(it.mat, '이가')} 있습니다. 이 ${it.mat}${H.josa(it.mat, '을를')} $${d}\\text{ cm}$씩 잘라 ${it.prod}${H.josa(it.prod, '을를')} 만들 때 ${it.prod}${H.josa(it.prod, '은는')} 몇 개를 만들 수 있고, 남은 ${it.mat}${H.josa(it.mat, '은는')} 몇 $\\text{cm}$인지 바르게 짝 지은 것을 고르세요.`,
+          question: `길이가 $${total}\\text{ cm}$인 ${it.mat}${H.josa(it.mat, '이가')} 있습니다. 이 ${it.mat}${H.josa(it.mat, '을를')} $${d}\\text{ cm}$씩 잘라 ${it.prod}${H.josa(it.prod, '을를')} 몇 개 만들 수 있는지, 남은 ${it.mat}${H.josa(it.mat, '은는')} 몇 $\\text{cm}$인지 바르게 짝 지은 것을 고르세요.`,
           choices: ch.choices,
           answer: ch.answer,
           solution: `$${total} \\div ${d} = ${q} \\cdots ${r}$이므로 ${it.prod}${H.josa(it.prod, '은는')} $${q}$개를 만들 수 있고, 남은 ${it.mat}${H.josa(it.mat, '은는')} $${r}\\text{ cm}$이다.`

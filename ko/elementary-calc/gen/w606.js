@@ -174,8 +174,8 @@ REGISTER((function (H) {
               { lhs: `${dec1} ÷ ${d}`, rhs: '[㉢]' },
               { lhs: `${dec2} ÷ ${d}`, rhs: '[㉣]' }
             ],
-            leftScales: ['F(1,10) 배', 'F(1,100) 배'],
-            rightScales: ['[㉡] 배', 'F(1,100) 배']
+            leftScales: ['0.1배', '0.01배'],
+            rightScales: ['[㉡]', '0.01배']
           }
         },
         choices,
@@ -410,11 +410,8 @@ REGISTER((function (H) {
         figure: {
           tool: 'drawRoundTableE179H',
           input: {
-            headers: [eqs[0].expr, eqs[1].expr, eqs[2].expr, '구분'],
-            rows: [
-              [tableCols[0].q, tableCols[1].q, tableCols[2].q, tableCols[3].q],
-              [tableCols[0].ch, tableCols[1].ch, tableCols[2].ch, tableCols[3].ch]
-            ],
+            headers: ['몫', '글자'],
+            rows: tableCols.map(col => [col.q, col.ch]),
             headerColor: R.pick(['분홍', '초록', '파랑', '노랑', '보라'])
           }
         },
@@ -874,7 +871,7 @@ REGISTER((function (H) {
     gen(R) {
       const name = R.pick(['명진', '서진', '지우', '하준', '예은', '도현', '수빈', '현우']);
       const liquid = R.pick(['바닷물', '소금물']);
-      const d = R.int(3, 8);
+      const d = R.int(3, 4);
       let qInt = R.int(24, 94);
       while (qInt % 10 === 0) qInt = R.int(24, 94);
       const ans = Number((qInt / 100).toFixed(2));
@@ -887,8 +884,12 @@ REGISTER((function (H) {
       return {
         question: qText,
         figure: {
-          tool: 'drawDecDivSceneE202H',
-          input: { mode: 'saltFarm' }
+          tool: 'drawLiquidCompareE14H',
+          input: {
+            mode: 'beakers',
+            totalLines: 6,
+            items: Array.from({ length: d }, (_, i) => ({ label: String(i + 1), waterLine: 3, marbles: [] }))
+          }
         },
         answer: ans,
         solution: `비커 한 개에 담은 ${liquid}의 양은 $${total} \\div ${d} = ${ans}(\\text{L})$이다.`

@@ -228,6 +228,76 @@ function drawTwoWaysAddw204(input) {
  * 예시: { a: 95, b: 34, blank: '□' }
  */
 function drawBase10Addw204(input) {
+  if (input && (input.mode === 'potatoField' || input.leftCount != null || input.rightCount != null || input.leftName != null)) {
+    const leftName = String(input.leftName || '시우');
+    const rightName = String(input.rightName || '도희');
+    const leftCount = Math.max(0, Math.min(100, Math.floor(Number(input.leftCount != null ? input.leftCount : (input.a != null ? input.a : 0)))));
+    const rightCount = Math.max(0, Math.min(100, Math.floor(Number(input.rightCount != null ? input.rightCount : (input.b != null ? input.b : 0)))));
+    const INK = '#2e2f3e';
+    const W = 460, H = 264;
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" xmlns="http://www.w3.org/2000/svg">';
+    s += '<rect x="8" y="8" width="' + (W - 16) + '" height="' + (H - 16) + '" rx="14" fill="#edd3b0" stroke="#d4b48c" stroke-width="2"/>';
+    for (let i = 0; i < 7; i++) {
+      const px = 46 + i * 61;
+      s += '<line x1="' + px + '" y1="42" x2="' + px + '" y2="20" stroke="#3a9a4a" stroke-width="2.6"/>';
+      s += '<ellipse cx="' + (px - 9) + '" cy="26" rx="9" ry="4.5" fill="#5cc46a" stroke="' + INK + '" stroke-width="1.4"/>';
+      s += '<ellipse cx="' + (px + 9) + '" cy="29" rx="9" ry="4.5" fill="#5cc46a" stroke="' + INK + '" stroke-width="1.4"/>';
+    }
+    function drawSack(cx, cy) {
+      let b = '<path d="M' + (cx - 6) + ',' + (cy - 13) + ' L' + (cx + 6) + ',' + (cy - 13) + ' L' + (cx + 4) + ',' + (cy - 8) + ' L' + (cx - 4) + ',' + (cy - 8) + ' Z" fill="#b8864b" stroke="' + INK + '" stroke-width="1.4"/>';
+      b += '<rect x="' + (cx - 14) + '" y="' + (cy - 9) + '" width="28" height="23" rx="8" fill="#c89a64" stroke="' + INK + '" stroke-width="1.6"/>';
+      b += '<line x1="' + (cx - 7) + '" y1="' + (cy - 9) + '" x2="' + (cx + 7) + '" y2="' + (cy - 9) + '" stroke="#7a5230" stroke-width="2.2"/>';
+      b += '<rect x="' + (cx - 10) + '" y="' + (cy - 4) + '" width="20" height="14" rx="4" fill="#fff8ee" stroke="#9c7a56" stroke-width="1"/>';
+      b += '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="' + INK + '">10</text>';
+      return b;
+    }
+    function drawPotato(cx, cy) {
+      let p = '<ellipse cx="' + cx + '" cy="' + cy + '" rx="9.5" ry="6" fill="#d9a86c" stroke="' + INK + '" stroke-width="1.5"/>';
+      p += '<circle cx="' + (cx - 3.5) + '" cy="' + (cy - 1) + '" r="0.9" fill="#8b5a2b"/>';
+      p += '<circle cx="' + (cx + 3) + '" cy="' + (cy + 1.5) + '" r="0.9" fill="#8b5a2b"/>';
+      return p;
+    }
+    function drawKid(cx, cy, shirt) {
+      let k = '<circle cx="' + cx + '" cy="' + (cy - 18) + '" r="11" fill="#ffe0c2" stroke="' + INK + '" stroke-width="1.6"/>';
+      k += '<path d="M' + (cx - 11) + ',' + (cy - 20) + ' Q' + cx + ',' + (cy - 33) + ' ' + (cx + 11) + ',' + (cy - 20) + ' Z" fill="#4a3728"/>';
+      k += '<circle cx="' + (cx - 3.5) + '" cy="' + (cy - 17) + '" r="1.3" fill="' + INK + '"/><circle cx="' + (cx + 3.5) + '" cy="' + (cy - 17) + '" r="1.3" fill="' + INK + '"/>';
+      k += '<path d="M' + (cx - 11) + ',' + (cy - 6) + ' Q' + cx + ',' + (cy - 9) + ' ' + (cx + 11) + ',' + (cy - 6) + ' L' + (cx + 13) + ',' + (cy + 10) + ' L' + (cx - 13) + ',' + (cy + 10) + ' Z" fill="' + shirt + '" stroke="' + INK + '" stroke-width="1.6"/>';
+      return k;
+    }
+    function drawSide(x0, w, name, shirt, count) {
+      let g = '';
+      const cx = x0 + w / 2;
+      g += drawKid(x0 + 46, 86, shirt);
+      g += '<rect x="' + (x0 + 82) + '" y="62" width="106" height="30" rx="15" fill="#fff8ee" stroke="#c8a278" stroke-width="1.6"/>';
+      g += '<text x="' + (x0 + 135) + '" y="82" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="bold" fill="' + INK + '">' + name + '</text>';
+      const matY = 104, matH = 140;
+      g += '<rect x="' + x0 + '" y="' + matY + '" width="' + w + '" height="' + matH + '" rx="10" fill="#fff8ee" stroke="#c8a278" stroke-width="1.6"/>';
+      const tens = Math.floor(count / 10), ones = count % 10;
+      const tenRows = tens > 5 ? 2 : (tens > 0 ? 1 : 0);
+      const oneRows = ones > 5 ? 2 : (ones > 0 ? 1 : 0);
+      let curY = tenRows === 1 && oneRows <= 1 ? matY + 34 : matY + 24;
+      for (let i = 0; i < tens; i++) {
+        const r = Math.floor(i / 5), c = i % 5, rowCnt = r === 0 ? Math.min(5, tens) : tens - 5;
+        g += drawSack(cx - ((rowCnt - 1) * 37) / 2 + c * 37, curY + r * 35);
+      }
+      if (tens > 0 && ones > 0) {
+        const divY = curY + (tenRows - 1) * 35 + 21;
+        g += '<line x1="' + (x0 + 12) + '" y1="' + divY + '" x2="' + (x0 + w - 12) + '" y2="' + divY + '" stroke="#e2ccb0" stroke-width="1.2" stroke-dasharray="4,3"/>';
+      }
+      const oneStartY = tens === 0 ? (matY + (oneRows === 1 ? 70 : 54)) : (curY + (tenRows - 1) * 35 + (tenRows === 2 ? 36 : 42));
+      const oneGapY = tenRows === 2 && oneRows === 2 ? 20 : 24;
+      for (let i = 0; i < ones; i++) {
+        const r = Math.floor(i / 5), c = i % 5, rowCnt = r === 0 ? Math.min(5, ones) : ones - 5;
+        g += drawPotato(cx - ((rowCnt - 1) * 28) / 2 + c * 28, oneStartY + r * oneGapY);
+      }
+      return g;
+    }
+    s += drawSide(18, 206, leftName, '#f05454', leftCount);
+    s += '<line x1="230" y1="54" x2="230" y2="242" stroke="#d4b48c" stroke-width="1.5" stroke-dasharray="4,4"/>';
+    s += drawSide(236, 206, rightName, '#ff85b8', rightCount);
+    s += '</svg>';
+    return s;
+  }
   const a = input.a;
   const b = input.b;
   const blank = input.blank || '□';
@@ -694,7 +764,7 @@ REGISTER((function (H) {
   // 묶음 7-1 (번호 15, 17) - 4단계
   T.push({
     id: 'w20410',
-    name: '감자밭 그림을 보고 (두 자리 수)+(두 자리 수) 구하기',
+    name: '감자 수를 더하는 문장제',
     pages: [15, 17],
     level: 4,
     gen(R) {
@@ -709,7 +779,7 @@ REGISTER((function (H) {
       const ans = a + b;
       return {
         question: leftName + H.josa(leftName, '은는') + ' 감자를 $' + a + '$개 캤고, ' + rightName + H.josa(rightName, '은는') + ' $' + b + '$개 캤습니다. 두 사람이 캔 감자는 모두 몇 개인지 구하세요.',
-        figure: { tool: 'drawSceneE35H', input: { mode: 'potatoField', leftName: leftName, rightName: rightName } },
+        figure: { tool: 'drawSceneE35H', input: { mode: 'potatoField', leftName: leftName, rightName: rightName, leftCount: a, rightCount: b } },
         answer: ans,
         solution: '$' + a + '+' + b + '=' + ans + '$이므로 두 사람이 캔 감자는 모두 $' + ans + '$개이다.'
       };
@@ -1115,7 +1185,7 @@ REGISTER((function (H) {
   // 묶음 17-1 (번호 39) - 4단계
   T.push({
     id: 'w20422',
-    name: '벌집 그림을 보고 (몇십)−(두 자리 수) 구하기',
+    name: '남은 꿀벌 수를 구하는 문장제',
     pages: [39],
     level: 4,
     gen(R) {
@@ -1125,10 +1195,9 @@ REGISTER((function (H) {
       const o2 = R.int(1, 9);
       const b = t2 * 10 + o2;
       const ans = a - b;
-      const bees = 2;
       return {
         question: '벌집에 꿀벌이 $' + a + '$마리 있었는데 $' + b + '$마리가 날아갔습니다. 벌집에 남아 있는 꿀벌은 몇 마리인지 구하세요.',
-        figure: { tool: 'drawSubModelE36H', input: { mode: 'beehive', bees: bees } },
+        figure: { tool: 'drawSubModelE36H', input: { mode: 'beehive', total: a, flew: b, remain: ans, bees: b } },
         answer: ans,
         solution: '$' + a + '-' + b + '=' + ans + '$이므로 남아 있는 꿀벌은 $' + ans + '$마리이다.'
       };

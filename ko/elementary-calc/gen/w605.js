@@ -330,7 +330,7 @@ REGISTER((function (H) {
       wrongs.push(`${NUM_PREFIX[n]}각기둥`);
       const ch = H.choices(R, correct, R.shuffle(wrongs));
       const qText = isTent
-        ? '텐트는 야영을 할 때 비나 바람을 막거나 볕을 가리기 위해 기둥을 세우고 천을 씌워 지어 놓은 것입니다. 다음 텐트 모양의 각뿔의 이름을 고르세요.'
+        ? '텐트는 야영을 할 때 비바람과 햇빛을 막기 위해 기둥을 세우고 천을 씌워 만든 것입니다. 다음 텐트 모양의 각뿔의 이름을 고르세요.'
         : '다음 각뿔의 이름을 고르세요.';
       return {
         question: qText,
@@ -652,8 +652,8 @@ REGISTER((function (H) {
           input: {
             mode: 'rect',
             color,
-            wLabel: `${w} cm`,
-            hLabel: `${h} cm`
+            wLabel: `${baseEdge} cm`,
+            hLabel: `${givenHeight} cm`
           }
         },
         answer: ans,
@@ -1114,7 +1114,7 @@ REGISTER((function (H) {
       const ans = (bLen + sLen) * n;
 
       return {
-        question: `밑면과 옆면의 모양이 그림과 같은 각뿔의 모든 모서리의 길이의 합은 몇 $\\text{cm}$인지 구하세요. (단, 밑면은 정다각형입니다.)`,
+        question: `밑면과 옆면의 모양이 그림과 같은 각뿔의 모든 모서리의 길이의 합은 몇 $\\text{cm}$인지 구하세요. (단, 밑면은 정다각형이고 옆모서리의 길이는 모두 같습니다.)`,
         figure: {
           tool: 'drawFaces2DE201H',
           input: {

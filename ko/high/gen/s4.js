@@ -7883,7 +7883,7 @@ REGISTER((function (H) {
         const num1 = H.poly([[1, 'x^3'], [k, 'x']]);
         const num2 = H.poly([[k, 'x'], [-a * a * a, '']]);
         const question = `함수 $F(x)=\\int \\frac{${num1}}{${den}}dx-\\int \\frac{${num2}}{${den}}dx$($x\\ne ${-a}$)에 대하여 $F(${m})=${v}$일 때, $F(${p})$의 값을 구하세요.`;
-        const solution = `$F(x)=\\int \\frac{${H.poly([[1, 'x^3'], [a * a * a, '']])}}{${den}}dx=\\int (${H.poly([[1, 'x^2'], [-a, 'x'], [a * a, '']])})dx=\\frac{1}{3}x^3${H.poly([[-(a / 2), 'x^2'], [a * a, 'x']])}+C$이다.\n$F(${m})=${v}$에서 $C$를 구하여 대입하면 $F(${p})=${ans}$이다.`;
+        const solution = `$F(x)=\\int \\frac{${H.poly([[1, 'x^3'], [a * a * a, '']])}}{${den}}dx=\\int (${H.poly([[1, 'x^2'], [-a, 'x'], [a * a, '']])})dx=\\frac{1}{3}x^3${((t)=>t==='0'?'':(t[0]==='-'?t:'+'+t))(H.poly([[-(a / 2), 'x^2'], [a * a, 'x']]))}+C$이다.\n$F(${m})=${v}$에서 $C$를 구하여 대입하면 $F(${p})=${ans}$이다.`;
         return { question, answer: ans, solution };
       } else {
         const a = R.int(1, 4);
@@ -8120,7 +8120,7 @@ REGISTER((function (H) {
         const slope = `${H.poly([[3, 'x^2']])}+2ax${H.sign(b)}`;
         const line = H.poly([[m, 'x'], [n, '']]);
         const question = `곡선 $y=f(x)$ 위의 임의의 점 $(x, y)$에서의 접선의 기울기가 $${slope}$이고, $x=${x0}$에서의 접선의 방정식이 $y=${line}$일 때 $f(${p})$의 값을 구하세요.`;
-        const solution = `$f'(${x0})=${m}$에서 $a=${a}$이고, $f(${x0})=${y0}$이다.\n$f(x)=x^3${H.poly([[a, 'x^2'], [b, 'x']])}+C$에 $f(${x0})=${y0}$을 대입하면 $C=${C0}$이므로 $f(${p})=${ans}$이다.`;
+        const solution = `$f'(${x0})=${m}$에서 $a=${a}$이고, $f(${x0})=${y0}$이다.\n$f(x)=x^3${((t)=>t==='0'?'':(t[0]==='-'?t:'+'+t))(H.poly([[a, 'x^2'], [b, 'x']]))}+C$에 $f(${x0})=${y0}$을 대입하면 $C=${C0}$이므로 $f(${p})=${ans}$이다.`;
         return { question, answer: ans, solution };
       }
     }
@@ -8230,7 +8230,7 @@ REGISTER((function (H) {
         const V2 = 8 + 4 * a + 2 * b;
         const ans = 26 + 8 * a + 2 * b;
         const question = `이차함수 $f(x)=3x^2+2ax+b$에 대하여 $\\int_{0}^{1} f(x)dx=${V1}$, $\\int_{0}^{2} f(x)dx=${V2}$일 때, $\\int_{1}^{3} f(x)dx$의 값을 구하세요.`;
-        const solution = `$\\int_{0}^{1} f(x)dx=1+a+b=${V1}$, $\\int_{0}^{2} f(x)dx=8+4a+2b=${V2}$를 연립하여 풀면 $a=${a}$, $b=${b}$이다.\n따라서 $\\int_{1}^{3} f(x)dx=\\left[x^3${H.poly([[a, 'x^2'], [b, 'x']])}\\right]_{1}^{3}=${ans}$이다.`;
+        const solution = `$\\int_{0}^{1} f(x)dx=1+a+b=${V1}$, $\\int_{0}^{2} f(x)dx=8+4a+2b=${V2}$를 연립하여 풀면 $a=${a}$, $b=${b}$이다.\n따라서 $\\int_{1}^{3} f(x)dx=\\left[x^3${((t)=>t==='0'?'':(t[0]==='-'?t:'+'+t))(H.poly([[a, 'x^2'], [b, 'x']]))}\\right]_{1}^{3}=${ans}$이다.`;
         return { question, answer: ans, solution };
       }
     }
@@ -10349,7 +10349,7 @@ REGISTER((function (H) {
         const w = [`$(-\\infty, ${-c}), (${-c}, \\infty)$`, `$(-\\infty, 0), (0, \\infty)$`, `$(-\\infty, ${a}), (${a}, \\infty)$`, `$[${-c}, \\infty)$`, `$(0, \\infty)$`];
         const ch = H.choices(R, ans, w);
         return {
-          question: `두 함수 $f(x)=${p1}$, $g(x)=${p2}$에 대하여 함수 ${H.m(expr, '이가')} 연속인 구간을 고르세요.`,
+          question: `두 함수 $f(x)=${p1}$, $g(x)=${p2}$에 대하여 함수 ${H.m(expr, '이가')} 연속인 $x$의 값의 범위 전체를 고르세요.`,
           choices: ch.choices,
           answer: ch.answer,
           solution: `다항함수의 합, 차, 곱은 모든 실수에서 연속이므로 함수 ${H.m(expr, '은는')} 구간 $(-\\infty, \\infty)$에서 연속이다.`
@@ -10362,7 +10362,7 @@ REGISTER((function (H) {
       const w = [`$(-\\infty, ${-r}), (${-r}, \\infty)$`, `$(-\\infty, \\infty)$`, `$(-\\infty, 0), (0, \\infty)$`, `$(-\\infty, ${r}]$`, `$[${r}, \\infty)$`];
       const ch = H.choices(R, ans, w);
       return {
-        question: `두 함수 $f(x)=${f}$, $g(x)=${g}$에 대하여 함수 ${H.m('\\frac{g(x)}{f(x)}', '이가')} 연속인 구간을 고르세요.`,
+        question: `두 함수 $f(x)=${f}$, $g(x)=${g}$에 대하여 함수 ${H.m('\\frac{g(x)}{f(x)}', '이가')} 연속인 $x$의 값의 범위 전체를 고르세요.`,
         choices: ch.choices,
         answer: ch.answer,
         solution: `분모 $f(x)=0$에서 $x=${r}$이므로 함수 $\\frac{g(x)}{f(x)}$는 구간 $(-\\infty, ${r}), (${r}, \\infty)$에서 연속이다.`

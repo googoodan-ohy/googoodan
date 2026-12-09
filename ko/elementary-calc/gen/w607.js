@@ -688,7 +688,7 @@ REGISTER((function (H) {
       const ans = qMm / 10;
 
       return {
-        question: `색 테이프 $${totalMm}\\text{ mm}$를 $${d}$도막으로 똑같이 나누면 한 도막이 $${qMm}\\text{ mm}$입니다. 색 테이프 $${totalCm}\\text{ cm}$를 $${d}$도막으로 똑같이 나누면 한 도막은 몇 $\\text{cm}$인지 구하세요.`,
+        question: `색 테이프 $${totalMm}\\text{ mm}$를 $${d}$등분하면 한 부분의 길이는 $${qMm}\\text{ mm}$입니다. 색 테이프 $${totalCm}\\text{ cm}$를 $${d}$등분하면 한 부분의 길이는 몇 $\\text{cm}$인지 구하세요.`,
         answer: ans,
         solution: `$1\\text{ cm} = 10\\text{ mm}$이므로 $${totalCm}\\text{ cm} = ${totalMm}\\text{ mm}$이다. 한 도막의 길이는 $${qMm}\\text{ mm} = ${ans}\\text{ cm}$이다.`
       };

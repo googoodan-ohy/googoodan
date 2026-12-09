@@ -801,7 +801,7 @@ REGISTER((function (H) {
       ];
       const { choices, answer } = H.choices(R, correct, wrongs);
       return {
-        question: '다음 나눗셈식을 통분하여 나타낸 자연수의 나눗셈식과 그 계산 결과를 차례로 바르게 짝 지은 것을 고르세요.',
+        question: '다음 나눗셈식을 통분해 자연수의 나눗셈식으로 나타내고, 그 몫과 바르게 짝 지은 것을 고르세요.',
         figure: {
           tool: 'drawFracBoxE214H',
           input: {

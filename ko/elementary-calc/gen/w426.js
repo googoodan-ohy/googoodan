@@ -237,7 +237,7 @@ REGISTER((function (H) {
         { name: '직각사다리꼴', pts: [[14, 22], [48, 22], [80, 52], [14, 52]] }
       ];
 
-      const askTwo = R.pick([true, false]);
+      const askTwo = false;
       const labels = ['가', '나', '다', '라', '마'];
       if (askTwo) {
         const p2 = R.sample(perpPool, 2);
@@ -419,6 +419,10 @@ REGISTER((function (H) {
       const quadName = L[0] + L[1] + L[2] + L[3];
       const diag1 = '선분 ' + L[0] + L[2];
       const diag2 = '선분 ' + L[3] + L[1];
+      const diagLines = [
+        { name: diag1, a: sh.tl, b: sh.br },
+        { name: diag2, a: sh.tr, b: sh.bl }
+      ];
       const nonDiags = [
         '선분 ' + L[0] + L[1],
         '선분 ' + L[1] + L[2],
@@ -429,6 +433,7 @@ REGISTER((function (H) {
         '선분 ' + L[1] + L[4]
       ];
       const askBoth = R.pick([true, false]);
+      const singleDiag = R.pick(diagLines);
       const ptsObj = {};
       ptsObj[L[0]] = [sh.tl[0] - 12, sh.tl[1] - 6];
       ptsObj[L[1]] = [sh.bl[0] - 12, sh.bl[1] + 10];
@@ -442,12 +447,7 @@ REGISTER((function (H) {
           w: 320,
           h: 205,
           polys: [{ pts: [sh.tl, sh.bl, sh.br, sh.tr] }],
-          lines: [
-            { a: sh.tl, b: sh.br },
-            { a: sh.tr, b: sh.bl },
-            { a: sh.tl, b: sh.mid },
-            { a: sh.tr, b: sh.mid }
-          ],
+          lines: askBoth ? diagLines : [singleDiag],
           pts: ptsObj
         }
       };
@@ -471,11 +471,11 @@ REGISTER((function (H) {
           solution: '사각형 ' + quadName + '에서 서로 이웃하지 않는 두 꼭짓점을 이은 선분은 ' + diag1 + '과 ' + diag2 + '이다.'
         };
       } else {
-        const correct = R.pick([diag1, diag2]);
+        const correct = singleDiag.name;
         const wrongs = R.sample(nonDiags, 5);
         const ch = H.choices(R, correct, wrongs);
         return {
-          question: '사각형 ' + quadName + '에서 대각선을 고르세요.',
+          question: '사각형 ' + quadName + '에서 그림에 그려진 대각선을 고르세요.',
           figure,
           choices: ch.choices,
           answer: ch.answer,

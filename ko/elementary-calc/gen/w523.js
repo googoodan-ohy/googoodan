@@ -147,7 +147,7 @@ REGISTER((function (H) {
     level: 4,
     gen(R) {
       const itemName = R.pick(['탁구공', '비누', '공책', '지우개', '볼펜', '장난감', '인형', '건전지']);
-      const verb = R.pick(['포장한다면 몇 개까지 포장할 수 있는지', '넣어서 판다면 몇 개까지 팔 수 있는지']);
+      const verb = R.pick(['포장할 수 있는 물건은 몇 개인지', '팔 수 있는 물건은 몇 개인지']);
       const boxUnit = R.pick([10, 100]);
       const d3 = R.int(1, 8), d2 = R.int(1, 9), d1 = R.int(1, 9), d0 = R.int(1, 9);
       const N = d3 * 1000 + d2 * 100 + d1 * 10 + d0;
@@ -538,7 +538,7 @@ REGISTER((function (H) {
           : R.int(2, 9) * 1000 + R.int(1, 9) * 100;
         const ans = Math.ceil(price / unit) * unit;
         const placeName = unit === 10000 ? '만의 자리' : '천의 자리';
-        const question = `${person}는 $${price}$원짜리 ${item}${H.josa(item, '을를')} 사려고 합니다. ${item}값을 $${unit}$원짜리 지폐로만 계산하려면 얼마를 내야 하는지 구하세요.`;
+        const question = `${person}는 $${price}$원짜리 ${item}${H.josa(item, '을를')} 사려고 합니다. ${item}값을 $${unit}$원짜리 지폐로만 내려면 필요한 돈은 얼마인지 구하세요.`;
         const solution = `$${price}$을 올림하여 ${placeName}까지 나타내면 $${ans}$이므로 $${ans}$원을 내야 한다.`;
         return { question, answer: ans, solution };
       } else {
@@ -546,7 +546,7 @@ REGISTER((function (H) {
         const unit = 100;
         const price = R.int(3, 9) * 100 + R.int(1, 9) * 10;
         const ans = Math.ceil(price / unit) * unit;
-        const question = `${person}는 $${price}$원짜리 ${item}${H.josa(item, '을를')} 사려고 합니다. ${item}값을 $${unit}$원짜리 동전으로만 계산하려면 얼마를 내야 하는지 구하세요.`;
+        const question = `${person}는 $${price}$원짜리 ${item}${H.josa(item, '을를')} 사려고 합니다. ${item}값을 $${unit}$원짜리 동전으로만 내려면 필요한 돈은 얼마인지 구하세요.`;
         const solution = `$${price}$을 올림하여 백의 자리까지 나타내면 $${ans}$이므로 $${ans}$원을 내야 한다.`;
         return { question, answer: ans, solution };
       }

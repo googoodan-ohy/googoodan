@@ -183,7 +183,7 @@ REGISTER((function (H) {
               title: '학생들의 취미',
               topGrid: topGrid,
               headers: ['취미', st.items[0], st.items[1], st.items[2], st.items[3], '합계'],
-              rows: [['학생 수(명)', counts[0], '㉠', '㉡', '㉢', 24]]
+              rows: [['학생 수', counts[0], '㉠', '㉡', '㉢', 24]]
           }
         };
         const ans = '㉠ $' + counts[1] + '$, ㉡ $' + counts[2] + '$, ㉢ $' + counts[3] + '$';
@@ -206,8 +206,8 @@ REGISTER((function (H) {
         const sumCombine = counts[st.combineIdx[0]] + counts[st.combineIdx[1]];
         const secondVal = counts[st.keepIdx[1]];
         const subRow = st.combineIdx[0] === 1
-          ? ['학생 수(명)', counts[0], '㉠', '㉡', 24]
-          : ['학생 수(명)', counts[0], '㉠', '㉡', 24];
+          ? ['학생 수', counts[0], '㉠', '㉡', 24]
+          : ['학생 수', counts[0], '㉠', '㉡', 24];
         const valA = st.subHeaders[2] === '운동' ? sumCombine : secondVal;
         const valB = st.subHeaders[2] === '운동' ? secondVal : sumCombine;
         const fig = {
@@ -348,7 +348,7 @@ REGISTER((function (H) {
           legend: ['100그릇', '10그릇'],
           unit: [100, 10],
           items: ['비빔밥', '볶음밥', '칼국수', '냉면', '짜장면'],
-          qText: '어느 음식점에서 일주일 동안 팔린 음식의 수를 그림그래프로 나타내었습니다. 다음 주에 가장 많이 팔린 음식 재료를 가장 많이 준비한다면 어떤 음식 재료를 가장 많이 준비하면 좋을지 고르세요.'
+          qText: '지난주에 가장 많이 팔린 음식의 종류를 그림그래프로 나타냈습니다. 다음 주에 가장 많이 준비하면 좋을 음식 종류를 고르세요.'
         },
         {
           title: '학생들이 좋아하는 간식',
@@ -366,7 +366,7 @@ REGISTER((function (H) {
           legend: ['10개', '1개'],
           unit: [10, 1],
           items: ['단팥빵', '크림빵', '소보로빵', '식빵', '피자빵'],
-          qText: '빵집에서 일주일 동안 팔린 빵의 수를 그림그래프로 나타내었습니다. 다음 주에 가장 많이 팔린 빵을 가장 많이 만든다면 어떤 빵을 가장 많이 만들면 좋을지 고르세요.'
+          qText: '지난주에 가장 많이 팔린 빵의 종류를 그림그래프로 나타냈습니다. 다음 주에 가장 많이 만들면 좋을 빵을 고르세요.'
         }
       ];
       const th = R.pick(themes);
@@ -1139,7 +1139,7 @@ REGISTER((function (H) {
           legend: ['100그릇', '10그릇'],
           unit: [100, 10],
           items: ['비빔밥', '볶음밥', '칼국수', '냉면', '설렁탕'],
-          qText: '어느 음식점에서 일주일 동안 팔린 음식의 수를 그림그래프로 나타내었습니다. 다음 주에 가장 많이 팔린 음식 재료를 가장 많이 준비한다면 어떤 음식 재료를 가장 많이 준비하면 좋을지 고르세요.'
+          qText: '지난주에 가장 많이 팔린 음식의 종류를 그림그래프로 나타냈습니다. 다음 주에 가장 많이 준비하면 좋을 음식 종류를 고르세요.'
         },
         {
           title: '한 달 동안 팔린 과일 상자 수',
@@ -1148,7 +1148,7 @@ REGISTER((function (H) {
           legend: ['100상자', '10상자'],
           unit: [100, 10],
           items: ['사과', '배', '감', '복숭아', '포도'],
-          qText: '과일 가게에서 한 달 동안 팔린 과일 상자 수를 그림그래프로 나타내었습니다. 다음 달에 가장 많이 팔린 과일을 가장 많이 준비한다면 어떤 과일을 가장 많이 준비하면 좋을지 고르세요.'
+          qText: '과일 가게에서 지난달에 가장 많이 팔린 과일의 종류를 그림그래프로 나타냈습니다. 다음 달에 가장 많이 준비하면 좋을 과일을 고르세요.'
         }
       ];
       const th = R.pick(themes);
@@ -1454,7 +1454,7 @@ REGISTER((function (H) {
       ];
       const ch = H.choices(R, ans, wrongs);
       return {
-        question: th.name + '네 반 학생들이 ' + th.title + H.josa(th.title, '을를') + ' 조사한 것입니다. 어떤 방법으로 자료를 조사한 것인지 알맞은 것을 고르세요.',
+        question: th.name + '네 반 학생들이 ' + th.title + H.josa(th.title, '을를') + ' 조사했습니다. 학생마다 원하는 항목 옆에 빨간 붙임딱지를 한 장씩 붙였습니다. 이처럼 자료를 조사한 방법을 고르세요.',
         figure: fig,
         choices: ch.choices,
         answer: ch.answer,

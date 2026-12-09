@@ -840,7 +840,10 @@ T.push({
           mode: 'objects',
           box: true,
           cols: 4,
-          items: all.map(k => ({ kind: k, bottomLabel: k }))
+          items: all.map(k => ({
+            kind: k,
+            bottomLabel: k === cfg.ref ? k + ' (기준)' : (pickedH.includes(k) ? '무거운 ' : '가벼운 ') + k
+          }))
         }
       };
       return {

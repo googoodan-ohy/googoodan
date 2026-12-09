@@ -325,11 +325,11 @@ REGISTER((function (H) {
       const talkers = names;
 
       const statements = [
-        { ok: true, text: `${a}${H.josa(a, '과와')} ${b}의 공약수는 두 수를 모두 나누어떨어지게 할 수 있어.` },
-        { ok: true, text: `${a}${H.josa(a, '과와')} ${b}의 공약수 중에서 가장 작은 수는 1이야.` },
-        { ok: false, text: `${a}${H.josa(a, '과와')} ${b}의 공약수 중에서 가장 큰 수는 ${wrongMax}${H.josa(wrongMax, '이가') === '이' ? '이야' : '야'}.` },
-        { ok: true, text: `1은 ${a}${H.josa(a, '과와')} ${b}의 공약수야.` },
-        { ok: true, text: `${a}${H.josa(a, '과와')} ${b}의 공약수는 최대공약수의 약수야.` }
+        { ok: true, text: `${a}${H.josa(a, '과와')} ${b}의 공약수는 두 수를 나누어떨어지게 해.` },
+        { ok: true, text: `가장 작은 공약수는 1이야.` },
+        { ok: false, text: `가장 큰 공약수는 ${wrongMax}${H.josa(wrongMax, '이가') === '이' ? '이야' : '야'}.` },
+        { ok: true, text: `1은 공약수야.` },
+        { ok: true, text: `공약수는 최대공약수의 약수야.` }
       ];
       const shuffledSt = R.shuffle(statements);
       let wrongName = '';
@@ -707,7 +707,7 @@ REGISTER((function (H) {
       const count = Math.floor(totalMins / step) + 1;
 
       return {
-        question: `${startPlace}에서 ${endPlace}${H.josa(endPlace, '으로')} 가는 버스가 오전 $${startHour}$시부터 $${step}$분 간격으로 출발합니다. 오전 $${endHour}$시까지 버스는 모두 몇 번 출발하는지 구하세요.`,
+        question: `${startPlace}에서 ${endPlace}${H.josa(endPlace, '으로')} 가는 버스가 오전 $${startHour}$시부터 $${step}$분 간격으로 출발합니다. 오전 $${endHour}$시 정각까지 출발한 버스는 모두 몇 번인지 구하세요.`,
         answer: count,
         solution: `오전 $${startHour}$시부터 오전 $${endHour}$시까지는 $${totalMins}$분 동안이고, $${totalMins} \\div ${step} = ${Math.floor(totalMins / step)}$(번)에 처음 출발한 $1$번을 더하면 모두 $${count}$번 출발한다.`
       };

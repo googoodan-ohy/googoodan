@@ -959,7 +959,7 @@ REGISTER((function (H) {
       const ans = (a + b) * c;
 
       return {
-        question: `${person}${H.josa(person, '은는') === '은' ? '이네' : '네'} ${g.place}의 한 ${g.unit}은 ${g.m} $${a}$명, ${g.f} $${b}$명입니다. 모두 $${c}$${g.unit}일 때 ${person}${H.josa(person, '은는') === '은' ? '이네' : '네'} ${g.place} 전체 사람은 몇 명인지 구하세요.`,
+        question: `${person}${H.josa(person, '은는') === '은' ? '이네' : '네'} ${g.place}의 한 ${g.unit}은 ${g.m} $${a}$명, ${g.f} $${b}$명입니다. 모두 $${c}$${g.unit}일 때 ${g.place} 전체 인원은 몇 명인지 구하세요.`,
         answer: ans,
         solution: `한 ${g.unit}의 사람 수는 $${a} + ${b} = ${a + b}$(명)이므로 전체 사람 수는 $(${a} + ${b}) \\times ${c} = ${ans}$(명)이다.`
       };

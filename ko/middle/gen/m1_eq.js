@@ -1110,6 +1110,8 @@ REGISTER((function (H) {
         const k = R.nz(-5, 5);
         const p1 = H.poly([[1, 'x'], [b, '']]);
         const d2 = n * (x + b) - c * x;
+        // 두 일차식이 서로 비례하면 x가 하나로 정해지지 않으므로 다시 뽑는다
+        if (d2 === c * b) return this.gen(R);
         const p2 = H.poly([[c, 'x'], [d2, '']]);
         const eq = `\\left(${p1}\\right) : \\left(${p2}\\right) = 1 : ${n}`;
         return {
@@ -1118,6 +1120,7 @@ REGISTER((function (H) {
           solution: `비례식에서 외항의 곱과 내항의 곱은 같으므로 $${n}\\left(${p1}\\right) = ${p2}$를 풀면 $x=${x}$이다.`
         };
       }
+      if (ca * d === c * b) return this.gen(R);
       const p1 = H.poly([[ca, 'x'], [b, '']]);
       const p2 = H.poly([[c, 'x'], [d, '']]);
       const eq = `\\left(${p1}\\right) : \\left(${p2}\\right) = ${m} : ${n}`;

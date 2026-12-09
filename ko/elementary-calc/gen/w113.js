@@ -1007,7 +1007,7 @@ REGISTER((function (H) {
       const ruleLines = [firstShaded + '부터 시작하여 □씩 커집니다.'];
 
       return {
-        question: '색칠한 수에 있는 규칙을 찾아 □ 안에 알맞은 수를 쓰세요.',
+        question: '수 배열표에서 색칠된 수가 일정하게 커지는 규칙을 찾아 □ 안에 알맞은 수를 쓰세요.',
         figure: { tool: 'drawNumChartw113', input: { rows: rows, shaded: shaded, ruleLines: ruleLines } },
         answer: step,
         solution: '색칠한 수는 $' + firstShaded + '$부터 시작하여 $' + step + '$씩 커진다.'
@@ -1045,7 +1045,7 @@ REGISTER((function (H) {
       const ruleLines = ['점 찍힌 칸: ' + firstNum + '부터 □씩 커집니다.'];
 
       return {
-        question: '색칠한 수에 있는 규칙을 찾아 □ 안에 알맞은 수를 쓰세요.',
+        question: '수 배열표에서 대각선으로 색칠된 수가 일정하게 커지는 규칙을 찾아 □ 안에 알맞은 수를 쓰세요.',
         figure: { tool: 'drawNumChartw113', input: { rows: rows, shaded: shaded, ruleLines: ruleLines } },
         answer: ans,
         solution: '점 찍힌 칸: $' + firstNum + '$부터 시작하여 $' + ans + '$씩 커진다.'

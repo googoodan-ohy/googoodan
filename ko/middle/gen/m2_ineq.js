@@ -98,7 +98,7 @@ REGISTER((function (H) {
         const ch = H.choices(R, `$${correctVal}$`, wrongPool.map(v => `$${v}$`));
         const tail = askNot ? '해가 아닌 것을 고르세요.' : '해인 것을 고르세요.';
         const question = `다음 중 일차부등식 ${H.m(eq, '의')} ${tail}`;
-        const solution = `$${eq}$을 이항하여 정리하면 $${H.poly([[diff, 'x']])} ${op} ${diff * k}$이므로 해는 $x ${resOp} ${k}$이다. 따라서 보기 중 조건에 맞는 수는 $${correctVal}$이다.`;
+        const solution = `$${eq}$을 이항하여 정리하면 $${H.poly([[diff, 'x']])} ${op} ${diff * k}$이므로 해는 $x ${resOp} ${k}$이다. 따라서 보기 중 ${askNot ? '해가 아닌 수' : '해인 수'}는 $${correctVal}$이다.`;
         return { question, choices: ch.choices, answer: ch.answer, solution };
       }
     }

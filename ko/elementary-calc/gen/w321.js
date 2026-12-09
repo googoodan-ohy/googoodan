@@ -147,10 +147,10 @@ REGISTER((function (H) {
         }
       }
       const [d, q, n] = R.pick(pairs);
-      const style = R.int(0, 1);
-      const figure = style === 0
-        ? { tool: 'drawMulDiagramE48H', input: { mode: 'flowOp', start: n, op: `÷ ${d}`, end: '□' } }
-        : { tool: 'drawDivDiagramE91H', input: { mode: 'ovalDiv', a: n, b: d, blank: '□', color: R.pick(['노랑', '파랑', '초록', '분홍']) } };
+      const figure = {
+        tool: 'drawMulDiagramE48H',
+        input: { mode: 'flowOp', start: n, op: `÷ ${d}`, end: '' }
+      };
       return {
         question: '□ 안에 알맞은 수를 쓰세요.',
         figure,
@@ -305,7 +305,7 @@ REGISTER((function (H) {
         };
       } else if (type === 1) {
         return {
-          question: `학생 $${n}$명을 한 모둠에 $${d}$명씩 모둠을 만들려고 합니다. 모두 몇 모둠을 만들 수 있는지 구하세요.`,
+          question: `학생 $${n}$명을 $${d}$명씩 모둠으로 나누려고 합니다. 모두 몇 모둠을 만들 수 있는지 구하세요.`,
           answer: q,
           solution: `(전체 학생 수)$\\div$(한 모둠의 학생 수)$= ${n} \\div ${d} = ${q}$(모둠)을 만들 수 있다.`
         };
@@ -540,7 +540,7 @@ REGISTER((function (H) {
       const { choices, answer } = H.choices(R, '$' + correctDigit + '$', wrongDigits.map(x => '$' + x + '$'));
       const fullNum = prefix * 10 + correctDigit;
       return {
-        question: '다음 나눗셈을 나누어떨어지게 하려고 합니다. □ 안에 들어갈 수 있는 수를 고르세요.',
+        question: '□에 들어갈 수를 골라 나눗셈이 나누어떨어지게 하세요.',
         figure: { tool: 'drawDivBoxE94H', input: { mode: 'eqBox', boxed: true, lines: [`${prefix}[□] ÷ ${d}`] } },
         choices,
         answer,
@@ -875,7 +875,7 @@ REGISTER((function (H) {
       wrongs.push('$3$, $6$, $9$');
       const { choices, answer } = H.choices(R, correct, wrongs);
       return {
-        question: '다음 나눗셈이 나누어떨어질 때, $1$부터 $9$까지의 수 중에서 □ 안에 들어갈 수 있는 수를 작은 수부터 모두 바르게 나열한 것을 고르세요.',
+        question: '다음 나눗셈이 나누어떨어지도록 □에 들어갈 수 있는 수를 $1$부터 $9$까지 찾아 작은 수부터 모두 바르게 나열한 것을 고르세요.',
         figure: { tool: 'drawLongDivE90H', input: { mode: 'basic', d, dividend: [t, '□'] } },
         choices,
         answer,

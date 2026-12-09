@@ -451,7 +451,7 @@ REGISTER((function (H) {
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: `$${a} \\times ${bStr}$${H.josa(bStr, '은는')} 얼마인지 알아보려고 합니다. ㉠, ㉡, ㉢에 알맞은 말이나 수를 차례로 짝 지은 것을 고르세요.`,
+        question: `$${a} \\times ${bStr}$의 계산 결과를 알아보려고 합니다. ㉠, ㉡, ㉢에 알맞은 말이나 수를 차례로 짝 지은 것을 고르세요.`,
         figure: {
           tool: 'drawDecBoxTableE142H',
           input: {
@@ -949,7 +949,7 @@ REGISTER((function (H) {
         const multStr = (multInt / 10).toFixed(1);
         const ans = Number((base * multInt / 10).toFixed(1));
         return {
-          question: `${name}이네 가족이 오늘 사용한 ${item}의 길이는 $${base}\\text{ m}$입니다. 어제 사용한 ${item}의 길이는 오늘 사용한 ${item}의 길이의 $${multStr}$배만큼이라면 어제 사용한 ${item}${H.josa(item, '은는')} 몇 $\\text{m}$인지 구하세요.`,
+          question: `${name}이네 가족은 오늘 사용한 ${item}의 길이가 $${base}\\text{ m}$입니다. 어제는 오늘보다 $${multStr}$배 사용했습니다. 어제 사용한 길이는 몇 $\\text{m}$인지 구하세요.`,
           answer: ans,
           solution: `(어제 사용한 ${item}의 길이) $= ${base} \\times ${multStr} = ${ans}(\\text{m})$이다.`
         };

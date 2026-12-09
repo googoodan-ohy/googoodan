@@ -554,7 +554,7 @@ REGISTER((function (H) {
         const { choices, answer } = H.choices(R, correct, wrongs);
 
         return {
-          question: `${p1}${H.josa(p1, '은는')} $${a}$일을 일하고, ${p2}${H.josa(p2, '은는')} $${b}$일 일하여 두 사람이 번 돈이 모두 $${total}$만 원이었습니다. 두 사람이 번 돈을 일한 날수의 비로 나누어 가지면 ${p1}${H.josa(p1, '과와')} ${p2}${H.josa(p2, '은는')} 각각 얼마씩 갖게 되는지 차례로 짝 지은 것을 고르세요.`,
+          question: `${p1}${H.josa(p1, '은는')} $${a}$일 동안 일하고, ${p2}${H.josa(p2, '은는')} $${b}$일 동안 일하여 두 사람이 번 돈이 모두 $${total}$만 원이었습니다. 두 사람이 번 돈을 일한 날수의 비로 나누어 가지면 ${p1}${H.josa(p1, '과와')} ${p2}${H.josa(p2, '은는')} 각각 얼마씩 갖게 되는지 차례로 짝 지은 것을 고르세요.`,
           choices,
           answer,
           solution: `일한 날수의 비는 $${a} : ${b}$이므로 (${p1}) $= ${total} \\times \\frac{${a}}{${a}+${b}} = ${resA}$(만 원), (${p2}) $= ${total} \\times \\frac{${b}}{${a}+${b}} = ${resB}$(만 원)이다.`

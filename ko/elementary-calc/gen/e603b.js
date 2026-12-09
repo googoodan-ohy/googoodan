@@ -825,7 +825,7 @@ REGISTER((function (H) {
         // p.13 무효표 있는 선거 빈칸
         const total = R.pick([200, 250, 400, 500]);
         const pctA = R.pick([35, 38, 39, 42, 44, 46, 52, 54]);
-        const pctInv = R.pick([2, 4, 6, 8, 10]);
+        const pctInv = R.pick([2, 4, 6, 8, 10].filter(v => 100 - pctA - v !== pctA));
         const pctB = 100 - pctA - pctInv;
         const vA = (total * pctA) / 100;
         const vB = (total * pctB) / 100;

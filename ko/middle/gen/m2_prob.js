@@ -756,7 +756,7 @@ REGISTER((function (H) {
       const ch = fracChoices(R, 1, 3, [[1, 9], [2, 9], [2, 3], [4, 9]]);
       const scene = `가위바위보_3명_무승부_${n1}_${n2}_${n3}`;
       const question = `${n1}, ${n2}, ${n3} 세 사람이 가위바위보를 한 번 할 때, 비길 확률을 고르세요.`;
-      const solution = `전체 $27$가지 중 세 사람이 같은 것을 내는 $3$가지와 서로 다른 것을 내는 $6$가지를 합한 $9$가지가 비기는 경우이므로 확률은 $${H.frac(9, 27)}=${H.frac(1, 3)}$이다.`;
+      const solution = `전체 $27$가지 중 세 사람이 같은 것을 내는 $3$가지와 서로 다른 것을 내는 $6$가지를 합한 $9$가지가 비기는 경우이므로 확률은 $\\frac{9}{27}=${H.frac(1, 3)}$이다.`;
       return { question, choices: ch.choices, answer: ch.answer, solution, scene };
     }
   });

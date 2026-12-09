@@ -1357,7 +1357,7 @@ REGISTER((function (H) {
     level: 2,
     gen(R) {
       const pyr = R.pick(['pyramid3', 'pyramid4', 'pyramid5']);
-      const others = R.sample(['prism3', 'prism4', 'prism5', 'prism6', 'cuboid', 'cone', 'cylinder', 'frustumCone', 'frustum4', 'sphere'], 4);
+      const others = R.sample(['prism5', 'prism6', 'cuboid', 'cylinder', 'sphere'], 4);
       const ansPos = R.int(0, 4);
       const types = others.slice();
       types.splice(ansPos, 0, pyr);

@@ -814,7 +814,7 @@ REGISTER((function (H) {
       const o = R.int(4, 9);
       const a = h * 100 + t * 10 + o;
       const ans = a * sides;
-      const shapeName = sides === 3 ? '세 변의 길이가 모두 같은 삼각형' : '정사각형';
+      const shapeName = sides === 3 ? '정삼각형' : '정사각형';
       const countName = sides === 3 ? '세 변' : '네 변';
 
       return {
@@ -858,7 +858,7 @@ REGISTER((function (H) {
       const [a, b, ans] = R.pick(pool);
       const colors = ['초록', '파랑', '분홍', '노랑', '보라'];
       return {
-        question: `빈칸에 알맞은 수를 쓰세요.`,
+        question: `$${a} \\times ${b}$의 값을 구하여 빈칸에 쓰세요.`,
         figure: {
           tool: 'drawMulDiagramE72H',
           input: {

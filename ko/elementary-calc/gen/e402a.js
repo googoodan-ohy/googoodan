@@ -161,16 +161,6 @@ REGISTER((function (H) {
         geoInput.arcs = [{ v: [cx, cy], p1, p2, r: 22, label: '' }];
       }
 
-      const allTypes = [
-        '예각',
-        '직각',
-        '둔각',
-        '예각과 직각',
-        '직각과 둔각'
-      ];
-      const wrongs = allTypes.filter((x) => x !== kind);
-      const ch = H.choices(R, kind, wrongs);
-
       const desc =
         kind === '직각'
           ? '각도가 $90^\\circ$이므로 직각이다.'
@@ -179,13 +169,12 @@ REGISTER((function (H) {
           : '각도가 직각($90^\\circ$)보다 크고 $180^\\circ$보다 작으므로 둔각이다.';
 
       return {
-        question: '주어진 각은 예각, 직각, 둔각 중 어느 것인지 고르세요.',
+        question: '주어진 각은 예각, 직각, 둔각 중 어느 것인지 쓰세요.',
         figure: {
           tool: 'drawTriGeoE122H',
           input: geoInput
         },
-        choices: ch.choices,
-        answer: ch.answer,
+        answer: kind,
         solution: desc
       };
     }
@@ -204,17 +193,8 @@ REGISTER((function (H) {
       const kind = deg < 90 ? '예각' : deg === 90 ? '직각' : '둔각';
       const color = R.pick(['초록', '파랑', '주황', '분홍', '노랑']);
 
-      const allChoices = [
-        '예각',
-        '직각',
-        '둔각',
-        '예각과 둔각',
-        '직각보다 크고 둔각보다 작은 각'
-      ];
-      const ch = H.choices(R, kind, allChoices.filter((x) => x !== kind));
-
       return {
-        question: `$${hour}$시에 시계의 짧은 바늘과 긴 바늘이 이루는 작은 쪽의 각은 예각, 직각, 둔각 중 어느 것인지 고르세요.`,
+        question: `$${hour}$시에 시계의 짧은 바늘과 긴 바늘이 이루는 작은 쪽의 각은 예각, 직각, 둔각 중 어느 것인지 쓰세요.`,
         figure: {
           tool: 'drawClockE24H',
           input: {
@@ -224,8 +204,7 @@ REGISTER((function (H) {
             color
           }
         },
-        choices: ch.choices,
-        answer: ch.answer,
+        answer: kind,
         solution: `$${hour}$시에 시계의 두 바늘이 이루는 작은 쪽의 각도는 $${deg}^\\circ$이므로 ${kind}이다.`
       };
     }
@@ -245,17 +224,8 @@ REGISTER((function (H) {
       const kind = deg < 90 ? '예각' : deg === 90 ? '직각' : '둔각';
       const color = R.pick(['초록', '파랑', '주황', '분홍', '노랑']);
 
-      const allChoices = [
-        '예각',
-        '직각',
-        '둔각',
-        '예각과 직각',
-        '직각과 둔각'
-      ];
-      const ch = H.choices(R, kind, allChoices.filter((x) => x !== kind));
-
       return {
-        question: `$${hour}$시 $30$분에 시계의 짧은 바늘과 긴 바늘이 이루는 작은 쪽의 각은 예각, 직각, 둔각 중 어느 것인지 고르세요.`,
+        question: `$${hour}$시 $30$분에 시계의 짧은 바늘과 긴 바늘이 이루는 작은 쪽의 각은 예각, 직각, 둔각 중 어느 것인지 쓰세요.`,
         figure: {
           tool: 'drawClockE24H',
           input: {
@@ -266,8 +236,7 @@ REGISTER((function (H) {
             exactHourHand: true
           }
         },
-        choices: ch.choices,
-        answer: ch.answer,
+        answer: kind,
         solution: `$${hour}$시 $30$분에 시계의 두 바늘이 이루는 작은 쪽의 각은 직각($90^\\circ$)보다 ${kind === '예각' ? '작으므로 예각' : '크므로 둔각'}이다.`
       };
     }

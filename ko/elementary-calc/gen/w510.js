@@ -1301,7 +1301,7 @@ const fixEq = (x) => x.replace(/(\[[^\]]+\]|\d+)\/(\[[^\]]+\]|\d+)/g, (m, a, b) 
       const ch = H.choices(R, correct, wrongs);
 
       return {
-        question: `${ctx.container}에 ${ctx.totalItem}${H.josa(ctx.totalItem, '이가')} 모두 $${total}$개 들어 있습니다. 이 중 $${part}$개가 ${ctx.partItem}입니다. 전체 ${ctx.totalItem} 중 ${ctx.partItem}의 수는 전체의 몇 분의 몇인지 기약분수로 나타낸 것을 고르세요.`,
+        question: `${ctx.container}에 ${ctx.totalItem}${H.josa(ctx.totalItem, '이가')} 모두 $${total}$개 들어 있습니다. 이 중 $${part}$개가 ${ctx.partItem}입니다. 전체 ${ctx.totalItem} 중 ${ctx.partItem}이 차지하는 양은 전체의 얼마인지 기약분수로 나타낸 것을 고르세요.`,
         choices: ch.choices,
         answer: ch.answer,
         solution: `전체에 대한 ${ctx.partItem}의 수를 분수로 나타내면 $\\frac{${part}}{${total}}$이고, 분모와 분자를 최대공약수인 $${k}$${H.josa(k, '으로')} 나누어 기약분수로 나타내면 $\\frac{${bn}}{${bd}}$이다.`

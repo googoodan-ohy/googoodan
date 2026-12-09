@@ -7,36 +7,72 @@ if(!CALLS['w628']){CALLS['w628']=1;try{
  */
 function drawTreeMeasurew628(input) {
   const circLabel = String(input.circLabel || '78.5 cm');
-  const st = Number(input.startTick || 75);
+  const st = Number(input.startTick != null ? input.startTick : 75);
   const blank = String(input.blank || '□');
   const W = 320, H = 200;
+  const cx = 236, cy = 86, r = 60;
+  const rulerY = 94, rulerH = 28;
+
+  const numMatch = /[-+]?\d+(?:\.\d+)?/.exec(circLabel);
+  const circVal = numMatch ? Number(numMatch[0]) : (st + 3.5);
+  const centerTick = Math.round(circVal);
+  const tickStep = Math.max(1, Number(input.tickStep || 1));
+
+  const maxDigits = Math.max(
+    String(Math.floor(centerTick - 2 * tickStep)).length,
+    String(Math.ceil(centerTick + 2 * tickStep)).length
+  );
+  const pxPerUnit = maxDigits <= 2 ? 22 : (maxDigits === 3 ? 26 : 28);
+  const fs = Number(input.fontSize || (maxDigits <= 2 ? 10 : (maxDigits === 3 ? 9.5 : 8.8)));
+  const estLabelW = maxDigits * fs * 0.62;
+  const minGap = 6;
+  const labelStep = Math.max(1, Number(input.labelStep || Math.ceil((estLabelW + minGap) / (pxPerUnit * tickStep))));
+  const safeHalf = 47;
+
+  const valToX = (v) => cx + (v - circVal) * pxPerUnit;
+  const minV = Math.floor(circVal - (r + 12) / pxPerUnit) - tickStep;
+  const maxV = Math.ceil(circVal + (r + 12) / pxPerUnit) + tickStep;
+
   let ticks = '';
-  for (let i = 0; i <= 7; i++) {
-    const x = 188 + i * 14;
-    ticks += `<line x1="${x}" y1="100" x2="${x}" y2="108" stroke="#1B3A5B" stroke-width="1.5"/>`;
-    if (i < 7) {
-      ticks += `<line x1="${x + 7}" y1="100" x2="${x + 7}" y2="105" stroke="#1B3A5B" stroke-width="1"/>`;
-      ticks += `<text x="${x}" y="120" font-size="9" letter-spacing="-0.3" fill="#1B3A5B" text-anchor="middle" font-family="sans-serif">${st + i}</text>`;
+  for (let v = minV; v <= maxV; v += tickStep) {
+    const x = valToX(v);
+    if (x >= cx - r - 4 && x <= cx + r + 4) {
+      ticks += `<line x1="${x.toFixed(1)}" y1="${rulerY}" x2="${x.toFixed(1)}" y2="${rulerY + 9}" stroke="#1B3A5B" stroke-width="1.5"/>`;
+      const showLabel = (((v - centerTick) / tickStep) % labelStep === 0);
+      if (showLabel && x - estLabelW / 2 >= cx - safeHalf && x + estLabelW / 2 <= cx + safeHalf) {
+        ticks += `<text x="${x.toFixed(1)}" y="${rulerY + 21}" font-size="${fs}" fill="#1B3A5B" text-anchor="middle" font-family="sans-serif">${v}</text>`;
+      }
+    }
+    const hx = valToX(v + tickStep / 2);
+    if (hx >= cx - r - 4 && hx <= cx + r + 4) {
+      ticks += `<line x1="${hx.toFixed(1)}" y1="${rulerY}" x2="${hx.toFixed(1)}" y2="${rulerY + 5.5}" stroke="#1B3A5B" stroke-width="1"/>`;
     }
   }
+
+  const pointerX = valToX(circVal);
+  const clipId = 'magClipw628_' + Math.abs(Math.round(circVal * 100));
   const blankSvg = blank === '□'
-    ? `<rect x="218" y="152" width="44" height="28" rx="3" fill="#FFFFFF" stroke="#176E5C" stroke-width="2"/>`
-    : `<rect x="218" y="152" width="44" height="28" rx="3" fill="#FFFFFF" stroke="#176E5C" stroke-width="2"/><text x="240" y="172" font-size="16" fill="#1B3A5B" text-anchor="middle" font-family="sans-serif">${blank}</text>`;
+    ? `<rect x="218" y="156" width="44" height="28" rx="3" fill="#FFFFFF" stroke="#176E5C" stroke-width="2"/>`
+    : `<rect x="218" y="156" width="44" height="28" rx="3" fill="#FFFFFF" stroke="#176E5C" stroke-width="2"/><text x="240" y="176" font-size="16" fill="#1B3A5B" text-anchor="middle" font-family="sans-serif">${blank}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
-    <ellipse cx="95" cy="182" rx="75" ry="10" fill="#AEDDCF"/>
-    <path d="M 60 30 Q 65 100 45 180 L 145 180 Q 125 100 130 30 Z" fill="#D9F0E9" stroke="#176E5C" stroke-width="2"/>
-    <line x1="78" y1="45" x2="75" y2="165" stroke="#176E5C" stroke-width="1.2" opacity="0.5"/>
-    <line x1="108" y1="40" x2="112" y2="170" stroke="#176E5C" stroke-width="1.2" opacity="0.5"/>
-    <rect x="57" y="102" width="76" height="10" rx="2" fill="#FFFFFF" stroke="#ED764B" stroke-width="2"/>
-    <line x1="133" y1="107" x2="175" y2="95" stroke="#ED764B" stroke-width="1.8" stroke-dasharray="4,3"/>
-    <circle cx="235" cy="92" r="56" fill="#FFFFFF" stroke="#176E5C" stroke-width="2.2"/>
-    <rect x="182" y="100" width="106" height="26" fill="#D9F0E9" stroke="#176E5C" stroke-width="1.5"/>
-    ${ticks}
-    <line x1="237" y1="90" x2="237" y2="108" stroke="#E2553A" stroke-width="2.2"/>
-    <text x="235" y="72" font-size="17" font-weight="bold" fill="#1B3A5B" text-anchor="middle" font-family="sans-serif">${circLabel}</text>
-    <text x="196" y="172" font-size="16" fill="#1B3A5B" text-anchor="middle" font-family="sans-serif">지름</text>
+    <defs><clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${r - 1.5}"/></clipPath></defs>
+    <ellipse cx="92" cy="182" rx="72" ry="10" fill="#AEDDCF"/>
+    <path d="M 58 30 Q 63 100 43 180 L 141 180 Q 121 100 126 30 Z" fill="#D9F0E9" stroke="#176E5C" stroke-width="2"/>
+    <line x1="76" y1="45" x2="73" y2="165" stroke="#176E5C" stroke-width="1.2" opacity="0.5"/>
+    <line x1="106" y1="40" x2="110" y2="170" stroke="#176E5C" stroke-width="1.2" opacity="0.5"/>
+    <rect x="55" y="102" width="74" height="10" rx="2" fill="#FFFFFF" stroke="#ED764B" stroke-width="2"/>
+    <line x1="129" y1="107" x2="${cx - r}" y2="${cy + 4}" stroke="#ED764B" stroke-width="1.8" stroke-dasharray="4,3"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFFFFF" stroke="#176E5C" stroke-width="2.2"/>
+    <g clip-path="url(#${clipId})">
+      <rect x="${cx - r - 2}" y="${rulerY}" width="${r * 2 + 4}" height="${rulerH}" fill="#D9F0E9" stroke="#176E5C" stroke-width="1.5"/>
+      ${ticks}
+    </g>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#176E5C" stroke-width="2.2"/>
+    <line x1="${pointerX.toFixed(1)}" y1="${rulerY - 10}" x2="${pointerX.toFixed(1)}" y2="${rulerY + 10}" stroke="#E2553A" stroke-width="2.2"/>
+    <text x="${cx}" y="68" font-size="16" font-weight="bold" fill="#1B3A5B" text-anchor="middle" font-family="sans-serif">${circLabel}</text>
+    <text x="196" y="176" font-size="16" fill="#1B3A5B" text-anchor="middle" font-family="sans-serif">지름</text>
     ${blankSvg}
-    <text x="278" y="172" font-size="16" fill="#1B3A5B" text-anchor="middle" font-family="sans-serif">cm</text>
+    <text x="278" y="176" font-size="16" fill="#1B3A5B" text-anchor="middle" font-family="sans-serif">cm</text>
   </svg>`;
 }
 
@@ -156,8 +192,8 @@ REGISTER((function (H) {
       const p2 = c2 * unitPrice;
       const form = R.int(0, 1);
       const question = form === 0
-        ? `$${c1}$${it.unit}의 값이 $${p1}$원인 ${it.name}${H.josa(it.name, '이가')} 있습니다. 똑같은 ${it.name} $${c2}$${it.unit}는 얼마인지 구하세요.`
-        : `${it.name} $${c1}$${it.unit}는 $${p1}$원입니다. 이 ${it.name} $${c2}$${it.unit}는 얼마인지 구하세요.`;
+        ? `${it.name} $${c1}$${it.unit}의 값은 $${p1}$원입니다. 같은 ${it.name} $${c2}$${it.unit}의 값은 얼마인지 구하세요.`
+        : `${it.name} $${c1}$${it.unit}는 $${p1}$원입니다. 같은 ${it.name} $${c2}$${it.unit}의 값은 얼마인지 구하세요.`;
       return {
         question,
         answer: p2,
@@ -337,11 +373,8 @@ REGISTER((function (H) {
       ];
       const t = R.pick(targets);
       const correct = perm[t.idx];
-      const others = perm.filter(x => x !== correct);
-      const extra = base[0] === '가' ? ['마', '바'] : base[0] === '㉠' ? ['㉤', '㉥'] : ['E', 'F'];
-      const { choices, answer } = H.choices(R, correct, [...others, ...extra]);
       return {
-        question: `그림에서 ${t.name}${H.josa(t.name, '을를')} 나타내는 기호를 고르세요.`,
+        question: `그림에서 ${t.name}${H.josa(t.name, '을를')} 나타내는 기호를 쓰세요.`,
         figure: {
           tool: 'drawCircGeoE223H',
           input: {
@@ -350,8 +383,7 @@ REGISTER((function (H) {
             color: R.pick(['파랑', '초록', '주황', '분홍', '보라'])
           }
         },
-        choices,
-        answer,
+        answer: correct,
         solution: `${t.desc} ${t.name}${H.josa(t.name, '을를')} 나타내는 기호는 ${correct}이다.`
       };
     }
@@ -379,7 +411,7 @@ REGISTER((function (H) {
         ];
         const { choices, answer } = H.choices(R, correct, wrongs);
         return {
-          question: `부채에 있는 작은 원(지름 $${dSmall}\\text{ cm}$, 원주 $${cSmall}\\text{ cm}$)과 큰 원(지름 $${dBig}\\text{ cm}$, 원주 $${cBig}\\text{ cm}$)의 (원주) $\\div$ (지름)을 반올림하여 소수 둘째 자리까지 각각 구한 값과, 아래 문장의 ㉠에 들어갈 알맞은 말을 차례로 짝 지은 것을 고르세요.\n「원의 크기와 상관없이 (원주) $\\div$ (지름)의 값은 ㉠.」`,
+          question: `그림의 작은 원(지름 $${dSmall}\\text{ cm}$, 원주 $${cSmall}\\text{ cm}$)과 큰 원(지름 $${dBig}\\text{ cm}$, 원주 $${cBig}\\text{ cm}$)의 (원주) $\\div$ (지름)을 반올림하여 소수 둘째 자리까지 각각 구한 값과, 아래 문장의 ㉠에 들어갈 알맞은 말을 차례로 짝 지은 것을 고르세요.\n「원의 크기와 상관없이 (원주) $\\div$ (지름)의 값은 ㉠.」`,
           figure: {
             tool: 'drawCircSceneE223H',
             input: {
@@ -684,6 +716,7 @@ REGISTER((function (H) {
           input: {
             circLabel: `${circ} cm`,
             startTick,
+            fontSize: 7,
             blank: '□'
           }
         },

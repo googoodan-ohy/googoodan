@@ -188,7 +188,7 @@ REGISTER((function (H) {
       const pri = R.sample([15, 30, 45, 20, 40, 10], 4).map(m => ({ hour: h, min: m }));
       const c = buildClockChoices(R, target, [], pri);
       return {
-        question: `시계에 ${H.m(h)}시를 나타내려고 합니다. 시각에 알맞게 긴바늘을 바르게 나타낸 것을 고르세요.`,
+        question: `시계에 ${H.m(h)}시를 나타내려고 합니다. 긴바늘을 알맞게 나타낸 것을 고르세요.`,
         figure: {
           tool: 'drawClockE24H',
           input: {
@@ -222,7 +222,7 @@ REGISTER((function (H) {
       ];
       const c = buildClockChoices(R, target, pri, allClocks());
       return {
-        question: `시계에 ${H.m(h)}시를 나타내려고 합니다. 시각에 알맞게 바늘을 바르게 나타낸 것을 고르세요.`,
+        question: `시계에 ${H.m(h)}시를 나타내려고 합니다. 바늘을 알맞게 나타낸 것을 고르세요.`,
         figure: {
           tool: 'drawClockE24H',
           input: {
@@ -279,7 +279,7 @@ REGISTER((function (H) {
       const scenes = [
         { scene: 'art', text: '그림을 그렸습니다.', speech: '그림을 그렸어요.', hours: [1, 2, 3, 4, 5] },
         { scene: 'piano', text: '피아노를 쳤습니다.', speech: '피아노를 쳤어요.', hours: [1, 2, 3, 4, 5] },
-        { scene: 'snack', text: '간식을 먹었습니다.', speech: '간식을 먹었어요.', hours: [2, 3, 4] },
+        { scene: 'snack', text: '책상 앞에 앉았습니다.', speech: '책상 앞에 앉았어요.', hours: [2, 3, 4] },
         { scene: 'breakfast', text: '아침밥을 먹었습니다.', speech: '아침밥을 먹었어요.', hours: [7, 8] },
         { scene: 'wake', text: '잠에서 깼습니다.', speech: '잠에서 깼어요.', hours: [6, 7, 8] }
       ];
@@ -297,7 +297,7 @@ REGISTER((function (H) {
       ];
       const c = buildClockChoices(R, target, pri, allClocks());
       return {
-        question: `${name}${H.josa(name, '은는')} ${H.m(h)}시 ${H.m(30)}분에 ${sc.text} 이 시각을 시계에 바르게 나타낸 것을 고르세요.`,
+        question: `그림 속 ${name}${H.josa(name, '이가')} 나타내려는 시각은 ${H.m(h)}시 ${H.m(30)}분입니다. 이 시각을 시계에 알맞게 나타낸 것을 고르세요.`,
         figure: {
           tool: 'drawClockSceneE24H',
           input: {
@@ -402,7 +402,7 @@ REGISTER((function (H) {
       const pri = R.sample([0, 15, 45, 10, 50, 20], 4).map(m => ({ hour: h, min: m }));
       const c = buildClockChoices(R, target, [], pri);
       return {
-        question: `시계에 ${H.m(h)}시 ${H.m(30)}분을 나타내려고 합니다. 시각에 알맞게 긴바늘을 바르게 나타낸 것을 고르세요.`,
+        question: `시계에 ${H.m(h)}시 ${H.m(30)}분을 나타내려고 합니다. 긴바늘을 알맞게 나타낸 것을 고르세요.`,
         figure: {
           tool: 'drawClockE24H',
           input: {
@@ -440,7 +440,7 @@ REGISTER((function (H) {
       const ansIdx = R.int(0, 4);
       items.splice(ansIdx, 0, target);
       return {
-        question: `시계에 ${H.m(h)}시 ${H.m(30)}분을 나타내려고 합니다. 시각에 알맞게 바늘을 바르게 나타낸 것을 고르세요.`,
+        question: `시계에 ${H.m(h)}시 ${H.m(30)}분을 나타내려고 합니다. 바늘을 알맞게 나타낸 것을 고르세요.`,
         figure: {
           tool: 'drawClockE24H',
           input: {

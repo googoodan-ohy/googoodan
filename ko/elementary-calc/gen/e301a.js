@@ -540,8 +540,8 @@ REGISTER((function (H) {
       return {
         question: '그림을 보고 □ 안에 알맞은 수를 쓰세요.',
         figure: {
-          tool: 'drawSubDiagramE36H',
-          input: { mode: 'flow', start: a, steps: [{ op: `+${b}`, val: '□' }] }
+          tool: 'drawFlowWS',
+          input: { nodes: [String(a), '□'], arrows: [{ label: `+${b}`, dir: 1 }], box: [1] }
         },
         answer: sum,
         solution: `$${a}+${b}=${sum}$이므로 □ 안에 알맞은 수는 $${sum}$이다.`

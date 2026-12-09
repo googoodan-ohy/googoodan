@@ -249,7 +249,7 @@ REGISTER((function (H) {
       };
 
       return {
-        question: `자연수와 소수의 곱을 구하여 □ 안에 알맞은 수를 쓰세요.`,
+        question: `자연수 $${a}$와 소수 $${bStr}$의 곱을 구하여 □ 안에 알맞은 수를 쓰세요. 계산할 식은 $${a} \\times ${bStr}$입니다.`,
         figure,
         answer: ansNum,
         solution: `$${a} \\times ${bStr} = ${ansNum}$이다.`

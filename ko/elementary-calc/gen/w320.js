@@ -926,14 +926,14 @@ REGISTER((function (H) {
       ];
       const [a1, d1] = R.pick(pairs);
       let [a2, d2] = R.pick(pairs);
-      while (a1 === a2 && d1 === d2) [a2, d2] = R.pick(pairs);
+      while ((a1 === a2 && d1 === d2) || a1 / d1 === a2 / d2) [a2, d2] = R.pick(pairs);
       const q1 = a1 / d1, q2 = a2 / d2;
       const sym = q1 > q2 ? '>' : q1 < q2 ? '<' : '=';
       const e1 = a1 + ' \\div ' + d1, e2 = a2 + ' \\div ' + d2;
       const correct = '$' + e1 + ' ' + sym + ' ' + e2 + '$';
       const otherSyms = ['>', '=', '<'].filter(s => s !== sym);
       let [a3, d3] = R.pick(pairs);
-      while ((a3 === a1 && d3 === d1) || (a3 === a2 && d3 === d2)) [a3, d3] = R.pick(pairs);
+      while ((a3 === a1 && d3 === d1) || (a3 === a2 && d3 === d2) || a3 / d3 === q1 || a3 / d3 === q2) [a3, d3] = R.pick(pairs);
       const q3 = a3 / d3;
       const e3 = a3 + ' \\div ' + d3;
       const wSym13 = q1 > q3 ? '<' : '>';
@@ -941,7 +941,6 @@ REGISTER((function (H) {
       const wrongs = [
         '$' + e1 + ' ' + otherSyms[0] + ' ' + e2 + '$',
         '$' + e1 + ' ' + otherSyms[1] + ' ' + e2 + '$',
-        '$' + e2 + ' ' + (sym === '=' ? '>' : sym) + ' ' + e1 + '$',
         '$' + e1 + ' ' + wSym13 + ' ' + e3 + '$',
         '$' + e3 + ' ' + wSym23 + ' ' + e2 + '$'
       ];

@@ -184,10 +184,10 @@ REGISTER((function (H) {
       const rightText = `${medium}${H.josa(medium, '을를')} 이용하여 비교하기`;
       const wrongs = [
         '한눈에 보고 어림하여 비교하기',
-        '맞대어 비교하기',
-        '겹쳐서 비교하기',
         '무게를 재어 비교하기',
-        '손으로 들어 보고 비교하기'
+        '색깔을 비교하기',
+        '물건을 흔들어 비교하기',
+        '두 물건의 넓이를 비교하기'
       ];
       const ch = H.choices(R, rightText, wrongs);
       return {
@@ -431,7 +431,7 @@ REGISTER((function (H) {
       const p = R.pick(pairs);
       const count = R.int(5, 9);
       return {
-        question: `${p.kind}의 길이는 ${p.unitName}${H.josa(p.unitName, '으로')} 몇 번인지 수를 쓰세요.`,
+        question: `${p.kind}의 길이는 ${p.unitName}${H.josa(p.unitName, '으로')} 재면 몇 번인지 수를 쓰세요.`,
         figure: {
           tool: 'drawUnitMeasureE38H',
           input: {
@@ -857,7 +857,7 @@ REGISTER((function (H) {
     level: 4,
     gen(R) {
       const items = [
-        { kind: '막대과자', name: '풍선껌' },
+        { kind: '막대과자', name: '막대과자' },
         { kind: '반창고', name: '반창고' },
         { kind: '크레파스', name: '크레파스' },
         { kind: '사탕', name: '사탕' }

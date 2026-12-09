@@ -1265,7 +1265,7 @@ REGISTER((function (H) {
       const ans = Number((gVal / 1000).toFixed(3));
 
       return {
-        question: `${kind}의 무게는 몇 $\\text{kg}$인지 소수로 나타내세요.`,
+        question: `${kind}의 무게를 kg 단위의 소수로 나타내세요.`,
         figure: {
           tool: 'drawDecScaleSceneE140H',
           input: {

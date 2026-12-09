@@ -326,7 +326,7 @@ REGISTER((function (H) {
       const fTarget = `\\frac{${target}}{${d}}`;
       const fUnit = `\\frac{1}{${d}}`;
       return {
-        question: `그림을 보고 □ 안에 알맞은 수를 쓰세요.\n${H.m(fTarget, '은는')} ${H.m(fUnit, '이가')} □개입니다.`,
+        question: `그림을 보고 □ 안에 알맞은 수를 쓰세요.\n${H.m(fTarget, '은는')} 단위분수 ${H.m(fUnit, '을를')} □번 모은 분수입니다.`,
         figure: {
           tool: 'drawFracShapeE81H',
           input: {
@@ -713,7 +713,7 @@ REGISTER((function (H) {
       ]);
 
       return {
-        question: `전체의 $\\frac{${sp.num}}{${sp.den}}$${H.josa(sp.num, '이가')} 나타내는 부분을 보고 전체에 알맞은 도형의 기호와 전체 칸수를 바르게 짝 지은 것을 고르세요.`,
+        question: `전체의 $\\frac{${sp.num}}{${sp.den}}$에 해당하는 부분을 보고 전체에 알맞은 도형의 기호와 전체 칸수를 바르게 짝 지은 것을 고르세요.`,
         figure: {
           tool: 'drawUnitWholeFindw314',
           input: {

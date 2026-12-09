@@ -1019,7 +1019,7 @@ REGISTER((function (H) {
       const angA = 180 - angB - angC;
       const s1 = R.int(7, 12);
       const s2 = R.int(13, 19);
-      const askVertex = R.pick(['A', 'C']);
+      const askVertex = R.pick(['A', 'B']);
 
       const figInput = {
         polys: [
@@ -1040,8 +1040,8 @@ REGISTER((function (H) {
         ]
       };
 
-      const ans = askVertex === 'A' ? angA : angC;
-      const askName = askVertex === 'A' ? '각 ㅁㄹㅂ' : '각 ㄹㅁㅂ';
+      const ans = askVertex === 'A' ? angA : angB;
+      const askName = askVertex === 'A' ? '각 ㅁㄹㅂ' : '각 ㄹㅂㅁ';
 
       return {
         question: `삼각형 ㄱㄴㄷ과 삼각형 ㄹㅂㅁ은 서로 합동입니다. ${askName}의 크기는 몇 도($°$)인지 구하세요.`,
@@ -1049,7 +1049,7 @@ REGISTER((function (H) {
         answer: ans,
         solution: askVertex === 'A'
           ? `(각 ㄴㄱㄷ) $= 180° - (${angB}° + ${angC}°) = ${angA}°$이고, ${askName}의 대응각은 각 ㄴㄱㄷ이므로 $${angA}°$이다.`
-          : `${askName}의 대응각은 각 ㄱㄷㄴ이므로 ${askName}의 크기는 $${angC}°$이다.`
+          : `${askName}의 대응각은 각 ㄱㄴㄷ이므로 ${askName}의 크기는 $${angB}°$이다.`
       };
     }
   });
@@ -1086,7 +1086,7 @@ REGISTER((function (H) {
       };
 
       return {
-        question: `두 직각삼각형이 서로 합동일 때, 삼각형 ㄹㅁㅂ의 넓이는 몇 $\\text{cm}^2$인지 구하세요.`,
+        question: `두 직각삼각형이 서로 합동일 때, 오른쪽 삼각형 ㄹㅁㅂ의 넓이는 몇 $\\text{cm}^2$인지 구하세요.`,
         figure: { tool: 'drawCongGeoE185H', input: figInput },
         answer: ans,
         solution: `합동인 두 도형의 넓이는 같으므로 삼각형 ㄹㅁㅂ의 넓이는 $${b} \\times ${h} \\div 2 = ${ans}(\\text{cm}^2)$이다.`

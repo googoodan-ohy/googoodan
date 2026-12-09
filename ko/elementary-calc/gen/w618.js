@@ -896,7 +896,7 @@ REGISTER((function (H) {
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: '두 수 카드에서 자연수를 분수로 나눈 몫을 고르세요.',
+        question: '두 수 카드에 적힌 자연수를 분수로 나눈 몫을 고르세요.',
         figure: {
           tool: 'drawFracBoxEqE217H',
           input: {

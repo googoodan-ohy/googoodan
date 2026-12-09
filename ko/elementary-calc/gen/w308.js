@@ -899,7 +899,7 @@ REGISTER((function (H) {
       const bName = R.pick(boyNames);
       const gName = R.pick(girlNames);
 
-      const textLow = `일의 자리 숫자 ${aOne}${H.josa(aOne, '을를')}\n없다고 생각하고 ${lowTen}\n에 ${b}${H.josa(b, '을를')} 곱해서 ${lowEst}${H.josa(lowEst, '이다').slice(0, -1)}\n라고 어림했어.`;
+      const textLow = `일의 자리 숫자 ${aOne}${H.josa(aOne, '을를')}\n빼고 ${lowTen}\n에 ${b}${H.josa(b, '을를')} 곱해서 ${lowEst}${H.josa(lowEst, '이다').slice(0, -1)}\n라고 어림했어.`;
       const textHigh = `${a}${H.josa(a, '은는')} ${lowTen}보다 ${highTen}에\n더 가까우므로 ${highTen}에\n${b}${H.josa(b, '을를')} 곱해서 ${highEst}${H.josa(highEst, '이다').slice(0, -1)}\n라고 어림했어.`;
 
       const swap = R.int(0, 1);

@@ -620,13 +620,13 @@ REGISTER((function (H) {
       const man = R.int(11, 99);
       const il = R.int(100, 999);
       const ans = `${eok}00${man}0${il}`;
-      const wrongs = [
+      const wrongs = [...new Set([
         `${eok}${man}${il}`,
         `${eok}0${man}00${il}`,
         `${eok}00${man}${il}`,
         `${eok}0${man}0${il}`,
         `${eok}000${man}0${il}`
-      ];
+      ].filter(x => x !== ans))];
       const { choices, answer } = H.choices(R, ans, wrongs);
       return {
         question: '다음을 숫자로 바르게 나타낸 것을 고르세요.',
@@ -652,13 +652,13 @@ REGISTER((function (H) {
       const man = R.int(1, 9) * 1000 + R.int(1, 9); // 예: 5003
       const il = R.int(100, 999); // 예: 281
       const ans = `${eok}${man}0${il}`;
-      const wrongs = [
+      const wrongs = [...new Set([
         `${eok}${man}${il}`,
         `${eok}0${man}${il}`,
         `${eok}${man}${il}0`,
         `${eok}0${man}0${il}`,
         `${Math.floor(eok / 1000)}${eok % 100}${man}0${il}`
-      ];
+      ].filter(x => x !== ans))];
       const { choices, answer } = H.choices(R, ans, wrongs);
       return {
         question: '㉠ 안에 알맞은 수를 고르세요.',
@@ -1003,40 +1003,34 @@ REGISTER((function (H) {
     pages: [41, 42],
     level: 4,
     gen(R) {
-      const lJo = R.int(1, 4);
-      const lEok = R.pick([R.int(2, 9) * 100 + R.int(1, 9) * 10 + R.int(1, 9), R.int(2, 9) * 1000 + R.int(1, 9) * 10 + R.int(1, 9)]);
       const rJo = R.int(1, 4);
       const rEok = R.pick([R.int(2, 9) * 10 + R.int(1, 9), R.int(2, 9) * 100 + R.int(1, 9) * 10]);
-
-      const lNum = `${lJo}${String(lEok).padStart(4, '0')}00000000`;
-      const lMix = `${lJo}조 ${lEok}억`;
-      const lKor = `${read4(lJo)}조 ${read4(lEok)}억`;
 
       const rNum = `${rJo}${String(rEok).padStart(4, '0')}00000000`;
       const rMix = `${rJo}조 ${rEok}억`;
       const rKor = `${read4(rJo)}조 ${read4(rEok)}억`;
 
       const ans = `${rNum}, ${rMix}`;
-      const wrongs = [
+      const wrongs = [...new Set([
         `${rJo}${rEok}00000000, ${rMix}`,
         `${rJo}${String(rEok).padStart(3, '0')}00000000, ${rMix}`,
         `${rNum}, ${rJo}조 ${rEok * 10}억`,
         `${rJo}${String(rEok).padStart(4, '0')}0000000, ${rMix}`,
         `${rNum}, ${rJo * 10}조 ${rEok}억`
-      ];
+      ].filter(x => x !== ans))];
       const { choices, answer } = H.choices(R, ans, wrongs);
       const col1Name = R.pick(['생활 지원', '시설 지원', '문화 지원']);
       return {
-        question: '어느 지역에서 한 해 동안 지원한 금액을 나타낸 표입니다. ㉠, ㉡에 알맞은 금액을 차례로 짝 지은 것을 고르세요.',
+        question: '표를 보고 ㉠과 ㉡에 알맞은 수를 차례로 고르세요.',
         figure: {
           tool: 'drawPlaceTableE110H',
           input: {
             mode: 'readTable',
-            headers: ['구분', col1Name, '교육 지원'],
+            headers: ['구분', col1Name],
             rows: [
-              ['금액(원)', lNum, '㉠'],
-              ['금액(원)', lMix, '㉡'],
-              ['금액(원)', lKor, rKor]
+              ['숫자', '㉠'],
+              ['조·억 단위', '㉡'],
+              ['읽기', rKor]
             ]
           }
         },

@@ -192,8 +192,8 @@ REGISTER((function (H) {
       }));
       const ansIdx = ord.indexOf(0);
       const correctName = speakers[ansIdx];
-      const wrongNames = speakers.filter((_, i) => i !== ansIdx).concat(pool.slice(0, 3));
-      const ch = H.choices(R, correctName, wrongNames);
+      const choices = R.shuffle(speakers);
+      const answer = choices.indexOf(correctName) + 1;
 
       const intro = subj.isClass
         ? `${pool[0]}${H.josa(pool[0], '이')}네 학교 $5$학년 학생들 중 ${subj.desc}${H.josa(subj.desc, '을를')} 나타낸 표입니다. 가장 적절하게 말한 사람은 누구인지 고르세요.`
@@ -213,8 +213,8 @@ REGISTER((function (H) {
             kids
           }
         },
-        choices: ch.choices,
-        answer: ch.answer,
+        choices,
+        answer,
         solution: `자료를 고르게 한 값인 평균은 $(${vals.join('+')})\\div 5=${avg}$(${subj.unit})이므로 가장 적절하게 말한 사람은 ${correctName}이다.`
       };
     }
@@ -837,7 +837,7 @@ REGISTER((function (H) {
         }
         const ch = H.choices(R, correct, wrongs);
         return {
-          question: `$4$상자 각각에 들어 있는 ${item} 수를 세어 보았습니다. 한 상자당 들어 있는 ${item} 수를 정하는 올바른 방법의 기호와 그 수를 바르게 짝 지은 것을 고르세요.`,
+          question: `$4$개의 상자 각각에 들어 있는 ${item} 수를 세어 보았습니다. 한 상자당 들어 있는 ${item} 수를 정하는 올바른 방법의 기호와 그 수를 바르게 짝 지은 것을 고르세요.`,
           figure: {
             tool: 'drawAvgVisualE195H',
             input: {
@@ -1242,7 +1242,7 @@ REGISTER((function (H) {
       const cfg = configs[ord[pickI]];
       const ch = H.choices(R, cfg.val, ['$0$', '$\\frac{1}{4}$', '$\\frac{1}{2}$', '$\\frac{3}{4}$', '$1$', '$2$']);
       return {
-        question: `회전판 ${spLabel}를 돌릴 때 화살이 ${c1Name}에 멈출 가능성을 수로 나타낸 것은 어느 것인지 고르세요.`,
+        question: `회전판 ${spLabel}에서 화살이 ${c1Name}에 멈출 가능성을 수로 나타낸 것은 어느 것인지 고르세요.`,
         figure: {
           tool: 'drawSpinnerProbE196H',
           input: {

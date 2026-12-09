@@ -348,7 +348,7 @@ REGISTER((function (H) {
         let l2 = R.int(10, 25);
         while (l2 === l1) l2 = R.int(10, 25);
         const ans = l2 * gPerL;
-        const question = `바닷물 $${l1}\\text{ L}$를 증발시키면 $${g1}\\text{ g}$의 소금을 얻습니다. 이 바닷물 $${l2}\\text{ L}$를 증발시키면 몇 $\\text{g}$의 소금을 얻을 수 있는지 구하세요.`;
+        const question = `$${l1}\\text{ L}$의 바닷물을 증발시키면 $${g1}\\text{ g}$의 소금을 얻습니다. 같은 농도의 바닷물 $${l2}\\text{ L}$를 증발시키면 소금은 몇 $\\text{g}$ 나오는지 구하세요.`;
         const solution = `$${l1} : ${g1} = ${l2} : □$에서 $□ = ${g1} \\times ${l2} \\div ${l1} = ${ans}$($\\text{g}$)이다.`;
         return { question, answer: ans, solution };
       } else {

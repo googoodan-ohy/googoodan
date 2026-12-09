@@ -486,7 +486,7 @@ REGISTER((function (H) {
 
       const { choices, answer } = H.choices(R, correct, wrongs);
       return {
-        question: `${k.name}${H.josa(k.name, '을를')} 어느 위치에서 보고 그린 그림입니다. 오른쪽 그림을 본 위치를 고르세요.`,
+        question: `오른쪽 그림은 ${k.name}${H.josa(k.name, '을를')} 어느 방향에서 본 모습인지 고르세요.`,
         figure: {
           tool: 'drawViewSceneE216H',
           input: {
@@ -627,7 +627,7 @@ REGISTER((function (H) {
     const { choices, answer } = H.choices(R, correctLabel, wrongs);
 
     return {
-      question: '쌓기나무로 쌓은 모양입니다. 위에서 본 모양으로 알맞은 기호를 고르세요.',
+      question: '쌓기나무로 쌓은 모양을 위에서 본 그림으로 알맞은 기호를 고르세요.',
       figure: {
         tool: 'drawCube3DE219H',
         input: {
@@ -743,7 +743,7 @@ REGISTER((function (H) {
     const { choices, answer } = H.choices(R, correctLabel, wrongs);
 
     return {
-      question: '쌓기나무로 쌓은 모양을 층별로 나타낸 것입니다. 쌓기나무로 쌓은 모양으로 알맞은 기호를 고르세요.',
+      question: '층별 그림을 보고 위에서 본 모양에 맞는 기호를 고르세요.',
       figure: {
         tool: 'drawCube3DE219H',
         input: {

@@ -416,6 +416,7 @@ REGISTER((function (H) {
         { title: '하루 일과 시간 비율', items: ['잠자기', '공부', '여가', '운동'] }
       ];
       const th = R.pick(themes);
+      const name = R.pick(NAMES);
       const mult = R.pick([2, 3, 4, 5]);
       const basePct = R.pick([6, 8, 10, 12]);
       const bigPct = basePct * mult;
@@ -432,7 +433,7 @@ REGISTER((function (H) {
       }));
 
       return {
-        question: `${R.pick(NAMES)}가 조사한 ${th.title}${H.josa(th.title, '을를')} 나타낸 띠그래프입니다. ${names[1]}의 비율은 ${names[3]}의 비율의 몇 배인지 구하세요.`,
+        question: `${name}${H.josa(name, '이가')} 조사한 ${th.title}${H.josa(th.title, '을를')} 나타낸 띠그래프입니다. ${names[1]}의 비율은 ${names[3]}의 비율의 몇 배인지 구하세요.`,
         figure: {
           tool: 'drawBandGraphE207H',
           input: { title: th.title, scale: true, segments }
@@ -661,10 +662,10 @@ REGISTER((function (H) {
       const ch = H.choices(R, ans, wrongs);
 
       return {
-        question: `${gType}가 표에 비하여 좋은 점을 고르세요.`,
+        question: `${gType}를 보면 전체 자료 중 한 항목이 차지하는 비율을 어떻게 알 수 있나요?`,
         choices: ch.choices,
         answer: ch.answer,
-        solution: `${gType}는 전체에 대한 각 항목의 비율을 한눈에 알아보고 쉽게 비교할 수 있는 장점이 있지만, 정확한 자료의 수는 알 수 없다.`
+        solution: `${gType}는 전체에 대한 각 항목의 비율을 나타내므로, 전체 자료 중 한 항목이 차지하는 비율을 살펴볼 수 있다.`
       };
     }
   });

@@ -603,9 +603,9 @@ REGISTER((function (H) {
       };
 
       const scenarios = [
-        `물 $${total}$통을 매일 똑같이 몇 통씩 사용하면 $${a}$일이 걸립니다. 하루에 몇 통씩 사용할 수 있는지 □를 사용하여 나눗셈식으로 나타낸 기호와 그 답을 바르게 짝 지은 것을 고르세요.`,
-        `가게에서 음료수 $${total}$병을 매일 똑같이 몇 병씩 팔면 $${a}$일이 걸립니다. 하루에 몇 병씩 팔 수 있는지 □를 사용하여 나눗셈식으로 나타낸 기호와 그 답을 바르게 짝 지은 것을 고르세요.`,
-        `쌀 $${total}$포대를 매일 똑같이 몇 포대씩 사용하면 $${a}$일이 걸립니다. 하루에 몇 포대씩 사용할 수 있는지 □를 사용하여 나눗셈식으로 나타낸 기호와 그 답을 바르게 짝 지은 것을 고르세요.`
+        `물 $${total}$통을 $${a}$일 동안 똑같은 수만큼 사용했습니다. 하루에 몇 통씩 사용했는지 나타내는 나눗셈식의 기호와 답을 바르게 짝 지은 것을 고르세요.`,
+        `가게에서 음료수 $${total}$병을 $${a}$일 동안 똑같은 수만큼 팔았습니다. 하루에 몇 병씩 팔았는지 나타내는 나눗셈식의 기호와 답을 바르게 짝 지은 것을 고르세요.`,
+        `쌀 $${total}$포대를 $${a}$일 동안 똑같은 수만큼 사용했습니다. 하루에 몇 포대씩 사용했는지 나타내는 나눗셈식의 기호와 답을 바르게 짝 지은 것을 고르세요.`
       ];
       const question = R.pick(scenarios);
       const correct = `${correctLabel}, ${b}`;
@@ -1146,12 +1146,12 @@ REGISTER((function (H) {
       const perGroup = R.int(3, 9);
       const total = groups * perGroup;
       const items = [
-        { kind: '사과', color: '빨강', container: '바구니' },
-        { kind: '딸기', color: '빨강', container: '접시' },
-        { kind: '귤', color: '주황', container: '바구니' },
-        { kind: '쿠키', color: '노랑', container: '접시' },
+        { kind: '사과', color: '빨강', container: '상자' },
+        { kind: '딸기', color: '빨강', container: '상자' },
+        { kind: '귤', color: '주황', container: '상자' },
+        { kind: '쿠키', color: '노랑', container: '상자' },
         { kind: '구슬', color: '파랑', container: '상자' },
-        { kind: '당근', color: '주황', container: '바구니' }
+        { kind: '당근', color: '주황', container: '상자' }
       ];
       const item = R.pick(items);
       const rows = groups <= 3 ? groups : (total % 2 === 0 ? 2 : 3);

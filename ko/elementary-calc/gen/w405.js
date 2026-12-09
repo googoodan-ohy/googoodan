@@ -355,7 +355,7 @@ REGISTER((function (H) {
       };
 
       const diff = Math.abs(c1 - c2);
-      const question = `${food} 한 조각의 각의 크기가 일정합니다. ${word}의 기호와 두 각의 차이가 몇 조각인지 바르게 짝 지은 것을 고르세요.`;
+      const question = `${food} 한 조각의 각의 크기가 일정합니다. 더 ${askBig ? '큰' : '작은'} 각의 기호와 두 각의 크기 차이를 바르게 짝 지은 것을 고르세요.`;
       const other = ansLabel === '가' ? '나' : '가';
       const wrongs = [`${other}, ${diff}조각`, `${ansLabel}, ${diff + 1}조각`, `${other}, ${diff + 1}조각`, `${ansLabel}, ${diff + 2}조각`, `${other}, ${diff + 2}조각`];
       const { choices, answer } = H.choices(R, `${ansLabel}, ${diff}조각`, wrongs);

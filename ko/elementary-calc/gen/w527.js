@@ -427,7 +427,7 @@ REGISTER((function (H) {
 
       let question, correct, wrongs, sol;
       if (askLarger) {
-        question = '계산 결과가 $' + M + '$보다 큰 식을 모두 고른 것은 어느 것인지 고르세요.';
+        question = '계산 결과가 $' + M + '$보다 큰 식을 모두 고르세요.';
         correct = largeLabels.join(', ');
         wrongs = [
           smallLabel,
@@ -512,19 +512,13 @@ REGISTER((function (H) {
 
       const sign = Math.abs(lv - rv) < 1e-9 ? '=' : (lv > rv ? '>' : '<');
       const correct = '$' + leftTex + ' ' + sign + ' ' + rightTex + '$';
-      const otherSigns = ['>', '=', '<'].filter(s => s !== sign);
-      const wrongs = [
-        '$' + leftTex + ' ' + otherSigns[0] + ' ' + rightTex + '$',
-        '$' + leftTex + ' ' + otherSigns[1] + ' ' + rightTex + '$',
-        '$' + rightTex + ' ' + sign + ' ' + leftTex + '$',
-        '$' + rightTex + ' = ' + leftTex + '$'
-      ];
-      for (const s of ['>', '<']) {
-        const cand = '$' + leftTex + ' ' + s + ' ' + leftTex + '$';
-        if (!wrongs.includes(cand)) wrongs.push(cand);
-      }
-
-      const ch = H.choices(R, correct, wrongs);
+      const wrongSigns = sign === '=' ? ['>', '<'] : [sign === '>' ? '<' : '>', '='];
+      const choices = R.shuffle([
+        correct,
+        '$' + leftTex + ' ' + wrongSigns[0] + ' ' + rightTex + '$',
+        '$' + leftTex + ' ' + wrongSigns[1] + ' ' + rightTex + '$'
+      ]);
+      const answer = choices.indexOf(correct) + 1;
       return {
         question: '두 값의 크기를 바르게 비교한 것을 고르세요.',
         figure: {
@@ -535,8 +529,8 @@ REGISTER((function (H) {
             align: 'center'
           }
         },
-        choices: ch.choices,
-        answer: ch.answer,
+        choices: choices,
+        answer: answer,
         solution: '두 식의 값을 계산하여 비교하면 ' + correct + '이다.'
       };
     }

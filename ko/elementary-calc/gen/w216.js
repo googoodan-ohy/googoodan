@@ -688,7 +688,7 @@ REGISTER((function (H) {
         { topic: '한 달 동안 읽은 책 수', board: '한 달 동안 읽은 책 수' },
         { topic: '좋아하는 운동', board: '좋아하는 운동' },
         { topic: '좋아하는 계절', board: '좋아하는 계절' },
-        { topic: '가고 싶은 체험 학습 장소', board: '체험 학습 장소' }
+        { topic: '가고 싶은 체험 학습 장소', board: '가고 싶은 체험 학습 장소' }
       ]);
       const steps = [
         { step: 0, type: 'discuss', text: `우리 반 친구들의 ${subj.topic}${H.josa(subj.topic, '을를')} 조사해 보자.` },
@@ -1091,7 +1091,7 @@ REGISTER((function (H) {
       ];
       const { choices, answer } = H.choices(R, correct, wrongs);
       return {
-        question: `${leader}${H.josa(leader, '은는') === '은' ? '이네' : '네'} 반 학생들이 가고 싶어 하는 ${ctx.label}${H.josa(ctx.label, '을를')} 조사하여 그래프로 나타내었습니다. 바르게 나타낸 그래프의 기호와 가장 많은 학생이 가고 싶어 하는 ${ctx.label}${H.josa(ctx.label, '을를')} 바르게 짝 지은 것을 고르세요.`,
+        question: `${leader}${H.josa(leader, '은는') === '은' ? '이네' : '네'} 반에서 조사한 결과는 ${ctx.cats.map((cat, i) => `${cat} ${counts[i]}명`).join(', ')}입니다. 이 결과를 바르게 나타낸 그래프의 기호와 학생이 가장 많이 가고 싶어 하는 ${ctx.label}${H.josa(ctx.label, '을를')} 바르게 짝 지은 것을 고르세요.`,
         figure: {
           tool: 'drawCustomw216',
           input: {
@@ -1263,7 +1263,7 @@ REGISTER((function (H) {
               counts: rawCounts
             },
             diary: {
-              title: `친구들은 어떤 ${ctx.topic}${H.josa(ctx.topic, '을를')} 좋아할까?`,
+              title: `${leader}${H.josa(leader, '은는') === '은' ? '이네' : '네'} 반 친구들은 어떤 ${ctx.topic}${H.josa(ctx.topic, '을를')} 좋아할까?`,
               weather: '흐림',
               lines: [
                 `우리 반 친구 중 가장 많은 친구들이 좋아하는`,

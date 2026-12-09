@@ -554,7 +554,7 @@ REGISTER((function (H) {
     gen(R) {
       const mode = R.int(0, 1);
       if (mode === 0) {
-        const place = R.pick(['밭', '화단', '텃밭', '잔디밭', '정원']);
+        const place = '밭';
         const a = R.int(4, 9);
         let b = R.int(3, 8);
         while (b === a) b = R.int(3, 8);

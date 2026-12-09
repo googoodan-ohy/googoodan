@@ -883,7 +883,7 @@ REGISTER((function (H) {
         const w = R.int(2, 4);
         const ans = k * (w * d + n);
         return {
-          question: '한 상자의 무게가 $' + base + '\\text{ kg}$인 ' + fruit + H.josa(fruit, '이가') + ' 있습니다. 같은 ' + fruit + ' $' + w + '\\frac{' + n + '}{' + d + '}$상자의 무게는 몇 $\\text{kg}$인지 구하세요.',
+          question: fruit + ' 한 상자의 무게는 $' + base + '\\text{ kg}$입니다. 같은 ' + fruit + ' $' + w + '\\frac{' + n + '}{' + d + '}$상자의 무게는 몇 $\\text{kg}$인지 구하세요.',
           answer: ans,
           solution: '전체 무게는 $' + base + ' \\times ' + w + '\\frac{' + n + '}{' + d + '} = ' + ans + '(\\text{kg})$이다.'
         };

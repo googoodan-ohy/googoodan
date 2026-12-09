@@ -510,7 +510,7 @@ REGISTER((function (H) {
       ];
       const { choices, answer } = H.choices(R, correct, wrongs);
       return {
-        question: `$${stepCm}$단 곱셈구구로 뛴 전체 거리는 몇 $\\text{cm}$인지 구하려고 합니다. ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
+        question: `$${stepCm}$단 곱셈구구를 이용해 뛴 전체 거리를 구하려고 합니다. 몇 $\\text{cm}$인지 ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
         figure: {
           tool: 'drawJumpBarw211',
           input: {
@@ -546,7 +546,7 @@ REGISTER((function (H) {
       ];
       const { choices, answer } = H.choices(R, correct, wrongs);
       return {
-        question: `$${stepCm}$단 곱셈구구로 뛴 전체 거리는 몇 $\\text{cm}$인지 구하려고 합니다. ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
+        question: `$${stepCm}$단 곱셈구구를 이용해 뛴 전체 거리를 구하려고 합니다. 몇 $\\text{cm}$인지 ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
         figure: {
           tool: 'drawJumpBarw211',
           input: {
@@ -807,7 +807,7 @@ REGISTER((function (H) {
       ];
       const { choices, answer } = H.choices(R, correct, wrongs);
       return {
-        question: `상자 한 개에 ${kind}${H.josa(kind, '이가')} $${perGroup}$개씩 들어 있습니다. 상자 $${groups}$개에 들어 있는 ${kind}${H.josa(kind, '은는')} 모두 몇 개인지 구할 때, ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요.\n(1) ${kind}${H.josa(kind, '은는')} 상자 한 개에 $${perGroup}$개씩 상자 ㉠개에 들어 있습니다.\n(2) 상자 $${groups}$개에 들어 있는 ${kind}${H.josa(kind, '은는')} 모두 $${perGroup} \\times$㉡ $=$ ㉢(개)입니다.`,
+        question: `상자 한 개에 ${kind}${H.josa(kind, '이가')} $${perGroup}$개씩 들어 있습니다. 상자 $${groups}$개에 들어 있는 ${kind}${H.josa(kind, '은는')} 모두 몇 개인지 구할 때, ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요.\n(1) 상자는 모두 ㉠개이고, ${kind}${H.josa(kind, '은는')} 한 상자에 $${perGroup}$개씩 들어 있습니다.\n(2) 상자 $${groups}$개에 들어 있는 ${kind}${H.josa(kind, '은는')} 모두 $${perGroup} \\times$㉡ $=$ ㉢(개)입니다.`,
         figure: {
           tool: 'drawMulGroupsE46H',
           input: {
@@ -822,7 +822,7 @@ REGISTER((function (H) {
         },
         choices,
         answer,
-        solution: `상자 한 개에 $${perGroup}$개씩 상자 $${groups}$개에 들어 있으므로 $${perGroup} \\times ${groups} = ${total}$(개)이다.`
+        solution: `${kind}${H.josa(kind, '은는')} 한 상자에 $${perGroup}$개씩 들어 있으므로, 상자 $${groups}$개에는 모두 $${perGroup} \\times ${groups} = ${total}$(개)가 들어 있다.`
       };
     }
   });

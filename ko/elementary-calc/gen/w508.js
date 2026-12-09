@@ -388,7 +388,7 @@ REGISTER((function (H) {
       const count = R.int(5, 9);
       const totalW = unitW * count;
       return {
-        question: `${item}${H.josa(item, '이가')} 한 ${unit}에 $${unitW}\\text{ g}$입니다. ${item} ${unit}의 수와 ${item}의 무게 사이의 대응 관계를 이용하여 ${item}${H.josa(item, '이가')} $${totalW}\\text{ g}$일 때, ${item}${H.josa(item, '은는')} 몇 ${unit}인지 구하세요.`,
+        question: `${item}${H.josa(item, '이가')} 한 ${unit}에 $${unitW}\\text{ g}$입니다. ${item} ${unit}의 수와 ${item}의 무게 사이의 대응 관계를 이용하여 ${item}의 무게가 $${totalW}\\text{ g}$일 때, ${item}${H.josa(item, '은는')} 몇 ${unit}인지 구하세요.`,
         answer: count,
         solution: `${item}의 무게는 ${unit}의 수의 $${unitW}$배이므로 $${totalW} \\div ${unitW} = ${count}$(${unit})이다.`
       };
@@ -502,7 +502,7 @@ REGISTER((function (H) {
       ];
       const [main, part, k] = R.pick(animals);
       return {
-        question: `${main}의 수와 ${part}의 수 사이의 대응 관계를 나타낸 문장입니다. □ 안에 알맞은 수를 쓰세요.`,
+        question: `${main} 하나에는 ${part}가 ${k}개 있습니다. ${main}의 수와 ${part}의 수 사이의 대응 관계를 나타낸 문장에서 □ 안에 알맞은 수를 쓰세요.`,
         figure: {
           tool: 'drawCorrespDiagramE162H',
           input: {
@@ -571,7 +571,7 @@ REGISTER((function (H) {
     pages: [23, 24],
     level: 3,
     gen(R) {
-      const pinsPerEdge = R.pick([1, 2]);
+      const pinsPerEdge = 2;
       const isPinboard = R.int(0, 1) === 1;
       const c1 = 1 * pinsPerEdge + pinsPerEdge;
       const c2 = 2 * pinsPerEdge + pinsPerEdge;

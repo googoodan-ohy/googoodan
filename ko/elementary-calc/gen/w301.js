@@ -62,7 +62,7 @@ REGISTER((function (H) {
       const [a, b, ans] = makeNoCarry3(R);
       const color = R.pick(['파랑', '초록', '분홍', '주황', '보라']);
       return {
-        question: `수 모형을 보고 □ 안에 알맞은 수를 쓰세요.\n$${a}+${b}=$ □`,
+        question: '수 모형을 보고 두 수의 합을 구하세요.',
         figure: { tool: 'drawAddVisualE60H', input: { mode: 'base10TwoRows', a, b, color } },
         answer: ans,
         solution: `수 모형을 살펴보면 백 모형이 ${Math.floor(a / 100) + Math.floor(b / 100)}개, 십 모형이 ${Math.floor((a % 100) / 10) + Math.floor((b % 100) / 10)}개, 일 모형이 ${(a % 10) + (b % 10)}개이므로 $${a}+${b}=${ans}$이다.`

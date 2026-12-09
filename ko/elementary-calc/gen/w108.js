@@ -887,7 +887,7 @@ REGISTER((function (H) {
         [sub2, total - sub1]
       ]);
       return {
-        question: '그림을 보고 세 수의 뺄셈식을 만들 때, ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
+        question: '그림의 뺄셈식에서 ㉠과 ㉡에 들어갈 수를 차례로 짝 지은 것을 고르세요.',
         figure: {
           tool: 'drawSubScenew108',
           input: { theme, total, sub1, sub2, b1: '㉠', b2: '㉡' }

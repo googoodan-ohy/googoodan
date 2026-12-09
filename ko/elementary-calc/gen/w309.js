@@ -459,7 +459,7 @@ REGISTER((function (H) {
       }
       const [a, b, wrong, ans] = R.pick(cands);
       return {
-        question: '계산이 잘못된 곳을 찾아 바르게 계산한 값을 구하세요.',
+        question: '잘못 계산한 곱셈을 바르게 계산하여 오른쪽 빈칸에 쓰세요.',
         figure: { tool: 'drawMulVertE72H', input: { mode: 'wrongFix', a, b, wrong, style: 'emptyBox' } },
         answer: ans,
         solution: `일의 자리 계산에서 올림한 수를 십의 자리 계산에 더해야 하므로 바르게 계산하면 $${a} \\times ${b} = ${ans}$이다.`
@@ -497,11 +497,11 @@ REGISTER((function (H) {
           `㉠ ${tens}, ㉡ ${totTens}, ㉢ ${totTens}`
         ];
       } else {
-        eqText = `일 모형 [㉠]개,  ${a} × [㉡] = [㉢]`;
-        correct = `㉠ ${ans}, ㉡ ${groups}, ㉢ ${ans}`;
+        eqText = `십 모형 [㉠]개,  ${a} × [㉡] = [㉢]`;
+        correct = `㉠ ${totTens}, ㉡ ${groups}, ㉢ ${ans}`;
         wrongs = [
-          `㉠ ${totTens}, ㉡ ${groups}, ㉢ ${ans}`,
-          `㉠ ${ans}, ㉡ ${tens}, ㉢ ${ans}`,
+          `㉠ ${ans}, ㉡ ${groups}, ㉢ ${ans}`,
+          `㉠ ${totTens}, ㉡ ${tens}, ㉢ ${ans}`,
           `㉠ ${ans}, ㉡ ${groups}, ㉢ ${totTens}`,
           `㉠ ${totTens}, ㉡ ${tens}, ㉢ ${totTens}`,
           `㉠ ${ans + 10}, ㉡ ${groups}, ㉢ ${ans + 10}`
@@ -516,7 +516,7 @@ REGISTER((function (H) {
         },
         choices: ch.choices,
         answer: ch.answer,
-        solution: `십 모형이 $${tens}$개씩 $${groups}$묶음이므로 십 모형은 $${tens} \\times ${groups} = ${totTens}$(개)이고, 일 모형 $${ans}$개와 같으므로 $${a} \\times ${groups} = ${ans}$이다.`
+        solution: `십 모형이 $${tens}$개씩 $${groups}$묶음이므로 십 모형은 $${tens} \\times ${groups} = ${totTens}$(개)이다. 따라서 $${a} \\times ${groups} = ${ans}$이다.`
       };
     }
   });
@@ -869,12 +869,12 @@ REGISTER((function (H) {
       const correct = `$${s1} ${sign} ${s2}$`;
       const otherSigns = ['>', '=', '<'].filter(op => op !== sign);
       const revSign = sign === '>' ? '<' : sign === '<' ? '>' : '=';
-      const wrongs = [
+      const wrongs = [...new Set([
         `$${s1} ${otherSigns[0]} ${s2}$`,
         `$${s1} ${otherSigns[1]} ${s2}$`,
         `$${s2} ${sign === '=' ? '>' : sign} ${s1}$`,
         `$${s2} ${revSign === '=' ? '<' : '='} ${s1}$`
-      ];
+      ])].filter(x => x !== correct);
       const ch = H.choices(R, correct, wrongs);
       return {
         question: '두 값의 크기를 바르게 비교한 것을 고르세요.',
