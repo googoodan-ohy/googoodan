@@ -100,14 +100,14 @@ function fixFig(d){const bw=document.createTreeWalker(d,NodeFilter.SHOW_TEXT),B=
 function fixMinus(d){const w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT),L=[];for(let n;n=w.nextNode();)if(n.data.includes('−')&&!n.parentElement.closest('.katex-mathml'))L.push(n);
  for(const n of L){if(n.parentElement.closest('svg'))continue;
   const f=document.createDocumentFragment();n.data.split('−').forEach((x,i)=>{if(i){const s=document.createElement('span');s.className='mn';s.textContent='–';f.appendChild(s);}if(x)f.appendChild(document.createTextNode(x));});n.replaceWith(f);}}
-function cell(r,no,grouped){const d=document.createElement('div'),L=r.L;d.className='q'+(L.kind==='h'?' calc':'');d.dataset.t=r.t;d.dataset.kind=L.kind;
+function cell(r,no,grouped){const d=document.createElement('div'),L=r.L;d.className='q'+(L.kind==='h'?' calc':'');d.dataset.t=r.t;if(r.s!==undefined)d.dataset.s=(r.s>>>0).toString(36);d.dataset.kind=L.kind;
  let h=grouped?'':'<div class="stem">'+rich(L.instr)+'</div>';
  if(L.kind==='h')h+='<div class="expr">'+rich(L.rest[0])+'</div>';
  else if(L.rest.length)h+=L.rest.length===1&&PURE.test(L.rest[0])?'<div class="expr">'+rich(L.rest[0])+'</div>':'<div class="box">'+L.rest.map(rich).join('<br>')+'</div>';
  if(r.svg)h+='<div class="fig">'+r.svg+'</div>';
  if(r.choices)h+=choiceHtml(r);
  if(showAns)h+=ansHtml(r);else if(L.kind==='h'&&!r.choices)h+='<div class="work"></div>';
- d.innerHTML='<span class="no">'+no+'</span><div class="qb">'+h+'</div><button class="re" title="이 문제 바꾸기">↻</button>';fixMinus(d);fixFig(d);return d;}
+ d.innerHTML='<span class="no">'+no+'</span><div class="qb">'+h+'</div><button class="re" hidden aria-hidden="true" tabindex="-1"></button>';fixMinus(d);fixFig(d);return d;}
 // 2단 편집: 단 폭 348, 반 칸 2열(사이 14), 번호 자리 29
 const COL=348,colW=c=>(c===2?(COL-14)/2:COL)-29,FIGH=300,WIDEN=.8;
 function fixChoices(el){for(const c of el.querySelectorAll('.ch')){const D=[...c.children];for(const d of D)d.style.whiteSpace='nowrap';
@@ -263,3 +263,10 @@ const CART_API={key:'ggdMidCart1',
  current:()=>({u:U.id,l:[...LV].sort().join('')}),
  info:b=>{const g=BOOK.find(x=>x.id===b.u&&has(x));return g&&b.l.split('').every(l=>g.list.some(t=>t.lv===+l))?{chip:'중'+g.grade,name:g.big}:null;},
  make:makeMix,removed:dropEntries};
+
+// ---- 문제마다 담기·해설보기 (pick.js)
+PickUI.init({key:'ggdPick.mid',max:80,
+ info:t=>{const g=UNITOF[t];return g?{g:'m'+g.grade,gl:'중등 '+g.grade+'학년',label:'중'+g.grade+'-'+g.sem+' '+g.big}:null;},
+ find:(t,s)=>{if(!REG[t])return null;return prepare(make1(t,parseInt(s,36)>>>0));},
+ ans:r=>ansHtml(r),
+ href:(list,ids)=>'#u='+UNITOF[list[0].t].id+'&p='+ids.join('_')});

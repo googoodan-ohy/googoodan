@@ -152,14 +152,14 @@ function choiceHtml(r,w){const L=Math.max(...r.choices.map(vis));const k=L<=(w<2
 const solHtml=r=>'<div class="sol">'+RD.rich(r.solution)+'</div>';
 const ansHtml=r=>'<div class="ans"><span class="a">정답 '+(r.choices?N[r.answer-1]:RD.rich(String(r.answer)))+'</span>'+solHtml(r)+'</div>';
 // 문항 하나. grouped 면 지시문은 묶음 머리에만
-function cell(r,no,width,grouped){const d=document.createElement('div'),L=r.L;d.className='q'+(L.kind!=='f'?' calc':'');d.dataset.t=r.t;d.dataset.kind=L.kind;
+function cell(r,no,width,grouped){const d=document.createElement('div'),L=r.L;d.className='q'+(L.kind!=='f'?' calc':'');d.dataset.t=r.t;if(r.s!==undefined)d.dataset.s=(r.s>>>0).toString(36);d.dataset.kind=L.kind;
  let h=grouped?'':'<div class="stem">'+RD.rich(instr(r))+'</div>';
  if(L.kind==='h'){let tx=RD.rich('$'+L.tex.replace(/\s*([+\-−=…]|\\times|\\div)\s*/g,' $1 ').trim()+'$');
   if(!r.choices){const blank=/□/.test(L.tex);if(showAns){const a='<span class="fill">'+RD.rich('$'+r.answer+'$')+'</span>';tx=blank?tx.replace('<span class="bx"></span>',a):tx+' '+a;}else if(!blank)tx+=' <span class="blank"></span>';}
   h+='<div class="expr">'+tx+'</div>';if(r.choices)h+=choiceHtml(r,width);if(showAns)h+=r.choices?ansHtml(r):solHtml(r);}
  else{const c=r.question.split('\n').filter((x,i)=>!i||x.trim());if(L.kind==='f'&&c.length>1)h+='<div class="box">'+c.slice(1).map(RD.rich).join('<br>')+'</div>';
   if(r.svg)h+='<div class="fig" data-tool="'+((r.figure&&r.figure.tool)||'')+'">'+r.svg+'</div>';if(r.choices)h+=choiceHtml(r,width);if(showAns)h+=ansHtml(r);else if(L.kind==='v')h+='<div class="work"></div>';}
- d.innerHTML='<span class="no">'+no+'</span><div class="qb">'+h+'</div><button class="re" title="이 문제 바꾸기">↻</button>';return d;}
+ d.innerHTML='<span class="no">'+no+'</span><div class="qb">'+h+'</div><button class="re" hidden aria-hidden="true" tabindex="-1"></button>';return d;}
 // 2단 편집: 단 폭 348, 반 칸 2열(사이 14), 번호 자리 29
 const COL=348,colW=c=>(c===2?(COL-14)/2:COL)-29;
 const figMax=(L,w)=>L.kind==='v'?[w,230]:[w,360];
@@ -306,7 +306,7 @@ const parseK=s=>(s||'').split('_').map(x=>{const [u,lv,n]=x.split('.');return ch
 // 주소에 든 문항이 필요한 단원
 function unitsOf(q){const out=new Set();for(const e of parseK(q.get('k')))out.add(unitById(e.u));for(const x of (q.get('p')||'').split('_')){const m=TYPE.get(x.split('.')[0]);if(m)out.add(m.u);}return [...out];}
 function restore(h){const q=new URLSearchParams(h.replace(/^#/,'')),K=parseK(q.get('k')),list=[];
- for(const x of (q.get('p')||'').split('_')){const [id,s,w,seg]=x.split('.'),m=TYPE.get(id);if(!m||!s)continue;let r;try{r=REG[id].make(id,parseInt(s,36)>>>0);}catch(e){continue;}r.s=parseInt(s,36)>>>0;prepare(r,m.t);if(w){r.L.cols=+w[0];r.solo=w.endsWith('s');}else r.L.cols=1;
+ for(const x of (q.get('p')||'').split('_')){const [id,s,w,seg]=x.split('.'),m=TYPE.get(id);if(!m||!s)continue;let r;try{r=REG[id].make(id,parseInt(s,36)>>>0);}catch(e){continue;}r.s=parseInt(s,36)>>>0;prepare(r,m.t);if(w){r.L.cols=+w[0];r.solo=w.endsWith('s');}
   if(K.length){const e=K[+seg];if(!e)continue;r.seg=+seg;r.u=e.u;}list.push(r);}
  if(!list.length)return false;MIX=K.length?K:null;asked=MIX?MIX.reduce((a,e)=>a+e.n,0):list.length;
  // 문항 하나만 든 주소(신고 주소)는 그 문항의 단원으로
@@ -343,7 +343,7 @@ function dropEntries(out){if(!MIX)return;const dead=e=>out.some(x=>x.u===e.u&&x.
  if(!left.length)return closeMix();
  items=items.filter(r=>map.has(r.seg));for(const r of items)r.seg=map.get(r.seg);MIX=left;asked=left.reduce((a,e)=>a+e.n,0);const a=showAns;showAns=false;render(true);render();if(a){showAns=true;render();}fit();}
 function closeMix(){MIX=null;items=[];showAns=false;$('ans').textContent='정답지';document.body.dataset.screen='pick';$('pages').innerHTML='';single(fit);}
-$('add').onclick=()=>{const n=BK.add({u:U.id,lv:[...LV].sort().join(''),n:+$('n').value});$('added').textContent=n?n+'문항을 담았습니다.':'더 담을 수 없습니다.';};
+$('add').onclick=()=>$('go').click();
 const nth=i=>document.querySelectorAll('#pages .q')[i];
 $('ans').onclick=()=>{const top=$('tools').getBoundingClientRect().bottom,Q=[...document.querySelectorAll('#pages .q')],sc=[$('view'),document.querySelector('main')].find(e=>e.scrollTop>0);
  const at=sc?Q.findIndex(c=>c.getBoundingClientRect().top>=top-4):-1,y=at<0?0:Q[at].getBoundingClientRect().top;
@@ -416,3 +416,10 @@ function selftest(only){const out=[];const all=UNITS.filter(u=>has(u)&&(only==='
 // 글꼴을 다 받을 때까지 기다리되, 늦거나 멈추면 6초 뒤에는 먼저 화면을 그린다(빈 화면 방지). 한 번만 실행.
 const onceFonts=(p,fn,ms)=>{let d=false;const g=()=>{if(!d){d=true;fn();}};p.then(g,g);setTimeout(g,ms);};
 onceFonts(Promise.all([['400 16px GGDk','1가'],['700 16px GGDk','1가'],['400 16px GGDx','−']].map(f=>document.fonts.load(...f))),start,6000);
+
+// ---- 문제마다 담기·해설보기 (pick.js)
+PickUI.init({key:'ggdPick.elem',max:100,
+ info:t=>{const m=TYPE.get(t);return m?{g:'e'+m.u.grade,gl:'초등 '+m.u.grade+'학년',label:'초'+m.u.grade+'-'+m.u.sem+' '+m.u.big}:null;},
+ find:(t,s)=>{const m=TYPE.get(t);if(!m||!REG[t])return null;const n=parseInt(s,36)>>>0,r=REG[t].make(t,n);r.s=n;prepare(r,m.t);return r;},
+ ans:r=>ansHtml(r),
+ href:(list,ids)=>'#'+new URLSearchParams({u:TYPE.get(list[0].t).u.id,p:ids.join('_')}).toString()});

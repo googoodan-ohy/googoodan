@@ -65,12 +65,12 @@ function fixFig(d){const bw=document.createTreeWalker(d,NodeFilter.SHOW_TEXT),B=
 function fixMinus(d){const w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT),L=[];for(let n;n=w.nextNode();)if(n.data.includes('−')&&!n.parentElement.closest('.katex-mathml'))L.push(n);
  for(const n of L){if(n.parentElement.closest('svg'))continue;
   const f=document.createDocumentFragment();n.data.split('−').forEach((x,i)=>{if(i){const s=document.createElement('span');s.className='mn';s.textContent='–';f.appendChild(s);}if(x)f.appendChild(document.createTextNode(x));});n.replaceWith(f);}}
-function cell(r,no,grouped){const d=document.createElement('div'),P=r.P;d.className='q';d.dataset.t=r.t;
+function cell(r,no,grouped){const d=document.createElement('div'),P=r.P;d.className='q';d.dataset.t=r.t;if(r.s!==undefined)d.dataset.s=(r.s>>>0).toString(36);
  let h=grouped?'':'<div class="stem">'+rich(P.instr)+'</div>';
  if(P.body.length){const plain=P.body.length===1&&/^\$[^$]+\$$/.test(P.body[0]);h+=plain?'<div class="'+(grouped?'stem':'body2')+'">'+rich(P.body[0])+'</div>':'<div class="box">'+P.body.map(rich).join('<br>')+'</div>';}
  if(r.choices)h+=choiceHtml(r);
  if(showAns)h+=ansHtml(r);else h+='<div class="work'+(r.choices?' short':'')+'"></div>';
- d.innerHTML='<span class="no">'+no+'</span><div class="qb">'+h+'</div><button class="re" title="이 문제 바꾸기">↻</button>';fixMinus(d);fixFig(d);return d;}
+ d.innerHTML='<span class="no">'+no+'</span><div class="qb">'+h+'</div><button class="re" hidden aria-hidden="true" tabindex="-1"></button>';fixMinus(d);fixFig(d);return d;}
 // 보기가 칸에서 꺾이면 5열 -> 3열 -> 2열 -> 1열
 function fixChoices(el){for(const c of el.querySelectorAll('.ch')){const D=[...c.children];for(const d of D)d.style.whiteSpace='nowrap';
  const bad=()=>c.scrollWidth>c.clientWidth+1||D.some(d=>d.scrollWidth>d.clientWidth+1);
@@ -258,3 +258,10 @@ function sheettest(){const out=[];let run=0;
 // 글꼴을 다 받을 때까지 기다리되, 늦거나 멈추면 6초 뒤에는 먼저 화면을 그린다(빈 화면 방지). 한 번만 실행.
 const onceFonts=(p,fn,ms)=>{let d=false;const g=()=>{if(!d){d=true;fn();}};p.then(g,g);setTimeout(g,ms);};
 onceFonts(Promise.all(['400 16px GGDm','400 16px GGDi','400 16px GGDk','700 16px GGDk','400 17px KaTeX_Main','700 17px KaTeX_Main','italic 400 17px KaTeX_Math','400 17px KaTeX_AMS','400 17px KaTeX_Size1','400 17px KaTeX_Size2','400 17px KaTeX_Size3','400 17px KaTeX_Size4'].map(f=>document.fonts.load(f,'1가x(+=A−'))),start,6000);
+
+// ---- 문제마다 담기·해설보기 (pick.js)
+PickUI.init({key:'ggdPick.high',max:80,
+ info:t=>{const u=UNITOF[t];return u?{g:u.subject,gl:u.subject,label:u.subject+' '+u.title}:null;},
+ find:(t,s)=>make(TYPE[t],parseInt(s,36)>>>0),
+ ans:r=>ansHtml(r),
+ href:(list,ids)=>'#u='+UNITOF[list[0].t].id+'&p='+ids.join('_')});
