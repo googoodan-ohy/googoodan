@@ -13,6 +13,8 @@ const done={},wait={};
 function loadScript(src,cb){if(done[src])return cb();if(wait[src])return void wait[src].push(cb);wait[src]=[cb];const s=document.createElement('script');s.src=src;
  s.onload=()=>{done[src]=1;const q=wait[src];delete wait[src];q.forEach(f=>f());};s.onerror=()=>{delete wait[src];s.remove();$('note').textContent='문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.';};document.body.appendChild(s);}
 function loadSubjects(L,cb){const q=unitsOf(L);const go=()=>{if(!q.length)return cb();const f=GENFILES[q.shift()];f?loadScript(f,go):go();};go();}
+// 과목 파일을 읽은 뒤, 필요한 단원의 추가 유형 파일만 더 읽는다
+function loadFor(units,cb){loadSubjects(units.map(u=>u.subject),()=>{const q=unitsOf(units.map(u=>EXTRA[u.id]).filter(Boolean));const go=()=>q.length?loadScript(q.shift(),go):cb();go();});}
 // 담아서 만든 문제지: MIX = 묶음 목록(없으면 고른 단원 하나)
 let MIX=null,busy=false,want=0;
 const itemUnit=r=>UNITOF[r.t].id;
@@ -110,7 +112,7 @@ function parseIds(p){return String(p||'').split('_').map(x=>{const m=x.match(/^(
 function restore(p,cb){const ids=parseIds(p),ok=ids.filter(Boolean).slice(0,CART.MAX);if(!ok.length)return false;
  const mix=CART.decode(H0.get('m')),only=unitsOf(ok.map(x=>x.u));
  U=(!mix.length&&only.length===1?only[0]:unitById(H0.get('u')))||only[0];const w=++want;busy=true;
- loadSubjects([...ok.map(x=>x.u.subject),...mix.map(b=>unitById(b.u).subject),U.subject],()=>{if(w!==want)return;busy=false;MIX=mix.length?mix:null;
+ loadFor([...ok.map(x=>x.u),...mix.map(b=>unitById(b.u)),U],()=>{if(w!==want)return;busy=false;MIX=mix.length?mix:null;
   const lv=(H0.get('lv')||'').split(',').map(Number).filter(l=>U.types.some(t=>t.lv===l));LV=new Set(lv.length?lv:ok.map(x=>x.t.lv));
   items=ok.map(x=>{try{const r=make(x.t,x.s);r.solo=x.solo;return r;}catch(e){return null;}}).filter(Boolean);paintPick();
   if(!items.length)generate();else{render();if(items.length<ids.length)$('note').textContent='주소에 있는 문제 가운데 일부는 지금 낼 수 없어 빼고 보여 드립니다.';saveHash();}
@@ -185,7 +187,7 @@ function paintPick(){btns($('subjects'),SUBJECTS.map(s=>({v:s,label:s,off:!first
  btns($('levels'),[1,2,3,4].map(l=>({v:l,label:l+'단계',off:!U.types.some(t=>t.lv===l)})),l=>LV.has(l),l=>{if(LV.has(l)){if(LV.size>1)LV.delete(l);else return;}else LV.add(l);MIX=null;paintPick();generate();});}
 function setUnit(id,lvs,cb){U=unitById(id)||UNITS.find(has);const have=[...new Set(U.types.map(t=>t.lv))];LV=new Set((lvs||[]).filter(l=>have.includes(l)));if(!LV.size)LV=new Set(have);
  const w=++want;busy=true;MIX=null;items=[];paintPick();$('pages').innerHTML='';delete document.body.dataset.n;$('note').textContent='문제를 불러오는 중입니다.';
- loadSubjects([U.subject],()=>{if(w!==want)return;busy=false;generate();if(cb)cb();});}
+ loadFor([U],()=>{if(w!==want)return;busy=false;generate();if(cb)cb();});}
 // 담은 줄을 빼면 만들어 둔 시험지에서도 바로 뺀다(남는 문제의 숫자는 그대로). r.m = 그 문항을 낸 담은 줄
 const mixId=b=>b.u+'.'+b.l;
 function dropEntries(out){if(!MIX||busy)return;const dead=new Set(out.map(mixId)),left=MIX.filter(b=>!dead.has(mixId(b)));if(left.length===MIX.length)return;
@@ -197,7 +199,7 @@ function dropEntries(out){if(!MIX||busy)return;const dead=new Set(out.map(mixId)
 // 담기
 function makeMix(list){const w=++want;busy=true;items=[];$('pages').innerHTML='';delete document.body.dataset.n;$('note').textContent='문제를 불러오는 중입니다.';
  document.body.dataset.screen='sheet';showAns=false;$('ans').textContent='정답지';
- loadSubjects(list.map(b=>unitById(b.u).subject),()=>{if(w!==want)return;busy=false;const now=new Set(CART.list().map(mixId));list=list.filter(b=>now.has(mixId(b)));if(!list.length)return setUnit(U.id,[...LV]);MIX=list;generate();$('view').scrollTop=0;document.querySelector('main').scrollTop=0;scrollTo(0,0);});}
+ loadFor(list.map(b=>unitById(b.u)),()=>{if(w!==want)return;busy=false;const now=new Set(CART.list().map(mixId));list=list.filter(b=>now.has(mixId(b)));if(!list.length)return setUnit(U.id,[...LV]);MIX=list;generate();$('view').scrollTop=0;document.querySelector('main').scrollTop=0;scrollTo(0,0);});}
 const CART_API={key:'ggdHighCart1',
  current:()=>({u:U.id,l:[...LV].sort().join('')}),
  info:b=>{const u=unitById(b.u);return u&&b.l.split('').every(l=>u.types.some(t=>t.lv===+l))?{chip:u.subject,name:u.title}:null;},
@@ -219,7 +221,7 @@ function start(){if(H0.get('ans')){showAns=true;$('ans').textContent='문제지'
  const after=()=>{for(let k=+H0.get('again')||0;k>0;k--)generate();if(H0.get('re'))replace(+H0.get('re')-1);
   if(H0.get('mobile'))document.body.dataset.screen=H0.get('mobile');
   const go=()=>{if(T==='sheet')sheettest();else if(T==='all')selftest();document.body.dataset.ready=1;};
-  T?loadSubjects(SUBJECTS,go):go();};
+  T?loadFor(UNITS.filter(u=>u.types.length),go):go();};
  if(!(H0.get('p')&&restore(H0.get('p'),after)))setUnit(H0.get('u'),(H0.get('lv')||'').split(',').map(Number),after);}
 function report(o){const p=document.createElement('pre');p.id='st';p.textContent=JSON.stringify(o);document.body.appendChild(p);}
 // 번호 순서(쪽 -> 왼쪽 단 -> 오른쪽 단, 위 -> 아래), 단 밖으로 잘림, 문항끼리 겹침
