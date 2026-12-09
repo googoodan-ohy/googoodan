@@ -1,3 +1,4 @@
+(function(){if(document.getElementById('ggd-dark-svg'))return;var d=document.createElement('div');d.id='ggd-dark-svg';d.setAttribute('aria-hidden','true');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';d.innerHTML='<svg width="0" height="0"><filter id="ggd-dark" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="gamma" exponent="2.3"/><feFuncG type="gamma" exponent="2.3"/><feFuncB type="gamma" exponent="2.3"/></feComponentTransfer></filter></svg>';document.body.appendChild(d)})();
 (function(){var m=document.querySelector('.site-header a.mock-link');if(!m||document.querySelector('.site-header a[href="/ko/elementary-calc/"]'))return;
 var st='display:inline-flex;align-items:center;padding:7px 14px;border:1.5px solid #176e5c;border-radius:20px;background:#fff;color:#176e5c;font-size:14px;font-weight:bold;text-decoration:none;white-space:nowrap';
 var ma=m.style.marginRight==='auto';if(ma)m.style.marginRight='';
@@ -23,7 +24,7 @@ function poster(i){box.innerHTML='<button type="button" aria-label="영상 재�
 function play(i){cur=i;box.innerHTML='<iframe src="'+embed(v[i].id)+'" title="'+esc(v[i].t)+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'}
 poster(0);
 rail.querySelector('.news-vlist').addEventListener('click',function(e){var t=e.target.closest('button[data-i]');if(t)play(+t.dataset.i)});
-var m=document.createElement('div');m.className='news-modal';m.hidden=true;m.innerHTML='<div class="box"><button class="x" type="button">닫기</button><div class="in" style="width:100%;height:100%"></div></div>';document.body.appendChild(m);
+var m=document.createElement('div');m.className='news-modal';m.hidden=true;m.innerHTML='<div class="box"><button class="x" type="button">✕ 닫기</button><div class="in" style="width:100%;height:100%"></div></div>';document.body.appendChild(m);
 function close(){m.hidden=true;m.querySelector('.in').innerHTML=''}
 m.addEventListener('click',function(e){if(e.target===m||e.target.className==='x')close()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden)close()});

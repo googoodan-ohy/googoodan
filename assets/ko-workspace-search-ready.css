@@ -14,10 +14,10 @@ body[data-home="true"] .home-workspace-heading{padding:0 0 12px;margin-bottom:12
 .training-sheet-card h2{font-size:13px;line-height:1.5;margin:0 0 8px}
 .training-sheet-card iframe{display:block;width:100%;border:0;height:480px}
 .training-sheet-actions{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;align-items:center;font-size:11px}
-.training-sheet-actions button{padding:3px 6px;border:1px solid #bfd9d1;border-radius:4px;background:white;color:#176e5c;cursor:pointer}
+.training-sheet-actions button{padding:3px 6px;border:1px solid #bfd9d1;border-radius:4px;background:white;color:#0f5a49;cursor:pointer}
 @media(max-width:650px){.training-sheet-grid{gap:5px}.training-sheet-card{padding:3px}.training-sheet-card h2{font-size:11px}}
 
-#content .training-sheet-card iframe{min-height:0!important}.training-sheet-actions button{font-size:11px!important;color:#176e5c!important;-webkit-text-fill-color:#176e5c}.unit-menu-label{padding:12px 8px 4px;font-size:13px;color:#214b50}.unit-training-submenu{margin-bottom:8px}
+#content .training-sheet-card iframe{min-height:0!important}.training-sheet-actions button{font-size:11px!important;color:#0f5a49!important;-webkit-text-fill-color:#0f5a49}.unit-menu-label{padding:12px 8px 4px;font-size:13px;color:#214b50}.unit-training-submenu{margin-bottom:8px}
 
 /* Compact grade and semester navigation */
 #menu .grade-group{margin:0 0 5px;padding:0;border:0}
@@ -31,44 +31,44 @@ body[data-home="true"] .home-workspace-heading{padding:0 0 12px;margin-bottom:12
 #menu .semester-group>summary{list-style:none;padding:6px 9px;font-size:12px;border-radius:6px;cursor:pointer}
 #menu .semester-group>summary::before{content:'›';display:inline-block;margin-right:7px;transition:transform .15s}
 #menu .semester-group[open]>summary::before{transform:rotate(90deg)}
-#menu .semester-group[open]>summary{background:#f1f7f4;color:#176e5c}
+#menu .semester-group[open]>summary{background:#f1f7f4;color:#0f5a49}
 #menu .semester-units{margin:3px 0 5px 6px;padding:0 0 0 9px;border-left:1px solid #d6e5de}
 #menu .unit-menu-label{padding:7px 1px 4px;font-size:12px;font-weight:600;line-height:1.45}
 #menu .unit-training-submenu{display:flex;gap:5px;padding:0;margin:0 0 6px;border:0}
 #menu .unit-training-submenu .menu-link{display:inline-flex;align-items:center;justify-content:center;padding:3px 10px;margin:0;min-height:26px;line-height:1.3;font-size:11px;font-weight:500;border:1px solid #d5e5de;border-radius:6px;background:#fff;color:#42675e}
 #menu .unit-training-submenu .menu-link:hover{background:#edf6f1;border-color:#8bb6a5}
-#menu .unit-training-submenu .menu-link[aria-current="page"]{background:#176e5c;border-color:#176e5c;color:#fff}
+#menu .unit-training-submenu .menu-link[aria-current="page"]{background:#0f5a49;border-color:#0f5a49;color:#fff}
 #menu summary:focus-visible,#menu .menu-link:focus-visible{outline:2px solid #339879;outline-offset:2px}
 
-#content iframe.type-sheet-static{display:block;min-height:0!important;width:100%;height:620px;border:0;pointer-events:none;background:#fff}.training-card:focus-visible{outline:2px solid #176e5c;outline-offset:3px}
+#content iframe.type-sheet-static{display:block;min-height:0!important;width:100%;height:620px;border:0;pointer-events:none;background:#fff}.training-card:focus-visible{outline:2px solid #0f5a49;outline-offset:3px}
 
-a.training-sheet-card{display:block;color:inherit;text-decoration:none;cursor:pointer}a.training-sheet-card iframe{pointer-events:none}a.training-sheet-card:hover{border-color:#176e5c;box-shadow:0 3px 12px #214c5015}a.training-sheet-card:focus-visible{outline:2px solid #176e5c;outline-offset:3px}
+a.training-sheet-card{display:block;color:inherit;text-decoration:none;cursor:pointer}a.training-sheet-card iframe{pointer-events:none}a.training-sheet-card:hover{border-color:#0f5a49;box-shadow:0 3px 12px #0f2f3315}a.training-sheet-card:focus-visible{outline:2px solid #0f5a49;outline-offset:3px}
 
 #menu .training-area .menu-link{font-size:12px;padding:6px 9px;margin:2px 0;line-height:1.45;border-radius:6px}
 #menu .training-area .semester-group{padding:3px 5px}
-#menu .training-area.area-0>summary{background:#e0f0e7;color:#176e5c}
+#menu .training-area.area-0>summary{background:#e0f0e7;color:#0f5a49}
 #menu .training-area.area-1>summary{background:#ede7f7;color:#654587}
 #menu .training-area.area-2>summary{background:#e3eef9;color:#285f8b}
-#menu .training-area .menu-link[aria-current="page"]{background:#176e5c;color:white}
+#menu .training-area .menu-link[aria-current="page"]{background:#0f5a49;color:white}
 .layout>aside>.sidebar-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;margin:0 0 10px;background:#e8f1ed;border:1px solid #cadfd5;border-radius:10px}
 .sidebar-mode-tabs a{display:flex;align-items:center;justify-content:center;min-width:0;padding:10px 3px!important;font-size:11px!important;line-height:1.35;white-space:nowrap;border-radius:7px;text-decoration:none;color:#42675e}
-.sidebar-mode-tabs a[aria-current="page"]{background:#176e5c;color:#fff;box-shadow:0 1px 3px #143d3220}
+.sidebar-mode-tabs a[aria-current="page"]{background:#0f5a49;color:#fff;box-shadow:0 1px 3px #143d3220}
 .sidebar-mode-tabs a:hover{background:#d6e9df}.sidebar-mode-tabs a[aria-current="page"]:hover{background:#145e4f}
 
 body:is([data-route="traininglibrary"],[data-route^="trainingdetail/"],[data-route^="training/"]) .sidebar-mode-tabs a[data-mode="grades"]{background:transparent!important;color:#42675e!important;box-shadow:none!important}
-body:is([data-route="traininglibrary"],[data-route^="trainingdetail/"],[data-route^="training/"]) .sidebar-mode-tabs a[data-mode="training"]{background:#176e5c!important;color:#fff!important;box-shadow:0 1px 3px #143d3220}
+body:is([data-route="traininglibrary"],[data-route^="trainingdetail/"],[data-route^="training/"]) .sidebar-mode-tabs a[data-mode="training"]{background:#0f5a49!important;color:#fff!important;box-shadow:0 1px 3px #143d3220}
 
 /* Compact worksheet gallery and a single on-demand zoom panel. */
 #content .training-sheet-grid,#content .training-gallery{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px}
 .training-card,.training-sheet-card{position:relative}
-.sheet-zoom-trigger{position:absolute;right:8px;bottom:8px;border:1px solid #bfd8cf;border-radius:6px;background:#fff;color:#176e5c;padding:4px 8px;cursor:pointer;opacity:0}
+.sheet-zoom-trigger{position:absolute;right:8px;bottom:8px;border:1px solid #bfd8cf;border-radius:6px;background:#fff;color:#0f5a49;padding:4px 8px;cursor:pointer;opacity:0}
 .training-card:hover .sheet-zoom-trigger,.training-sheet-card:hover .sheet-zoom-trigger,.sheet-zoom-trigger:focus-visible{opacity:1}
 .sheet-zoom-panel{position:fixed;z-index:10000;box-sizing:border-box;background:#fff;border:1px solid #92b8aa;border-radius:12px;padding:9px;box-shadow:0 12px 48px #173e4938;max-height:calc(100vh - 32px)}
 .sheet-zoom-panel[hidden]{display:none}
-.sheet-zoom-heading{display:flex;align-items:center;justify-content:space-between;color:#176e5c;font:600 13px system-ui}
-.sheet-zoom-heading button{border:0;background:transparent;font-size:24px;cursor:pointer;color:#176e5c}
+.sheet-zoom-heading{display:flex;align-items:center;justify-content:space-between;color:#0f5a49;font:600 13px system-ui}
+.sheet-zoom-heading button{border:0;background:transparent;font-size:24px;cursor:pointer;color:#0f5a49}
 .sheet-zoom-panel iframe{display:block;border:0;width:100%;height:calc(100vh - 125px);background:white}
-.sheet-zoom-detail{display:block;padding:7px;text-align:center;color:#176e5c;font:13px system-ui}
+.sheet-zoom-detail{display:block;padding:7px;text-align:center;color:#0f5a49;font:13px system-ui}
 @media(max-width:1000px){#content .training-sheet-grid,#content .training-gallery{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:650px){#content .training-sheet-grid,#content .training-gallery{grid-template-columns:repeat(2,minmax(0,1fr))!important}.sheet-zoom-trigger{opacity:1}}
 @media print{.sheet-zoom-panel,.sheet-zoom-trigger{display:none!important}}
@@ -76,14 +76,14 @@ body:is([data-route="traininglibrary"],[data-route^="trainingdetail/"],[data-rou
 
 #content .training-sheet-grid,#content .training-gallery{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 #content :is(.training-card,.training-sheet-card){padding-bottom:40px!important}
-.sheet-zoom-trigger{opacity:1;display:flex;align-items:center;justify-content:center;width:30px;height:28px;padding:3px;bottom:6px;right:7px}.sheet-zoom-trigger:hover{background:#e0f0e7;border-color:#176e5c}
+.sheet-zoom-trigger{opacity:1;display:flex;align-items:center;justify-content:center;width:30px;height:28px;padding:3px;bottom:6px;right:7px}.sheet-zoom-trigger:hover{background:#e0f0e7;border-color:#0f5a49}
 @media(max-width:1000px){#content .training-sheet-grid,#content .training-gallery{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:650px){#content .training-sheet-grid,#content .training-gallery{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 
-.sheet-zoom-trigger{width:36px;height:32px;background:#176e5c!important;color:#fff!important;border:1px solid #105443!important;box-shadow:0 2px 5px #173e4926;opacity:1!important}.sheet-zoom-trigger svg{width:21px;height:21px;stroke-width:2.5}.sheet-zoom-trigger:hover{background:#105443!important;box-shadow:0 2px 7px #173e4940}.sheet-zoom-trigger:focus-visible{outline:3px solid #e7a629;outline-offset:2px}
+.sheet-zoom-trigger{width:36px;height:32px;background:#0f5a49!important;color:#fff!important;border:1px solid #105443!important;box-shadow:0 2px 5px #173e4926;opacity:1!important}.sheet-zoom-trigger svg{width:21px;height:21px;stroke-width:2.5}.sheet-zoom-trigger:hover{background:#105443!important;box-shadow:0 2px 7px #173e4940}.sheet-zoom-trigger:focus-visible{outline:3px solid #e7a629;outline-offset:2px}
 
 
-body[data-browse-mode="grades"] .sidebar-mode-tabs a[data-mode="grades"]{background:#176e5c!important;color:#fff!important;box-shadow:0 1px 3px #143d3220!important}body[data-browse-mode="grades"] .sidebar-mode-tabs a[data-mode="training"]{background:transparent!important;color:#42675e!important;box-shadow:none!important}
+body[data-browse-mode="grades"] .sidebar-mode-tabs a[data-mode="grades"]{background:#0f5a49!important;color:#fff!important;box-shadow:0 1px 3px #143d3220!important}body[data-browse-mode="grades"] .sidebar-mode-tabs a[data-mode="training"]{background:transparent!important;color:#42675e!important;box-shadow:none!important}
 
 .sheet-zoom-space{width:100%;height:calc(100vh - 125px)}
 
