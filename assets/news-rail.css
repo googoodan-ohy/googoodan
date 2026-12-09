@@ -19,7 +19,7 @@
 .news-video button{padding:0;cursor:pointer;background:#10302a center/cover no-repeat}
 .news-video button span{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#e47850;color:#fff;font-size:22px;line-height:54px;text-align:center}
 .news-vtools{display:flex;gap:6px;margin-bottom:6px}
-.news-vtools button{font:inherit;font-size:12px;padding:5px 10px;border:1px solid #bbd2c7;border-radius:6px;background:#f4faf7;color:#176e5c;cursor:pointer}
+.news-rail .news-vtools button{color:#176e5c!important;font:inherit;font-size:12px;padding:5px 10px;border:1px solid #bbd2c7;border-radius:6px;background:#f4faf7;color:#176e5c;cursor:pointer}
 .news-vlist li{display:block}.news-vlist button{all:unset;cursor:pointer;color:#214c50;display:block;width:100%}.news-vlist button:hover{text-decoration:underline}
 .news-modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center}
 .news-modal[hidden]{display:none}
