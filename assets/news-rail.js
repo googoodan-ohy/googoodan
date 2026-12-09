@@ -2,7 +2,8 @@
 var L=document.querySelector('.layout');if(!L||L.querySelector('.news-rail'))return;
 var rail=document.createElement('div');rail.className='news-rail';rail.setAttribute('aria-label','소식');
 L.appendChild(rail);L.classList.add('has-rail');
-function J(n){return fetch('/assets/news/'+n+'.json').then(function(r){return r.ok?r.json():[]}).catch(function(){return[]})}
+function S(n){return fetch('/assets/news/'+n+'.json').then(function(r){return r.ok?r.json():[]}).catch(function(){return[]})}
+function J(n){if(n==='updates')return S(n);var c=new AbortController();setTimeout(function(){c.abort()},4000);return fetch('https://ggd-news.googoodan-community.workers.dev/'+n,{signal:c.signal}).then(function(r){return r.ok?r.json():[]}).then(function(d){return d&&d.length?d:S(n)}).catch(function(){return S(n)})}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function md(d){return d.slice(5).replace('-','.')}
 function embed(id){return 'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1'}
