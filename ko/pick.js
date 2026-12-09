@@ -12,14 +12,14 @@ const PickUI=(function(){
   '#pk ol{flex:1;min-height:0;overflow:auto;list-style:none;margin:0;padding:0 10px}#pk li{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #eee}#pk li span{flex:1;min-width:0;font-size:13px;line-height:1.5}#pk .ft{padding:8px 10px 10px;border-top:1px solid #e3e3e3}#pk .warn{color:#a22;font-size:12.5px;margin-bottom:6px}#pk .warn:empty{display:none}#pk .mk{width:100%;padding:10px;font-size:15px;font-weight:700;background:#ee7a4a!important;border-color:#ee7a4a!important;color:#fff!important}'+
   '#pk.folded ol,#pk.folded .ft{display:none}#pk.pulse{animation:pkp .5s}@keyframes pkp{40%{transform:scale(1.08)}}'+
   '.pkfly{position:fixed;z-index:50;width:24px;height:30px;border:2px solid #0f5a49;border-radius:3px;background:#fff;box-shadow:0 2px 6px #0004;pointer-events:none}.pkfly:before{content:"";position:absolute;left:4px;right:4px;top:6px;height:2px;background:#0f5a49;box-shadow:0 6px #0f5a49,0 12px #0f5a49}'+
-  '#pksol{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}#pksol[hidden]{display:none}#pksol .bx{background:#fff;color:#1f1f1f;border-radius:12px;max-width:520px;width:100%;max-height:80vh;overflow:auto;padding:16px 18px;font-size:15px;line-height:1.7}#pksol .tt{display:flex;align-items:center;margin-bottom:8px}#pksol .tt b{flex:1;color:#0f5a49}#pksol button{font:inherit;padding:5px 12px;border:1px solid #9bbab0;border-radius:6px;background:#fff!important;color:#0f5a49!important;cursor:pointer}'+
+  '#pksol{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}#pksol[hidden]{display:none}#pksol .pkbx{background:#fff;color:#1f1f1f;border-radius:12px;max-width:520px;width:100%;max-height:80vh;overflow:auto;padding:16px 18px;font-size:15px;line-height:1.7}#pksol .pktt{display:flex;align-items:center;margin-bottom:8px}#pksol .pktt b{flex:1;color:#0f5a49}#pksol button{font:inherit;padding:5px 12px;border:1px solid #9bbab0;border-radius:6px;background:#fff!important;color:#0f5a49!important;cursor:pointer}'+
   '@media(max-width:760px){#pk{left:0;right:0;bottom:0;width:auto;border-radius:14px 14px 0 0;border-width:3px 0 0}}'+
   '@media print{.qt,#pk,#pksol,.pkfly{display:none!important}}';
   document.head.appendChild(st);
   const box=document.createElement('aside');box.id='pk';box.hidden=true;box.setAttribute('aria-label','담은 문제');
   box.innerHTML='<div class="hd"><b id="pksum" aria-live="polite"></b><button type="button" id="pkclear">비우기</button><button type="button" id="pkfold">접기 ▼</button></div><ol id="pklist"></ol><div class="ft"><div class="warn" id="pkwarn" role="status"></div><button type="button" class="mk" id="pkmake">문제지 만들기</button></div>';
   document.body.appendChild(box);
-  const dlg=document.createElement('div');dlg.id='pksol';dlg.hidden=true;dlg.innerHTML='<div class="bx"><div class="tt"><b></b><button type="button">✕ 닫기</button></div><div class="body"></div></div>';document.body.appendChild(dlg);
+  const dlg=document.createElement('div');dlg.id='pksol';dlg.hidden=true;dlg.innerHTML='<div class="pkbx"><div class="pktt"><b></b><button type="button">✕ 닫기</button></div><div class="pkbody"></div></div>';document.body.appendChild(dlg);
   const $=id=>box.querySelector('#'+id);
   function groups(){const g=new Map();for(const e of list){const k=o.info(e.t).label;g.set(k,(g.get(k)||0)+1);}return g;}
   function paint(){
@@ -50,10 +50,10 @@ const PickUI=(function(){
      if(list.length>=MAX){warn='한 벌에 '+MAX+'문항까지 담을 수 있습니다.';folded=false;paint();return;}
      warn='';list.push({id:++nid,t,s});folded=false;change();fly(b);
     }else{
-     const r=o.find(t,s);if(!r)return;dlg.querySelector('b').textContent=(c.querySelector('.no')?c.querySelector('.no').textContent+'번 ':'')+'해설';dlg.querySelector('.body').innerHTML=o.ans(r);dlg.hidden=false;
+     const r=o.find(t,s);if(!r)return;dlg.querySelector('b').textContent=(c.querySelector('.no')?c.querySelector('.no').textContent+'번 ':'')+'해설';dlg.querySelector('.pkbody').innerHTML=o.ans(r);dlg.hidden=false;
     }
    },true);}
-  dlg.onclick=e=>{if(e.target===dlg||e.target.closest('.tt button'))dlg.hidden=true;};
+  dlg.onclick=e=>{if(e.target===dlg||e.target.closest('.pktt button'))dlg.hidden=true;};
   addEventListener('keydown',e=>{if(e.key==='Escape')dlg.hidden=true;});
   load();paint();
  }
