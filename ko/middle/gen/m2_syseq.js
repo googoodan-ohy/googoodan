@@ -506,7 +506,7 @@ REGISTER((function (H) {
     id: 'm2syseq01', gen(R) {
       const a = R.int(2, 9), b = R.int(2, 9), c = R.int(1, 15), d = R.int(2, 7);
       const goods = [
-        `x+\\frac{y}{${d}}+${c}=0`, `${a}x=${b}y-${c}`, `${a}x+${b}y=0`, `${a}x-${d}y^{2}=x-${d}y^{2}+${c}`,
+        `x+\\frac{y}{${d}}+${c}=0`, `${a}x=${b}y-${c}`, `${a}x+${b}y=0`, `${a + 2}x+${b}y=${a}x+${c}`,
         `\\frac{x}{${d}}-y+${c}=0`, `${a}x-${b}y=${c}`, `y=${a}x+${c}`, `\\frac{x}{${a}}+\\frac{y}{${b}}=1`
       ];
       const bads = [

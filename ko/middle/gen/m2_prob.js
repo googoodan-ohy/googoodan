@@ -380,9 +380,9 @@ REGISTER((function (H) {
         for (let i = n; i >= 1; i--) { ans *= i; factors.push(i); }
         return {
           scene: `전부나열_${item}_${n}`,
-          question: `서로 다른 ${item} $${n}$${unit}이 있을 때, $${n}$${unit}을 ${act} 경우의 수를 구하세요.`,
+          question: `서로 다른 ${item} $${n}$${unit}${H.josa(unit, '이가')} 있을 때, $${n}$${unit}${H.josa(unit, '을를')} ${act} 경우의 수를 구하세요.`,
           answer: ans,
-          solution: `$${n}$${unit}을 일렬로 나열하는 경우의 수는 $${factors.join(' \\times ')} = ${ans}$이다.`
+          solution: `$${n}$${unit}${H.josa(unit, '을를')} 일렬로 나열하는 경우의 수는 $${factors.join(' \\times ')} = ${ans}$이다.`
         };
       }
       const n = R.int(5, 10);
@@ -392,9 +392,9 @@ REGISTER((function (H) {
       for (let i = 0; i < r; i++) { ans *= (n - i); factors.push(n - i); }
       return {
         scene: `뽑아나열_${item}_${n}_${r}`,
-        question: `서로 다른 ${item} $${n}$${unit} 중에서 $${r}$${unit}을 뽑아 ${act} 경우의 수를 구하세요.`,
+        question: `서로 다른 ${item} $${n}$${unit} 중에서 $${r}$${unit}${H.josa(unit, '을를')} 뽑아 ${act} 경우의 수를 구하세요.`,
         answer: ans,
-        solution: `$${n}$${unit} 중에서 $${r}$${unit}을 뽑아 순서대로 나열하는 경우의 수는 $${factors.join(' \\times ')} = ${ans}$이다.`
+        solution: `$${n}$${unit} 중에서 $${r}$${unit}${H.josa(unit, '을를')} 뽑아 순서대로 나열하는 경우의 수는 $${factors.join(' \\times ')} = ${ans}$이다.`
       };
     }
   });

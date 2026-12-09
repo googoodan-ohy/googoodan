@@ -177,7 +177,26 @@ function fixChoices(el){for(const c of el.querySelectorAll('.ch')){const D=[...c
  if(c.classList.contains('k2')&&bad())c.className='ch k1';if(c.classList.contains('k1')&&bad())for(const d of D)d.style.whiteSpace='';}}
 const wider=d=>[...d.querySelectorAll('.qb,.expr,.ch>div,.stem,.box')].some(e=>e.scrollWidth>e.clientWidth+2);
 // 문항 만들기 + 몇 칸 폭에 들어가는지 재기
-function prepare(r,t){r.t=t.id;r.lv=t.lv;r.wb=t.wb;r.L=classify(r);const base=rfFor(t.f,t.wb),rf=t.nw?(n,i)=>WS.__colors(n,base(n,i)):base;r.svg=r.figure&&r.L.kind!=='h'?RD.figSvg(r,rf):'';RD.label(r,r.svg);
+// 이름·사물·숫자 읽기·점 이름 뒤에 받침과 맞지 않게 붙은 조사(은/는, 이/가, 을/를)만 바로잡는다. 맞는 문장은 그대로 둔다.
+const JOSA_NAMES='가영|경민|경준|도윤|도현|민준|민혁|서연|성민|세민|수빈|승민|승현|승환|예솔|은철|인준|재영|정민|준성|지민|지영|지원|지윤|지훈|태경|태민|태현|하영|하윤|하준|한별|효정|희민|하은|다은|예은|지호|민지|수아|서준|시우|지아|리사|도하|유진|채원|지안|하린|서윤|예준|윤서|현우|민서|재현|태호';
+const JOSA_NOUNS='종이배|딸기|쿠키|사과|젤리|당근|연필|야구공|축구공|클립|공책|공깃돌|귤|사탕|삼촌|크루아상|와플|베이글|필통|수박|양동이|수조|유람선|손가락|뉴욕|지역|꼭짓점|리본|끈|부분|고양이|지우개|토마토|바나나|구슬|초과|이상|이하|미만';
+const JOSA_UNITS='개|명|장|권|자루|가지|곳|마리|송이|판|봉지|상자|묶음|번|대|그루|켤레|병|통|캔|쌍|줄|분|초|시간|일|배|원|점|층|칸|조각';
+const JB=(c)=>(c.charCodeAt(0)-0xAC00)%28;
+const JP={은:['은','는'],는:['은','는'],이:['이','가'],가:['이','가'],을:['을','를'],를:['을','를']};
+const jfix=(w,p)=>{const c=w.charCodeAt(w.length-1);if(c<0xAC00||c>0xD7A3)return p;return JP[p][JB(w[w.length-1])?0:1];};
+const JRE=[
+ [new RegExp('(?<![가-힣])((?:'+JOSA_NAMES+'|'+JOSA_NOUNS+'))(은|는|이|가|을|를)(?=[\\s,.?)]|$)','g'),1],
+ [new RegExp('(\\$[^$]*\\$)('+JOSA_UNITS+')(은|는|이|가|을|를)(?=[\\s,.?)]|$)','g'),2],
+ [new RegExp('(몇 )('+JOSA_UNITS+')(은|는|이|가|을|를)(?=[\\s,.?)]|$)','g'),2],
+ [/(?<![가-힣])([가나다라마바사아자차카타파하ㅇ]{2,5})(은|는|을|를)(?=[\s,.?)]|$)/g,1],
+ [/(?<![가-힣])([일이삼사오육칠팔구십백천만억조영]{2,12})(은|는|을|를)(?=[\s,.?)]|$)/g,1],
+ [/(?<![가-힣])(양|무게|길이|값)(는|를)(?=[\s,.?)]|$)/g,1],
+ [/(점 [일이삼사오육칠팔구영]{1,6})(은|는|을|를)(?=[\s,.?)]|$)/g,1],
+ [/((?:주일|달|해|년|월|일|시간|분) 전)(는|를)(?=[\s,.?)]|$)/g,1]
+];
+function fixKo(x){if(typeof x!=='string')return x;let y=x;for(const [re,k] of JRE)y=y.replace(re,(a,p1,p2,p3)=>{const w=k===2?p2:p1,p=k===2?p3:p2;const q=jfix(w,p);return q===p?a:(k===2?p1+p2+q:p1+q);});return y;}
+function fixKoR(r){r.question=fixKo(r.question);r.solution=fixKo(r.solution);if(r.choices)r.choices=r.choices.map(fixKo);return r;}
+function prepare(r,t){fixKoR(r);r.t=t.id;r.lv=t.lv;r.wb=t.wb;r.L=classify(r);const base=rfFor(t.f,t.wb),rf=t.nw?(n,i)=>WS.__colors(n,base(n,i)):base;r.svg=r.figure&&r.L.kind!=='h'?RD.figSvg(r,rf):'';RD.label(r,r.svg);
  const m=$('meas'),keep=showAns;showAns=false;
  const test=cols=>{const w=colW(cols);m.style.width=(w+29)+'px';m.innerHTML='';const d=cell(r,88,w,false);m.appendChild(d);fixChoices(d);const fg=d.querySelector('.fig');let ok=true;
   if(fg){fitFig(fg,w,figMax(r.L,w)[1]);ok=+fg.dataset.need<=w*1.05;}if(wider(d))ok=false;return ok;};
