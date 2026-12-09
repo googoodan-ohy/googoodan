@@ -188,4 +188,4 @@
 
 
 
-;(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='/assets/news-rail.css?v=6';document.head.appendChild(l);var s=document.createElement('script');s.src='/assets/news-rail.js?v=7';s.defer=true;document.head.appendChild(s);})();
+;(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='/assets/news-rail.css?v=6';document.head.appendChild(l);var s=document.createElement('script');s.src='/assets/news-rail.js?v=8';s.defer=true;document.head.appendChild(s);})();

@@ -1,0 +1,12 @@
+/* 단원평가 화면 머리글을 홈과 같은 모양으로 통일 (로고·알약 메뉴·연한 바탕) */
+header.gh-top{background:#f5f8f5;color:#0f5a49;padding:8px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 1px 0 #c9ddd6;flex:none}
+header.gh-top a.home{display:flex;align-items:center;gap:9px;font-size:21px;font-weight:700;color:#0f5a49;text-decoration:none;letter-spacing:-.01em}
+header.gh-top a.home img{display:block;width:34px;height:38px}
+header.gh-top a.home i{color:#ED764B;font-style:normal}
+header.gh-top .gh-nav{display:flex;gap:8px;flex-wrap:wrap}
+header.gh-top .gh-nav a,header.gh-top a.howto{display:inline-flex;align-items:center;padding:7px 16px;border:1px solid #b9d3c9;border-radius:999px;background:#fff;color:#0f5a49;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;margin:0;opacity:1}
+header.gh-top .gh-nav a:hover,header.gh-top a.howto:hover{background:#e6f2ed;color:#0f5a49}
+header.gh-top .gh-nav a[aria-current]{background:#176E5C;border-color:#176E5C;color:#fff}
+header.gh-top a.howto{margin-left:auto;border-color:transparent;background:transparent;font-weight:600}
+@media(max-width:760px){header.gh-top{padding:8px 12px;gap:8px}header.gh-top a.home{font-size:17px}header.gh-top a.home img{width:26px;height:30px}header.gh-top .gh-nav a,header.gh-top a.howto{padding:6px 10px;font-size:12.5px}}
+@media print{header.gh-top{display:none!important}}

@@ -58,7 +58,7 @@ main{flex:1;display:flex;min-height:0}
 .fig{margin-top:8px;text-align:center}.fig.wide{margin-left:-29px}
 .fig svg{display:inline-block;vertical-align:top;overflow:visible}
 .fig svg text,.fig svg tspan{font-family:'GGDk','GGDm',sans-serif!important}
-.fig svg [font-style="italic"],.fig svg [style*="italic"]{font-family:'GGDi','GGDk',sans-serif!important}
+.fig svg [font-style="italic"],.fig svg [style*="italic"]{font-family:'KaTeX_Math','GGDi','GGDk',serif!important}
 .ch{display:grid;align-items:center;margin-top:7px;column-gap:8px;row-gap:1px;line-height:1.85}.ch>div{min-width:0}
 .ch.k5{display:flex;flex-wrap:wrap;column-gap:22px;align-items:center}.ch.k5>div{white-space:nowrap}.ch.k3{grid-template-columns:repeat(3,1fr)}.ch.k2{grid-template-columns:1fr 1fr}.ch.k1{grid-template-columns:1fr}
 .f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.2;font-size:.95em}
@@ -103,7 +103,7 @@ header a.home{font-size:20px;font-weight:700;color:#fff;text-decoration:none}hea
 /* 숫자·기호·영문 = 나눔고딕(위 @font-face), 변수 = 나눔고딕 기울임(합성), 확대 없음. 근호·큰 괄호·분수선·시그마는 KaTeX 모양에 굵기만 맞춤 */
 .katex,.katex .katex,.expr .katex,.sol .katex,.a .katex{font-size:1em}
 .m,.expr,.sol .m,.a .m{font-size:1em}.no{font-size:15px;line-height:23px}
-.katex .mathnormal,.katex .mathit{font-family:'GGDi','KaTeX_Math';font-style:italic}
+.katex .mathnormal,.katex .mathit{font-family:'KaTeX_Math','GGDi';font-style:italic}
 .katex .frac-line,.katex .overline-line,.katex .underline-line,.katex .hline{border-bottom-width:.062em!important}
 .katex .sqrt svg path{stroke:currentColor;stroke-width:22}
 .katex .delimsizing svg path{stroke:currentColor;stroke-width:22}
@@ -113,8 +113,8 @@ header a.home{font-size:20px;font-weight:700;color:#fff;text-decoration:none}hea
 .mn{display:inline-block;width:.41em;margin:0 .122em;text-indent:0;transform:scaleX(1.86)}
 .sol{font-size:13px}
 :root{--font:'GGDk','GGDm',sans-serif}
-header a.howto{margin-left:auto;font-size:13px;font-weight:700;color:#fff;text-decoration:none;border:1px solid #fff;border-radius:6px;padding:4px 10px;white-space:nowrap}header a.howto:hover{background:#fff;color:var(--g)}header a.howto+.sib{margin-left:0}</style><style>.sib{margin-left:auto;font-size:13px;text-decoration:none;color:inherit;border:1px solid currentColor;border-radius:6px;padding:4px 10px;white-space:nowrap}@media print{.sib{display:none!important}}@media(max-width:640px){header{flex-wrap:wrap}.sib{margin-left:0;flex:1 0 100%;text-align:center;order:9}}</style></head><body data-screen="pick">
-<header><a class="home" href="../../">googoodan<i>.com</i></a><h1 class="site"><b>중등단원평가</b></h1><a class="howto" href="guide.html">사용법</a><a class="sib" href="../high/">고등단원평가 →</a></header>
+header a.howto{margin-left:auto;font-size:13px;font-weight:700;color:#fff;text-decoration:none;border:1px solid #fff;border-radius:6px;padding:4px 10px;white-space:nowrap}header a.howto:hover{background:#fff;color:var(--g)}header a.howto+.sib{margin-left:0}</style><style>.sib{margin-left:auto;font-size:13px;text-decoration:none;color:inherit;border:1px solid currentColor;border-radius:6px;padding:4px 10px;white-space:nowrap}@media print{.sib{display:none!important}}@media(max-width:640px){header{flex-wrap:wrap}.sib{margin-left:0;flex:1 0 100%;text-align:center;order:9}}</style><link rel="stylesheet" href="/assets/ggd-header.css?v=1"></head><body data-screen="pick">
+<header class="gh-top"><a class="home" href="/"><img src="/assets/brand-logo.svg" width="34" height="38" alt=""><span>googoodan<i>.com</i></span></a><nav class="gh-nav" aria-label="단원평가"><a href="/ko/elementary-calc/">초등단원평가</a><a href="/ko/middle/" aria-current="page">중등단원평가</a><a href="/ko/high/">고등단원평가</a></nav><a class="howto" href="guide.html">사용법</a></header>
 <main>
 <section id="pick">
  <h2>학년</h2><div id="grades"></div>
@@ -139,7 +139,7 @@ header a.howto{margin-left:auto;font-size:13px;font-weight:700;color:#fff;text-d
 <script src="book.js?v=14754492"></script>
 <script src="theme.js?v=b3e7f6c1"></script>
 <script src="cart.js?v=c3020e05"></script>
-<script src="/ko/pick.js?v=4eb9e995"></script>
+<script src="/ko/pick.js?v=4e5d486a"></script>
 <script src="screen.js?v=0971dfc5"></script>
 <script src="report.js?v=84696e80"></script>
 </body></html>
