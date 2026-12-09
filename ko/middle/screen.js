@@ -219,7 +219,7 @@ function hashStr(){return 'u='+U.id+'&l='+[...LV].sort().join(',')+'&n='+$('n').
 function saveHash(){try{history.replaceState(null,'','#'+hashStr());}catch(e){}}
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 function load(h,cb){const H=new URLSearchParams(h);
- const ids=(H.get('p')||'').split('_').map(x=>{const f=x.split('!')[1],y=x.split('!')[0],k=y.lastIndexOf('.');return k<0?null:[y.slice(0,k),y.slice(k+1),f];}).filter(Boolean);
+ const ids=[];{const raw=H.get('p')||'',re=/([^.!]+)\.([0-9a-z]+)(?:!([^_]*))?(?:_|$)/g;let m,pos=0;while(pos<raw.length&&(m=re.exec(raw))&&m.index===pos){ids.push([m[1],m[2],m[3]]);pos=re.lastIndex;}}
  const known=ids.filter(a=>own(UNITOF,a[0])),mix=CART.decode(H.get('m'));
  // 문항이 모두 한 단원이면 왼쪽 선택도 그 단원으로(옛 주소·신고 주소)
  const only=unitsOf(known.map(a=>UNITOF[a[0]]));

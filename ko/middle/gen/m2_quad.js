@@ -3841,3 +3841,15081 @@ REGISTER((function (H) {
 
 })((function (R) { const ok = new Set(["x26m2quad01","x26m2quad02","x26m2quad05"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
 
+
+/*F1_LINKED*/;(function(R0,H){const keep=new Set(["f1_82_02_01_m2_f2a_u4_1_1_001", "f1_82_02_01_m2_f2a_u4_1_1_013", "f1_82_02_02_m2_f2a_u4_1_1_015", "f1_82_02_02_m2_f2a_u4_1_1_018", "f1_82_02_03_m2_f2c_u6_1_2_015", "f1_82_02_03_m2_f2c_u6_1_2_017"]);const R=g=>{g.types=g.types.filter(t=>keep.has(t.id));if(g.types.length)R0(g)};
+(function(REGISTER,H){
+(function(){
+let __F1_R;
+const __F1_RESETS=[];
+const Math=Object.create(globalThis.Math);Object.defineProperty(Math,"random",{value:()=>__F1_R.next()});
+
+// ===== MATH & CHOICE HELPERS =====
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function gcd(a, b) {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b) { const t = a % b; a = b; b = t; }
+  return a || 1;
+}
+function lcm(a, b) {
+  return Math.abs(a * b) / gcd(a, b);
+}
+function simpFrac(n, d) {
+  if (d < 0) { n = -n; d = -d; }
+  const g = gcd(n, d);
+  return [n / g, d / g];
+}
+function fracTex(n, d) {
+  const [sn, sd] = simpFrac(n, d);
+  if (sd === 1) return String(sn);
+  if (sn < 0) return `-\\frac{${-sn}}{${sd}}`;
+  return `\\frac{${sn}}{${sd}}`;
+}
+function signedTerm(coef, varStr, isFirst) {
+  if (coef === 0) return '';
+  const absC = Math.abs(coef);
+  const cStr = (absC === 1 && varStr) ? '' : String(absC);
+  if (isFirst) return (coef < 0 ? '-' : '') + cStr + varStr;
+  return (coef < 0 ? '-' : '+') + cStr + varStr;
+}
+function makeChoices5(correctStr, candidates) {
+  const seen = new Set([String(correctStr)]);
+  const dists = [];
+  for (const c of candidates) {
+    const s = String(c);
+    if (!seen.has(s)) {
+      seen.add(s);
+      dists.push(s);
+      if (dists.length === 4) break;
+    }
+  }
+  let guard = 0;
+  while (dists.length < 4 && guard < 50) {
+    guard++;
+    const cand = String(correctStr) + (guard % 2 === 0 ? ` + ${guard}` : '');
+    if (!seen.has(cand)) { seen.add(cand); dists.push(cand); }
+  }
+  const all = shuffle([String(correctStr), ...dists.slice(0, 4)]);
+  const idx = all.indexOf(String(correctStr));
+  const marks = ['①', '②', '③', '④', '⑤'];
+  return { choices: all, answer: marks[idx] };
+}
+
+// ===== PICTURE_TOOL STYLE DYNAMIC SVG HELPERS =====
+const SVG_FONT = "'Times New Roman', Georgia, 'Noto Serif KR', 'Malgun Gothic', serif";
+const ARC_RADII = [18, 27, 21, 30];
+
+function escXml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function fmtN(n) { return Number(Number(n).toFixed(2)); }
+function svgWrap(w, h, body) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="background:#fff;max-width:100%;height:auto;">` +
+    `<rect width="${w}" height="${h}" fill="#ffffff"/>` + body + `</svg>`;
+}
+function svgText(x, y, txt, opts = {}) {
+  const fs = opts.size || 14;
+  const anchor = opts.anchor || 'middle';
+  const italic = opts.italic ? ' font-style="italic"' : '';
+  return `<text x="${fmtN(x)}" y="${fmtN(y)}" font-family="${SVG_FONT}" font-size="${fs}" fill="#000" text-anchor="${anchor}" dominant-baseline="central"${italic} stroke="#fff" stroke-width="2.4" paint-order="stroke">${escXml(txt)}</text>`;
+}
+function svgAngleArc(vx, vy, a1Rad, a2Rad, r, label, labelOffset = 14) {
+  let diff = a2Rad - a1Rad;
+  while (diff <= -Math.PI) diff += 2 * Math.PI;
+  while (diff > Math.PI) diff -= 2 * Math.PI;
+  const start = diff >= 0 ? a1Rad : a2Rad;
+  const end = diff >= 0 ? a2Rad : a1Rad;
+  const x1 = vx + r * Math.cos(start), y1 = vy + r * Math.sin(start);
+  const x2 = vx + r * Math.cos(end), y2 = vy + r * Math.sin(end);
+  const large = Math.abs(end - start) > Math.PI ? 1 : 0;
+  let res = `<path d="M ${fmtN(x1)} ${fmtN(y1)} A ${r} ${r} 0 ${large} 1 ${fmtN(x2)} ${fmtN(y2)}" fill="none" stroke="#000" stroke-width="1.3"/>`;
+  if (label) {
+    const mid = (start + end) / 2;
+    const lx = vx + (r + labelOffset) * Math.cos(mid);
+    const ly = vy + (r + labelOffset) * Math.sin(mid);
+    res += svgText(lx, ly, label, { size: 13 });
+  }
+  return res;
+}
+function svgRightAngle(vx, vy, a1Rad, a2Rad, s = 10) {
+  const p1x = vx + s * Math.cos(a1Rad), p1y = vy + s * Math.sin(a1Rad);
+  const p2x = vx + s * Math.cos(a2Rad), p2y = vy + s * Math.sin(a2Rad);
+  const p3x = p1x + s * Math.cos(a2Rad), p3y = p1y + s * Math.sin(a2Rad);
+  return `<polyline points="${fmtN(p1x)},${fmtN(p1y)} ${fmtN(p3x)},${fmtN(p3y)} ${fmtN(p2x)},${fmtN(p2y)}" fill="none" stroke="#000" stroke-width="1.2"/>`;
+}
+function svgTickMark(x1, y1, x2, y2, count = 1) {
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+  const nx = -dy / L, ny = dx / L, ux = dx / L, uy = dy / L;
+  let out = '';
+  for (let i = 0; i < count; i++) {
+    const off = (i - (count - 1) / 2) * 4;
+    const cx = mx + ux * off, cy = my + uy * off;
+    out += `<line x1="${fmtN(cx - nx * 4.5)}" y1="${fmtN(cy - ny * 4.5)}" x2="${fmtN(cx + nx * 4.5)}" y2="${fmtN(cy + ny * 4.5)}" stroke="#000" stroke-width="1.3"/>`;
+  }
+  return out;
+}
+
+// 1. 직사각형 넓이/변 길이 SVG
+function drawRectAreaSvg(wLabel, hLabel, areaLabel) {
+  const w = 240, h = 150;
+  const _wn = wLabel && String(wLabel).match(/(\d+(?:\.\d+)?)/);
+  const _hn = hLabel && String(hLabel).match(/(\d+(?:\.\d+)?)/);
+  const rw = _wn ? Math.round(150 * Math.max(0.68, Math.min(1.18, Math.pow(parseFloat(_wn[1]) / 8, 0.45)))) : 150;
+  const rh = _hn ? Math.round(85 * Math.max(0.68, Math.min(1.18, Math.pow(parseFloat(_hn[1]) / 5, 0.45)))) : 85;
+  const rx = Math.round((w - rw) / 2), ry = Math.round((130 - rh) / 2);
+  let b = `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="#f3f4f6" stroke="#000" stroke-width="1.8"/>`;
+  if (wLabel) b += svgText(w / 2, ry + rh + 16, wLabel, { size: 14 });
+  if (hLabel) b += svgText(Math.max(20, rx - 18), ry + rh / 2, hLabel, { size: 14 });
+  if (areaLabel) b += svgText(w / 2, ry + rh / 2, areaLabel, { size: 14 });
+  return svgWrap(w, h, b);
+}
+
+// 2. 일차함수 좌표평면 SVG (단일 또는 복수 직선)
+function drawCoordPlaneSvg(lines, opts = {}) {
+  const w = opts.w || 220, h = opts.h || 220;
+  const cx = w / 2, cy = h / 2, sc = opts.scale || 18;
+  const rng = opts.range || 5;
+  let b = '';
+  for (let i = -rng; i <= rng; i++) {
+    if (i === 0) continue;
+    const gx = cx + i * sc, gy = cy - i * sc;
+    b += `<line x1="${gx}" y1="${cy - rng * sc}" x2="${gx}" y2="${cy + rng * sc}" stroke="#e5e7eb" stroke-width="0.8"/>`;
+    b += `<line x1="${cx - rng * sc}" y1="${gy}" x2="${cx + rng * sc}" y2="${gy}" stroke="#e5e7eb" stroke-width="0.8"/>`;
+  }
+  // axes
+  b += `<line x1="${cx - rng * sc - 8}" y1="${cy}" x2="${cx + rng * sc + 12}" y2="${cy}" stroke="#000" stroke-width="1.4"/>`;
+  b += `<line x1="${cx}" y1="${cy + rng * sc + 8}" x2="${cx}" y2="${cy - rng * sc - 12}" stroke="#000" stroke-width="1.4"/>`;
+  b += svgText(cx + rng * sc + 16, cy + 2, 'x', { size: 13, italic: true });
+  b += svgText(cx + 8, cy - rng * sc - 14, 'y', { size: 13, italic: true });
+  b += svgText(cx - 8, cy + 10, 'O', { size: 12, italic: true });
+
+  for (const ln of lines) {
+    const m = ln.m, c = ln.b;
+    const pts = [];
+    for (const x of [-rng, rng]) {
+      const y = m * x + c;
+      if (y >= -rng - 0.5 && y <= rng + 0.5) pts.push([x, y]);
+    }
+    for (const y of [-rng, rng]) {
+      if (Math.abs(m) > 1e-6) {
+        const x = (y - c) / m;
+        if (x > -rng && x < rng) pts.push([x, y]);
+      }
+    }
+    if (pts.length >= 2) {
+      pts.sort((p, q) => p[0] - q[0]);
+      const p1 = pts[0], p2 = pts[pts.length - 1];
+      b += `<line x1="${fmtN(cx + p1[0] * sc)}" y1="${fmtN(cy - p1[1] * sc)}" x2="${fmtN(cx + p2[0] * sc)}" y2="${fmtN(cy - p2[1] * sc)}" stroke="#000" stroke-width="1.9"/>`;
+    }
+    if (ln.showIntercepts !== false) {
+      if (Math.abs(c) <= rng && c !== 0) {
+        b += `<circle cx="${fmtN(cx)}" cy="${fmtN(cy - c * sc)}" r="3" fill="#000"/>`;
+        b += svgText(cx - 12, cy - c * sc, String(c), { size: 12 });
+      }
+      if (Math.abs(m) > 1e-6) {
+        const xi = -c / m;
+        if (Math.abs(xi) <= rng && Math.abs(xi) > 0.05) {
+          b += `<circle cx="${fmtN(cx + xi * sc)}" cy="${fmtN(cy)}" r="3" fill="#000"/>`;
+          const xiStr = Number.isInteger(xi) ? String(xi) : (ln.xIntLabel || '');
+          if (xiStr) b += svgText(cx + xi * sc, cy + 13, xiStr, { size: 12 });
+        }
+      }
+    }
+  }
+  if (opts.points) {
+    for (const pt of opts.points) {
+      const px = cx + pt.x * sc, py = cy - pt.y * sc;
+      b += `<circle cx="${fmtN(px)}" cy="${fmtN(py)}" r="3.2" fill="#000"/>`;
+      if (pt.label) b += svgText(px + (pt.dx || 10), py + (pt.dy || -10), pt.label, { size: 12 });
+    }
+  }
+  return svgWrap(w, h, b);
+}
+
+// 3. 이등변삼각형 동적 SVG (각도 변화에 따라 꼭짓점 좌표 역산)
+function drawIsoTriSvg(topAngleDeg, opts = {}) {
+  const w = 230, h = 210;
+  const baseHalf = 65;
+  const halfRad = (Math.max(20, Math.min(130, topAngleDeg)) / 2) * Math.PI / 180;
+  const height = Math.min(135, Math.max(45, baseHalf / Math.tan(halfRad)));
+  const by = 175, cx = 115;
+  const Ax = cx, Ay = by - height;
+  const Bx = cx - baseHalf, By = by;
+  const Cx = cx + baseHalf, Cy = by;
+  let b = `<polygon points="${fmtN(Ax)},${fmtN(Ay)} ${fmtN(Bx)},${fmtN(By)} ${fmtN(Cx)},${fmtN(Cy)}" fill="none" stroke="#000" stroke-width="1.9"/>`;
+  b += svgTickMark(Ax, Ay, Bx, By, 1) + svgTickMark(Ax, Ay, Cx, Cy, 1);
+  b += svgText(Ax, Ay - 13, opts.A || 'A', { size: 14, italic: true });
+  b += svgText(Bx - 12, By + 8, opts.B || 'B', { size: 14, italic: true });
+  b += svgText(Cx + 12, Cy + 8, opts.C || 'C', { size: 14, italic: true });
+  if (opts.angA) {
+    b += svgAngleArc(Ax, Ay, Math.atan2(By - Ay, Bx - Ax), Math.atan2(Cy - Ay, Cx - Ax), ARC_RADII[0], opts.angA, 15);
+  }
+  if (opts.angB) {
+    b += svgAngleArc(Bx, By, Math.atan2(Ay - By, Ax - Bx), 0, ARC_RADII[1], opts.angB, 16);
+  }
+  if (opts.angC) {
+    b += svgAngleArc(Cx, Cy, Math.PI, Math.atan2(Ay - Cy, Ax - Cx), ARC_RADII[2], opts.angC, 16);
+  }
+  if (opts.sideLabel) b += svgText((Ax + Bx) / 2 - 18, (Ay + By) / 2, opts.sideLabel, { size: 13 });
+  if (opts.baseLabel) b += svgText(cx, by + 16, opts.baseLabel, { size: 13 });
+  return svgWrap(w, h, b);
+}
+
+// 4. 직각삼각형 동적 SVG
+function drawRightTriSvg(opts = {}) {
+  const w = 240, h = 190;
+  const _an = opts.aLabel && String(opts.aLabel).match(/(\d+(?:\.\d+)?)/);
+  const _bn = opts.bLabel && String(opts.bLabel).match(/(\d+(?:\.\d+)?)/);
+  const ang = opts.angleDeg ? (opts.angleDeg * Math.PI / 180) : ((_an && _bn) ? Math.atan2(parseFloat(_an[1]), parseFloat(_bn[1])) : (35 * Math.PI / 180));
+  const base = _bn ? Math.round(135 * Math.max(0.75, Math.min(1.15, Math.pow(parseFloat(_bn[1]) / 8, 0.35)))) : 135;
+  const height = Math.min(122, Math.max(42, base * Math.tan(ang)));
+  const Bx = 45, By = 155, Cx = Bx + base, Cy = By, Ax = Cx, Ay = By - height;
+  let b = `<polygon points="${fmtN(Ax)},${fmtN(Ay)} ${fmtN(Bx)},${fmtN(By)} ${fmtN(Cx)},${fmtN(Cy)}" fill="none" stroke="#000" stroke-width="1.9"/>`;
+  b += svgRightAngle(Cx, Cy, Math.PI, -Math.PI / 2, 11);
+  b += svgText(Ax + 10, Ay - 10, opts.A || 'A', { size: 14, italic: true });
+  b += svgText(Bx - 12, By + 6, opts.B || 'B', { size: 14, italic: true });
+  b += svgText(Cx + 12, Cy + 6, opts.C || 'C', { size: 14, italic: true });
+  if (opts.angB) b += svgAngleArc(Bx, By, Math.atan2(Ay - By, Ax - Bx), 0, ARC_RADII[0], opts.angB, 17);
+  if (opts.angA) b += svgAngleArc(Ax, Ay, Math.PI / 2, Math.atan2(By - Ay, Bx - Ax), ARC_RADII[1], opts.angA, 16);
+  if (opts.aLabel) b += svgText(Cx + 18, (Ay + Cy) / 2, opts.aLabel, { size: 13 });
+  if (opts.bLabel) b += svgText((Bx + Cx) / 2, By + 16, opts.bLabel, { size: 13 });
+  if (opts.cLabel) b += svgText((Ax + Bx) / 2 - 14, (Ay + By) / 2 - 10, opts.cLabel, { size: 13 });
+  return svgWrap(w, h, b);
+}
+
+// 5. 외심/내심 동적 SVG
+function drawCenterTriSvg(mode, angADeg, opts = {}) {
+  const w = 240, h = 210;
+  const radA = Math.max(35, Math.min(115, angADeg)) * Math.PI / 180;
+  const cx = 120, cy = 105, R = 70;
+  const Ax = cx - 10, Ay = cy - R;
+  const Bx = cx - R * Math.sin(radA * 0.9), By = cy + R * 0.72;
+  const Cx = cx + R * Math.sin(radA * 0.95), Cy = cy + R * 0.72;
+  let b = `<polygon points="${fmtN(Ax)},${fmtN(Ay)} ${fmtN(Bx)},${fmtN(By)} ${fmtN(Cx)},${fmtN(Cy)}" fill="none" stroke="#000" stroke-width="1.9"/>`;
+  const Px = (Ax + Bx + Cx) / 3, Py = (Ay + By + Cy) / 3 + 5;
+  const lbl = mode === 'O' ? 'O' : 'I';
+  b += `<circle cx="${fmtN(Px)}" cy="${fmtN(Py)}" r="2.8" fill="#000"/>`;
+  b += svgText(Px + 10, Py + 10, lbl, { size: 13, italic: true });
+  b += `<line x1="${fmtN(Px)}" y1="${fmtN(Py)}" x2="${fmtN(Bx)}" y2="${fmtN(By)}" stroke="#000" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+  b += `<line x1="${fmtN(Px)}" y1="${fmtN(Py)}" x2="${fmtN(Cx)}" y2="${fmtN(Cy)}" stroke="#000" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+  if (opts.connectA) b += `<line x1="${fmtN(Px)}" y1="${fmtN(Py)}" x2="${fmtN(Ax)}" y2="${fmtN(Ay)}" stroke="#000" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+  b += svgText(Ax, Ay - 13, 'A', { size: 14, italic: true });
+  b += svgText(Bx - 12, By + 8, 'B', { size: 14, italic: true });
+  b += svgText(Cx + 12, Cy + 8, 'C', { size: 14, italic: true });
+  if (opts.angA) b += svgAngleArc(Ax, Ay, Math.atan2(By - Ay, Bx - Ax), Math.atan2(Cy - Ay, Cx - Ax), ARC_RADII[0], opts.angA, 15);
+  if (opts.angP) b += svgAngleArc(Px, Py, Math.atan2(Cy - Py, Cx - Px), Math.atan2(By - Py, Bx - Px), ARC_RADII[1], opts.angP, 16);
+  return svgWrap(w, h, b);
+}
+
+// 6. 평행사변형/사각형 동적 SVG (각도에 따라 기울기 역산)
+function drawQuadSvg(angDeg, opts = {}) {
+  const w = 250, h = 175;
+  const rad = Math.max(40, Math.min(88, angDeg)) * Math.PI / 180;
+  const _sn = opts.sideLabel && String(opts.sideLabel).match(/(\d+(?:\.\d+)?)/);
+  const _bn = opts.baseLabel && String(opts.baseLabel).match(/(\d+(?:\.\d+)?)/);
+  const sideL = _sn ? Math.round(85 * Math.max(0.72, Math.min(1.22, Math.pow(parseFloat(_sn[1]) / 8, 0.45)))) : 85;
+  const base = _bn ? Math.round(135 * Math.max(0.74, Math.min(1.18, Math.pow(parseFloat(_bn[1]) / 12, 0.45)))) : 135;
+  const Bx = 45, By = 140;
+  const Cx = Bx + base, Cy = By;
+  const Ax = Bx + sideL * Math.cos(rad), Ay = By - sideL * Math.sin(rad);
+  const Dx = Ax + base, Dy = Ay;
+  let b = `<polygon points="${fmtN(Ax)},${fmtN(Ay)} ${fmtN(Bx)},${fmtN(By)} ${fmtN(Cx)},${fmtN(Cy)} ${fmtN(Dx)},${fmtN(Dy)}" fill="none" stroke="#000" stroke-width="1.9"/>`;
+  if (opts.diag === 'BD' || opts.diag === 'both') b += `<line x1="${fmtN(Bx)}" y1="${fmtN(By)}" x2="${fmtN(Dx)}" y2="${fmtN(Dy)}" stroke="#000" stroke-width="1.3"/>`;
+  if (opts.diag === 'AC' || opts.diag === 'both') b += `<line x1="${fmtN(Ax)}" y1="${fmtN(Ay)}" x2="${fmtN(Cx)}" y2="${fmtN(Cy)}" stroke="#000" stroke-width="1.3"/>`;
+  b += svgText(Ax - 10, Ay - 12, 'A', { size: 14, italic: true });
+  b += svgText(Bx - 12, By + 8, 'B', { size: 14, italic: true });
+  b += svgText(Cx + 12, Cy + 8, 'C', { size: 14, italic: true });
+  b += svgText(Dx + 10, Dy - 12, 'D', { size: 14, italic: true });
+  if (opts.angB) b += svgAngleArc(Bx, By, Math.atan2(Ay - By, Ax - Bx), 0, ARC_RADII[0], opts.angB, 17);
+  if (opts.angC) b += svgAngleArc(Cx, Cy, Math.PI, Math.atan2(Dy - Cy, Dx - Cx), ARC_RADII[1], opts.angC, 17);
+  if (opts.angA) b += svgAngleArc(Ax, Ay, 0, Math.atan2(By - Ay, Bx - Ax), ARC_RADII[2], opts.angA, 17);
+  if (opts.baseLabel) b += svgText((Bx + Cx) / 2, By + 16, opts.baseLabel, { size: 13 });
+  if (opts.sideLabel) b += svgText((Ax + Bx) / 2 - 16, (Ay + By) / 2, opts.sideLabel, { size: 13 });
+  return svgWrap(w, h, b);
+}
+
+// 7. 평행선 & 닮음 삼각형 동적 SVG
+function drawParallelTriSvg(ratioNum, ratioDen, opts = {}) {
+  const w = 240, h = 195;
+  const Ax = 115, Ay = 28, Bx = 42, By = 165, Cx = 195, Cy = 165;
+  const t = Math.max(0.25, Math.min(0.85, ratioNum / ratioDen));
+  const Dx = Ax + (Bx - Ax) * t, Dy = Ay + (By - Ay) * t;
+  const Ex = Ax + (Cx - Ax) * t, Ey = Ay + (Cy - Ay) * t;
+  let b = `<polygon points="${Ax},${Ay} ${Bx},${By} ${Cx},${Cy}" fill="none" stroke="#000" stroke-width="1.9"/>`;
+  b += `<line x1="${fmtN(Dx)}" y1="${fmtN(Dy)}" x2="${fmtN(Ex)}" y2="${fmtN(Ey)}" stroke="#000" stroke-width="1.7"/>`;
+  b += svgText(Ax, Ay - 13, 'A', { size: 14, italic: true });
+  b += svgText(Bx - 12, By + 8, 'B', { size: 14, italic: true });
+  b += svgText(Cx + 12, Cy + 8, 'C', { size: 14, italic: true });
+  b += svgText(Dx - 14, Dy, 'D', { size: 14, italic: true });
+  b += svgText(Ex + 14, Ey, 'E', { size: 14, italic: true });
+  if (opts.ad) b += svgText((Ax + Dx) / 2 - 16, (Ay + Dy) / 2, opts.ad, { size: 13 });
+  if (opts.db) b += svgText((Dx + Bx) / 2 - 16, (Dy + By) / 2, opts.db, { size: 13 });
+  if (opts.ae) b += svgText((Ax + Ex) / 2 + 16, (Ay + Ey) / 2, opts.ae, { size: 13 });
+  if (opts.ec) b += svgText((Ex + Cx) / 2 + 16, (Ey + Cy) / 2, opts.ec, { size: 13 });
+  if (opts.de) b += svgText((Dx + Ex) / 2, Dy - 11, opts.de, { size: 13 });
+  if (opts.bc) b += svgText((Bx + Cx) / 2, By + 15, opts.bc, { size: 13 });
+  return svgWrap(w, h, b);
+}
+
+// 8. 확률 달력/원판/격자 SVG
+function drawCalendarSvg(month, startCol, days, highlightNote = '') {
+  const w = 240, h = 155;
+  const cw = 32, ch = 20, x0 = 8, y0 = 24;
+  const daysHdr = ['일', '월', '화', '수', '목', '금', '토'];
+  let b = svgText(w / 2, 11, `${month}월`, { size: 13 });
+  for (let c = 0; c < 7; c++) {
+    b += `<rect x="${x0 + c * cw}" y="${y0}" width="${cw}" height="${ch}" fill="#f3f4f6" stroke="#000" stroke-width="0.9"/>`;
+    b += svgText(x0 + c * cw + cw / 2, y0 + ch / 2, daysHdr[c], { size: 11 });
+  }
+  for (let d = 1; d <= days; d++) {
+    const idx = startCol + d - 1;
+    const r = Math.floor(idx / 7) + 1, c = idx % 7;
+    const rx = x0 + c * cw, ry = y0 + r * ch;
+    b += `<rect x="${rx}" y="${ry}" width="${cw}" height="${ch}" fill="#fff" stroke="#000" stroke-width="0.8"/>`;
+    b += svgText(rx + cw / 2, ry + ch / 2, String(d), { size: 11 });
+  }
+  return svgWrap(w, h, b);
+}
+function drawSpinnerSvg(n, labels) {
+  const w = 160, h = 160, cx = 80, cy = 80, r = 64;
+  let b = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#000" stroke-width="1.8"/>`;
+  for (let i = 0; i < n; i++) {
+    const a = (i * 2 * Math.PI) / n - Math.PI / 2;
+    const mid = ((i + 0.5) * 2 * Math.PI) / n - Math.PI / 2;
+    b += `<line x1="${cx}" y1="${cy}" x2="${fmtN(cx + r * Math.cos(a))}" y2="${fmtN(cy + r * Math.sin(a))}" stroke="#000" stroke-width="1.3"/>`;
+    const lbl = (labels && labels[i] !== undefined) ? String(labels[i]) : String(i + 1);
+    b += svgText(cx + r * 0.6 * Math.cos(mid), cy + r * 0.6 * Math.sin(mid), lbl, { size: 13 });
+  }
+  return svgWrap(w, h, b);
+}
+
+// 9. 수직선 부등식 해 SVG
+function drawIneqLineSvg(val, op, label = '') {
+  const w = 240, h = 68, y0 = 42, xL = 20, xR = 220;
+  const _vn = Number(val);
+  const cx = Number.isFinite(_vn) ? Math.round(120 + Math.max(-44, Math.min(44, _vn * 5))) : 120;
+  let b = `<line x1="${xL}" y1="${y0}" x2="${xR}" y2="${y0}" stroke="#000" stroke-width="1.5"/>`;
+  b += `<polyline points="${xR-6},${y0-4} ${xR},${y0} ${xR-6},${y0+4}" fill="none" stroke="#000" stroke-width="1.5"/>`;
+  b += `<line x1="${cx}" y1="${y0-5}" x2="${cx}" y2="${y0+5}" stroke="#000" stroke-width="1.4"/>`;
+  b += svgText(cx, y0 + 16, String(val), { size: 13 });
+  const closed = (op === '<=' || op === '>=');
+  const goRight = (op === '>' || op === '>=');
+  const endX = goRight ? xR - 14 : xL + 10;
+  const topY = 18;
+  b += `<polyline points="${cx},${y0} ${cx},${topY} ${endX},${topY}" fill="none" stroke="#000" stroke-width="2"/>`;
+  if (goRight) b += `<polyline points="${endX-6},${topY-4} ${endX},${topY} ${endX-6},${topY+4}" fill="none" stroke="#000" stroke-width="1.6"/>`;
+  else b += `<polyline points="${endX+6},${topY-4} ${endX},${topY} ${endX+6},${topY+4}" fill="none" stroke="#000" stroke-width="1.6"/>`;
+  b += `<circle cx="${cx}" cy="${y0}" r="4" fill="${closed ? '#000' : '#fff'}" stroke="#000" stroke-width="1.6"/>`;
+  if (label) b += svgText(26, 16, label, { size: 13 });
+  return svgWrap(w, h, b);
+}
+
+// 10. 간단한 표 SVG
+function drawTableBoxSvg(headers, rows) {
+  const cols = headers.length;
+  const cw = Math.max(44, Math.min(72, Math.floor(220 / cols)));
+  const ch = 26, x0 = 12, y0 = 12;
+  const w = x0 * 2 + cw * cols, h = y0 * 2 + ch * (rows.length + 1);
+  let b = '';
+  for (let c = 0; c < cols; c++) {
+    b += `<rect x="${x0 + c * cw}" y="${y0}" width="${cw}" height="${ch}" fill="#f3f4f6" stroke="#000" stroke-width="1.1"/>`;
+    b += svgText(x0 + c * cw + cw / 2, y0 + ch / 2, headers[c], { size: 12 });
+  }
+  for (let r = 0; r < rows.length; r++) {
+    for (let c = 0; c < cols; c++) {
+      b += `<rect x="${x0 + c * cw}" y="${y0 + (r + 1) * ch}" width="${cw}" height="${ch}" fill="#fff" stroke="#000" stroke-width="1"/>`;
+      b += svgText(x0 + c * cw + cw / 2, y0 + (r + 1) * ch + ch / 2, String(rows[r][c]), { size: 12 });
+    }
+  }
+  return svgWrap(w, h, b);
+}
+
+// === _localizeProblem START ===
+function _localizeProblem(res) {
+  if (!res || typeof res !== 'object') return res;
+  const NAMES_NB = ["수아", "현우", "민수", "윤호", "민지", "지우", "지호", "민서", "민호", "준호", "준희", "지유", "민재", "태호", "시우", "혜수", "지혜", "태희", "민규", "서아", "주희", "윤서", "미희", "은서", "유나", "현서", "승우", "정우", "현수", "지희", "경수", "예지", "준우", "은지", "주호", "은주", "진희", "찬우", "선아", "지아", "예나", "서우", "연우", "건우", "선우", "진우", "시후", "동하", "규하", "서하", "철수", "영희", "영수", "수지", "세아", "채아", "다혜", "예서", "소희", "보미", "소미", "재희", "도희", "도하", "연서", "동규", "가희", "나래", "다해", "라희", "아라", "하리", "수하", "유하", "시하", "태하", "규리", "다희", "건희", "찬희", "승희", "경희", "영서", "민하", "준하", "태우", "재우"];
+  const NAMES_B = ["도윤", "지민", "하은", "서준", "예진", "태현", "채원", "서연", "예준", "찬솔", "민준", "재훈", "수진", "지안", "지성", "한빛", "상민", "지연", "지훈", "혜진", "동진", "수빈", "원준", "미란", "태민", "정민", "서진", "성진", "다현", "세영", "하린", "수민", "태성", "미진", "서윤", "재석", "영민", "혜정", "민성", "승현", "경민", "준영", "미영", "나은", "하진", "주형", "지윤", "현진", "소민", "현민", "민정", "하준", "주원", "우진", "현준", "승민", "지환", "도현", "태윤", "재현", "재민", "성민", "성현", "성훈", "동현", "강민", "찬영", "민혁", "민석", "준혁", "승훈", "하윤", "서현", "예은", "예린", "소윤", "유진", "수현", "지원", "나연", "다은", "소연", "채윤", "시은", "가은", "세은", "주은", "아린", "아윤", "지율", "소율", "다인", "한솔", "한결", "라온", "유준", "시윤", "은빈", "가빈", "다빈", "하람", "가람", "나윤"];
+  const NOUN_GROUPS = [["도서관", "체육관", "박물관", "미술관", "과학관", "수영장", "운동장", "식물원", "동물원", "영화관", "수족관", "캠핑장", "공연장", "전시장", "복지관", "학원", "공원"], ["문구점", "편의점", "서점", "빵집", "식당", "시장", "화방", "약국"], ["수박", "레몬", "멜론", "자몽"], ["연필", "볼펜", "공책", "형광펜", "필통", "색연필", "수첩", "사인펜"], ["사탕", "초콜릿", "도넛", "머핀", "푸딩", "마카롱", "와플", "베이글"], ["튤립", "카네이션", "백합", "목련", "연꽃", "동백", "벚꽃"], ["소설책", "만화책", "동화책", "위인전", "수필집", "과학책", "역사책"], ["구슬", "바둑돌", "조약돌"], ["마트", "카페", "놀이터", "약수터", "휴게소", "보건소"], ["사과", "포도", "딸기", "복숭아", "바나나", "오렌지", "키위", "망고", "자두", "체리", "참외"], ["지우개", "노트", "색종이", "스티커", "메모지"], ["과자", "쿠키", "젤리", "케이크", "파이", "타르트", "카스텔라", "크래커"], ["우유", "주스", "음료수", "두유", "코코아", "식혜", "보리차"], ["장미", "국화", "개나리", "진달래", "코스모스", "해바라기", "라벤더"]];
+  const HOME_BASE_B = ['자택', '별장', '민박'];
+  const HOME_BASE_ALL = ['자택', '숙소', '본가'];
+  const ELDER_HOME = ['외할머니 댁', '이모 댁', '고모 댁', '삼촌 댁'];
+
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pickRand = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  // Extract visible text from SVG including 1-char <text> sequences
+  function extractSvgText(svg) {
+    if (typeof svg !== 'string') return '';
+    let out = '';
+    const re = /<text\b[^>]*>([^<]*)<\/text>/g;
+    let m;
+    while ((m = re.exec(svg)) !== null) {
+      out += m[1];
+    }
+    return out + ' ' + svg.replace(/<[^>]+>/g, ' ');
+  }
+
+  // Collect all text to build a single consistent mapping per problem
+  const parts = [];
+  for (const k of ['stem', 'question', 'solution', 'explanation', 'answer']) {
+    if (typeof res[k] === 'string') parts.push(res[k]);
+  }
+  if (Array.isArray(res.choices)) {
+    for (const c of res.choices) {
+      if (typeof c === 'string') parts.push(c);
+      else if (c && typeof c.text === 'string') parts.push(c.text);
+    }
+  }
+  for (const k of ['figure', 'svg']) {
+    if (typeof res[k] === 'string') parts.push(extractSvgText(res[k]));
+  }
+  const corpus = parts.join('\n');
+  if (!corpus) return res;
+
+  // Mask LaTeX math $...$ before scanning
+  const corpusNoMath = corpus.replace(/\$[^$]*\$/g, ' ');
+
+  // Particle suffix regex for Korean word boundary matching
+  const NAME_TAIL = '(?=(?:이?(?:는|은|가|와|과|의|를|을|에게|한테|보다|도|만|랑|이랑|네|씨|군|양|야|아|께|께서|처럼|부터|까지|마저|조차|밖에)(?![가-힣])|이(?=[^가-힣]|$)|[^가-힣]|$))';
+  const NOUN_TAIL = '(?=(?:은|는|이|가|을|를|의|에|에서|에게|으로|로|와|과|도|만|까지|부터|보다|처럼|마다|이나|나|이라도|라도|랑|이랑|하고|쪽|앞|뒤|옆|안|밖|속|위|아래|값|수|개|원|명|권|송이|자루|봉지|상자|병|잔|통|판|묶음|세트|들)?(?:[^가-힣]|$))';
+
+  const map = new Map();
+  const used = new Set();
+
+  // 1. Scan & map names (2-char -> 2-char, same batchim, no collisions)
+  const foundNB = [];
+  for (const name of NAMES_NB) {
+    if (corpusNoMath.includes(name)) {
+      const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
+      if (re.test(corpusNoMath)) {
+        foundNB.push(name);
+        used.add(name);
+      }
+    }
+  }
+  const foundB = [];
+  for (const name of NAMES_B) {
+    if (corpusNoMath.includes(name)) {
+      const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
+      if (re.test(corpusNoMath)) {
+        foundB.push(name);
+        used.add(name);
+      }
+    }
+  }
+
+  for (const name of foundNB) {
+    const pool = NAMES_NB.filter(x => !used.has(x));
+    if (pool.length > 0) {
+      const repl = pickRand(pool);
+      map.set(name, { repl, isName: true });
+      used.add(repl);
+    }
+  }
+  for (const name of foundB) {
+    const pool = NAMES_B.filter(x => !used.has(x));
+    if (pool.length > 0) {
+      const repl = pickRand(pool);
+      map.set(name, { repl, isName: true });
+      used.add(repl);
+    }
+  }
+
+  // 2. Scan & map category nouns (same category & same batchim, no collisions)
+  for (const grp of NOUN_GROUPS) {
+    const found = [];
+    for (const w of grp) {
+      if (corpusNoMath.includes(w)) {
+        const re = new RegExp('(?<![가-힣])' + escRe(w) + NOUN_TAIL);
+        if (re.test(corpusNoMath)) {
+          found.push(w);
+          used.add(w);
+        }
+      }
+    }
+    for (const w of found) {
+      const pool = grp.filter(x => !used.has(x));
+      if (pool.length > 0) {
+        const repl = pickRand(pool);
+        map.set(w, { repl, isName: false });
+        used.add(repl);
+      }
+    }
+  }
+
+  // 3. Contextual home phrases (never bare '집'!)
+  const hasJibeuro = /(?<![가-힣])집으로(?![가-힣])/.test(corpusNoMath);
+  const hasHomeCtx = hasJibeuro || /(?<![가-힣])집(?:에서|까지| 앞)(?![가-힣])/.test(corpusNoMath);
+  const homeBase = hasHomeCtx ? pickRand(hasJibeuro ? HOME_BASE_B : HOME_BASE_ALL) : null;
+  const hasHalmeoni = corpusNoMath.includes('할머니 댁');
+  const elderRepl = hasHalmeoni ? pickRand(ELDER_HOME) : null;
+
+  if (map.size === 0 && !homeBase && !elderRepl) return res;
+
+  // Precompile replacement regexes (longest first)
+  const entries = Array.from(map.entries()).sort((a, b) => b[0].length - a[0].length);
+  const compiled = entries.map(([orig, info]) => ({
+    orig,
+    repl: info.repl,
+    re: new RegExp('(?<![가-힣])' + escRe(orig) + (info.isName ? NAME_TAIL : NOUN_TAIL), 'g')
+  }));
+
+  function replacePlainText(str) {
+    if (typeof str !== 'string' || !str) return str;
+    // Protect LaTeX $...$ and HTML tags
+    const tokens = [];
+    let s = str.replace(/(\$[^$]*\$|<[^>]*>)/g, m => {
+      tokens.push(m);
+      return `\uE010${tokens.length - 1}\uE011`;
+    });
+    // Single-pass token substitution to prevent chain-replacement (A->B then B->C)
+    const ph = [];
+    for (const item of compiled) {
+      if (s.includes(item.orig)) {
+        s = s.replace(item.re, () => {
+          ph.push(item.repl);
+          return `\uE012${ph.length - 1}\uE013`;
+        });
+      }
+    }
+    if (homeBase) {
+      s = s.replace(/(?<![가-힣])집(에서|까지|으로| 앞)(?![가-힣])/g, (_, tail) => {
+        ph.push(homeBase + tail);
+        return `\uE012${ph.length - 1}\uE013`;
+      });
+    }
+    if (elderRepl) {
+      s = s.replace(/할머니 댁/g, () => {
+        ph.push(elderRepl);
+        return `\uE012${ph.length - 1}\uE013`;
+      });
+    }
+    if (ph.length > 0) {
+      s = s.replace(/\uE012(\d+)\uE013/g, (_, i) => ph[Number(i)]);
+    }
+    if (tokens.length > 0) {
+      s = s.replace(/\uE010(\d+)\uE011/g, (_, i) => tokens[Number(i)]);
+    }
+    return s;
+  }
+
+  function replaceSvg(svg) {
+    if (typeof svg !== 'string' || !svg) return svg;
+    // 1. Replace normal text nodes inside tags (e.g. <text>민서</text>)
+    let s = svg.replace(/>([^<]+)</g, (m, txt) => {
+      if (!/[가-힣]/.test(txt)) return m;
+      return '>' + replacePlainText(txt) + '<';
+    });
+    // 2. Replace consecutive 1-char <text ...>c</text> sequences (PT.drawCoordPlaneK22A)
+    const textTagRe = /(<text\b[^>]*>)([가-힣])(<\/text>)/g;
+    const nodes = [];
+    let m;
+    while ((m = textTagRe.exec(s)) !== null) {
+      const xm = m[1].match(/\bx="([^"]+)"/);
+      const ym = m[1].match(/\by="([^"]+)"/);
+      nodes.push({
+        start: m.index,
+        end: m.index + m[0].length,
+        open: m[1],
+        ch: m[2],
+        close: m[3],
+        x: xm ? parseFloat(xm[1]) : NaN,
+        y: ym ? parseFloat(ym[1]) : NaN
+      });
+    }
+    if (nodes.length >= 2) {
+      // Group strictly adjacent <text> tags on the same line (same y, close x)
+      const runs = [];
+      let cur = [nodes[0]];
+      for (let i = 1; i < nodes.length; i++) {
+        const prev = nodes[i - 1], nxt = nodes[i];
+        const gap = s.slice(prev.end, nxt.start);
+        const sameLine = (isNaN(prev.x) || isNaN(nxt.x) || isNaN(prev.y) || isNaN(nxt.y))
+          ? true
+          : (Math.abs(nxt.y - prev.y) < 2.5 && (nxt.x - prev.x) > 0 && (nxt.x - prev.x) < 28);
+        if (/^\s*$/.test(gap) && sameLine) {
+          cur.push(nxt);
+        } else {
+          if (cur.length >= 2) runs.push(cur);
+          cur = [nxt];
+        }
+      }
+      if (cur.length >= 2) runs.push(cur);
+
+      // Apply replacements right-to-left on char runs (same-length words only so x coords stay exact)
+      const edits = [];
+      for (const run of runs) {
+        const word = run.map(n => n.ch).join('');
+        for (const item of compiled) {
+          if (item.orig.length === item.repl.length && word.includes(item.orig)) {
+            let pos = 0;
+            while ((pos = word.indexOf(item.orig, pos)) !== -1) {
+              // Check boundary within the run
+              const beforeOk = (pos === 0);
+              const afterOk = (pos + item.orig.length === word.length) || /^(?:이|는|은|가|와|과|의|를|을|도|만)$/.test(word.slice(pos + item.orig.length));
+              if (beforeOk && afterOk) {
+                for (let k = 0; k < item.orig.length; k++) {
+                  const nd = run[pos + k];
+                  edits.push({ start: nd.start, end: nd.end, rep: nd.open + item.repl[k] + nd.close });
+                }
+              }
+              pos += item.orig.length;
+            }
+          }
+        }
+      }
+      if (edits.length > 0) {
+        edits.sort((a, b) => b.start - a.start);
+        for (const e of edits) {
+          s = s.slice(0, e.start) + e.rep + s.slice(e.end);
+        }
+      }
+    }
+    return s;
+  }
+
+  for (const k of ['stem', 'question', 'solution', 'explanation', 'answer']) {
+    if (typeof res[k] === 'string') res[k] = replacePlainText(res[k]);
+  }
+  if (Array.isArray(res.choices)) {
+    res.choices = res.choices.map(c => {
+      if (typeof c === 'string') return replacePlainText(c);
+      if (c && typeof c.text === 'string') return { ...c, text: replacePlainText(c.text) };
+      return c;
+    });
+  }
+  for (const k of ['figure', 'svg']) {
+    if (typeof res[k] === 'string') res[k] = replaceSvg(res[k]);
+  }
+  return res;
+}
+// === _localizeProblem END ===
+
+const __F1_F={
+"f1_82_02_01_m2_f2a_u4_1_1_001":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_1_002":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_1_004":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_1_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_1_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_1_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_1_014":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_2_001":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_2_002":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_2_004":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_2_008":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_2_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_2_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_2_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_2_014":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_3_001":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_3_002":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_3_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_3_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_3_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2a_u4_1_3_014":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_1_001":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_1_002":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_1_003":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_1_005":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_1_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_1_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_1_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_1_014":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_1_020":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_2_001":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_2_002":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_2_003":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_2_005":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_2_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_2_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_2_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_2_014":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_2_015":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_3_001":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_3_002":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_3_003":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_3_004":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_3_014":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2b_u4_1_3_016":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_1_001":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_1_004":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_1_005":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_1_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_1_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_2_001":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_2_002":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_2_003":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_2_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_2_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_2_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_2_014":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_3_001":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_3_002":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_3_003":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_3_010":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_3_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2c_u6_1_3_018":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_1_001":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_1_002":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_1_003":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_1_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_1_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_1_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_1_014":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_1_018":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_2_001":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_2_003":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_2_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_2_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_2_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_2_014":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_2_016":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_3_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_3_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_3_014":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_3_015":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2d_u4_1_3_020":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2e_u4_1_1_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2e_u4_1_1_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2e_u4_1_1_014":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2e_u4_1_1_015":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2e_u4_1_1_019":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2e_u4_1_2_004":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2e_u4_1_2_008":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2e_u4_1_2_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2e_u4_1_2_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2e_u4_1_2_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2e_u4_1_3_004":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2e_u4_1_3_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2f_u4_1_1_001":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2f_u4_1_1_002":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2f_u4_1_1_014":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2f_u4_1_1_015":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2f_u4_1_1_016":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2f_u4_1_2_002":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2f_u4_1_2_004":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2f_u4_1_2_005":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2f_u4_1_2_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2f_u4_1_2_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2f_u4_1_2_014":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2f_u4_1_2_015":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2f_u4_1_3_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2g_u5_1_1_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2g_u5_1_1_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2g_u5_1_1_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2g_u5_1_2_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2g_u5_1_2_016":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2g_u5_1_2_017":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2g_u5_1_2_018":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2g_u5_1_3_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2g_u5_1_3_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2g_u5_1_3_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2h_u4_1_1_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2h_u4_1_1_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2h_u4_1_1_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2h_u4_1_2_002":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2h_u4_1_2_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2h_u4_1_2_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2h_u4_1_2_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2h_u4_1_3_002":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2h_u4_1_3_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_1_002":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_1_003":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_1_005":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_1_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_1_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_1_014":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_1_015":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_1_016":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_1_017":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_1_020":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_2_001":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_2_003":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_2_010":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_2_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_3_001":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_3_007":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_3_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2i_u5_1_3_014":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_1_001":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_1_003":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_1_010":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_1_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_1_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_1_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_1_015":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_1_016":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_1_017":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_2_003":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_2_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_2_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_2_014":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_2_015":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_3_001":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_3_010":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_3_011":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_3_012":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_3_013":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_01_m2_f2j_u4_1_3_018":function() {
+  const _l_res = (function() {
+  const mode = randInt(0, 1);
+  if (mode === 0) {
+    const angB = randInt(48, 78);
+    const angC = 180 - angB;
+    const fig = drawQuadSvg(angB, { angB: `${angB}°`, angC: 'x' });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${angC}°$`, [`$${angB}°$`, `$${angC+4}°$`, `$${angC-4}°$`, `$${angC+8}°$`, `$${180-angB-5}°$`]);
+      return {
+        stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형에서 이웃하는 두 내각의 크기의 합은 $180°$이므로 $\\angle x=180°-${angB}°=${angC}°$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 그림과 같은 평행사변형 $ABCD$에서 $\\angle B=${angB}°$일 때, $\\angle x$의 크기를 구하시오. (단, 단위 ° 제외)`,
+      choices: [],
+      answer: String(angC),
+      solution: `$\\angle x=180°-${angB}°=${angC}°$이다.`,
+      figure: fig
+    };
+  } else {
+    const ab = randInt(5, 11), bc = randInt(8, 16);
+    const perim = 2 * (ab + bc);
+    const fig = drawQuadSvg(68, { sideLabel: `${ab} cm`, baseLabel: `${bc} cm` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${perim}\\text{ cm}$`, [`$${ab+bc}\\text{ cm}$`, `$${perim+2}\\text{ cm}$`, `$${perim-2}\\text{ cm}$`, `$${perim+4}\\text{ cm}$`, `$${2*bc+ab}\\text{ cm}$`]);
+      return {
+        stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 평행사변형 $ABCD$의 둘레의 길이를 고르시오.`,
+        choices, answer,
+        solution: `평행사변형의 두 쌍의 대변의 길이가 각각 같으므로 둘레는 $2\\times (${ab}+${bc})=${perim}\\text{ cm}$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `다음 평행사변형 $ABCD$에서 $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{BC}=${bc}\\text{ cm}$일 때, 둘레의 길이는 몇 $\\text{cm}$인지 구하시오.`,
+      choices: [],
+      answer: String(perim),
+      solution: `$2\\times (${ab}+${bc})=${perim}$이므로 둘레의 길이는 $${perim}\\text{ cm}$이다.`,
+      figure: fig
+    };
+  }
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+};
+const __F1_LEVEL={"f1_82_02_01_m2_f2a_u4_1_1_001": 2, "f1_82_02_01_m2_f2a_u4_1_1_002": 2, "f1_82_02_01_m2_f2a_u4_1_1_004": 2, "f1_82_02_01_m2_f2a_u4_1_1_011": 2, "f1_82_02_01_m2_f2a_u4_1_1_012": 3, "f1_82_02_01_m2_f2a_u4_1_1_013": 4, "f1_82_02_01_m2_f2a_u4_1_1_014": 3, "f1_82_02_01_m2_f2a_u4_1_2_001": 2, "f1_82_02_01_m2_f2a_u4_1_2_002": 2, "f1_82_02_01_m2_f2a_u4_1_2_004": 4, "f1_82_02_01_m2_f2a_u4_1_2_008": 3, "f1_82_02_01_m2_f2a_u4_1_2_011": 3, "f1_82_02_01_m2_f2a_u4_1_2_012": 3, "f1_82_02_01_m2_f2a_u4_1_2_013": 4, "f1_82_02_01_m2_f2a_u4_1_2_014": 3, "f1_82_02_01_m2_f2a_u4_1_3_001": 3, "f1_82_02_01_m2_f2a_u4_1_3_002": 3, "f1_82_02_01_m2_f2a_u4_1_3_011": 3, "f1_82_02_01_m2_f2a_u4_1_3_012": 4, "f1_82_02_01_m2_f2a_u4_1_3_013": 3, "f1_82_02_01_m2_f2a_u4_1_3_014": 4, "f1_82_02_01_m2_f2b_u4_1_1_001": 2, "f1_82_02_01_m2_f2b_u4_1_1_002": 2, "f1_82_02_01_m2_f2b_u4_1_1_003": 2, "f1_82_02_01_m2_f2b_u4_1_1_005": 3, "f1_82_02_01_m2_f2b_u4_1_1_011": 2, "f1_82_02_01_m2_f2b_u4_1_1_012": 2, "f1_82_02_01_m2_f2b_u4_1_1_013": 4, "f1_82_02_01_m2_f2b_u4_1_1_014": 2, "f1_82_02_01_m2_f2b_u4_1_1_020": 3, "f1_82_02_01_m2_f2b_u4_1_2_001": 2, "f1_82_02_01_m2_f2b_u4_1_2_002": 2, "f1_82_02_01_m2_f2b_u4_1_2_003": 2, "f1_82_02_01_m2_f2b_u4_1_2_005": 4, "f1_82_02_01_m2_f2b_u4_1_2_011": 2, "f1_82_02_01_m2_f2b_u4_1_2_012": 4, "f1_82_02_01_m2_f2b_u4_1_2_013": 4, "f1_82_02_01_m2_f2b_u4_1_2_014": 2, "f1_82_02_01_m2_f2b_u4_1_2_015": 2, "f1_82_02_01_m2_f2b_u4_1_3_001": 2, "f1_82_02_01_m2_f2b_u4_1_3_002": 3, "f1_82_02_01_m2_f2b_u4_1_3_003": 2, "f1_82_02_01_m2_f2b_u4_1_3_004": 3, "f1_82_02_01_m2_f2b_u4_1_3_014": 3, "f1_82_02_01_m2_f2b_u4_1_3_016": 3, "f1_82_02_01_m2_f2c_u6_1_1_001": 3, "f1_82_02_01_m2_f2c_u6_1_1_004": 3, "f1_82_02_01_m2_f2c_u6_1_1_005": 3, "f1_82_02_01_m2_f2c_u6_1_1_011": 3, "f1_82_02_01_m2_f2c_u6_1_1_012": 3, "f1_82_02_01_m2_f2c_u6_1_2_001": 3, "f1_82_02_01_m2_f2c_u6_1_2_002": 3, "f1_82_02_01_m2_f2c_u6_1_2_003": 4, "f1_82_02_01_m2_f2c_u6_1_2_011": 4, "f1_82_02_01_m2_f2c_u6_1_2_012": 3, "f1_82_02_01_m2_f2c_u6_1_2_013": 3, "f1_82_02_01_m2_f2c_u6_1_2_014": 3, "f1_82_02_01_m2_f2c_u6_1_3_001": 3, "f1_82_02_01_m2_f2c_u6_1_3_002": 4, "f1_82_02_01_m2_f2c_u6_1_3_003": 4, "f1_82_02_01_m2_f2c_u6_1_3_010": 3, "f1_82_02_01_m2_f2c_u6_1_3_011": 3, "f1_82_02_01_m2_f2c_u6_1_3_018": 4, "f1_82_02_01_m2_f2d_u4_1_1_001": 2, "f1_82_02_01_m2_f2d_u4_1_1_002": 3, "f1_82_02_01_m2_f2d_u4_1_1_003": 4, "f1_82_02_01_m2_f2d_u4_1_1_011": 2, "f1_82_02_01_m2_f2d_u4_1_1_012": 2, "f1_82_02_01_m2_f2d_u4_1_1_013": 4, "f1_82_02_01_m2_f2d_u4_1_1_014": 3, "f1_82_02_01_m2_f2d_u4_1_1_018": 4, "f1_82_02_01_m2_f2d_u4_1_2_001": 2, "f1_82_02_01_m2_f2d_u4_1_2_003": 4, "f1_82_02_01_m2_f2d_u4_1_2_011": 3, "f1_82_02_01_m2_f2d_u4_1_2_012": 2, "f1_82_02_01_m2_f2d_u4_1_2_013": 3, "f1_82_02_01_m2_f2d_u4_1_2_014": 3, "f1_82_02_01_m2_f2d_u4_1_2_016": 3, "f1_82_02_01_m2_f2d_u4_1_3_012": 3, "f1_82_02_01_m2_f2d_u4_1_3_013": 3, "f1_82_02_01_m2_f2d_u4_1_3_014": 4, "f1_82_02_01_m2_f2d_u4_1_3_015": 3, "f1_82_02_01_m2_f2d_u4_1_3_020": 4, "f1_82_02_01_m2_f2e_u4_1_1_012": 3, "f1_82_02_01_m2_f2e_u4_1_1_013": 4, "f1_82_02_01_m2_f2e_u4_1_1_014": 3, "f1_82_02_01_m2_f2e_u4_1_1_015": 3, "f1_82_02_01_m2_f2e_u4_1_1_019": 3, "f1_82_02_01_m2_f2e_u4_1_2_004": 4, "f1_82_02_01_m2_f2e_u4_1_2_008": 2, "f1_82_02_01_m2_f2e_u4_1_2_011": 3, "f1_82_02_01_m2_f2e_u4_1_2_012": 4, "f1_82_02_01_m2_f2e_u4_1_2_013": 3, "f1_82_02_01_m2_f2e_u4_1_3_004": 4, "f1_82_02_01_m2_f2e_u4_1_3_011": 4, "f1_82_02_01_m2_f2f_u4_1_1_001": 4, "f1_82_02_01_m2_f2f_u4_1_1_002": 4, "f1_82_02_01_m2_f2f_u4_1_1_014": 3, "f1_82_02_01_m2_f2f_u4_1_1_015": 3, "f1_82_02_01_m2_f2f_u4_1_1_016": 4, "f1_82_02_01_m2_f2f_u4_1_2_002": 3, "f1_82_02_01_m2_f2f_u4_1_2_004": 4, "f1_82_02_01_m2_f2f_u4_1_2_005": 4, "f1_82_02_01_m2_f2f_u4_1_2_012": 3, "f1_82_02_01_m2_f2f_u4_1_2_013": 2, "f1_82_02_01_m2_f2f_u4_1_2_014": 3, "f1_82_02_01_m2_f2f_u4_1_2_015": 4, "f1_82_02_01_m2_f2f_u4_1_3_012": 3, "f1_82_02_01_m2_f2g_u5_1_1_011": 3, "f1_82_02_01_m2_f2g_u5_1_1_012": 2, "f1_82_02_01_m2_f2g_u5_1_1_013": 4, "f1_82_02_01_m2_f2g_u5_1_2_011": 3, "f1_82_02_01_m2_f2g_u5_1_2_016": 2, "f1_82_02_01_m2_f2g_u5_1_2_017": 3, "f1_82_02_01_m2_f2g_u5_1_2_018": 4, "f1_82_02_01_m2_f2g_u5_1_3_011": 2, "f1_82_02_01_m2_f2g_u5_1_3_012": 3, "f1_82_02_01_m2_f2g_u5_1_3_013": 4, "f1_82_02_01_m2_f2h_u4_1_1_011": 4, "f1_82_02_01_m2_f2h_u4_1_1_012": 4, "f1_82_02_01_m2_f2h_u4_1_1_013": 4, "f1_82_02_01_m2_f2h_u4_1_2_002": 4, "f1_82_02_01_m2_f2h_u4_1_2_011": 3, "f1_82_02_01_m2_f2h_u4_1_2_012": 4, "f1_82_02_01_m2_f2h_u4_1_2_013": 3, "f1_82_02_01_m2_f2h_u4_1_3_002": 4, "f1_82_02_01_m2_f2h_u4_1_3_011": 2, "f1_82_02_01_m2_f2i_u5_1_1_002": 4, "f1_82_02_01_m2_f2i_u5_1_1_003": 4, "f1_82_02_01_m2_f2i_u5_1_1_005": 4, "f1_82_02_01_m2_f2i_u5_1_1_012": 3, "f1_82_02_01_m2_f2i_u5_1_1_013": 3, "f1_82_02_01_m2_f2i_u5_1_1_014": 4, "f1_82_02_01_m2_f2i_u5_1_1_015": 4, "f1_82_02_01_m2_f2i_u5_1_1_016": 3, "f1_82_02_01_m2_f2i_u5_1_1_017": 4, "f1_82_02_01_m2_f2i_u5_1_1_020": 3, "f1_82_02_01_m2_f2i_u5_1_2_001": 4, "f1_82_02_01_m2_f2i_u5_1_2_003": 4, "f1_82_02_01_m2_f2i_u5_1_2_010": 3, "f1_82_02_01_m2_f2i_u5_1_2_011": 4, "f1_82_02_01_m2_f2i_u5_1_3_001": 4, "f1_82_02_01_m2_f2i_u5_1_3_007": 4, "f1_82_02_01_m2_f2i_u5_1_3_013": 3, "f1_82_02_01_m2_f2i_u5_1_3_014": 3, "f1_82_02_01_m2_f2j_u4_1_1_001": 3, "f1_82_02_01_m2_f2j_u4_1_1_003": 4, "f1_82_02_01_m2_f2j_u4_1_1_010": 3, "f1_82_02_01_m2_f2j_u4_1_1_011": 3, "f1_82_02_01_m2_f2j_u4_1_1_012": 3, "f1_82_02_01_m2_f2j_u4_1_1_013": 4, "f1_82_02_01_m2_f2j_u4_1_1_015": 3, "f1_82_02_01_m2_f2j_u4_1_1_016": 3, "f1_82_02_01_m2_f2j_u4_1_1_017": 3, "f1_82_02_01_m2_f2j_u4_1_2_003": 4, "f1_82_02_01_m2_f2j_u4_1_2_012": 2, "f1_82_02_01_m2_f2j_u4_1_2_013": 3, "f1_82_02_01_m2_f2j_u4_1_2_014": 4, "f1_82_02_01_m2_f2j_u4_1_2_015": 3, "f1_82_02_01_m2_f2j_u4_1_3_001": 3, "f1_82_02_01_m2_f2j_u4_1_3_010": 2, "f1_82_02_01_m2_f2j_u4_1_3_011": 3, "f1_82_02_01_m2_f2j_u4_1_3_012": 3, "f1_82_02_01_m2_f2j_u4_1_3_013": 3, "f1_82_02_01_m2_f2j_u4_1_3_018": 3};
+const __F1_NAMES={"f1_82_02_01_m2_f2a_u4_1_1_001": "추가 변형 f1_82_02_01_m2_f2a_u4_1_1_001", "f1_82_02_01_m2_f2a_u4_1_1_002": "추가 변형 f1_82_02_01_m2_f2a_u4_1_1_002", "f1_82_02_01_m2_f2a_u4_1_1_004": "추가 변형 f1_82_02_01_m2_f2a_u4_1_1_004", "f1_82_02_01_m2_f2a_u4_1_1_011": "추가 변형 f1_82_02_01_m2_f2a_u4_1_1_011", "f1_82_02_01_m2_f2a_u4_1_1_012": "추가 변형 f1_82_02_01_m2_f2a_u4_1_1_012", "f1_82_02_01_m2_f2a_u4_1_1_013": "추가 변형 f1_82_02_01_m2_f2a_u4_1_1_013", "f1_82_02_01_m2_f2a_u4_1_1_014": "추가 변형 f1_82_02_01_m2_f2a_u4_1_1_014", "f1_82_02_01_m2_f2a_u4_1_2_001": "추가 변형 f1_82_02_01_m2_f2a_u4_1_2_001", "f1_82_02_01_m2_f2a_u4_1_2_002": "추가 변형 f1_82_02_01_m2_f2a_u4_1_2_002", "f1_82_02_01_m2_f2a_u4_1_2_004": "추가 변형 f1_82_02_01_m2_f2a_u4_1_2_004", "f1_82_02_01_m2_f2a_u4_1_2_008": "추가 변형 f1_82_02_01_m2_f2a_u4_1_2_008", "f1_82_02_01_m2_f2a_u4_1_2_011": "추가 변형 f1_82_02_01_m2_f2a_u4_1_2_011", "f1_82_02_01_m2_f2a_u4_1_2_012": "추가 변형 f1_82_02_01_m2_f2a_u4_1_2_012", "f1_82_02_01_m2_f2a_u4_1_2_013": "추가 변형 f1_82_02_01_m2_f2a_u4_1_2_013", "f1_82_02_01_m2_f2a_u4_1_2_014": "추가 변형 f1_82_02_01_m2_f2a_u4_1_2_014", "f1_82_02_01_m2_f2a_u4_1_3_001": "추가 변형 f1_82_02_01_m2_f2a_u4_1_3_001", "f1_82_02_01_m2_f2a_u4_1_3_002": "추가 변형 f1_82_02_01_m2_f2a_u4_1_3_002", "f1_82_02_01_m2_f2a_u4_1_3_011": "추가 변형 f1_82_02_01_m2_f2a_u4_1_3_011", "f1_82_02_01_m2_f2a_u4_1_3_012": "추가 변형 f1_82_02_01_m2_f2a_u4_1_3_012", "f1_82_02_01_m2_f2a_u4_1_3_013": "추가 변형 f1_82_02_01_m2_f2a_u4_1_3_013", "f1_82_02_01_m2_f2a_u4_1_3_014": "추가 변형 f1_82_02_01_m2_f2a_u4_1_3_014", "f1_82_02_01_m2_f2b_u4_1_1_001": "추가 변형 f1_82_02_01_m2_f2b_u4_1_1_001", "f1_82_02_01_m2_f2b_u4_1_1_002": "추가 변형 f1_82_02_01_m2_f2b_u4_1_1_002", "f1_82_02_01_m2_f2b_u4_1_1_003": "추가 변형 f1_82_02_01_m2_f2b_u4_1_1_003", "f1_82_02_01_m2_f2b_u4_1_1_005": "추가 변형 f1_82_02_01_m2_f2b_u4_1_1_005", "f1_82_02_01_m2_f2b_u4_1_1_011": "추가 변형 f1_82_02_01_m2_f2b_u4_1_1_011", "f1_82_02_01_m2_f2b_u4_1_1_012": "추가 변형 f1_82_02_01_m2_f2b_u4_1_1_012", "f1_82_02_01_m2_f2b_u4_1_1_013": "추가 변형 f1_82_02_01_m2_f2b_u4_1_1_013", "f1_82_02_01_m2_f2b_u4_1_1_014": "추가 변형 f1_82_02_01_m2_f2b_u4_1_1_014", "f1_82_02_01_m2_f2b_u4_1_1_020": "추가 변형 f1_82_02_01_m2_f2b_u4_1_1_020", "f1_82_02_01_m2_f2b_u4_1_2_001": "추가 변형 f1_82_02_01_m2_f2b_u4_1_2_001", "f1_82_02_01_m2_f2b_u4_1_2_002": "추가 변형 f1_82_02_01_m2_f2b_u4_1_2_002", "f1_82_02_01_m2_f2b_u4_1_2_003": "추가 변형 f1_82_02_01_m2_f2b_u4_1_2_003", "f1_82_02_01_m2_f2b_u4_1_2_005": "추가 변형 f1_82_02_01_m2_f2b_u4_1_2_005", "f1_82_02_01_m2_f2b_u4_1_2_011": "추가 변형 f1_82_02_01_m2_f2b_u4_1_2_011", "f1_82_02_01_m2_f2b_u4_1_2_012": "추가 변형 f1_82_02_01_m2_f2b_u4_1_2_012", "f1_82_02_01_m2_f2b_u4_1_2_013": "추가 변형 f1_82_02_01_m2_f2b_u4_1_2_013", "f1_82_02_01_m2_f2b_u4_1_2_014": "추가 변형 f1_82_02_01_m2_f2b_u4_1_2_014", "f1_82_02_01_m2_f2b_u4_1_2_015": "추가 변형 f1_82_02_01_m2_f2b_u4_1_2_015", "f1_82_02_01_m2_f2b_u4_1_3_001": "추가 변형 f1_82_02_01_m2_f2b_u4_1_3_001", "f1_82_02_01_m2_f2b_u4_1_3_002": "추가 변형 f1_82_02_01_m2_f2b_u4_1_3_002", "f1_82_02_01_m2_f2b_u4_1_3_003": "추가 변형 f1_82_02_01_m2_f2b_u4_1_3_003", "f1_82_02_01_m2_f2b_u4_1_3_004": "추가 변형 f1_82_02_01_m2_f2b_u4_1_3_004", "f1_82_02_01_m2_f2b_u4_1_3_014": "추가 변형 f1_82_02_01_m2_f2b_u4_1_3_014", "f1_82_02_01_m2_f2b_u4_1_3_016": "추가 변형 f1_82_02_01_m2_f2b_u4_1_3_016", "f1_82_02_01_m2_f2c_u6_1_1_001": "추가 변형 f1_82_02_01_m2_f2c_u6_1_1_001", "f1_82_02_01_m2_f2c_u6_1_1_004": "추가 변형 f1_82_02_01_m2_f2c_u6_1_1_004", "f1_82_02_01_m2_f2c_u6_1_1_005": "추가 변형 f1_82_02_01_m2_f2c_u6_1_1_005", "f1_82_02_01_m2_f2c_u6_1_1_011": "추가 변형 f1_82_02_01_m2_f2c_u6_1_1_011", "f1_82_02_01_m2_f2c_u6_1_1_012": "추가 변형 f1_82_02_01_m2_f2c_u6_1_1_012", "f1_82_02_01_m2_f2c_u6_1_2_001": "추가 변형 f1_82_02_01_m2_f2c_u6_1_2_001", "f1_82_02_01_m2_f2c_u6_1_2_002": "추가 변형 f1_82_02_01_m2_f2c_u6_1_2_002", "f1_82_02_01_m2_f2c_u6_1_2_003": "추가 변형 f1_82_02_01_m2_f2c_u6_1_2_003", "f1_82_02_01_m2_f2c_u6_1_2_011": "추가 변형 f1_82_02_01_m2_f2c_u6_1_2_011", "f1_82_02_01_m2_f2c_u6_1_2_012": "추가 변형 f1_82_02_01_m2_f2c_u6_1_2_012", "f1_82_02_01_m2_f2c_u6_1_2_013": "추가 변형 f1_82_02_01_m2_f2c_u6_1_2_013", "f1_82_02_01_m2_f2c_u6_1_2_014": "추가 변형 f1_82_02_01_m2_f2c_u6_1_2_014", "f1_82_02_01_m2_f2c_u6_1_3_001": "추가 변형 f1_82_02_01_m2_f2c_u6_1_3_001", "f1_82_02_01_m2_f2c_u6_1_3_002": "추가 변형 f1_82_02_01_m2_f2c_u6_1_3_002", "f1_82_02_01_m2_f2c_u6_1_3_003": "추가 변형 f1_82_02_01_m2_f2c_u6_1_3_003", "f1_82_02_01_m2_f2c_u6_1_3_010": "추가 변형 f1_82_02_01_m2_f2c_u6_1_3_010", "f1_82_02_01_m2_f2c_u6_1_3_011": "추가 변형 f1_82_02_01_m2_f2c_u6_1_3_011", "f1_82_02_01_m2_f2c_u6_1_3_018": "추가 변형 f1_82_02_01_m2_f2c_u6_1_3_018", "f1_82_02_01_m2_f2d_u4_1_1_001": "추가 변형 f1_82_02_01_m2_f2d_u4_1_1_001", "f1_82_02_01_m2_f2d_u4_1_1_002": "추가 변형 f1_82_02_01_m2_f2d_u4_1_1_002", "f1_82_02_01_m2_f2d_u4_1_1_003": "추가 변형 f1_82_02_01_m2_f2d_u4_1_1_003", "f1_82_02_01_m2_f2d_u4_1_1_011": "추가 변형 f1_82_02_01_m2_f2d_u4_1_1_011", "f1_82_02_01_m2_f2d_u4_1_1_012": "추가 변형 f1_82_02_01_m2_f2d_u4_1_1_012", "f1_82_02_01_m2_f2d_u4_1_1_013": "추가 변형 f1_82_02_01_m2_f2d_u4_1_1_013", "f1_82_02_01_m2_f2d_u4_1_1_014": "추가 변형 f1_82_02_01_m2_f2d_u4_1_1_014", "f1_82_02_01_m2_f2d_u4_1_1_018": "추가 변형 f1_82_02_01_m2_f2d_u4_1_1_018", "f1_82_02_01_m2_f2d_u4_1_2_001": "추가 변형 f1_82_02_01_m2_f2d_u4_1_2_001", "f1_82_02_01_m2_f2d_u4_1_2_003": "추가 변형 f1_82_02_01_m2_f2d_u4_1_2_003", "f1_82_02_01_m2_f2d_u4_1_2_011": "추가 변형 f1_82_02_01_m2_f2d_u4_1_2_011", "f1_82_02_01_m2_f2d_u4_1_2_012": "추가 변형 f1_82_02_01_m2_f2d_u4_1_2_012", "f1_82_02_01_m2_f2d_u4_1_2_013": "추가 변형 f1_82_02_01_m2_f2d_u4_1_2_013", "f1_82_02_01_m2_f2d_u4_1_2_014": "추가 변형 f1_82_02_01_m2_f2d_u4_1_2_014", "f1_82_02_01_m2_f2d_u4_1_2_016": "추가 변형 f1_82_02_01_m2_f2d_u4_1_2_016", "f1_82_02_01_m2_f2d_u4_1_3_012": "추가 변형 f1_82_02_01_m2_f2d_u4_1_3_012", "f1_82_02_01_m2_f2d_u4_1_3_013": "추가 변형 f1_82_02_01_m2_f2d_u4_1_3_013", "f1_82_02_01_m2_f2d_u4_1_3_014": "추가 변형 f1_82_02_01_m2_f2d_u4_1_3_014", "f1_82_02_01_m2_f2d_u4_1_3_015": "추가 변형 f1_82_02_01_m2_f2d_u4_1_3_015", "f1_82_02_01_m2_f2d_u4_1_3_020": "추가 변형 f1_82_02_01_m2_f2d_u4_1_3_020", "f1_82_02_01_m2_f2e_u4_1_1_012": "추가 변형 f1_82_02_01_m2_f2e_u4_1_1_012", "f1_82_02_01_m2_f2e_u4_1_1_013": "추가 변형 f1_82_02_01_m2_f2e_u4_1_1_013", "f1_82_02_01_m2_f2e_u4_1_1_014": "추가 변형 f1_82_02_01_m2_f2e_u4_1_1_014", "f1_82_02_01_m2_f2e_u4_1_1_015": "추가 변형 f1_82_02_01_m2_f2e_u4_1_1_015", "f1_82_02_01_m2_f2e_u4_1_1_019": "추가 변형 f1_82_02_01_m2_f2e_u4_1_1_019", "f1_82_02_01_m2_f2e_u4_1_2_004": "추가 변형 f1_82_02_01_m2_f2e_u4_1_2_004", "f1_82_02_01_m2_f2e_u4_1_2_008": "추가 변형 f1_82_02_01_m2_f2e_u4_1_2_008", "f1_82_02_01_m2_f2e_u4_1_2_011": "추가 변형 f1_82_02_01_m2_f2e_u4_1_2_011", "f1_82_02_01_m2_f2e_u4_1_2_012": "추가 변형 f1_82_02_01_m2_f2e_u4_1_2_012", "f1_82_02_01_m2_f2e_u4_1_2_013": "추가 변형 f1_82_02_01_m2_f2e_u4_1_2_013", "f1_82_02_01_m2_f2e_u4_1_3_004": "추가 변형 f1_82_02_01_m2_f2e_u4_1_3_004", "f1_82_02_01_m2_f2e_u4_1_3_011": "추가 변형 f1_82_02_01_m2_f2e_u4_1_3_011", "f1_82_02_01_m2_f2f_u4_1_1_001": "추가 변형 f1_82_02_01_m2_f2f_u4_1_1_001", "f1_82_02_01_m2_f2f_u4_1_1_002": "추가 변형 f1_82_02_01_m2_f2f_u4_1_1_002", "f1_82_02_01_m2_f2f_u4_1_1_014": "추가 변형 f1_82_02_01_m2_f2f_u4_1_1_014", "f1_82_02_01_m2_f2f_u4_1_1_015": "추가 변형 f1_82_02_01_m2_f2f_u4_1_1_015", "f1_82_02_01_m2_f2f_u4_1_1_016": "추가 변형 f1_82_02_01_m2_f2f_u4_1_1_016", "f1_82_02_01_m2_f2f_u4_1_2_002": "추가 변형 f1_82_02_01_m2_f2f_u4_1_2_002", "f1_82_02_01_m2_f2f_u4_1_2_004": "추가 변형 f1_82_02_01_m2_f2f_u4_1_2_004", "f1_82_02_01_m2_f2f_u4_1_2_005": "추가 변형 f1_82_02_01_m2_f2f_u4_1_2_005", "f1_82_02_01_m2_f2f_u4_1_2_012": "추가 변형 f1_82_02_01_m2_f2f_u4_1_2_012", "f1_82_02_01_m2_f2f_u4_1_2_013": "추가 변형 f1_82_02_01_m2_f2f_u4_1_2_013", "f1_82_02_01_m2_f2f_u4_1_2_014": "추가 변형 f1_82_02_01_m2_f2f_u4_1_2_014", "f1_82_02_01_m2_f2f_u4_1_2_015": "추가 변형 f1_82_02_01_m2_f2f_u4_1_2_015", "f1_82_02_01_m2_f2f_u4_1_3_012": "추가 변형 f1_82_02_01_m2_f2f_u4_1_3_012", "f1_82_02_01_m2_f2g_u5_1_1_011": "추가 변형 f1_82_02_01_m2_f2g_u5_1_1_011", "f1_82_02_01_m2_f2g_u5_1_1_012": "추가 변형 f1_82_02_01_m2_f2g_u5_1_1_012", "f1_82_02_01_m2_f2g_u5_1_1_013": "추가 변형 f1_82_02_01_m2_f2g_u5_1_1_013", "f1_82_02_01_m2_f2g_u5_1_2_011": "추가 변형 f1_82_02_01_m2_f2g_u5_1_2_011", "f1_82_02_01_m2_f2g_u5_1_2_016": "추가 변형 f1_82_02_01_m2_f2g_u5_1_2_016", "f1_82_02_01_m2_f2g_u5_1_2_017": "추가 변형 f1_82_02_01_m2_f2g_u5_1_2_017", "f1_82_02_01_m2_f2g_u5_1_2_018": "추가 변형 f1_82_02_01_m2_f2g_u5_1_2_018", "f1_82_02_01_m2_f2g_u5_1_3_011": "추가 변형 f1_82_02_01_m2_f2g_u5_1_3_011", "f1_82_02_01_m2_f2g_u5_1_3_012": "추가 변형 f1_82_02_01_m2_f2g_u5_1_3_012", "f1_82_02_01_m2_f2g_u5_1_3_013": "추가 변형 f1_82_02_01_m2_f2g_u5_1_3_013", "f1_82_02_01_m2_f2h_u4_1_1_011": "추가 변형 f1_82_02_01_m2_f2h_u4_1_1_011", "f1_82_02_01_m2_f2h_u4_1_1_012": "추가 변형 f1_82_02_01_m2_f2h_u4_1_1_012", "f1_82_02_01_m2_f2h_u4_1_1_013": "추가 변형 f1_82_02_01_m2_f2h_u4_1_1_013", "f1_82_02_01_m2_f2h_u4_1_2_002": "추가 변형 f1_82_02_01_m2_f2h_u4_1_2_002", "f1_82_02_01_m2_f2h_u4_1_2_011": "추가 변형 f1_82_02_01_m2_f2h_u4_1_2_011", "f1_82_02_01_m2_f2h_u4_1_2_012": "추가 변형 f1_82_02_01_m2_f2h_u4_1_2_012", "f1_82_02_01_m2_f2h_u4_1_2_013": "추가 변형 f1_82_02_01_m2_f2h_u4_1_2_013", "f1_82_02_01_m2_f2h_u4_1_3_002": "추가 변형 f1_82_02_01_m2_f2h_u4_1_3_002", "f1_82_02_01_m2_f2h_u4_1_3_011": "추가 변형 f1_82_02_01_m2_f2h_u4_1_3_011", "f1_82_02_01_m2_f2i_u5_1_1_002": "추가 변형 f1_82_02_01_m2_f2i_u5_1_1_002", "f1_82_02_01_m2_f2i_u5_1_1_003": "추가 변형 f1_82_02_01_m2_f2i_u5_1_1_003", "f1_82_02_01_m2_f2i_u5_1_1_005": "추가 변형 f1_82_02_01_m2_f2i_u5_1_1_005", "f1_82_02_01_m2_f2i_u5_1_1_012": "추가 변형 f1_82_02_01_m2_f2i_u5_1_1_012", "f1_82_02_01_m2_f2i_u5_1_1_013": "추가 변형 f1_82_02_01_m2_f2i_u5_1_1_013", "f1_82_02_01_m2_f2i_u5_1_1_014": "추가 변형 f1_82_02_01_m2_f2i_u5_1_1_014", "f1_82_02_01_m2_f2i_u5_1_1_015": "추가 변형 f1_82_02_01_m2_f2i_u5_1_1_015", "f1_82_02_01_m2_f2i_u5_1_1_016": "추가 변형 f1_82_02_01_m2_f2i_u5_1_1_016", "f1_82_02_01_m2_f2i_u5_1_1_017": "추가 변형 f1_82_02_01_m2_f2i_u5_1_1_017", "f1_82_02_01_m2_f2i_u5_1_1_020": "추가 변형 f1_82_02_01_m2_f2i_u5_1_1_020", "f1_82_02_01_m2_f2i_u5_1_2_001": "추가 변형 f1_82_02_01_m2_f2i_u5_1_2_001", "f1_82_02_01_m2_f2i_u5_1_2_003": "추가 변형 f1_82_02_01_m2_f2i_u5_1_2_003", "f1_82_02_01_m2_f2i_u5_1_2_010": "추가 변형 f1_82_02_01_m2_f2i_u5_1_2_010", "f1_82_02_01_m2_f2i_u5_1_2_011": "추가 변형 f1_82_02_01_m2_f2i_u5_1_2_011", "f1_82_02_01_m2_f2i_u5_1_3_001": "추가 변형 f1_82_02_01_m2_f2i_u5_1_3_001", "f1_82_02_01_m2_f2i_u5_1_3_007": "추가 변형 f1_82_02_01_m2_f2i_u5_1_3_007", "f1_82_02_01_m2_f2i_u5_1_3_013": "추가 변형 f1_82_02_01_m2_f2i_u5_1_3_013", "f1_82_02_01_m2_f2i_u5_1_3_014": "추가 변형 f1_82_02_01_m2_f2i_u5_1_3_014", "f1_82_02_01_m2_f2j_u4_1_1_001": "추가 변형 f1_82_02_01_m2_f2j_u4_1_1_001", "f1_82_02_01_m2_f2j_u4_1_1_003": "추가 변형 f1_82_02_01_m2_f2j_u4_1_1_003", "f1_82_02_01_m2_f2j_u4_1_1_010": "추가 변형 f1_82_02_01_m2_f2j_u4_1_1_010", "f1_82_02_01_m2_f2j_u4_1_1_011": "추가 변형 f1_82_02_01_m2_f2j_u4_1_1_011", "f1_82_02_01_m2_f2j_u4_1_1_012": "추가 변형 f1_82_02_01_m2_f2j_u4_1_1_012", "f1_82_02_01_m2_f2j_u4_1_1_013": "추가 변형 f1_82_02_01_m2_f2j_u4_1_1_013", "f1_82_02_01_m2_f2j_u4_1_1_015": "추가 변형 f1_82_02_01_m2_f2j_u4_1_1_015", "f1_82_02_01_m2_f2j_u4_1_1_016": "추가 변형 f1_82_02_01_m2_f2j_u4_1_1_016", "f1_82_02_01_m2_f2j_u4_1_1_017": "추가 변형 f1_82_02_01_m2_f2j_u4_1_1_017", "f1_82_02_01_m2_f2j_u4_1_2_003": "추가 변형 f1_82_02_01_m2_f2j_u4_1_2_003", "f1_82_02_01_m2_f2j_u4_1_2_012": "추가 변형 f1_82_02_01_m2_f2j_u4_1_2_012", "f1_82_02_01_m2_f2j_u4_1_2_013": "추가 변형 f1_82_02_01_m2_f2j_u4_1_2_013", "f1_82_02_01_m2_f2j_u4_1_2_014": "추가 변형 f1_82_02_01_m2_f2j_u4_1_2_014", "f1_82_02_01_m2_f2j_u4_1_2_015": "추가 변형 f1_82_02_01_m2_f2j_u4_1_2_015", "f1_82_02_01_m2_f2j_u4_1_3_001": "추가 변형 f1_82_02_01_m2_f2j_u4_1_3_001", "f1_82_02_01_m2_f2j_u4_1_3_010": "추가 변형 f1_82_02_01_m2_f2j_u4_1_3_010", "f1_82_02_01_m2_f2j_u4_1_3_011": "추가 변형 f1_82_02_01_m2_f2j_u4_1_3_011", "f1_82_02_01_m2_f2j_u4_1_3_012": "추가 변형 f1_82_02_01_m2_f2j_u4_1_3_012", "f1_82_02_01_m2_f2j_u4_1_3_013": "추가 변형 f1_82_02_01_m2_f2j_u4_1_3_013", "f1_82_02_01_m2_f2j_u4_1_3_018": "추가 변형 f1_82_02_01_m2_f2j_u4_1_3_018"};
+const __F1_IDS=["f1_82_02_01_m2_f2a_u4_1_1_001", "f1_82_02_01_m2_f2a_u4_1_1_002", "f1_82_02_01_m2_f2a_u4_1_1_004", "f1_82_02_01_m2_f2a_u4_1_1_011", "f1_82_02_01_m2_f2a_u4_1_1_012", "f1_82_02_01_m2_f2a_u4_1_1_013", "f1_82_02_01_m2_f2a_u4_1_1_014", "f1_82_02_01_m2_f2a_u4_1_2_001", "f1_82_02_01_m2_f2a_u4_1_2_002", "f1_82_02_01_m2_f2a_u4_1_2_004", "f1_82_02_01_m2_f2a_u4_1_2_008", "f1_82_02_01_m2_f2a_u4_1_2_011", "f1_82_02_01_m2_f2a_u4_1_2_012", "f1_82_02_01_m2_f2a_u4_1_2_013", "f1_82_02_01_m2_f2a_u4_1_2_014", "f1_82_02_01_m2_f2a_u4_1_3_001", "f1_82_02_01_m2_f2a_u4_1_3_002", "f1_82_02_01_m2_f2a_u4_1_3_011", "f1_82_02_01_m2_f2a_u4_1_3_012", "f1_82_02_01_m2_f2a_u4_1_3_013", "f1_82_02_01_m2_f2a_u4_1_3_014", "f1_82_02_01_m2_f2b_u4_1_1_001", "f1_82_02_01_m2_f2b_u4_1_1_002", "f1_82_02_01_m2_f2b_u4_1_1_003", "f1_82_02_01_m2_f2b_u4_1_1_005", "f1_82_02_01_m2_f2b_u4_1_1_011", "f1_82_02_01_m2_f2b_u4_1_1_012", "f1_82_02_01_m2_f2b_u4_1_1_013", "f1_82_02_01_m2_f2b_u4_1_1_014", "f1_82_02_01_m2_f2b_u4_1_1_020", "f1_82_02_01_m2_f2b_u4_1_2_001", "f1_82_02_01_m2_f2b_u4_1_2_002", "f1_82_02_01_m2_f2b_u4_1_2_003", "f1_82_02_01_m2_f2b_u4_1_2_005", "f1_82_02_01_m2_f2b_u4_1_2_011", "f1_82_02_01_m2_f2b_u4_1_2_012", "f1_82_02_01_m2_f2b_u4_1_2_013", "f1_82_02_01_m2_f2b_u4_1_2_014", "f1_82_02_01_m2_f2b_u4_1_2_015", "f1_82_02_01_m2_f2b_u4_1_3_001", "f1_82_02_01_m2_f2b_u4_1_3_002", "f1_82_02_01_m2_f2b_u4_1_3_003", "f1_82_02_01_m2_f2b_u4_1_3_004", "f1_82_02_01_m2_f2b_u4_1_3_014", "f1_82_02_01_m2_f2b_u4_1_3_016", "f1_82_02_01_m2_f2c_u6_1_1_001", "f1_82_02_01_m2_f2c_u6_1_1_004", "f1_82_02_01_m2_f2c_u6_1_1_005", "f1_82_02_01_m2_f2c_u6_1_1_011", "f1_82_02_01_m2_f2c_u6_1_1_012", "f1_82_02_01_m2_f2c_u6_1_2_001", "f1_82_02_01_m2_f2c_u6_1_2_002", "f1_82_02_01_m2_f2c_u6_1_2_003", "f1_82_02_01_m2_f2c_u6_1_2_011", "f1_82_02_01_m2_f2c_u6_1_2_012", "f1_82_02_01_m2_f2c_u6_1_2_013", "f1_82_02_01_m2_f2c_u6_1_2_014", "f1_82_02_01_m2_f2c_u6_1_3_001", "f1_82_02_01_m2_f2c_u6_1_3_002", "f1_82_02_01_m2_f2c_u6_1_3_003", "f1_82_02_01_m2_f2c_u6_1_3_010", "f1_82_02_01_m2_f2c_u6_1_3_011", "f1_82_02_01_m2_f2c_u6_1_3_018", "f1_82_02_01_m2_f2d_u4_1_1_001", "f1_82_02_01_m2_f2d_u4_1_1_002", "f1_82_02_01_m2_f2d_u4_1_1_003", "f1_82_02_01_m2_f2d_u4_1_1_011", "f1_82_02_01_m2_f2d_u4_1_1_012", "f1_82_02_01_m2_f2d_u4_1_1_013", "f1_82_02_01_m2_f2d_u4_1_1_014", "f1_82_02_01_m2_f2d_u4_1_1_018", "f1_82_02_01_m2_f2d_u4_1_2_001", "f1_82_02_01_m2_f2d_u4_1_2_003", "f1_82_02_01_m2_f2d_u4_1_2_011", "f1_82_02_01_m2_f2d_u4_1_2_012", "f1_82_02_01_m2_f2d_u4_1_2_013", "f1_82_02_01_m2_f2d_u4_1_2_014", "f1_82_02_01_m2_f2d_u4_1_2_016", "f1_82_02_01_m2_f2d_u4_1_3_012", "f1_82_02_01_m2_f2d_u4_1_3_013", "f1_82_02_01_m2_f2d_u4_1_3_014", "f1_82_02_01_m2_f2d_u4_1_3_015", "f1_82_02_01_m2_f2d_u4_1_3_020", "f1_82_02_01_m2_f2e_u4_1_1_012", "f1_82_02_01_m2_f2e_u4_1_1_013", "f1_82_02_01_m2_f2e_u4_1_1_014", "f1_82_02_01_m2_f2e_u4_1_1_015", "f1_82_02_01_m2_f2e_u4_1_1_019", "f1_82_02_01_m2_f2e_u4_1_2_004", "f1_82_02_01_m2_f2e_u4_1_2_008", "f1_82_02_01_m2_f2e_u4_1_2_011", "f1_82_02_01_m2_f2e_u4_1_2_012", "f1_82_02_01_m2_f2e_u4_1_2_013", "f1_82_02_01_m2_f2e_u4_1_3_004", "f1_82_02_01_m2_f2e_u4_1_3_011", "f1_82_02_01_m2_f2f_u4_1_1_001", "f1_82_02_01_m2_f2f_u4_1_1_002", "f1_82_02_01_m2_f2f_u4_1_1_014", "f1_82_02_01_m2_f2f_u4_1_1_015", "f1_82_02_01_m2_f2f_u4_1_1_016", "f1_82_02_01_m2_f2f_u4_1_2_002", "f1_82_02_01_m2_f2f_u4_1_2_004", "f1_82_02_01_m2_f2f_u4_1_2_005", "f1_82_02_01_m2_f2f_u4_1_2_012", "f1_82_02_01_m2_f2f_u4_1_2_013", "f1_82_02_01_m2_f2f_u4_1_2_014", "f1_82_02_01_m2_f2f_u4_1_2_015", "f1_82_02_01_m2_f2f_u4_1_3_012", "f1_82_02_01_m2_f2g_u5_1_1_011", "f1_82_02_01_m2_f2g_u5_1_1_012", "f1_82_02_01_m2_f2g_u5_1_1_013", "f1_82_02_01_m2_f2g_u5_1_2_011", "f1_82_02_01_m2_f2g_u5_1_2_016", "f1_82_02_01_m2_f2g_u5_1_2_017", "f1_82_02_01_m2_f2g_u5_1_2_018", "f1_82_02_01_m2_f2g_u5_1_3_011", "f1_82_02_01_m2_f2g_u5_1_3_012", "f1_82_02_01_m2_f2g_u5_1_3_013", "f1_82_02_01_m2_f2h_u4_1_1_011", "f1_82_02_01_m2_f2h_u4_1_1_012", "f1_82_02_01_m2_f2h_u4_1_1_013", "f1_82_02_01_m2_f2h_u4_1_2_002", "f1_82_02_01_m2_f2h_u4_1_2_011", "f1_82_02_01_m2_f2h_u4_1_2_012", "f1_82_02_01_m2_f2h_u4_1_2_013", "f1_82_02_01_m2_f2h_u4_1_3_002", "f1_82_02_01_m2_f2h_u4_1_3_011", "f1_82_02_01_m2_f2i_u5_1_1_002", "f1_82_02_01_m2_f2i_u5_1_1_003", "f1_82_02_01_m2_f2i_u5_1_1_005", "f1_82_02_01_m2_f2i_u5_1_1_012", "f1_82_02_01_m2_f2i_u5_1_1_013", "f1_82_02_01_m2_f2i_u5_1_1_014", "f1_82_02_01_m2_f2i_u5_1_1_015", "f1_82_02_01_m2_f2i_u5_1_1_016", "f1_82_02_01_m2_f2i_u5_1_1_017", "f1_82_02_01_m2_f2i_u5_1_1_020", "f1_82_02_01_m2_f2i_u5_1_2_001", "f1_82_02_01_m2_f2i_u5_1_2_003", "f1_82_02_01_m2_f2i_u5_1_2_010", "f1_82_02_01_m2_f2i_u5_1_2_011", "f1_82_02_01_m2_f2i_u5_1_3_001", "f1_82_02_01_m2_f2i_u5_1_3_007", "f1_82_02_01_m2_f2i_u5_1_3_013", "f1_82_02_01_m2_f2i_u5_1_3_014", "f1_82_02_01_m2_f2j_u4_1_1_001", "f1_82_02_01_m2_f2j_u4_1_1_003", "f1_82_02_01_m2_f2j_u4_1_1_010", "f1_82_02_01_m2_f2j_u4_1_1_011", "f1_82_02_01_m2_f2j_u4_1_1_012", "f1_82_02_01_m2_f2j_u4_1_1_013", "f1_82_02_01_m2_f2j_u4_1_1_015", "f1_82_02_01_m2_f2j_u4_1_1_016", "f1_82_02_01_m2_f2j_u4_1_1_017", "f1_82_02_01_m2_f2j_u4_1_2_003", "f1_82_02_01_m2_f2j_u4_1_2_012", "f1_82_02_01_m2_f2j_u4_1_2_013", "f1_82_02_01_m2_f2j_u4_1_2_014", "f1_82_02_01_m2_f2j_u4_1_2_015", "f1_82_02_01_m2_f2j_u4_1_3_001", "f1_82_02_01_m2_f2j_u4_1_3_010", "f1_82_02_01_m2_f2j_u4_1_3_011", "f1_82_02_01_m2_f2j_u4_1_3_012", "f1_82_02_01_m2_f2j_u4_1_3_013", "f1_82_02_01_m2_f2j_u4_1_3_018"];
+const __F1_TYPES=__F1_IDS.map(id=>({id,name:__F1_NAMES[id],level:__F1_LEVEL[id],think:__F1_LEVEL[id],covers:[],gen:function(R){__F1_R=R;let x;for(let k=0;k<32;k++){__F1_RESETS.forEach(reset=>reset());try{x=__F1_F[id]();}catch(e){if(!/Cannot read properties of null/.test(String(e))||!/choices/.test(String(e)))throw e;x=null;}if(x&&typeof x==="object")break;}if(!x||typeof x!=="object")throw Error("empty source result: "+id);const c=Array.isArray(x.choices)&&x.choices.length?x.choices.map(String):undefined;let a=x.answer;if(c){const cm={"①":1,"②":2,"③":3,"④":4,"⑤":5};const str=String(a).trim();if(cm[str])a=cm[str];else if(/^\s*[1-5]\s*$/.test(str))a=Number(str);else if(!Number.isInteger(a)||a<1||a>5){const ix=c.findIndex(v=>v===str);if(ix>=0)a=ix+1;}}return {question:String(x.stem??x.question??""),choices:c,answer:a,solution:String(x.solution??""),figure:x.figure||undefined};}}));
+const __F1_BYID=Object.fromEntries(__F1_TYPES.map(t=>[t.id,t]));
+REGISTER({unit:"m2_quad",types:__F1_TYPES,make:function(t,seed){const type=__F1_BYID[String(t)];if(!type)throw Error("unknown f1 type "+t);return type.gen(H.rng(seed>>>0));}});
+})();
+(function(){
+let __F1_R;
+const __F1_RESETS=[];
+const Math=Object.create(globalThis.Math);Object.defineProperty(Math,"random",{value:()=>__F1_R.next()});
+
+// ===== MATH & CHOICE HELPERS =====
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function gcd(a, b) {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b) { const t = a % b; a = b; b = t; }
+  return a || 1;
+}
+function lcm(a, b) {
+  return Math.abs(a * b) / gcd(a, b);
+}
+function simpFrac(n, d) {
+  if (d < 0) { n = -n; d = -d; }
+  const g = gcd(n, d);
+  return [n / g, d / g];
+}
+function fracTex(n, d) {
+  const [sn, sd] = simpFrac(n, d);
+  if (sd === 1) return String(sn);
+  if (sn < 0) return `-\\frac{${-sn}}{${sd}}`;
+  return `\\frac{${sn}}{${sd}}`;
+}
+function signedTerm(coef, varStr, isFirst) {
+  if (coef === 0) return '';
+  const absC = Math.abs(coef);
+  const cStr = (absC === 1 && varStr) ? '' : String(absC);
+  if (isFirst) return (coef < 0 ? '-' : '') + cStr + varStr;
+  return (coef < 0 ? '-' : '+') + cStr + varStr;
+}
+function makeChoices5(correctStr, candidates) {
+  const seen = new Set([String(correctStr)]);
+  const dists = [];
+  for (const c of candidates) {
+    const s = String(c);
+    if (!seen.has(s)) {
+      seen.add(s);
+      dists.push(s);
+      if (dists.length === 4) break;
+    }
+  }
+  let guard = 0;
+  while (dists.length < 4 && guard < 50) {
+    guard++;
+    const cand = String(correctStr) + (guard % 2 === 0 ? ` + ${guard}` : '');
+    if (!seen.has(cand)) { seen.add(cand); dists.push(cand); }
+  }
+  const all = shuffle([String(correctStr), ...dists.slice(0, 4)]);
+  const idx = all.indexOf(String(correctStr));
+  const marks = ['①', '②', '③', '④', '⑤'];
+  return { choices: all, answer: marks[idx] };
+}
+
+// ===== PICTURE_TOOL STYLE DYNAMIC SVG HELPERS =====
+const SVG_FONT = "'Times New Roman', Georgia, 'Noto Serif KR', 'Malgun Gothic', serif";
+const ARC_RADII = [18, 27, 21, 30];
+
+function escXml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function fmtN(n) { return Number(Number(n).toFixed(2)); }
+function svgWrap(w, h, body) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="background:#fff;max-width:100%;height:auto;">` +
+    `<rect width="${w}" height="${h}" fill="#ffffff"/>` + body + `</svg>`;
+}
+function svgText(x, y, txt, opts = {}) {
+  const fs = opts.size || 14;
+  const anchor = opts.anchor || 'middle';
+  const italic = opts.italic ? ' font-style="italic"' : '';
+  return `<text x="${fmtN(x)}" y="${fmtN(y)}" font-family="${SVG_FONT}" font-size="${fs}" fill="#000" text-anchor="${anchor}" dominant-baseline="central"${italic} stroke="#fff" stroke-width="2.4" paint-order="stroke">${escXml(txt)}</text>`;
+}
+function svgAngleArc(vx, vy, a1Rad, a2Rad, r, label, labelOffset = 14) {
+  let diff = a2Rad - a1Rad;
+  while (diff <= -Math.PI) diff += 2 * Math.PI;
+  while (diff > Math.PI) diff -= 2 * Math.PI;
+  const start = diff >= 0 ? a1Rad : a2Rad;
+  const end = diff >= 0 ? a2Rad : a1Rad;
+  const x1 = vx + r * Math.cos(start), y1 = vy + r * Math.sin(start);
+  const x2 = vx + r * Math.cos(end), y2 = vy + r * Math.sin(end);
+  const large = Math.abs(end - start) > Math.PI ? 1 : 0;
+  let res = `<path d="M ${fmtN(x1)} ${fmtN(y1)} A ${r} ${r} 0 ${large} 1 ${fmtN(x2)} ${fmtN(y2)}" fill="none" stroke="#000" stroke-width="1.3"/>`;
+  if (label) {
+    const mid = (start + end) / 2;
+    const lx = vx + (r + labelOffset) * Math.cos(mid);
+    const ly = vy + (r + labelOffset) * Math.sin(mid);
+    res += svgText(lx, ly, label, { size: 13 });
+  }
+  return res;
+}
+function svgRightAngle(vx, vy, a1Rad, a2Rad, s = 10) {
+  const p1x = vx + s * Math.cos(a1Rad), p1y = vy + s * Math.sin(a1Rad);
+  const p2x = vx + s * Math.cos(a2Rad), p2y = vy + s * Math.sin(a2Rad);
+  const p3x = p1x + s * Math.cos(a2Rad), p3y = p1y + s * Math.sin(a2Rad);
+  return `<polyline points="${fmtN(p1x)},${fmtN(p1y)} ${fmtN(p3x)},${fmtN(p3y)} ${fmtN(p2x)},${fmtN(p2y)}" fill="none" stroke="#000" stroke-width="1.2"/>`;
+}
+function svgTickMark(x1, y1, x2, y2, count = 1) {
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+  const nx = -dy / L, ny = dx / L, ux = dx / L, uy = dy / L;
+  let out = '';
+  for (let i = 0; i < count; i++) {
+    const off = (i - (count - 1) / 2) * 4;
+    const cx = mx + ux * off, cy = my + uy * off;
+    out += `<line x1="${fmtN(cx - nx * 4.5)}" y1="${fmtN(cy - ny * 4.5)}" x2="${fmtN(cx + nx * 4.5)}" y2="${fmtN(cy + ny * 4.5)}" stroke="#000" stroke-width="1.3"/>`;
+  }
+  return out;
+}
+
+// 1. 직사각형 넓이/변 길이 SVG
+function drawRectAreaSvg(wLabel, hLabel, areaLabel) {
+  const w = 240, h = 150;
+  const _wn = wLabel && String(wLabel).match(/(\d+(?:\.\d+)?)/);
+  const _hn = hLabel && String(hLabel).match(/(\d+(?:\.\d+)?)/);
+  const rw = _wn ? Math.round(150 * Math.max(0.68, Math.min(1.18, Math.pow(parseFloat(_wn[1]) / 8, 0.45)))) : 150;
+  const rh = _hn ? Math.round(85 * Math.max(0.68, Math.min(1.18, Math.pow(parseFloat(_hn[1]) / 5, 0.45)))) : 85;
+  const rx = Math.round((w - rw) / 2), ry = Math.round((130 - rh) / 2);
+  let b = `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="#f3f4f6" stroke="#000" stroke-width="1.8"/>`;
+  if (wLabel) b += svgText(w / 2, ry + rh + 16, wLabel, { size: 14 });
+  if (hLabel) b += svgText(Math.max(20, rx - 18), ry + rh / 2, hLabel, { size: 14 });
+  if (areaLabel) b += svgText(w / 2, ry + rh / 2, areaLabel, { size: 14 });
+  return svgWrap(w, h, b);
+}
+
+// 2. 일차함수 좌표평면 SVG (단일 또는 복수 직선)
+function drawCoordPlaneSvg(lines, opts = {}) {
+  const w = opts.w || 220, h = opts.h || 220;
+  const cx = w / 2, cy = h / 2, sc = opts.scale || 18;
+  const rng = opts.range || 5;
+  let b = '';
+  for (let i = -rng; i <= rng; i++) {
+    if (i === 0) continue;
+    const gx = cx + i * sc, gy = cy - i * sc;
+    b += `<line x1="${gx}" y1="${cy - rng * sc}" x2="${gx}" y2="${cy + rng * sc}" stroke="#e5e7eb" stroke-width="0.8"/>`;
+    b += `<line x1="${cx - rng * sc}" y1="${gy}" x2="${cx + rng * sc}" y2="${gy}" stroke="#e5e7eb" stroke-width="0.8"/>`;
+  }
+  // axes
+  b += `<line x1="${cx - rng * sc - 8}" y1="${cy}" x2="${cx + rng * sc + 12}" y2="${cy}" stroke="#000" stroke-width="1.4"/>`;
+  b += `<line x1="${cx}" y1="${cy + rng * sc + 8}" x2="${cx}" y2="${cy - rng * sc - 12}" stroke="#000" stroke-width="1.4"/>`;
+  b += svgText(cx + rng * sc + 16, cy + 2, 'x', { size: 13, italic: true });
+  b += svgText(cx + 8, cy - rng * sc - 14, 'y', { size: 13, italic: true });
+  b += svgText(cx - 8, cy + 10, 'O', { size: 12, italic: true });
+
+  for (const ln of lines) {
+    const m = ln.m, c = ln.b;
+    const pts = [];
+    for (const x of [-rng, rng]) {
+      const y = m * x + c;
+      if (y >= -rng - 0.5 && y <= rng + 0.5) pts.push([x, y]);
+    }
+    for (const y of [-rng, rng]) {
+      if (Math.abs(m) > 1e-6) {
+        const x = (y - c) / m;
+        if (x > -rng && x < rng) pts.push([x, y]);
+      }
+    }
+    if (pts.length >= 2) {
+      pts.sort((p, q) => p[0] - q[0]);
+      const p1 = pts[0], p2 = pts[pts.length - 1];
+      b += `<line x1="${fmtN(cx + p1[0] * sc)}" y1="${fmtN(cy - p1[1] * sc)}" x2="${fmtN(cx + p2[0] * sc)}" y2="${fmtN(cy - p2[1] * sc)}" stroke="#000" stroke-width="1.9"/>`;
+    }
+    if (ln.showIntercepts !== false) {
+      if (Math.abs(c) <= rng && c !== 0) {
+        b += `<circle cx="${fmtN(cx)}" cy="${fmtN(cy - c * sc)}" r="3" fill="#000"/>`;
+        b += svgText(cx - 12, cy - c * sc, String(c), { size: 12 });
+      }
+      if (Math.abs(m) > 1e-6) {
+        const xi = -c / m;
+        if (Math.abs(xi) <= rng && Math.abs(xi) > 0.05) {
+          b += `<circle cx="${fmtN(cx + xi * sc)}" cy="${fmtN(cy)}" r="3" fill="#000"/>`;
+          const xiStr = Number.isInteger(xi) ? String(xi) : (ln.xIntLabel || '');
+          if (xiStr) b += svgText(cx + xi * sc, cy + 13, xiStr, { size: 12 });
+        }
+      }
+    }
+  }
+  if (opts.points) {
+    for (const pt of opts.points) {
+      const px = cx + pt.x * sc, py = cy - pt.y * sc;
+      b += `<circle cx="${fmtN(px)}" cy="${fmtN(py)}" r="3.2" fill="#000"/>`;
+      if (pt.label) b += svgText(px + (pt.dx || 10), py + (pt.dy || -10), pt.label, { size: 12 });
+    }
+  }
+  return svgWrap(w, h, b);
+}
+
+// 3. 이등변삼각형 동적 SVG (각도 변화에 따라 꼭짓점 좌표 역산)
+function drawIsoTriSvg(topAngleDeg, opts = {}) {
+  const w = 230, h = 210;
+  const baseHalf = 65;
+  const halfRad = (Math.max(20, Math.min(130, topAngleDeg)) / 2) * Math.PI / 180;
+  const height = Math.min(135, Math.max(45, baseHalf / Math.tan(halfRad)));
+  const by = 175, cx = 115;
+  const Ax = cx, Ay = by - height;
+  const Bx = cx - baseHalf, By = by;
+  const Cx = cx + baseHalf, Cy = by;
+  let b = `<polygon points="${fmtN(Ax)},${fmtN(Ay)} ${fmtN(Bx)},${fmtN(By)} ${fmtN(Cx)},${fmtN(Cy)}" fill="none" stroke="#000" stroke-width="1.9"/>`;
+  b += svgTickMark(Ax, Ay, Bx, By, 1) + svgTickMark(Ax, Ay, Cx, Cy, 1);
+  b += svgText(Ax, Ay - 13, opts.A || 'A', { size: 14, italic: true });
+  b += svgText(Bx - 12, By + 8, opts.B || 'B', { size: 14, italic: true });
+  b += svgText(Cx + 12, Cy + 8, opts.C || 'C', { size: 14, italic: true });
+  if (opts.angA) {
+    b += svgAngleArc(Ax, Ay, Math.atan2(By - Ay, Bx - Ax), Math.atan2(Cy - Ay, Cx - Ax), ARC_RADII[0], opts.angA, 15);
+  }
+  if (opts.angB) {
+    b += svgAngleArc(Bx, By, Math.atan2(Ay - By, Ax - Bx), 0, ARC_RADII[1], opts.angB, 16);
+  }
+  if (opts.angC) {
+    b += svgAngleArc(Cx, Cy, Math.PI, Math.atan2(Ay - Cy, Ax - Cx), ARC_RADII[2], opts.angC, 16);
+  }
+  if (opts.sideLabel) b += svgText((Ax + Bx) / 2 - 18, (Ay + By) / 2, opts.sideLabel, { size: 13 });
+  if (opts.baseLabel) b += svgText(cx, by + 16, opts.baseLabel, { size: 13 });
+  return svgWrap(w, h, b);
+}
+
+// 4. 직각삼각형 동적 SVG
+function drawRightTriSvg(opts = {}) {
+  const w = 240, h = 190;
+  const _an = opts.aLabel && String(opts.aLabel).match(/(\d+(?:\.\d+)?)/);
+  const _bn = opts.bLabel && String(opts.bLabel).match(/(\d+(?:\.\d+)?)/);
+  const ang = opts.angleDeg ? (opts.angleDeg * Math.PI / 180) : ((_an && _bn) ? Math.atan2(parseFloat(_an[1]), parseFloat(_bn[1])) : (35 * Math.PI / 180));
+  const base = _bn ? Math.round(135 * Math.max(0.75, Math.min(1.15, Math.pow(parseFloat(_bn[1]) / 8, 0.35)))) : 135;
+  const height = Math.min(122, Math.max(42, base * Math.tan(ang)));
+  const Bx = 45, By = 155, Cx = Bx + base, Cy = By, Ax = Cx, Ay = By - height;
+  let b = `<polygon points="${fmtN(Ax)},${fmtN(Ay)} ${fmtN(Bx)},${fmtN(By)} ${fmtN(Cx)},${fmtN(Cy)}" fill="none" stroke="#000" stroke-width="1.9"/>`;
+  b += svgRightAngle(Cx, Cy, Math.PI, -Math.PI / 2, 11);
+  b += svgText(Ax + 10, Ay - 10, opts.A || 'A', { size: 14, italic: true });
+  b += svgText(Bx - 12, By + 6, opts.B || 'B', { size: 14, italic: true });
+  b += svgText(Cx + 12, Cy + 6, opts.C || 'C', { size: 14, italic: true });
+  if (opts.angB) b += svgAngleArc(Bx, By, Math.atan2(Ay - By, Ax - Bx), 0, ARC_RADII[0], opts.angB, 17);
+  if (opts.angA) b += svgAngleArc(Ax, Ay, Math.PI / 2, Math.atan2(By - Ay, Bx - Ax), ARC_RADII[1], opts.angA, 16);
+  if (opts.aLabel) b += svgText(Cx + 18, (Ay + Cy) / 2, opts.aLabel, { size: 13 });
+  if (opts.bLabel) b += svgText((Bx + Cx) / 2, By + 16, opts.bLabel, { size: 13 });
+  if (opts.cLabel) b += svgText((Ax + Bx) / 2 - 14, (Ay + By) / 2 - 10, opts.cLabel, { size: 13 });
+  return svgWrap(w, h, b);
+}
+
+// 5. 외심/내심 동적 SVG
+function drawCenterTriSvg(mode, angADeg, opts = {}) {
+  const w = 240, h = 210;
+  const radA = Math.max(35, Math.min(115, angADeg)) * Math.PI / 180;
+  const cx = 120, cy = 105, R = 70;
+  const Ax = cx - 10, Ay = cy - R;
+  const Bx = cx - R * Math.sin(radA * 0.9), By = cy + R * 0.72;
+  const Cx = cx + R * Math.sin(radA * 0.95), Cy = cy + R * 0.72;
+  let b = `<polygon points="${fmtN(Ax)},${fmtN(Ay)} ${fmtN(Bx)},${fmtN(By)} ${fmtN(Cx)},${fmtN(Cy)}" fill="none" stroke="#000" stroke-width="1.9"/>`;
+  const Px = (Ax + Bx + Cx) / 3, Py = (Ay + By + Cy) / 3 + 5;
+  const lbl = mode === 'O' ? 'O' : 'I';
+  b += `<circle cx="${fmtN(Px)}" cy="${fmtN(Py)}" r="2.8" fill="#000"/>`;
+  b += svgText(Px + 10, Py + 10, lbl, { size: 13, italic: true });
+  b += `<line x1="${fmtN(Px)}" y1="${fmtN(Py)}" x2="${fmtN(Bx)}" y2="${fmtN(By)}" stroke="#000" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+  b += `<line x1="${fmtN(Px)}" y1="${fmtN(Py)}" x2="${fmtN(Cx)}" y2="${fmtN(Cy)}" stroke="#000" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+  if (opts.connectA) b += `<line x1="${fmtN(Px)}" y1="${fmtN(Py)}" x2="${fmtN(Ax)}" y2="${fmtN(Ay)}" stroke="#000" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+  b += svgText(Ax, Ay - 13, 'A', { size: 14, italic: true });
+  b += svgText(Bx - 12, By + 8, 'B', { size: 14, italic: true });
+  b += svgText(Cx + 12, Cy + 8, 'C', { size: 14, italic: true });
+  if (opts.angA) b += svgAngleArc(Ax, Ay, Math.atan2(By - Ay, Bx - Ax), Math.atan2(Cy - Ay, Cx - Ax), ARC_RADII[0], opts.angA, 15);
+  if (opts.angP) b += svgAngleArc(Px, Py, Math.atan2(Cy - Py, Cx - Px), Math.atan2(By - Py, Bx - Px), ARC_RADII[1], opts.angP, 16);
+  return svgWrap(w, h, b);
+}
+
+// 6. 평행사변형/사각형 동적 SVG (각도에 따라 기울기 역산)
+function drawQuadSvg(angDeg, opts = {}) {
+  const w = 250, h = 175;
+  const rad = Math.max(40, Math.min(88, angDeg)) * Math.PI / 180;
+  const _sn = opts.sideLabel && String(opts.sideLabel).match(/(\d+(?:\.\d+)?)/);
+  const _bn = opts.baseLabel && String(opts.baseLabel).match(/(\d+(?:\.\d+)?)/);
+  const sideL = _sn ? Math.round(85 * Math.max(0.72, Math.min(1.22, Math.pow(parseFloat(_sn[1]) / 8, 0.45)))) : 85;
+  const base = _bn ? Math.round(135 * Math.max(0.74, Math.min(1.18, Math.pow(parseFloat(_bn[1]) / 12, 0.45)))) : 135;
+  const Bx = 45, By = 140;
+  const Cx = Bx + base, Cy = By;
+  const Ax = Bx + sideL * Math.cos(rad), Ay = By - sideL * Math.sin(rad);
+  const Dx = Ax + base, Dy = Ay;
+  let b = `<polygon points="${fmtN(Ax)},${fmtN(Ay)} ${fmtN(Bx)},${fmtN(By)} ${fmtN(Cx)},${fmtN(Cy)} ${fmtN(Dx)},${fmtN(Dy)}" fill="none" stroke="#000" stroke-width="1.9"/>`;
+  if (opts.diag === 'BD' || opts.diag === 'both') b += `<line x1="${fmtN(Bx)}" y1="${fmtN(By)}" x2="${fmtN(Dx)}" y2="${fmtN(Dy)}" stroke="#000" stroke-width="1.3"/>`;
+  if (opts.diag === 'AC' || opts.diag === 'both') b += `<line x1="${fmtN(Ax)}" y1="${fmtN(Ay)}" x2="${fmtN(Cx)}" y2="${fmtN(Cy)}" stroke="#000" stroke-width="1.3"/>`;
+  b += svgText(Ax - 10, Ay - 12, 'A', { size: 14, italic: true });
+  b += svgText(Bx - 12, By + 8, 'B', { size: 14, italic: true });
+  b += svgText(Cx + 12, Cy + 8, 'C', { size: 14, italic: true });
+  b += svgText(Dx + 10, Dy - 12, 'D', { size: 14, italic: true });
+  if (opts.angB) b += svgAngleArc(Bx, By, Math.atan2(Ay - By, Ax - Bx), 0, ARC_RADII[0], opts.angB, 17);
+  if (opts.angC) b += svgAngleArc(Cx, Cy, Math.PI, Math.atan2(Dy - Cy, Dx - Cx), ARC_RADII[1], opts.angC, 17);
+  if (opts.angA) b += svgAngleArc(Ax, Ay, 0, Math.atan2(By - Ay, Bx - Ax), ARC_RADII[2], opts.angA, 17);
+  if (opts.baseLabel) b += svgText((Bx + Cx) / 2, By + 16, opts.baseLabel, { size: 13 });
+  if (opts.sideLabel) b += svgText((Ax + Bx) / 2 - 16, (Ay + By) / 2, opts.sideLabel, { size: 13 });
+  return svgWrap(w, h, b);
+}
+
+// 7. 평행선 & 닮음 삼각형 동적 SVG
+function drawParallelTriSvg(ratioNum, ratioDen, opts = {}) {
+  const w = 240, h = 195;
+  const Ax = 115, Ay = 28, Bx = 42, By = 165, Cx = 195, Cy = 165;
+  const t = Math.max(0.25, Math.min(0.85, ratioNum / ratioDen));
+  const Dx = Ax + (Bx - Ax) * t, Dy = Ay + (By - Ay) * t;
+  const Ex = Ax + (Cx - Ax) * t, Ey = Ay + (Cy - Ay) * t;
+  let b = `<polygon points="${Ax},${Ay} ${Bx},${By} ${Cx},${Cy}" fill="none" stroke="#000" stroke-width="1.9"/>`;
+  b += `<line x1="${fmtN(Dx)}" y1="${fmtN(Dy)}" x2="${fmtN(Ex)}" y2="${fmtN(Ey)}" stroke="#000" stroke-width="1.7"/>`;
+  b += svgText(Ax, Ay - 13, 'A', { size: 14, italic: true });
+  b += svgText(Bx - 12, By + 8, 'B', { size: 14, italic: true });
+  b += svgText(Cx + 12, Cy + 8, 'C', { size: 14, italic: true });
+  b += svgText(Dx - 14, Dy, 'D', { size: 14, italic: true });
+  b += svgText(Ex + 14, Ey, 'E', { size: 14, italic: true });
+  if (opts.ad) b += svgText((Ax + Dx) / 2 - 16, (Ay + Dy) / 2, opts.ad, { size: 13 });
+  if (opts.db) b += svgText((Dx + Bx) / 2 - 16, (Dy + By) / 2, opts.db, { size: 13 });
+  if (opts.ae) b += svgText((Ax + Ex) / 2 + 16, (Ay + Ey) / 2, opts.ae, { size: 13 });
+  if (opts.ec) b += svgText((Ex + Cx) / 2 + 16, (Ey + Cy) / 2, opts.ec, { size: 13 });
+  if (opts.de) b += svgText((Dx + Ex) / 2, Dy - 11, opts.de, { size: 13 });
+  if (opts.bc) b += svgText((Bx + Cx) / 2, By + 15, opts.bc, { size: 13 });
+  return svgWrap(w, h, b);
+}
+
+// 8. 확률 달력/원판/격자 SVG
+function drawCalendarSvg(month, startCol, days, highlightNote = '') {
+  const w = 240, h = 155;
+  const cw = 32, ch = 20, x0 = 8, y0 = 24;
+  const daysHdr = ['일', '월', '화', '수', '목', '금', '토'];
+  let b = svgText(w / 2, 11, `${month}월`, { size: 13 });
+  for (let c = 0; c < 7; c++) {
+    b += `<rect x="${x0 + c * cw}" y="${y0}" width="${cw}" height="${ch}" fill="#f3f4f6" stroke="#000" stroke-width="0.9"/>`;
+    b += svgText(x0 + c * cw + cw / 2, y0 + ch / 2, daysHdr[c], { size: 11 });
+  }
+  for (let d = 1; d <= days; d++) {
+    const idx = startCol + d - 1;
+    const r = Math.floor(idx / 7) + 1, c = idx % 7;
+    const rx = x0 + c * cw, ry = y0 + r * ch;
+    b += `<rect x="${rx}" y="${ry}" width="${cw}" height="${ch}" fill="#fff" stroke="#000" stroke-width="0.8"/>`;
+    b += svgText(rx + cw / 2, ry + ch / 2, String(d), { size: 11 });
+  }
+  return svgWrap(w, h, b);
+}
+function drawSpinnerSvg(n, labels) {
+  const w = 160, h = 160, cx = 80, cy = 80, r = 64;
+  let b = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#000" stroke-width="1.8"/>`;
+  for (let i = 0; i < n; i++) {
+    const a = (i * 2 * Math.PI) / n - Math.PI / 2;
+    const mid = ((i + 0.5) * 2 * Math.PI) / n - Math.PI / 2;
+    b += `<line x1="${cx}" y1="${cy}" x2="${fmtN(cx + r * Math.cos(a))}" y2="${fmtN(cy + r * Math.sin(a))}" stroke="#000" stroke-width="1.3"/>`;
+    const lbl = (labels && labels[i] !== undefined) ? String(labels[i]) : String(i + 1);
+    b += svgText(cx + r * 0.6 * Math.cos(mid), cy + r * 0.6 * Math.sin(mid), lbl, { size: 13 });
+  }
+  return svgWrap(w, h, b);
+}
+
+// 9. 수직선 부등식 해 SVG
+function drawIneqLineSvg(val, op, label = '') {
+  const w = 240, h = 68, y0 = 42, xL = 20, xR = 220;
+  const _vn = Number(val);
+  const cx = Number.isFinite(_vn) ? Math.round(120 + Math.max(-44, Math.min(44, _vn * 5))) : 120;
+  let b = `<line x1="${xL}" y1="${y0}" x2="${xR}" y2="${y0}" stroke="#000" stroke-width="1.5"/>`;
+  b += `<polyline points="${xR-6},${y0-4} ${xR},${y0} ${xR-6},${y0+4}" fill="none" stroke="#000" stroke-width="1.5"/>`;
+  b += `<line x1="${cx}" y1="${y0-5}" x2="${cx}" y2="${y0+5}" stroke="#000" stroke-width="1.4"/>`;
+  b += svgText(cx, y0 + 16, String(val), { size: 13 });
+  const closed = (op === '<=' || op === '>=');
+  const goRight = (op === '>' || op === '>=');
+  const endX = goRight ? xR - 14 : xL + 10;
+  const topY = 18;
+  b += `<polyline points="${cx},${y0} ${cx},${topY} ${endX},${topY}" fill="none" stroke="#000" stroke-width="2"/>`;
+  if (goRight) b += `<polyline points="${endX-6},${topY-4} ${endX},${topY} ${endX-6},${topY+4}" fill="none" stroke="#000" stroke-width="1.6"/>`;
+  else b += `<polyline points="${endX+6},${topY-4} ${endX},${topY} ${endX+6},${topY+4}" fill="none" stroke="#000" stroke-width="1.6"/>`;
+  b += `<circle cx="${cx}" cy="${y0}" r="4" fill="${closed ? '#000' : '#fff'}" stroke="#000" stroke-width="1.6"/>`;
+  if (label) b += svgText(26, 16, label, { size: 13 });
+  return svgWrap(w, h, b);
+}
+
+// 10. 간단한 표 SVG
+function drawTableBoxSvg(headers, rows) {
+  const cols = headers.length;
+  const cw = Math.max(44, Math.min(72, Math.floor(220 / cols)));
+  const ch = 26, x0 = 12, y0 = 12;
+  const w = x0 * 2 + cw * cols, h = y0 * 2 + ch * (rows.length + 1);
+  let b = '';
+  for (let c = 0; c < cols; c++) {
+    b += `<rect x="${x0 + c * cw}" y="${y0}" width="${cw}" height="${ch}" fill="#f3f4f6" stroke="#000" stroke-width="1.1"/>`;
+    b += svgText(x0 + c * cw + cw / 2, y0 + ch / 2, headers[c], { size: 12 });
+  }
+  for (let r = 0; r < rows.length; r++) {
+    for (let c = 0; c < cols; c++) {
+      b += `<rect x="${x0 + c * cw}" y="${y0 + (r + 1) * ch}" width="${cw}" height="${ch}" fill="#fff" stroke="#000" stroke-width="1"/>`;
+      b += svgText(x0 + c * cw + cw / 2, y0 + (r + 1) * ch + ch / 2, String(rows[r][c]), { size: 12 });
+    }
+  }
+  return svgWrap(w, h, b);
+}
+
+// === _localizeProblem START ===
+function _localizeProblem(res) {
+  if (!res || typeof res !== 'object') return res;
+  const NAMES_NB = ["수아", "현우", "민수", "윤호", "민지", "지우", "지호", "민서", "민호", "준호", "준희", "지유", "민재", "태호", "시우", "혜수", "지혜", "태희", "민규", "서아", "주희", "윤서", "미희", "은서", "유나", "현서", "승우", "정우", "현수", "지희", "경수", "예지", "준우", "은지", "주호", "은주", "진희", "찬우", "선아", "지아", "예나", "서우", "연우", "건우", "선우", "진우", "시후", "동하", "규하", "서하", "철수", "영희", "영수", "수지", "세아", "채아", "다혜", "예서", "소희", "보미", "소미", "재희", "도희", "도하", "연서", "동규", "가희", "나래", "다해", "라희", "아라", "하리", "수하", "유하", "시하", "태하", "규리", "다희", "건희", "찬희", "승희", "경희", "영서", "민하", "준하", "태우", "재우"];
+  const NAMES_B = ["도윤", "지민", "하은", "서준", "예진", "태현", "채원", "서연", "예준", "찬솔", "민준", "재훈", "수진", "지안", "지성", "한빛", "상민", "지연", "지훈", "혜진", "동진", "수빈", "원준", "미란", "태민", "정민", "서진", "성진", "다현", "세영", "하린", "수민", "태성", "미진", "서윤", "재석", "영민", "혜정", "민성", "승현", "경민", "준영", "미영", "나은", "하진", "주형", "지윤", "현진", "소민", "현민", "민정", "하준", "주원", "우진", "현준", "승민", "지환", "도현", "태윤", "재현", "재민", "성민", "성현", "성훈", "동현", "강민", "찬영", "민혁", "민석", "준혁", "승훈", "하윤", "서현", "예은", "예린", "소윤", "유진", "수현", "지원", "나연", "다은", "소연", "채윤", "시은", "가은", "세은", "주은", "아린", "아윤", "지율", "소율", "다인", "한솔", "한결", "라온", "유준", "시윤", "은빈", "가빈", "다빈", "하람", "가람", "나윤"];
+  const NOUN_GROUPS = [["도서관", "체육관", "박물관", "미술관", "과학관", "수영장", "운동장", "식물원", "동물원", "영화관", "수족관", "캠핑장", "공연장", "전시장", "복지관", "학원", "공원"], ["문구점", "편의점", "서점", "빵집", "식당", "시장", "화방", "약국"], ["수박", "레몬", "멜론", "자몽"], ["연필", "볼펜", "공책", "형광펜", "필통", "색연필", "수첩", "사인펜"], ["사탕", "초콜릿", "도넛", "머핀", "푸딩", "마카롱", "와플", "베이글"], ["튤립", "카네이션", "백합", "목련", "연꽃", "동백", "벚꽃"], ["소설책", "만화책", "동화책", "위인전", "수필집", "과학책", "역사책"], ["구슬", "바둑돌", "조약돌"], ["마트", "카페", "놀이터", "약수터", "휴게소", "보건소"], ["사과", "포도", "딸기", "복숭아", "바나나", "오렌지", "키위", "망고", "자두", "체리", "참외"], ["지우개", "노트", "색종이", "스티커", "메모지"], ["과자", "쿠키", "젤리", "케이크", "파이", "타르트", "카스텔라", "크래커"], ["우유", "주스", "음료수", "두유", "코코아", "식혜", "보리차"], ["장미", "국화", "개나리", "진달래", "코스모스", "해바라기", "라벤더"]];
+  const HOME_BASE_B = ['자택', '별장', '민박'];
+  const HOME_BASE_ALL = ['자택', '숙소', '본가'];
+  const ELDER_HOME = ['외할머니 댁', '이모 댁', '고모 댁', '삼촌 댁'];
+
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pickRand = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  // Extract visible text from SVG including 1-char <text> sequences
+  function extractSvgText(svg) {
+    if (typeof svg !== 'string') return '';
+    let out = '';
+    const re = /<text\b[^>]*>([^<]*)<\/text>/g;
+    let m;
+    while ((m = re.exec(svg)) !== null) {
+      out += m[1];
+    }
+    return out + ' ' + svg.replace(/<[^>]+>/g, ' ');
+  }
+
+  // Collect all text to build a single consistent mapping per problem
+  const parts = [];
+  for (const k of ['stem', 'question', 'solution', 'explanation', 'answer']) {
+    if (typeof res[k] === 'string') parts.push(res[k]);
+  }
+  if (Array.isArray(res.choices)) {
+    for (const c of res.choices) {
+      if (typeof c === 'string') parts.push(c);
+      else if (c && typeof c.text === 'string') parts.push(c.text);
+    }
+  }
+  for (const k of ['figure', 'svg']) {
+    if (typeof res[k] === 'string') parts.push(extractSvgText(res[k]));
+  }
+  const corpus = parts.join('\n');
+  if (!corpus) return res;
+
+  // Mask LaTeX math $...$ before scanning
+  const corpusNoMath = corpus.replace(/\$[^$]*\$/g, ' ');
+
+  // Particle suffix regex for Korean word boundary matching
+  const NAME_TAIL = '(?=(?:이?(?:는|은|가|와|과|의|를|을|에게|한테|보다|도|만|랑|이랑|네|씨|군|양|야|아|께|께서|처럼|부터|까지|마저|조차|밖에)(?![가-힣])|이(?=[^가-힣]|$)|[^가-힣]|$))';
+  const NOUN_TAIL = '(?=(?:은|는|이|가|을|를|의|에|에서|에게|으로|로|와|과|도|만|까지|부터|보다|처럼|마다|이나|나|이라도|라도|랑|이랑|하고|쪽|앞|뒤|옆|안|밖|속|위|아래|값|수|개|원|명|권|송이|자루|봉지|상자|병|잔|통|판|묶음|세트|들)?(?:[^가-힣]|$))';
+
+  const map = new Map();
+  const used = new Set();
+
+  // 1. Scan & map names (2-char -> 2-char, same batchim, no collisions)
+  const foundNB = [];
+  for (const name of NAMES_NB) {
+    if (corpusNoMath.includes(name)) {
+      const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
+      if (re.test(corpusNoMath)) {
+        foundNB.push(name);
+        used.add(name);
+      }
+    }
+  }
+  const foundB = [];
+  for (const name of NAMES_B) {
+    if (corpusNoMath.includes(name)) {
+      const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
+      if (re.test(corpusNoMath)) {
+        foundB.push(name);
+        used.add(name);
+      }
+    }
+  }
+
+  for (const name of foundNB) {
+    const pool = NAMES_NB.filter(x => !used.has(x));
+    if (pool.length > 0) {
+      const repl = pickRand(pool);
+      map.set(name, { repl, isName: true });
+      used.add(repl);
+    }
+  }
+  for (const name of foundB) {
+    const pool = NAMES_B.filter(x => !used.has(x));
+    if (pool.length > 0) {
+      const repl = pickRand(pool);
+      map.set(name, { repl, isName: true });
+      used.add(repl);
+    }
+  }
+
+  // 2. Scan & map category nouns (same category & same batchim, no collisions)
+  for (const grp of NOUN_GROUPS) {
+    const found = [];
+    for (const w of grp) {
+      if (corpusNoMath.includes(w)) {
+        const re = new RegExp('(?<![가-힣])' + escRe(w) + NOUN_TAIL);
+        if (re.test(corpusNoMath)) {
+          found.push(w);
+          used.add(w);
+        }
+      }
+    }
+    for (const w of found) {
+      const pool = grp.filter(x => !used.has(x));
+      if (pool.length > 0) {
+        const repl = pickRand(pool);
+        map.set(w, { repl, isName: false });
+        used.add(repl);
+      }
+    }
+  }
+
+  // 3. Contextual home phrases (never bare '집'!)
+  const hasJibeuro = /(?<![가-힣])집으로(?![가-힣])/.test(corpusNoMath);
+  const hasHomeCtx = hasJibeuro || /(?<![가-힣])집(?:에서|까지| 앞)(?![가-힣])/.test(corpusNoMath);
+  const homeBase = hasHomeCtx ? pickRand(hasJibeuro ? HOME_BASE_B : HOME_BASE_ALL) : null;
+  const hasHalmeoni = corpusNoMath.includes('할머니 댁');
+  const elderRepl = hasHalmeoni ? pickRand(ELDER_HOME) : null;
+
+  if (map.size === 0 && !homeBase && !elderRepl) return res;
+
+  // Precompile replacement regexes (longest first)
+  const entries = Array.from(map.entries()).sort((a, b) => b[0].length - a[0].length);
+  const compiled = entries.map(([orig, info]) => ({
+    orig,
+    repl: info.repl,
+    re: new RegExp('(?<![가-힣])' + escRe(orig) + (info.isName ? NAME_TAIL : NOUN_TAIL), 'g')
+  }));
+
+  function replacePlainText(str) {
+    if (typeof str !== 'string' || !str) return str;
+    // Protect LaTeX $...$ and HTML tags
+    const tokens = [];
+    let s = str.replace(/(\$[^$]*\$|<[^>]*>)/g, m => {
+      tokens.push(m);
+      return `\uE010${tokens.length - 1}\uE011`;
+    });
+    // Single-pass token substitution to prevent chain-replacement (A->B then B->C)
+    const ph = [];
+    for (const item of compiled) {
+      if (s.includes(item.orig)) {
+        s = s.replace(item.re, () => {
+          ph.push(item.repl);
+          return `\uE012${ph.length - 1}\uE013`;
+        });
+      }
+    }
+    if (homeBase) {
+      s = s.replace(/(?<![가-힣])집(에서|까지|으로| 앞)(?![가-힣])/g, (_, tail) => {
+        ph.push(homeBase + tail);
+        return `\uE012${ph.length - 1}\uE013`;
+      });
+    }
+    if (elderRepl) {
+      s = s.replace(/할머니 댁/g, () => {
+        ph.push(elderRepl);
+        return `\uE012${ph.length - 1}\uE013`;
+      });
+    }
+    if (ph.length > 0) {
+      s = s.replace(/\uE012(\d+)\uE013/g, (_, i) => ph[Number(i)]);
+    }
+    if (tokens.length > 0) {
+      s = s.replace(/\uE010(\d+)\uE011/g, (_, i) => tokens[Number(i)]);
+    }
+    return s;
+  }
+
+  function replaceSvg(svg) {
+    if (typeof svg !== 'string' || !svg) return svg;
+    // 1. Replace normal text nodes inside tags (e.g. <text>민서</text>)
+    let s = svg.replace(/>([^<]+)</g, (m, txt) => {
+      if (!/[가-힣]/.test(txt)) return m;
+      return '>' + replacePlainText(txt) + '<';
+    });
+    // 2. Replace consecutive 1-char <text ...>c</text> sequences (PT.drawCoordPlaneK22A)
+    const textTagRe = /(<text\b[^>]*>)([가-힣])(<\/text>)/g;
+    const nodes = [];
+    let m;
+    while ((m = textTagRe.exec(s)) !== null) {
+      const xm = m[1].match(/\bx="([^"]+)"/);
+      const ym = m[1].match(/\by="([^"]+)"/);
+      nodes.push({
+        start: m.index,
+        end: m.index + m[0].length,
+        open: m[1],
+        ch: m[2],
+        close: m[3],
+        x: xm ? parseFloat(xm[1]) : NaN,
+        y: ym ? parseFloat(ym[1]) : NaN
+      });
+    }
+    if (nodes.length >= 2) {
+      // Group strictly adjacent <text> tags on the same line (same y, close x)
+      const runs = [];
+      let cur = [nodes[0]];
+      for (let i = 1; i < nodes.length; i++) {
+        const prev = nodes[i - 1], nxt = nodes[i];
+        const gap = s.slice(prev.end, nxt.start);
+        const sameLine = (isNaN(prev.x) || isNaN(nxt.x) || isNaN(prev.y) || isNaN(nxt.y))
+          ? true
+          : (Math.abs(nxt.y - prev.y) < 2.5 && (nxt.x - prev.x) > 0 && (nxt.x - prev.x) < 28);
+        if (/^\s*$/.test(gap) && sameLine) {
+          cur.push(nxt);
+        } else {
+          if (cur.length >= 2) runs.push(cur);
+          cur = [nxt];
+        }
+      }
+      if (cur.length >= 2) runs.push(cur);
+
+      // Apply replacements right-to-left on char runs (same-length words only so x coords stay exact)
+      const edits = [];
+      for (const run of runs) {
+        const word = run.map(n => n.ch).join('');
+        for (const item of compiled) {
+          if (item.orig.length === item.repl.length && word.includes(item.orig)) {
+            let pos = 0;
+            while ((pos = word.indexOf(item.orig, pos)) !== -1) {
+              // Check boundary within the run
+              const beforeOk = (pos === 0);
+              const afterOk = (pos + item.orig.length === word.length) || /^(?:이|는|은|가|와|과|의|를|을|도|만)$/.test(word.slice(pos + item.orig.length));
+              if (beforeOk && afterOk) {
+                for (let k = 0; k < item.orig.length; k++) {
+                  const nd = run[pos + k];
+                  edits.push({ start: nd.start, end: nd.end, rep: nd.open + item.repl[k] + nd.close });
+                }
+              }
+              pos += item.orig.length;
+            }
+          }
+        }
+      }
+      if (edits.length > 0) {
+        edits.sort((a, b) => b.start - a.start);
+        for (const e of edits) {
+          s = s.slice(0, e.start) + e.rep + s.slice(e.end);
+        }
+      }
+    }
+    return s;
+  }
+
+  for (const k of ['stem', 'question', 'solution', 'explanation', 'answer']) {
+    if (typeof res[k] === 'string') res[k] = replacePlainText(res[k]);
+  }
+  if (Array.isArray(res.choices)) {
+    res.choices = res.choices.map(c => {
+      if (typeof c === 'string') return replacePlainText(c);
+      if (c && typeof c.text === 'string') return { ...c, text: replacePlainText(c.text) };
+      return c;
+    });
+  }
+  for (const k of ['figure', 'svg']) {
+    if (typeof res[k] === 'string') res[k] = replaceSvg(res[k]);
+  }
+  return res;
+}
+// === _localizeProblem END ===
+
+const __F1_F={
+"f1_82_02_02_m2_f2a_u4_1_1_015":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2a_u4_1_1_016":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2a_u4_1_1_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2a_u4_1_1_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2a_u4_1_2_017":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2a_u4_1_2_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2a_u4_1_2_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2a_u4_1_3_016":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2b_u4_1_1_015":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2b_u4_1_1_016":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2b_u4_1_1_017":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2b_u4_1_2_016":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2b_u4_1_2_017":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2b_u4_1_2_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2b_u4_1_2_020":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2b_u4_1_3_017":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2b_u4_1_3_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2b_u4_1_3_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2b_u4_1_3_020":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2c_u6_1_1_014":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2c_u6_1_1_015":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2c_u6_1_1_020":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2c_u6_1_2_016":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2c_u6_1_2_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2c_u6_1_2_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2c_u6_1_3_013":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2c_u6_1_3_014":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2c_u6_1_3_016":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2c_u6_1_3_017":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2c_u6_1_3_020":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2d_u4_1_1_015":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2d_u4_1_1_017":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2d_u4_1_1_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2d_u4_1_1_020":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2d_u4_1_2_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2d_u4_1_2_020":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2d_u4_1_3_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2e_u4_1_1_016":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2e_u4_1_1_017":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2e_u4_1_1_020":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2e_u4_1_2_016":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2e_u4_1_2_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2e_u4_1_2_020":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2e_u4_1_3_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2e_u4_1_3_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2e_u4_1_3_020":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2f_u4_1_1_003":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2f_u4_1_1_006":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2f_u4_1_1_017":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2f_u4_1_1_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2f_u4_1_1_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2f_u4_1_2_016":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2f_u4_1_2_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2f_u4_1_3_014":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2f_u4_1_3_015":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2f_u4_1_3_016":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2f_u4_1_3_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2f_u4_1_3_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2f_u4_1_3_020":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2g_u5_1_1_015":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2g_u5_1_1_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2g_u5_1_1_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2g_u5_1_2_013":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2g_u5_1_2_014":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2g_u5_1_2_015":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2g_u5_1_2_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2g_u5_1_2_020":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2g_u5_1_3_015":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2g_u5_1_3_017":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2g_u5_1_3_020":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2h_u4_1_1_016":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2h_u4_1_1_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2h_u4_1_1_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2h_u4_1_1_020":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2h_u4_1_2_016":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2h_u4_1_2_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2h_u4_1_2_020":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2h_u4_1_3_017":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2h_u4_1_3_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2h_u4_1_3_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2i_u5_1_2_013":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2i_u5_1_2_014":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2i_u5_1_2_015":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2i_u5_1_2_016":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2i_u5_1_2_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2i_u5_1_3_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2i_u5_1_3_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2j_u4_1_1_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2j_u4_1_1_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2j_u4_1_1_020":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2j_u4_1_2_016":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2j_u4_1_2_017":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2j_u4_1_2_018":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2j_u4_1_2_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2j_u4_1_2_020":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2j_u4_1_3_002":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2j_u4_1_3_014":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2j_u4_1_3_016":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2j_u4_1_3_017":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_02_m2_f2j_u4_1_3_019":function() {
+  const _l_res = (function() {
+  if (false) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+};
+const __F1_LEVEL={"f1_82_02_02_m2_f2a_u4_1_1_015": 3, "f1_82_02_02_m2_f2a_u4_1_1_016": 3, "f1_82_02_02_m2_f2a_u4_1_1_018": 4, "f1_82_02_02_m2_f2a_u4_1_1_019": 3, "f1_82_02_02_m2_f2a_u4_1_2_017": 3, "f1_82_02_02_m2_f2a_u4_1_2_018": 4, "f1_82_02_02_m2_f2a_u4_1_2_019": 4, "f1_82_02_02_m2_f2a_u4_1_3_016": 2, "f1_82_02_02_m2_f2b_u4_1_1_015": 3, "f1_82_02_02_m2_f2b_u4_1_1_016": 3, "f1_82_02_02_m2_f2b_u4_1_1_017": 4, "f1_82_02_02_m2_f2b_u4_1_2_016": 3, "f1_82_02_02_m2_f2b_u4_1_2_017": 3, "f1_82_02_02_m2_f2b_u4_1_2_018": 3, "f1_82_02_02_m2_f2b_u4_1_2_020": 2, "f1_82_02_02_m2_f2b_u4_1_3_017": 2, "f1_82_02_02_m2_f2b_u4_1_3_018": 4, "f1_82_02_02_m2_f2b_u4_1_3_019": 3, "f1_82_02_02_m2_f2b_u4_1_3_020": 2, "f1_82_02_02_m2_f2c_u6_1_1_014": 3, "f1_82_02_02_m2_f2c_u6_1_1_015": 4, "f1_82_02_02_m2_f2c_u6_1_1_020": 4, "f1_82_02_02_m2_f2c_u6_1_2_016": 4, "f1_82_02_02_m2_f2c_u6_1_2_018": 3, "f1_82_02_02_m2_f2c_u6_1_2_019": 3, "f1_82_02_02_m2_f2c_u6_1_3_013": 4, "f1_82_02_02_m2_f2c_u6_1_3_014": 2, "f1_82_02_02_m2_f2c_u6_1_3_016": 4, "f1_82_02_02_m2_f2c_u6_1_3_017": 2, "f1_82_02_02_m2_f2c_u6_1_3_020": 4, "f1_82_02_02_m2_f2d_u4_1_1_015": 2, "f1_82_02_02_m2_f2d_u4_1_1_017": 4, "f1_82_02_02_m2_f2d_u4_1_1_019": 2, "f1_82_02_02_m2_f2d_u4_1_1_020": 4, "f1_82_02_02_m2_f2d_u4_1_2_019": 3, "f1_82_02_02_m2_f2d_u4_1_2_020": 4, "f1_82_02_02_m2_f2d_u4_1_3_018": 4, "f1_82_02_02_m2_f2e_u4_1_1_016": 3, "f1_82_02_02_m2_f2e_u4_1_1_017": 4, "f1_82_02_02_m2_f2e_u4_1_1_020": 2, "f1_82_02_02_m2_f2e_u4_1_2_016": 3, "f1_82_02_02_m2_f2e_u4_1_2_019": 2, "f1_82_02_02_m2_f2e_u4_1_2_020": 4, "f1_82_02_02_m2_f2e_u4_1_3_018": 4, "f1_82_02_02_m2_f2e_u4_1_3_019": 4, "f1_82_02_02_m2_f2e_u4_1_3_020": 3, "f1_82_02_02_m2_f2f_u4_1_1_003": 3, "f1_82_02_02_m2_f2f_u4_1_1_006": 3, "f1_82_02_02_m2_f2f_u4_1_1_017": 4, "f1_82_02_02_m2_f2f_u4_1_1_018": 3, "f1_82_02_02_m2_f2f_u4_1_1_019": 3, "f1_82_02_02_m2_f2f_u4_1_2_016": 3, "f1_82_02_02_m2_f2f_u4_1_2_018": 3, "f1_82_02_02_m2_f2f_u4_1_3_014": 3, "f1_82_02_02_m2_f2f_u4_1_3_015": 3, "f1_82_02_02_m2_f2f_u4_1_3_016": 4, "f1_82_02_02_m2_f2f_u4_1_3_018": 4, "f1_82_02_02_m2_f2f_u4_1_3_019": 4, "f1_82_02_02_m2_f2f_u4_1_3_020": 4, "f1_82_02_02_m2_f2g_u5_1_1_015": 3, "f1_82_02_02_m2_f2g_u5_1_1_018": 3, "f1_82_02_02_m2_f2g_u5_1_1_019": 3, "f1_82_02_02_m2_f2g_u5_1_2_013": 3, "f1_82_02_02_m2_f2g_u5_1_2_014": 4, "f1_82_02_02_m2_f2g_u5_1_2_015": 2, "f1_82_02_02_m2_f2g_u5_1_2_019": 4, "f1_82_02_02_m2_f2g_u5_1_2_020": 4, "f1_82_02_02_m2_f2g_u5_1_3_015": 4, "f1_82_02_02_m2_f2g_u5_1_3_017": 2, "f1_82_02_02_m2_f2g_u5_1_3_020": 4, "f1_82_02_02_m2_f2h_u4_1_1_016": 3, "f1_82_02_02_m2_f2h_u4_1_1_018": 4, "f1_82_02_02_m2_f2h_u4_1_1_019": 2, "f1_82_02_02_m2_f2h_u4_1_1_020": 4, "f1_82_02_02_m2_f2h_u4_1_2_016": 3, "f1_82_02_02_m2_f2h_u4_1_2_019": 4, "f1_82_02_02_m2_f2h_u4_1_2_020": 3, "f1_82_02_02_m2_f2h_u4_1_3_017": 4, "f1_82_02_02_m2_f2h_u4_1_3_018": 4, "f1_82_02_02_m2_f2h_u4_1_3_019": 2, "f1_82_02_02_m2_f2i_u5_1_2_013": 3, "f1_82_02_02_m2_f2i_u5_1_2_014": 2, "f1_82_02_02_m2_f2i_u5_1_2_015": 3, "f1_82_02_02_m2_f2i_u5_1_2_016": 4, "f1_82_02_02_m2_f2i_u5_1_2_018": 3, "f1_82_02_02_m2_f2i_u5_1_3_018": 4, "f1_82_02_02_m2_f2i_u5_1_3_019": 2, "f1_82_02_02_m2_f2j_u4_1_1_018": 3, "f1_82_02_02_m2_f2j_u4_1_1_019": 2, "f1_82_02_02_m2_f2j_u4_1_1_020": 4, "f1_82_02_02_m2_f2j_u4_1_2_016": 3, "f1_82_02_02_m2_f2j_u4_1_2_017": 3, "f1_82_02_02_m2_f2j_u4_1_2_018": 2, "f1_82_02_02_m2_f2j_u4_1_2_019": 2, "f1_82_02_02_m2_f2j_u4_1_2_020": 3, "f1_82_02_02_m2_f2j_u4_1_3_002": 4, "f1_82_02_02_m2_f2j_u4_1_3_014": 4, "f1_82_02_02_m2_f2j_u4_1_3_016": 2, "f1_82_02_02_m2_f2j_u4_1_3_017": 4, "f1_82_02_02_m2_f2j_u4_1_3_019": 3};
+const __F1_NAMES={"f1_82_02_02_m2_f2a_u4_1_1_015": "추가 변형 f1_82_02_02_m2_f2a_u4_1_1_015", "f1_82_02_02_m2_f2a_u4_1_1_016": "추가 변형 f1_82_02_02_m2_f2a_u4_1_1_016", "f1_82_02_02_m2_f2a_u4_1_1_018": "추가 변형 f1_82_02_02_m2_f2a_u4_1_1_018", "f1_82_02_02_m2_f2a_u4_1_1_019": "추가 변형 f1_82_02_02_m2_f2a_u4_1_1_019", "f1_82_02_02_m2_f2a_u4_1_2_017": "추가 변형 f1_82_02_02_m2_f2a_u4_1_2_017", "f1_82_02_02_m2_f2a_u4_1_2_018": "추가 변형 f1_82_02_02_m2_f2a_u4_1_2_018", "f1_82_02_02_m2_f2a_u4_1_2_019": "추가 변형 f1_82_02_02_m2_f2a_u4_1_2_019", "f1_82_02_02_m2_f2a_u4_1_3_016": "추가 변형 f1_82_02_02_m2_f2a_u4_1_3_016", "f1_82_02_02_m2_f2b_u4_1_1_015": "추가 변형 f1_82_02_02_m2_f2b_u4_1_1_015", "f1_82_02_02_m2_f2b_u4_1_1_016": "추가 변형 f1_82_02_02_m2_f2b_u4_1_1_016", "f1_82_02_02_m2_f2b_u4_1_1_017": "추가 변형 f1_82_02_02_m2_f2b_u4_1_1_017", "f1_82_02_02_m2_f2b_u4_1_2_016": "추가 변형 f1_82_02_02_m2_f2b_u4_1_2_016", "f1_82_02_02_m2_f2b_u4_1_2_017": "추가 변형 f1_82_02_02_m2_f2b_u4_1_2_017", "f1_82_02_02_m2_f2b_u4_1_2_018": "추가 변형 f1_82_02_02_m2_f2b_u4_1_2_018", "f1_82_02_02_m2_f2b_u4_1_2_020": "추가 변형 f1_82_02_02_m2_f2b_u4_1_2_020", "f1_82_02_02_m2_f2b_u4_1_3_017": "추가 변형 f1_82_02_02_m2_f2b_u4_1_3_017", "f1_82_02_02_m2_f2b_u4_1_3_018": "추가 변형 f1_82_02_02_m2_f2b_u4_1_3_018", "f1_82_02_02_m2_f2b_u4_1_3_019": "추가 변형 f1_82_02_02_m2_f2b_u4_1_3_019", "f1_82_02_02_m2_f2b_u4_1_3_020": "추가 변형 f1_82_02_02_m2_f2b_u4_1_3_020", "f1_82_02_02_m2_f2c_u6_1_1_014": "추가 변형 f1_82_02_02_m2_f2c_u6_1_1_014", "f1_82_02_02_m2_f2c_u6_1_1_015": "추가 변형 f1_82_02_02_m2_f2c_u6_1_1_015", "f1_82_02_02_m2_f2c_u6_1_1_020": "추가 변형 f1_82_02_02_m2_f2c_u6_1_1_020", "f1_82_02_02_m2_f2c_u6_1_2_016": "추가 변형 f1_82_02_02_m2_f2c_u6_1_2_016", "f1_82_02_02_m2_f2c_u6_1_2_018": "추가 변형 f1_82_02_02_m2_f2c_u6_1_2_018", "f1_82_02_02_m2_f2c_u6_1_2_019": "추가 변형 f1_82_02_02_m2_f2c_u6_1_2_019", "f1_82_02_02_m2_f2c_u6_1_3_013": "추가 변형 f1_82_02_02_m2_f2c_u6_1_3_013", "f1_82_02_02_m2_f2c_u6_1_3_014": "추가 변형 f1_82_02_02_m2_f2c_u6_1_3_014", "f1_82_02_02_m2_f2c_u6_1_3_016": "추가 변형 f1_82_02_02_m2_f2c_u6_1_3_016", "f1_82_02_02_m2_f2c_u6_1_3_017": "추가 변형 f1_82_02_02_m2_f2c_u6_1_3_017", "f1_82_02_02_m2_f2c_u6_1_3_020": "추가 변형 f1_82_02_02_m2_f2c_u6_1_3_020", "f1_82_02_02_m2_f2d_u4_1_1_015": "추가 변형 f1_82_02_02_m2_f2d_u4_1_1_015", "f1_82_02_02_m2_f2d_u4_1_1_017": "추가 변형 f1_82_02_02_m2_f2d_u4_1_1_017", "f1_82_02_02_m2_f2d_u4_1_1_019": "추가 변형 f1_82_02_02_m2_f2d_u4_1_1_019", "f1_82_02_02_m2_f2d_u4_1_1_020": "추가 변형 f1_82_02_02_m2_f2d_u4_1_1_020", "f1_82_02_02_m2_f2d_u4_1_2_019": "추가 변형 f1_82_02_02_m2_f2d_u4_1_2_019", "f1_82_02_02_m2_f2d_u4_1_2_020": "추가 변형 f1_82_02_02_m2_f2d_u4_1_2_020", "f1_82_02_02_m2_f2d_u4_1_3_018": "추가 변형 f1_82_02_02_m2_f2d_u4_1_3_018", "f1_82_02_02_m2_f2e_u4_1_1_016": "추가 변형 f1_82_02_02_m2_f2e_u4_1_1_016", "f1_82_02_02_m2_f2e_u4_1_1_017": "추가 변형 f1_82_02_02_m2_f2e_u4_1_1_017", "f1_82_02_02_m2_f2e_u4_1_1_020": "추가 변형 f1_82_02_02_m2_f2e_u4_1_1_020", "f1_82_02_02_m2_f2e_u4_1_2_016": "추가 변형 f1_82_02_02_m2_f2e_u4_1_2_016", "f1_82_02_02_m2_f2e_u4_1_2_019": "추가 변형 f1_82_02_02_m2_f2e_u4_1_2_019", "f1_82_02_02_m2_f2e_u4_1_2_020": "추가 변형 f1_82_02_02_m2_f2e_u4_1_2_020", "f1_82_02_02_m2_f2e_u4_1_3_018": "추가 변형 f1_82_02_02_m2_f2e_u4_1_3_018", "f1_82_02_02_m2_f2e_u4_1_3_019": "추가 변형 f1_82_02_02_m2_f2e_u4_1_3_019", "f1_82_02_02_m2_f2e_u4_1_3_020": "추가 변형 f1_82_02_02_m2_f2e_u4_1_3_020", "f1_82_02_02_m2_f2f_u4_1_1_003": "추가 변형 f1_82_02_02_m2_f2f_u4_1_1_003", "f1_82_02_02_m2_f2f_u4_1_1_006": "추가 변형 f1_82_02_02_m2_f2f_u4_1_1_006", "f1_82_02_02_m2_f2f_u4_1_1_017": "추가 변형 f1_82_02_02_m2_f2f_u4_1_1_017", "f1_82_02_02_m2_f2f_u4_1_1_018": "추가 변형 f1_82_02_02_m2_f2f_u4_1_1_018", "f1_82_02_02_m2_f2f_u4_1_1_019": "추가 변형 f1_82_02_02_m2_f2f_u4_1_1_019", "f1_82_02_02_m2_f2f_u4_1_2_016": "추가 변형 f1_82_02_02_m2_f2f_u4_1_2_016", "f1_82_02_02_m2_f2f_u4_1_2_018": "추가 변형 f1_82_02_02_m2_f2f_u4_1_2_018", "f1_82_02_02_m2_f2f_u4_1_3_014": "추가 변형 f1_82_02_02_m2_f2f_u4_1_3_014", "f1_82_02_02_m2_f2f_u4_1_3_015": "추가 변형 f1_82_02_02_m2_f2f_u4_1_3_015", "f1_82_02_02_m2_f2f_u4_1_3_016": "추가 변형 f1_82_02_02_m2_f2f_u4_1_3_016", "f1_82_02_02_m2_f2f_u4_1_3_018": "추가 변형 f1_82_02_02_m2_f2f_u4_1_3_018", "f1_82_02_02_m2_f2f_u4_1_3_019": "추가 변형 f1_82_02_02_m2_f2f_u4_1_3_019", "f1_82_02_02_m2_f2f_u4_1_3_020": "추가 변형 f1_82_02_02_m2_f2f_u4_1_3_020", "f1_82_02_02_m2_f2g_u5_1_1_015": "추가 변형 f1_82_02_02_m2_f2g_u5_1_1_015", "f1_82_02_02_m2_f2g_u5_1_1_018": "추가 변형 f1_82_02_02_m2_f2g_u5_1_1_018", "f1_82_02_02_m2_f2g_u5_1_1_019": "추가 변형 f1_82_02_02_m2_f2g_u5_1_1_019", "f1_82_02_02_m2_f2g_u5_1_2_013": "추가 변형 f1_82_02_02_m2_f2g_u5_1_2_013", "f1_82_02_02_m2_f2g_u5_1_2_014": "추가 변형 f1_82_02_02_m2_f2g_u5_1_2_014", "f1_82_02_02_m2_f2g_u5_1_2_015": "추가 변형 f1_82_02_02_m2_f2g_u5_1_2_015", "f1_82_02_02_m2_f2g_u5_1_2_019": "추가 변형 f1_82_02_02_m2_f2g_u5_1_2_019", "f1_82_02_02_m2_f2g_u5_1_2_020": "추가 변형 f1_82_02_02_m2_f2g_u5_1_2_020", "f1_82_02_02_m2_f2g_u5_1_3_015": "추가 변형 f1_82_02_02_m2_f2g_u5_1_3_015", "f1_82_02_02_m2_f2g_u5_1_3_017": "추가 변형 f1_82_02_02_m2_f2g_u5_1_3_017", "f1_82_02_02_m2_f2g_u5_1_3_020": "추가 변형 f1_82_02_02_m2_f2g_u5_1_3_020", "f1_82_02_02_m2_f2h_u4_1_1_016": "추가 변형 f1_82_02_02_m2_f2h_u4_1_1_016", "f1_82_02_02_m2_f2h_u4_1_1_018": "추가 변형 f1_82_02_02_m2_f2h_u4_1_1_018", "f1_82_02_02_m2_f2h_u4_1_1_019": "추가 변형 f1_82_02_02_m2_f2h_u4_1_1_019", "f1_82_02_02_m2_f2h_u4_1_1_020": "추가 변형 f1_82_02_02_m2_f2h_u4_1_1_020", "f1_82_02_02_m2_f2h_u4_1_2_016": "추가 변형 f1_82_02_02_m2_f2h_u4_1_2_016", "f1_82_02_02_m2_f2h_u4_1_2_019": "추가 변형 f1_82_02_02_m2_f2h_u4_1_2_019", "f1_82_02_02_m2_f2h_u4_1_2_020": "추가 변형 f1_82_02_02_m2_f2h_u4_1_2_020", "f1_82_02_02_m2_f2h_u4_1_3_017": "추가 변형 f1_82_02_02_m2_f2h_u4_1_3_017", "f1_82_02_02_m2_f2h_u4_1_3_018": "추가 변형 f1_82_02_02_m2_f2h_u4_1_3_018", "f1_82_02_02_m2_f2h_u4_1_3_019": "추가 변형 f1_82_02_02_m2_f2h_u4_1_3_019", "f1_82_02_02_m2_f2i_u5_1_2_013": "추가 변형 f1_82_02_02_m2_f2i_u5_1_2_013", "f1_82_02_02_m2_f2i_u5_1_2_014": "추가 변형 f1_82_02_02_m2_f2i_u5_1_2_014", "f1_82_02_02_m2_f2i_u5_1_2_015": "추가 변형 f1_82_02_02_m2_f2i_u5_1_2_015", "f1_82_02_02_m2_f2i_u5_1_2_016": "추가 변형 f1_82_02_02_m2_f2i_u5_1_2_016", "f1_82_02_02_m2_f2i_u5_1_2_018": "추가 변형 f1_82_02_02_m2_f2i_u5_1_2_018", "f1_82_02_02_m2_f2i_u5_1_3_018": "추가 변형 f1_82_02_02_m2_f2i_u5_1_3_018", "f1_82_02_02_m2_f2i_u5_1_3_019": "추가 변형 f1_82_02_02_m2_f2i_u5_1_3_019", "f1_82_02_02_m2_f2j_u4_1_1_018": "추가 변형 f1_82_02_02_m2_f2j_u4_1_1_018", "f1_82_02_02_m2_f2j_u4_1_1_019": "추가 변형 f1_82_02_02_m2_f2j_u4_1_1_019", "f1_82_02_02_m2_f2j_u4_1_1_020": "추가 변형 f1_82_02_02_m2_f2j_u4_1_1_020", "f1_82_02_02_m2_f2j_u4_1_2_016": "추가 변형 f1_82_02_02_m2_f2j_u4_1_2_016", "f1_82_02_02_m2_f2j_u4_1_2_017": "추가 변형 f1_82_02_02_m2_f2j_u4_1_2_017", "f1_82_02_02_m2_f2j_u4_1_2_018": "추가 변형 f1_82_02_02_m2_f2j_u4_1_2_018", "f1_82_02_02_m2_f2j_u4_1_2_019": "추가 변형 f1_82_02_02_m2_f2j_u4_1_2_019", "f1_82_02_02_m2_f2j_u4_1_2_020": "추가 변형 f1_82_02_02_m2_f2j_u4_1_2_020", "f1_82_02_02_m2_f2j_u4_1_3_002": "추가 변형 f1_82_02_02_m2_f2j_u4_1_3_002", "f1_82_02_02_m2_f2j_u4_1_3_014": "추가 변형 f1_82_02_02_m2_f2j_u4_1_3_014", "f1_82_02_02_m2_f2j_u4_1_3_016": "추가 변형 f1_82_02_02_m2_f2j_u4_1_3_016", "f1_82_02_02_m2_f2j_u4_1_3_017": "추가 변형 f1_82_02_02_m2_f2j_u4_1_3_017", "f1_82_02_02_m2_f2j_u4_1_3_019": "추가 변형 f1_82_02_02_m2_f2j_u4_1_3_019"};
+const __F1_IDS=["f1_82_02_02_m2_f2a_u4_1_1_015", "f1_82_02_02_m2_f2a_u4_1_1_016", "f1_82_02_02_m2_f2a_u4_1_1_018", "f1_82_02_02_m2_f2a_u4_1_1_019", "f1_82_02_02_m2_f2a_u4_1_2_017", "f1_82_02_02_m2_f2a_u4_1_2_018", "f1_82_02_02_m2_f2a_u4_1_2_019", "f1_82_02_02_m2_f2a_u4_1_3_016", "f1_82_02_02_m2_f2b_u4_1_1_015", "f1_82_02_02_m2_f2b_u4_1_1_016", "f1_82_02_02_m2_f2b_u4_1_1_017", "f1_82_02_02_m2_f2b_u4_1_2_016", "f1_82_02_02_m2_f2b_u4_1_2_017", "f1_82_02_02_m2_f2b_u4_1_2_018", "f1_82_02_02_m2_f2b_u4_1_2_020", "f1_82_02_02_m2_f2b_u4_1_3_017", "f1_82_02_02_m2_f2b_u4_1_3_018", "f1_82_02_02_m2_f2b_u4_1_3_019", "f1_82_02_02_m2_f2b_u4_1_3_020", "f1_82_02_02_m2_f2c_u6_1_1_014", "f1_82_02_02_m2_f2c_u6_1_1_015", "f1_82_02_02_m2_f2c_u6_1_1_020", "f1_82_02_02_m2_f2c_u6_1_2_016", "f1_82_02_02_m2_f2c_u6_1_2_018", "f1_82_02_02_m2_f2c_u6_1_2_019", "f1_82_02_02_m2_f2c_u6_1_3_013", "f1_82_02_02_m2_f2c_u6_1_3_014", "f1_82_02_02_m2_f2c_u6_1_3_016", "f1_82_02_02_m2_f2c_u6_1_3_017", "f1_82_02_02_m2_f2c_u6_1_3_020", "f1_82_02_02_m2_f2d_u4_1_1_015", "f1_82_02_02_m2_f2d_u4_1_1_017", "f1_82_02_02_m2_f2d_u4_1_1_019", "f1_82_02_02_m2_f2d_u4_1_1_020", "f1_82_02_02_m2_f2d_u4_1_2_019", "f1_82_02_02_m2_f2d_u4_1_2_020", "f1_82_02_02_m2_f2d_u4_1_3_018", "f1_82_02_02_m2_f2e_u4_1_1_016", "f1_82_02_02_m2_f2e_u4_1_1_017", "f1_82_02_02_m2_f2e_u4_1_1_020", "f1_82_02_02_m2_f2e_u4_1_2_016", "f1_82_02_02_m2_f2e_u4_1_2_019", "f1_82_02_02_m2_f2e_u4_1_2_020", "f1_82_02_02_m2_f2e_u4_1_3_018", "f1_82_02_02_m2_f2e_u4_1_3_019", "f1_82_02_02_m2_f2e_u4_1_3_020", "f1_82_02_02_m2_f2f_u4_1_1_003", "f1_82_02_02_m2_f2f_u4_1_1_006", "f1_82_02_02_m2_f2f_u4_1_1_017", "f1_82_02_02_m2_f2f_u4_1_1_018", "f1_82_02_02_m2_f2f_u4_1_1_019", "f1_82_02_02_m2_f2f_u4_1_2_016", "f1_82_02_02_m2_f2f_u4_1_2_018", "f1_82_02_02_m2_f2f_u4_1_3_014", "f1_82_02_02_m2_f2f_u4_1_3_015", "f1_82_02_02_m2_f2f_u4_1_3_016", "f1_82_02_02_m2_f2f_u4_1_3_018", "f1_82_02_02_m2_f2f_u4_1_3_019", "f1_82_02_02_m2_f2f_u4_1_3_020", "f1_82_02_02_m2_f2g_u5_1_1_015", "f1_82_02_02_m2_f2g_u5_1_1_018", "f1_82_02_02_m2_f2g_u5_1_1_019", "f1_82_02_02_m2_f2g_u5_1_2_013", "f1_82_02_02_m2_f2g_u5_1_2_014", "f1_82_02_02_m2_f2g_u5_1_2_015", "f1_82_02_02_m2_f2g_u5_1_2_019", "f1_82_02_02_m2_f2g_u5_1_2_020", "f1_82_02_02_m2_f2g_u5_1_3_015", "f1_82_02_02_m2_f2g_u5_1_3_017", "f1_82_02_02_m2_f2g_u5_1_3_020", "f1_82_02_02_m2_f2h_u4_1_1_016", "f1_82_02_02_m2_f2h_u4_1_1_018", "f1_82_02_02_m2_f2h_u4_1_1_019", "f1_82_02_02_m2_f2h_u4_1_1_020", "f1_82_02_02_m2_f2h_u4_1_2_016", "f1_82_02_02_m2_f2h_u4_1_2_019", "f1_82_02_02_m2_f2h_u4_1_2_020", "f1_82_02_02_m2_f2h_u4_1_3_017", "f1_82_02_02_m2_f2h_u4_1_3_018", "f1_82_02_02_m2_f2h_u4_1_3_019", "f1_82_02_02_m2_f2i_u5_1_2_013", "f1_82_02_02_m2_f2i_u5_1_2_014", "f1_82_02_02_m2_f2i_u5_1_2_015", "f1_82_02_02_m2_f2i_u5_1_2_016", "f1_82_02_02_m2_f2i_u5_1_2_018", "f1_82_02_02_m2_f2i_u5_1_3_018", "f1_82_02_02_m2_f2i_u5_1_3_019", "f1_82_02_02_m2_f2j_u4_1_1_018", "f1_82_02_02_m2_f2j_u4_1_1_019", "f1_82_02_02_m2_f2j_u4_1_1_020", "f1_82_02_02_m2_f2j_u4_1_2_016", "f1_82_02_02_m2_f2j_u4_1_2_017", "f1_82_02_02_m2_f2j_u4_1_2_018", "f1_82_02_02_m2_f2j_u4_1_2_019", "f1_82_02_02_m2_f2j_u4_1_2_020", "f1_82_02_02_m2_f2j_u4_1_3_002", "f1_82_02_02_m2_f2j_u4_1_3_014", "f1_82_02_02_m2_f2j_u4_1_3_016", "f1_82_02_02_m2_f2j_u4_1_3_017", "f1_82_02_02_m2_f2j_u4_1_3_019"];
+const __F1_TYPES=__F1_IDS.map(id=>({id,name:__F1_NAMES[id],level:__F1_LEVEL[id],think:__F1_LEVEL[id],covers:[],gen:function(R){__F1_R=R;let x;for(let k=0;k<32;k++){__F1_RESETS.forEach(reset=>reset());try{x=__F1_F[id]();}catch(e){if(!/Cannot read properties of null/.test(String(e))||!/choices/.test(String(e)))throw e;x=null;}if(x&&typeof x==="object")break;}if(!x||typeof x!=="object")throw Error("empty source result: "+id);const c=Array.isArray(x.choices)&&x.choices.length?x.choices.map(String):undefined;let a=x.answer;if(c){const cm={"①":1,"②":2,"③":3,"④":4,"⑤":5};const str=String(a).trim();if(cm[str])a=cm[str];else if(/^\s*[1-5]\s*$/.test(str))a=Number(str);else if(!Number.isInteger(a)||a<1||a>5){const ix=c.findIndex(v=>v===str);if(ix>=0)a=ix+1;}}return {question:String(x.stem??x.question??""),choices:c,answer:a,solution:String(x.solution??""),figure:x.figure||undefined};}}));
+const __F1_BYID=Object.fromEntries(__F1_TYPES.map(t=>[t.id,t]));
+REGISTER({unit:"m2_quad",types:__F1_TYPES,make:function(t,seed){const type=__F1_BYID[String(t)];if(!type)throw Error("unknown f1 type "+t);return type.gen(H.rng(seed>>>0));}});
+})();
+(function(){
+let __F1_R;
+const __F1_RESETS=[];
+const Math=Object.create(globalThis.Math);Object.defineProperty(Math,"random",{value:()=>__F1_R.next()});
+
+// ===== MATH & CHOICE HELPERS =====
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function gcd(a, b) {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b) { const t = a % b; a = b; b = t; }
+  return a || 1;
+}
+function lcm(a, b) {
+  return Math.abs(a * b) / gcd(a, b);
+}
+function simpFrac(n, d) {
+  if (d < 0) { n = -n; d = -d; }
+  const g = gcd(n, d);
+  return [n / g, d / g];
+}
+function fracTex(n, d) {
+  const [sn, sd] = simpFrac(n, d);
+  if (sd === 1) return String(sn);
+  if (sn < 0) return `-\\frac{${-sn}}{${sd}}`;
+  return `\\frac{${sn}}{${sd}}`;
+}
+function signedTerm(coef, varStr, isFirst) {
+  if (coef === 0) return '';
+  const absC = Math.abs(coef);
+  const cStr = (absC === 1 && varStr) ? '' : String(absC);
+  if (isFirst) return (coef < 0 ? '-' : '') + cStr + varStr;
+  return (coef < 0 ? '-' : '+') + cStr + varStr;
+}
+function makeChoices5(correctStr, candidates) {
+  const seen = new Set([String(correctStr)]);
+  const dists = [];
+  for (const c of candidates) {
+    const s = String(c);
+    if (!seen.has(s)) {
+      seen.add(s);
+      dists.push(s);
+      if (dists.length === 4) break;
+    }
+  }
+  let guard = 0;
+  while (dists.length < 4 && guard < 50) {
+    guard++;
+    const cand = String(correctStr) + (guard % 2 === 0 ? ` + ${guard}` : '');
+    if (!seen.has(cand)) { seen.add(cand); dists.push(cand); }
+  }
+  const all = shuffle([String(correctStr), ...dists.slice(0, 4)]);
+  const idx = all.indexOf(String(correctStr));
+  const marks = ['①', '②', '③', '④', '⑤'];
+  return { choices: all, answer: marks[idx] };
+}
+
+// ===== PICTURE_TOOL STYLE DYNAMIC SVG HELPERS =====
+const SVG_FONT = "'Times New Roman', Georgia, 'Noto Serif KR', 'Malgun Gothic', serif";
+const ARC_RADII = [18, 27, 21, 30];
+
+function escXml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function fmtN(n) { return Number(Number(n).toFixed(2)); }
+function svgWrap(w, h, body) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="background:#fff;max-width:100%;height:auto;">` +
+    `<rect width="${w}" height="${h}" fill="#ffffff"/>` + body + `</svg>`;
+}
+function svgText(x, y, txt, opts = {}) {
+  const fs = opts.size || 14;
+  const anchor = opts.anchor || 'middle';
+  const italic = opts.italic ? ' font-style="italic"' : '';
+  return `<text x="${fmtN(x)}" y="${fmtN(y)}" font-family="${SVG_FONT}" font-size="${fs}" fill="#000" text-anchor="${anchor}" dominant-baseline="central"${italic} stroke="#fff" stroke-width="2.4" paint-order="stroke">${escXml(txt)}</text>`;
+}
+function svgAngleArc(vx, vy, a1Rad, a2Rad, r, label, labelOffset = 14) {
+  let diff = a2Rad - a1Rad;
+  while (diff <= -Math.PI) diff += 2 * Math.PI;
+  while (diff > Math.PI) diff -= 2 * Math.PI;
+  const start = diff >= 0 ? a1Rad : a2Rad;
+  const end = diff >= 0 ? a2Rad : a1Rad;
+  const x1 = vx + r * Math.cos(start), y1 = vy + r * Math.sin(start);
+  const x2 = vx + r * Math.cos(end), y2 = vy + r * Math.sin(end);
+  const large = Math.abs(end - start) > Math.PI ? 1 : 0;
+  let res = `<path d="M ${fmtN(x1)} ${fmtN(y1)} A ${r} ${r} 0 ${large} 1 ${fmtN(x2)} ${fmtN(y2)}" fill="none" stroke="#000" stroke-width="1.3"/>`;
+  if (label) {
+    const mid = (start + end) / 2;
+    const lx = vx + (r + labelOffset) * Math.cos(mid);
+    const ly = vy + (r + labelOffset) * Math.sin(mid);
+    res += svgText(lx, ly, label, { size: 13 });
+  }
+  return res;
+}
+function svgRightAngle(vx, vy, a1Rad, a2Rad, s = 10) {
+  const p1x = vx + s * Math.cos(a1Rad), p1y = vy + s * Math.sin(a1Rad);
+  const p2x = vx + s * Math.cos(a2Rad), p2y = vy + s * Math.sin(a2Rad);
+  const p3x = p1x + s * Math.cos(a2Rad), p3y = p1y + s * Math.sin(a2Rad);
+  return `<polyline points="${fmtN(p1x)},${fmtN(p1y)} ${fmtN(p3x)},${fmtN(p3y)} ${fmtN(p2x)},${fmtN(p2y)}" fill="none" stroke="#000" stroke-width="1.2"/>`;
+}
+function svgTickMark(x1, y1, x2, y2, count = 1) {
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+  const nx = -dy / L, ny = dx / L, ux = dx / L, uy = dy / L;
+  let out = '';
+  for (let i = 0; i < count; i++) {
+    const off = (i - (count - 1) / 2) * 4;
+    const cx = mx + ux * off, cy = my + uy * off;
+    out += `<line x1="${fmtN(cx - nx * 4.5)}" y1="${fmtN(cy - ny * 4.5)}" x2="${fmtN(cx + nx * 4.5)}" y2="${fmtN(cy + ny * 4.5)}" stroke="#000" stroke-width="1.3"/>`;
+  }
+  return out;
+}
+
+// 1. 직사각형 넓이/변 길이 SVG
+function drawRectAreaSvg(wLabel, hLabel, areaLabel) {
+  const w = 240, h = 150;
+  const _wn = wLabel && String(wLabel).match(/(\d+(?:\.\d+)?)/);
+  const _hn = hLabel && String(hLabel).match(/(\d+(?:\.\d+)?)/);
+  const rw = _wn ? Math.round(150 * Math.max(0.68, Math.min(1.18, Math.pow(parseFloat(_wn[1]) / 8, 0.45)))) : 150;
+  const rh = _hn ? Math.round(85 * Math.max(0.68, Math.min(1.18, Math.pow(parseFloat(_hn[1]) / 5, 0.45)))) : 85;
+  const rx = Math.round((w - rw) / 2), ry = Math.round((130 - rh) / 2);
+  let b = `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="#f3f4f6" stroke="#000" stroke-width="1.8"/>`;
+  if (wLabel) b += svgText(w / 2, ry + rh + 16, wLabel, { size: 14 });
+  if (hLabel) b += svgText(Math.max(20, rx - 18), ry + rh / 2, hLabel, { size: 14 });
+  if (areaLabel) b += svgText(w / 2, ry + rh / 2, areaLabel, { size: 14 });
+  return svgWrap(w, h, b);
+}
+
+// 2. 일차함수 좌표평면 SVG (단일 또는 복수 직선)
+function drawCoordPlaneSvg(lines, opts = {}) {
+  const w = opts.w || 220, h = opts.h || 220;
+  const cx = w / 2, cy = h / 2, sc = opts.scale || 18;
+  const rng = opts.range || 5;
+  let b = '';
+  for (let i = -rng; i <= rng; i++) {
+    if (i === 0) continue;
+    const gx = cx + i * sc, gy = cy - i * sc;
+    b += `<line x1="${gx}" y1="${cy - rng * sc}" x2="${gx}" y2="${cy + rng * sc}" stroke="#e5e7eb" stroke-width="0.8"/>`;
+    b += `<line x1="${cx - rng * sc}" y1="${gy}" x2="${cx + rng * sc}" y2="${gy}" stroke="#e5e7eb" stroke-width="0.8"/>`;
+  }
+  // axes
+  b += `<line x1="${cx - rng * sc - 8}" y1="${cy}" x2="${cx + rng * sc + 12}" y2="${cy}" stroke="#000" stroke-width="1.4"/>`;
+  b += `<line x1="${cx}" y1="${cy + rng * sc + 8}" x2="${cx}" y2="${cy - rng * sc - 12}" stroke="#000" stroke-width="1.4"/>`;
+  b += svgText(cx + rng * sc + 16, cy + 2, 'x', { size: 13, italic: true });
+  b += svgText(cx + 8, cy - rng * sc - 14, 'y', { size: 13, italic: true });
+  b += svgText(cx - 8, cy + 10, 'O', { size: 12, italic: true });
+
+  for (const ln of lines) {
+    const m = ln.m, c = ln.b;
+    const pts = [];
+    for (const x of [-rng, rng]) {
+      const y = m * x + c;
+      if (y >= -rng - 0.5 && y <= rng + 0.5) pts.push([x, y]);
+    }
+    for (const y of [-rng, rng]) {
+      if (Math.abs(m) > 1e-6) {
+        const x = (y - c) / m;
+        if (x > -rng && x < rng) pts.push([x, y]);
+      }
+    }
+    if (pts.length >= 2) {
+      pts.sort((p, q) => p[0] - q[0]);
+      const p1 = pts[0], p2 = pts[pts.length - 1];
+      b += `<line x1="${fmtN(cx + p1[0] * sc)}" y1="${fmtN(cy - p1[1] * sc)}" x2="${fmtN(cx + p2[0] * sc)}" y2="${fmtN(cy - p2[1] * sc)}" stroke="#000" stroke-width="1.9"/>`;
+    }
+    if (ln.showIntercepts !== false) {
+      if (Math.abs(c) <= rng && c !== 0) {
+        b += `<circle cx="${fmtN(cx)}" cy="${fmtN(cy - c * sc)}" r="3" fill="#000"/>`;
+        b += svgText(cx - 12, cy - c * sc, String(c), { size: 12 });
+      }
+      if (Math.abs(m) > 1e-6) {
+        const xi = -c / m;
+        if (Math.abs(xi) <= rng && Math.abs(xi) > 0.05) {
+          b += `<circle cx="${fmtN(cx + xi * sc)}" cy="${fmtN(cy)}" r="3" fill="#000"/>`;
+          const xiStr = Number.isInteger(xi) ? String(xi) : (ln.xIntLabel || '');
+          if (xiStr) b += svgText(cx + xi * sc, cy + 13, xiStr, { size: 12 });
+        }
+      }
+    }
+  }
+  if (opts.points) {
+    for (const pt of opts.points) {
+      const px = cx + pt.x * sc, py = cy - pt.y * sc;
+      b += `<circle cx="${fmtN(px)}" cy="${fmtN(py)}" r="3.2" fill="#000"/>`;
+      if (pt.label) b += svgText(px + (pt.dx || 10), py + (pt.dy || -10), pt.label, { size: 12 });
+    }
+  }
+  return svgWrap(w, h, b);
+}
+
+// 3. 이등변삼각형 동적 SVG (각도 변화에 따라 꼭짓점 좌표 역산)
+function drawIsoTriSvg(topAngleDeg, opts = {}) {
+  const w = 230, h = 210;
+  const baseHalf = 65;
+  const halfRad = (Math.max(20, Math.min(130, topAngleDeg)) / 2) * Math.PI / 180;
+  const height = Math.min(135, Math.max(45, baseHalf / Math.tan(halfRad)));
+  const by = 175, cx = 115;
+  const Ax = cx, Ay = by - height;
+  const Bx = cx - baseHalf, By = by;
+  const Cx = cx + baseHalf, Cy = by;
+  let b = `<polygon points="${fmtN(Ax)},${fmtN(Ay)} ${fmtN(Bx)},${fmtN(By)} ${fmtN(Cx)},${fmtN(Cy)}" fill="none" stroke="#000" stroke-width="1.9"/>`;
+  b += svgTickMark(Ax, Ay, Bx, By, 1) + svgTickMark(Ax, Ay, Cx, Cy, 1);
+  b += svgText(Ax, Ay - 13, opts.A || 'A', { size: 14, italic: true });
+  b += svgText(Bx - 12, By + 8, opts.B || 'B', { size: 14, italic: true });
+  b += svgText(Cx + 12, Cy + 8, opts.C || 'C', { size: 14, italic: true });
+  if (opts.angA) {
+    b += svgAngleArc(Ax, Ay, Math.atan2(By - Ay, Bx - Ax), Math.atan2(Cy - Ay, Cx - Ax), ARC_RADII[0], opts.angA, 15);
+  }
+  if (opts.angB) {
+    b += svgAngleArc(Bx, By, Math.atan2(Ay - By, Ax - Bx), 0, ARC_RADII[1], opts.angB, 16);
+  }
+  if (opts.angC) {
+    b += svgAngleArc(Cx, Cy, Math.PI, Math.atan2(Ay - Cy, Ax - Cx), ARC_RADII[2], opts.angC, 16);
+  }
+  if (opts.sideLabel) b += svgText((Ax + Bx) / 2 - 18, (Ay + By) / 2, opts.sideLabel, { size: 13 });
+  if (opts.baseLabel) b += svgText(cx, by + 16, opts.baseLabel, { size: 13 });
+  return svgWrap(w, h, b);
+}
+
+// 4. 직각삼각형 동적 SVG
+function drawRightTriSvg(opts = {}) {
+  const w = 240, h = 190;
+  const _an = opts.aLabel && String(opts.aLabel).match(/(\d+(?:\.\d+)?)/);
+  const _bn = opts.bLabel && String(opts.bLabel).match(/(\d+(?:\.\d+)?)/);
+  const ang = opts.angleDeg ? (opts.angleDeg * Math.PI / 180) : ((_an && _bn) ? Math.atan2(parseFloat(_an[1]), parseFloat(_bn[1])) : (35 * Math.PI / 180));
+  const base = _bn ? Math.round(135 * Math.max(0.75, Math.min(1.15, Math.pow(parseFloat(_bn[1]) / 8, 0.35)))) : 135;
+  const height = Math.min(122, Math.max(42, base * Math.tan(ang)));
+  const Bx = 45, By = 155, Cx = Bx + base, Cy = By, Ax = Cx, Ay = By - height;
+  let b = `<polygon points="${fmtN(Ax)},${fmtN(Ay)} ${fmtN(Bx)},${fmtN(By)} ${fmtN(Cx)},${fmtN(Cy)}" fill="none" stroke="#000" stroke-width="1.9"/>`;
+  b += svgRightAngle(Cx, Cy, Math.PI, -Math.PI / 2, 11);
+  b += svgText(Ax + 10, Ay - 10, opts.A || 'A', { size: 14, italic: true });
+  b += svgText(Bx - 12, By + 6, opts.B || 'B', { size: 14, italic: true });
+  b += svgText(Cx + 12, Cy + 6, opts.C || 'C', { size: 14, italic: true });
+  if (opts.angB) b += svgAngleArc(Bx, By, Math.atan2(Ay - By, Ax - Bx), 0, ARC_RADII[0], opts.angB, 17);
+  if (opts.angA) b += svgAngleArc(Ax, Ay, Math.PI / 2, Math.atan2(By - Ay, Bx - Ax), ARC_RADII[1], opts.angA, 16);
+  if (opts.aLabel) b += svgText(Cx + 18, (Ay + Cy) / 2, opts.aLabel, { size: 13 });
+  if (opts.bLabel) b += svgText((Bx + Cx) / 2, By + 16, opts.bLabel, { size: 13 });
+  if (opts.cLabel) b += svgText((Ax + Bx) / 2 - 14, (Ay + By) / 2 - 10, opts.cLabel, { size: 13 });
+  return svgWrap(w, h, b);
+}
+
+// 5. 외심/내심 동적 SVG
+function drawCenterTriSvg(mode, angADeg, opts = {}) {
+  const w = 240, h = 210;
+  const radA = Math.max(35, Math.min(115, angADeg)) * Math.PI / 180;
+  const cx = 120, cy = 105, R = 70;
+  const Ax = cx - 10, Ay = cy - R;
+  const Bx = cx - R * Math.sin(radA * 0.9), By = cy + R * 0.72;
+  const Cx = cx + R * Math.sin(radA * 0.95), Cy = cy + R * 0.72;
+  let b = `<polygon points="${fmtN(Ax)},${fmtN(Ay)} ${fmtN(Bx)},${fmtN(By)} ${fmtN(Cx)},${fmtN(Cy)}" fill="none" stroke="#000" stroke-width="1.9"/>`;
+  const Px = (Ax + Bx + Cx) / 3, Py = (Ay + By + Cy) / 3 + 5;
+  const lbl = mode === 'O' ? 'O' : 'I';
+  b += `<circle cx="${fmtN(Px)}" cy="${fmtN(Py)}" r="2.8" fill="#000"/>`;
+  b += svgText(Px + 10, Py + 10, lbl, { size: 13, italic: true });
+  b += `<line x1="${fmtN(Px)}" y1="${fmtN(Py)}" x2="${fmtN(Bx)}" y2="${fmtN(By)}" stroke="#000" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+  b += `<line x1="${fmtN(Px)}" y1="${fmtN(Py)}" x2="${fmtN(Cx)}" y2="${fmtN(Cy)}" stroke="#000" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+  if (opts.connectA) b += `<line x1="${fmtN(Px)}" y1="${fmtN(Py)}" x2="${fmtN(Ax)}" y2="${fmtN(Ay)}" stroke="#000" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+  b += svgText(Ax, Ay - 13, 'A', { size: 14, italic: true });
+  b += svgText(Bx - 12, By + 8, 'B', { size: 14, italic: true });
+  b += svgText(Cx + 12, Cy + 8, 'C', { size: 14, italic: true });
+  if (opts.angA) b += svgAngleArc(Ax, Ay, Math.atan2(By - Ay, Bx - Ax), Math.atan2(Cy - Ay, Cx - Ax), ARC_RADII[0], opts.angA, 15);
+  if (opts.angP) b += svgAngleArc(Px, Py, Math.atan2(Cy - Py, Cx - Px), Math.atan2(By - Py, Bx - Px), ARC_RADII[1], opts.angP, 16);
+  return svgWrap(w, h, b);
+}
+
+// 6. 평행사변형/사각형 동적 SVG (각도에 따라 기울기 역산)
+function drawQuadSvg(angDeg, opts = {}) {
+  const w = 250, h = 175;
+  const rad = Math.max(40, Math.min(88, angDeg)) * Math.PI / 180;
+  const _sn = opts.sideLabel && String(opts.sideLabel).match(/(\d+(?:\.\d+)?)/);
+  const _bn = opts.baseLabel && String(opts.baseLabel).match(/(\d+(?:\.\d+)?)/);
+  const sideL = _sn ? Math.round(85 * Math.max(0.72, Math.min(1.22, Math.pow(parseFloat(_sn[1]) / 8, 0.45)))) : 85;
+  const base = _bn ? Math.round(135 * Math.max(0.74, Math.min(1.18, Math.pow(parseFloat(_bn[1]) / 12, 0.45)))) : 135;
+  const Bx = 45, By = 140;
+  const Cx = Bx + base, Cy = By;
+  const Ax = Bx + sideL * Math.cos(rad), Ay = By - sideL * Math.sin(rad);
+  const Dx = Ax + base, Dy = Ay;
+  let b = `<polygon points="${fmtN(Ax)},${fmtN(Ay)} ${fmtN(Bx)},${fmtN(By)} ${fmtN(Cx)},${fmtN(Cy)} ${fmtN(Dx)},${fmtN(Dy)}" fill="none" stroke="#000" stroke-width="1.9"/>`;
+  if (opts.diag === 'BD' || opts.diag === 'both') b += `<line x1="${fmtN(Bx)}" y1="${fmtN(By)}" x2="${fmtN(Dx)}" y2="${fmtN(Dy)}" stroke="#000" stroke-width="1.3"/>`;
+  if (opts.diag === 'AC' || opts.diag === 'both') b += `<line x1="${fmtN(Ax)}" y1="${fmtN(Ay)}" x2="${fmtN(Cx)}" y2="${fmtN(Cy)}" stroke="#000" stroke-width="1.3"/>`;
+  b += svgText(Ax - 10, Ay - 12, 'A', { size: 14, italic: true });
+  b += svgText(Bx - 12, By + 8, 'B', { size: 14, italic: true });
+  b += svgText(Cx + 12, Cy + 8, 'C', { size: 14, italic: true });
+  b += svgText(Dx + 10, Dy - 12, 'D', { size: 14, italic: true });
+  if (opts.angB) b += svgAngleArc(Bx, By, Math.atan2(Ay - By, Ax - Bx), 0, ARC_RADII[0], opts.angB, 17);
+  if (opts.angC) b += svgAngleArc(Cx, Cy, Math.PI, Math.atan2(Dy - Cy, Dx - Cx), ARC_RADII[1], opts.angC, 17);
+  if (opts.angA) b += svgAngleArc(Ax, Ay, 0, Math.atan2(By - Ay, Bx - Ax), ARC_RADII[2], opts.angA, 17);
+  if (opts.baseLabel) b += svgText((Bx + Cx) / 2, By + 16, opts.baseLabel, { size: 13 });
+  if (opts.sideLabel) b += svgText((Ax + Bx) / 2 - 16, (Ay + By) / 2, opts.sideLabel, { size: 13 });
+  return svgWrap(w, h, b);
+}
+
+// 7. 평행선 & 닮음 삼각형 동적 SVG
+function drawParallelTriSvg(ratioNum, ratioDen, opts = {}) {
+  const w = 240, h = 195;
+  const Ax = 115, Ay = 28, Bx = 42, By = 165, Cx = 195, Cy = 165;
+  const t = Math.max(0.25, Math.min(0.85, ratioNum / ratioDen));
+  const Dx = Ax + (Bx - Ax) * t, Dy = Ay + (By - Ay) * t;
+  const Ex = Ax + (Cx - Ax) * t, Ey = Ay + (Cy - Ay) * t;
+  let b = `<polygon points="${Ax},${Ay} ${Bx},${By} ${Cx},${Cy}" fill="none" stroke="#000" stroke-width="1.9"/>`;
+  b += `<line x1="${fmtN(Dx)}" y1="${fmtN(Dy)}" x2="${fmtN(Ex)}" y2="${fmtN(Ey)}" stroke="#000" stroke-width="1.7"/>`;
+  b += svgText(Ax, Ay - 13, 'A', { size: 14, italic: true });
+  b += svgText(Bx - 12, By + 8, 'B', { size: 14, italic: true });
+  b += svgText(Cx + 12, Cy + 8, 'C', { size: 14, italic: true });
+  b += svgText(Dx - 14, Dy, 'D', { size: 14, italic: true });
+  b += svgText(Ex + 14, Ey, 'E', { size: 14, italic: true });
+  if (opts.ad) b += svgText((Ax + Dx) / 2 - 16, (Ay + Dy) / 2, opts.ad, { size: 13 });
+  if (opts.db) b += svgText((Dx + Bx) / 2 - 16, (Dy + By) / 2, opts.db, { size: 13 });
+  if (opts.ae) b += svgText((Ax + Ex) / 2 + 16, (Ay + Ey) / 2, opts.ae, { size: 13 });
+  if (opts.ec) b += svgText((Ex + Cx) / 2 + 16, (Ey + Cy) / 2, opts.ec, { size: 13 });
+  if (opts.de) b += svgText((Dx + Ex) / 2, Dy - 11, opts.de, { size: 13 });
+  if (opts.bc) b += svgText((Bx + Cx) / 2, By + 15, opts.bc, { size: 13 });
+  return svgWrap(w, h, b);
+}
+
+// 8. 확률 달력/원판/격자 SVG
+function drawCalendarSvg(month, startCol, days, highlightNote = '') {
+  const w = 240, h = 155;
+  const cw = 32, ch = 20, x0 = 8, y0 = 24;
+  const daysHdr = ['일', '월', '화', '수', '목', '금', '토'];
+  let b = svgText(w / 2, 11, `${month}월`, { size: 13 });
+  for (let c = 0; c < 7; c++) {
+    b += `<rect x="${x0 + c * cw}" y="${y0}" width="${cw}" height="${ch}" fill="#f3f4f6" stroke="#000" stroke-width="0.9"/>`;
+    b += svgText(x0 + c * cw + cw / 2, y0 + ch / 2, daysHdr[c], { size: 11 });
+  }
+  for (let d = 1; d <= days; d++) {
+    const idx = startCol + d - 1;
+    const r = Math.floor(idx / 7) + 1, c = idx % 7;
+    const rx = x0 + c * cw, ry = y0 + r * ch;
+    b += `<rect x="${rx}" y="${ry}" width="${cw}" height="${ch}" fill="#fff" stroke="#000" stroke-width="0.8"/>`;
+    b += svgText(rx + cw / 2, ry + ch / 2, String(d), { size: 11 });
+  }
+  return svgWrap(w, h, b);
+}
+function drawSpinnerSvg(n, labels) {
+  const w = 160, h = 160, cx = 80, cy = 80, r = 64;
+  let b = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#000" stroke-width="1.8"/>`;
+  for (let i = 0; i < n; i++) {
+    const a = (i * 2 * Math.PI) / n - Math.PI / 2;
+    const mid = ((i + 0.5) * 2 * Math.PI) / n - Math.PI / 2;
+    b += `<line x1="${cx}" y1="${cy}" x2="${fmtN(cx + r * Math.cos(a))}" y2="${fmtN(cy + r * Math.sin(a))}" stroke="#000" stroke-width="1.3"/>`;
+    const lbl = (labels && labels[i] !== undefined) ? String(labels[i]) : String(i + 1);
+    b += svgText(cx + r * 0.6 * Math.cos(mid), cy + r * 0.6 * Math.sin(mid), lbl, { size: 13 });
+  }
+  return svgWrap(w, h, b);
+}
+
+// 9. 수직선 부등식 해 SVG
+function drawIneqLineSvg(val, op, label = '') {
+  const w = 240, h = 68, y0 = 42, xL = 20, xR = 220;
+  const _vn = Number(val);
+  const cx = Number.isFinite(_vn) ? Math.round(120 + Math.max(-44, Math.min(44, _vn * 5))) : 120;
+  let b = `<line x1="${xL}" y1="${y0}" x2="${xR}" y2="${y0}" stroke="#000" stroke-width="1.5"/>`;
+  b += `<polyline points="${xR-6},${y0-4} ${xR},${y0} ${xR-6},${y0+4}" fill="none" stroke="#000" stroke-width="1.5"/>`;
+  b += `<line x1="${cx}" y1="${y0-5}" x2="${cx}" y2="${y0+5}" stroke="#000" stroke-width="1.4"/>`;
+  b += svgText(cx, y0 + 16, String(val), { size: 13 });
+  const closed = (op === '<=' || op === '>=');
+  const goRight = (op === '>' || op === '>=');
+  const endX = goRight ? xR - 14 : xL + 10;
+  const topY = 18;
+  b += `<polyline points="${cx},${y0} ${cx},${topY} ${endX},${topY}" fill="none" stroke="#000" stroke-width="2"/>`;
+  if (goRight) b += `<polyline points="${endX-6},${topY-4} ${endX},${topY} ${endX-6},${topY+4}" fill="none" stroke="#000" stroke-width="1.6"/>`;
+  else b += `<polyline points="${endX+6},${topY-4} ${endX},${topY} ${endX+6},${topY+4}" fill="none" stroke="#000" stroke-width="1.6"/>`;
+  b += `<circle cx="${cx}" cy="${y0}" r="4" fill="${closed ? '#000' : '#fff'}" stroke="#000" stroke-width="1.6"/>`;
+  if (label) b += svgText(26, 16, label, { size: 13 });
+  return svgWrap(w, h, b);
+}
+
+// 10. 간단한 표 SVG
+function drawTableBoxSvg(headers, rows) {
+  const cols = headers.length;
+  const cw = Math.max(44, Math.min(72, Math.floor(220 / cols)));
+  const ch = 26, x0 = 12, y0 = 12;
+  const w = x0 * 2 + cw * cols, h = y0 * 2 + ch * (rows.length + 1);
+  let b = '';
+  for (let c = 0; c < cols; c++) {
+    b += `<rect x="${x0 + c * cw}" y="${y0}" width="${cw}" height="${ch}" fill="#f3f4f6" stroke="#000" stroke-width="1.1"/>`;
+    b += svgText(x0 + c * cw + cw / 2, y0 + ch / 2, headers[c], { size: 12 });
+  }
+  for (let r = 0; r < rows.length; r++) {
+    for (let c = 0; c < cols; c++) {
+      b += `<rect x="${x0 + c * cw}" y="${y0 + (r + 1) * ch}" width="${cw}" height="${ch}" fill="#fff" stroke="#000" stroke-width="1"/>`;
+      b += svgText(x0 + c * cw + cw / 2, y0 + (r + 1) * ch + ch / 2, String(rows[r][c]), { size: 12 });
+    }
+  }
+  return svgWrap(w, h, b);
+}
+
+// === _localizeProblem START ===
+function _localizeProblem(res) {
+  if (!res || typeof res !== 'object') return res;
+  const NAMES_NB = ["수아", "현우", "민수", "윤호", "민지", "지우", "지호", "민서", "민호", "준호", "준희", "지유", "민재", "태호", "시우", "혜수", "지혜", "태희", "민규", "서아", "주희", "윤서", "미희", "은서", "유나", "현서", "승우", "정우", "현수", "지희", "경수", "예지", "준우", "은지", "주호", "은주", "진희", "찬우", "선아", "지아", "예나", "서우", "연우", "건우", "선우", "진우", "시후", "동하", "규하", "서하", "철수", "영희", "영수", "수지", "세아", "채아", "다혜", "예서", "소희", "보미", "소미", "재희", "도희", "도하", "연서", "동규", "가희", "나래", "다해", "라희", "아라", "하리", "수하", "유하", "시하", "태하", "규리", "다희", "건희", "찬희", "승희", "경희", "영서", "민하", "준하", "태우", "재우"];
+  const NAMES_B = ["도윤", "지민", "하은", "서준", "예진", "태현", "채원", "서연", "예준", "찬솔", "민준", "재훈", "수진", "지안", "지성", "한빛", "상민", "지연", "지훈", "혜진", "동진", "수빈", "원준", "미란", "태민", "정민", "서진", "성진", "다현", "세영", "하린", "수민", "태성", "미진", "서윤", "재석", "영민", "혜정", "민성", "승현", "경민", "준영", "미영", "나은", "하진", "주형", "지윤", "현진", "소민", "현민", "민정", "하준", "주원", "우진", "현준", "승민", "지환", "도현", "태윤", "재현", "재민", "성민", "성현", "성훈", "동현", "강민", "찬영", "민혁", "민석", "준혁", "승훈", "하윤", "서현", "예은", "예린", "소윤", "유진", "수현", "지원", "나연", "다은", "소연", "채윤", "시은", "가은", "세은", "주은", "아린", "아윤", "지율", "소율", "다인", "한솔", "한결", "라온", "유준", "시윤", "은빈", "가빈", "다빈", "하람", "가람", "나윤"];
+  const NOUN_GROUPS = [["도서관", "체육관", "박물관", "미술관", "과학관", "수영장", "운동장", "식물원", "동물원", "영화관", "수족관", "캠핑장", "공연장", "전시장", "복지관", "학원", "공원"], ["문구점", "편의점", "서점", "빵집", "식당", "시장", "화방", "약국"], ["수박", "레몬", "멜론", "자몽"], ["연필", "볼펜", "공책", "형광펜", "필통", "색연필", "수첩", "사인펜"], ["사탕", "초콜릿", "도넛", "머핀", "푸딩", "마카롱", "와플", "베이글"], ["튤립", "카네이션", "백합", "목련", "연꽃", "동백", "벚꽃"], ["소설책", "만화책", "동화책", "위인전", "수필집", "과학책", "역사책"], ["구슬", "바둑돌", "조약돌"], ["마트", "카페", "놀이터", "약수터", "휴게소", "보건소"], ["사과", "포도", "딸기", "복숭아", "바나나", "오렌지", "키위", "망고", "자두", "체리", "참외"], ["지우개", "노트", "색종이", "스티커", "메모지"], ["과자", "쿠키", "젤리", "케이크", "파이", "타르트", "카스텔라", "크래커"], ["우유", "주스", "음료수", "두유", "코코아", "식혜", "보리차"], ["장미", "국화", "개나리", "진달래", "코스모스", "해바라기", "라벤더"]];
+  const HOME_BASE_B = ['자택', '별장', '민박'];
+  const HOME_BASE_ALL = ['자택', '숙소', '본가'];
+  const ELDER_HOME = ['외할머니 댁', '이모 댁', '고모 댁', '삼촌 댁'];
+
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pickRand = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  // Extract visible text from SVG including 1-char <text> sequences
+  function extractSvgText(svg) {
+    if (typeof svg !== 'string') return '';
+    let out = '';
+    const re = /<text\b[^>]*>([^<]*)<\/text>/g;
+    let m;
+    while ((m = re.exec(svg)) !== null) {
+      out += m[1];
+    }
+    return out + ' ' + svg.replace(/<[^>]+>/g, ' ');
+  }
+
+  // Collect all text to build a single consistent mapping per problem
+  const parts = [];
+  for (const k of ['stem', 'question', 'solution', 'explanation', 'answer']) {
+    if (typeof res[k] === 'string') parts.push(res[k]);
+  }
+  if (Array.isArray(res.choices)) {
+    for (const c of res.choices) {
+      if (typeof c === 'string') parts.push(c);
+      else if (c && typeof c.text === 'string') parts.push(c.text);
+    }
+  }
+  for (const k of ['figure', 'svg']) {
+    if (typeof res[k] === 'string') parts.push(extractSvgText(res[k]));
+  }
+  const corpus = parts.join('\n');
+  if (!corpus) return res;
+
+  // Mask LaTeX math $...$ before scanning
+  const corpusNoMath = corpus.replace(/\$[^$]*\$/g, ' ');
+
+  // Particle suffix regex for Korean word boundary matching
+  const NAME_TAIL = '(?=(?:이?(?:는|은|가|와|과|의|를|을|에게|한테|보다|도|만|랑|이랑|네|씨|군|양|야|아|께|께서|처럼|부터|까지|마저|조차|밖에)(?![가-힣])|이(?=[^가-힣]|$)|[^가-힣]|$))';
+  const NOUN_TAIL = '(?=(?:은|는|이|가|을|를|의|에|에서|에게|으로|로|와|과|도|만|까지|부터|보다|처럼|마다|이나|나|이라도|라도|랑|이랑|하고|쪽|앞|뒤|옆|안|밖|속|위|아래|값|수|개|원|명|권|송이|자루|봉지|상자|병|잔|통|판|묶음|세트|들)?(?:[^가-힣]|$))';
+
+  const map = new Map();
+  const used = new Set();
+
+  // 1. Scan & map names (2-char -> 2-char, same batchim, no collisions)
+  const foundNB = [];
+  for (const name of NAMES_NB) {
+    if (corpusNoMath.includes(name)) {
+      const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
+      if (re.test(corpusNoMath)) {
+        foundNB.push(name);
+        used.add(name);
+      }
+    }
+  }
+  const foundB = [];
+  for (const name of NAMES_B) {
+    if (corpusNoMath.includes(name)) {
+      const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
+      if (re.test(corpusNoMath)) {
+        foundB.push(name);
+        used.add(name);
+      }
+    }
+  }
+
+  for (const name of foundNB) {
+    const pool = NAMES_NB.filter(x => !used.has(x));
+    if (pool.length > 0) {
+      const repl = pickRand(pool);
+      map.set(name, { repl, isName: true });
+      used.add(repl);
+    }
+  }
+  for (const name of foundB) {
+    const pool = NAMES_B.filter(x => !used.has(x));
+    if (pool.length > 0) {
+      const repl = pickRand(pool);
+      map.set(name, { repl, isName: true });
+      used.add(repl);
+    }
+  }
+
+  // 2. Scan & map category nouns (same category & same batchim, no collisions)
+  for (const grp of NOUN_GROUPS) {
+    const found = [];
+    for (const w of grp) {
+      if (corpusNoMath.includes(w)) {
+        const re = new RegExp('(?<![가-힣])' + escRe(w) + NOUN_TAIL);
+        if (re.test(corpusNoMath)) {
+          found.push(w);
+          used.add(w);
+        }
+      }
+    }
+    for (const w of found) {
+      const pool = grp.filter(x => !used.has(x));
+      if (pool.length > 0) {
+        const repl = pickRand(pool);
+        map.set(w, { repl, isName: false });
+        used.add(repl);
+      }
+    }
+  }
+
+  // 3. Contextual home phrases (never bare '집'!)
+  const hasJibeuro = /(?<![가-힣])집으로(?![가-힣])/.test(corpusNoMath);
+  const hasHomeCtx = hasJibeuro || /(?<![가-힣])집(?:에서|까지| 앞)(?![가-힣])/.test(corpusNoMath);
+  const homeBase = hasHomeCtx ? pickRand(hasJibeuro ? HOME_BASE_B : HOME_BASE_ALL) : null;
+  const hasHalmeoni = corpusNoMath.includes('할머니 댁');
+  const elderRepl = hasHalmeoni ? pickRand(ELDER_HOME) : null;
+
+  if (map.size === 0 && !homeBase && !elderRepl) return res;
+
+  // Precompile replacement regexes (longest first)
+  const entries = Array.from(map.entries()).sort((a, b) => b[0].length - a[0].length);
+  const compiled = entries.map(([orig, info]) => ({
+    orig,
+    repl: info.repl,
+    re: new RegExp('(?<![가-힣])' + escRe(orig) + (info.isName ? NAME_TAIL : NOUN_TAIL), 'g')
+  }));
+
+  function replacePlainText(str) {
+    if (typeof str !== 'string' || !str) return str;
+    // Protect LaTeX $...$ and HTML tags
+    const tokens = [];
+    let s = str.replace(/(\$[^$]*\$|<[^>]*>)/g, m => {
+      tokens.push(m);
+      return `\uE010${tokens.length - 1}\uE011`;
+    });
+    // Single-pass token substitution to prevent chain-replacement (A->B then B->C)
+    const ph = [];
+    for (const item of compiled) {
+      if (s.includes(item.orig)) {
+        s = s.replace(item.re, () => {
+          ph.push(item.repl);
+          return `\uE012${ph.length - 1}\uE013`;
+        });
+      }
+    }
+    if (homeBase) {
+      s = s.replace(/(?<![가-힣])집(에서|까지|으로| 앞)(?![가-힣])/g, (_, tail) => {
+        ph.push(homeBase + tail);
+        return `\uE012${ph.length - 1}\uE013`;
+      });
+    }
+    if (elderRepl) {
+      s = s.replace(/할머니 댁/g, () => {
+        ph.push(elderRepl);
+        return `\uE012${ph.length - 1}\uE013`;
+      });
+    }
+    if (ph.length > 0) {
+      s = s.replace(/\uE012(\d+)\uE013/g, (_, i) => ph[Number(i)]);
+    }
+    if (tokens.length > 0) {
+      s = s.replace(/\uE010(\d+)\uE011/g, (_, i) => tokens[Number(i)]);
+    }
+    return s;
+  }
+
+  function replaceSvg(svg) {
+    if (typeof svg !== 'string' || !svg) return svg;
+    // 1. Replace normal text nodes inside tags (e.g. <text>민서</text>)
+    let s = svg.replace(/>([^<]+)</g, (m, txt) => {
+      if (!/[가-힣]/.test(txt)) return m;
+      return '>' + replacePlainText(txt) + '<';
+    });
+    // 2. Replace consecutive 1-char <text ...>c</text> sequences (PT.drawCoordPlaneK22A)
+    const textTagRe = /(<text\b[^>]*>)([가-힣])(<\/text>)/g;
+    const nodes = [];
+    let m;
+    while ((m = textTagRe.exec(s)) !== null) {
+      const xm = m[1].match(/\bx="([^"]+)"/);
+      const ym = m[1].match(/\by="([^"]+)"/);
+      nodes.push({
+        start: m.index,
+        end: m.index + m[0].length,
+        open: m[1],
+        ch: m[2],
+        close: m[3],
+        x: xm ? parseFloat(xm[1]) : NaN,
+        y: ym ? parseFloat(ym[1]) : NaN
+      });
+    }
+    if (nodes.length >= 2) {
+      // Group strictly adjacent <text> tags on the same line (same y, close x)
+      const runs = [];
+      let cur = [nodes[0]];
+      for (let i = 1; i < nodes.length; i++) {
+        const prev = nodes[i - 1], nxt = nodes[i];
+        const gap = s.slice(prev.end, nxt.start);
+        const sameLine = (isNaN(prev.x) || isNaN(nxt.x) || isNaN(prev.y) || isNaN(nxt.y))
+          ? true
+          : (Math.abs(nxt.y - prev.y) < 2.5 && (nxt.x - prev.x) > 0 && (nxt.x - prev.x) < 28);
+        if (/^\s*$/.test(gap) && sameLine) {
+          cur.push(nxt);
+        } else {
+          if (cur.length >= 2) runs.push(cur);
+          cur = [nxt];
+        }
+      }
+      if (cur.length >= 2) runs.push(cur);
+
+      // Apply replacements right-to-left on char runs (same-length words only so x coords stay exact)
+      const edits = [];
+      for (const run of runs) {
+        const word = run.map(n => n.ch).join('');
+        for (const item of compiled) {
+          if (item.orig.length === item.repl.length && word.includes(item.orig)) {
+            let pos = 0;
+            while ((pos = word.indexOf(item.orig, pos)) !== -1) {
+              // Check boundary within the run
+              const beforeOk = (pos === 0);
+              const afterOk = (pos + item.orig.length === word.length) || /^(?:이|는|은|가|와|과|의|를|을|도|만)$/.test(word.slice(pos + item.orig.length));
+              if (beforeOk && afterOk) {
+                for (let k = 0; k < item.orig.length; k++) {
+                  const nd = run[pos + k];
+                  edits.push({ start: nd.start, end: nd.end, rep: nd.open + item.repl[k] + nd.close });
+                }
+              }
+              pos += item.orig.length;
+            }
+          }
+        }
+      }
+      if (edits.length > 0) {
+        edits.sort((a, b) => b.start - a.start);
+        for (const e of edits) {
+          s = s.slice(0, e.start) + e.rep + s.slice(e.end);
+        }
+      }
+    }
+    return s;
+  }
+
+  for (const k of ['stem', 'question', 'solution', 'explanation', 'answer']) {
+    if (typeof res[k] === 'string') res[k] = replacePlainText(res[k]);
+  }
+  if (Array.isArray(res.choices)) {
+    res.choices = res.choices.map(c => {
+      if (typeof c === 'string') return replacePlainText(c);
+      if (c && typeof c.text === 'string') return { ...c, text: replacePlainText(c.text) };
+      return c;
+    });
+  }
+  for (const k of ['figure', 'svg']) {
+    if (typeof res[k] === 'string') res[k] = replaceSvg(res[k]);
+  }
+  return res;
+}
+// === _localizeProblem END ===
+
+const __F1_F={
+"f1_82_02_03_m2_f2c_u6_1_2_015":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2c_u6_1_2_017":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2d_u4_1_2_015":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2d_u4_1_3_019":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2e_u4_1_2_015":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2e_u4_1_3_015":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2f_u4_1_1_020":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2f_u4_1_2_019":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2g_u5_1_1_014":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2g_u5_1_1_020":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2g_u5_1_3_018":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2h_u4_1_3_013":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2h_u4_1_3_020":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2i_u5_1_1_018":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2i_u5_1_2_012":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2i_u5_1_2_020":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2j_u4_1_1_014":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (true) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (true) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_82_02_03_m2_f2j_u4_1_3_020":function() {
+  const _l_res = (function() {
+  if (true) {
+    const base = randInt(6, 14), h = randInt(4, 10);
+    const area = (base * h) / 2;
+    const fig = drawQuadSvg(65, { diag: 'AC', baseLabel: `${base} cm`, sideLabel: `넓이 기준` });
+    if (false) {
+      const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${area*2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-2}\\text{ cm}^2$`, `$${area+6}\\text{ cm}^2$`, `$${base+h}\\text{ cm}^2$`]);
+      return {
+        stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $AC$, $BD$의 교점을 $O$라 하자. $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이를 고르시오.`,
+        choices, answer,
+        solution: `$\\overline{AD}\\parallel \\overline{BC}$이므로 밑변 $\\overline{BC}$와 높이가 같은 $\\triangle DBC$의 넓이는 $\\triangle ABC$의 넓이와 같은 $${area}\\text{ cm}^2$이다.`,
+        figure: fig
+      };
+    }
+    return {
+      stem: `$\\overline{AD}\\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\triangle ABC$의 넓이가 $${area}\\text{ cm}^2$일 때, $\\triangle DBC$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+      choices: [],
+      answer: String(area),
+      solution: `평행선 사이의 높이가 같으므로 $\\triangle DBC=\\triangle ABC=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  const d1 = randInt(3, 8) * 2, d2 = randInt(4, 9) * 2;
+  const area = (d1 * d2) / 2;
+  const fig = drawQuadSvg(72, { diag: 'both', baseLabel: `마름모` });
+  if (false) {
+    const { choices, answer } = makeChoices5(`$${area}\\text{ cm}^2$`, [`$${d1*d2}\\text{ cm}^2$`, `$${area+4}\\text{ cm}^2$`, `$${area-4}\\text{ cm}^2$`, `$${d1+d2}\\text{ cm}^2$`, `$${area+8}\\text{ cm}^2$`]);
+    return {
+      stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이를 고르시오.`,
+      choices, answer,
+      solution: `마름모의 두 대각선은 서로 수직이등분하므로 넓이는 $\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}\\text{ cm}^2$이다.`,
+      figure: fig
+    };
+  }
+  return {
+    stem: `두 대각선의 길이가 각각 $${d1}\\text{ cm}$, $${d2}\\text{ cm}$인 마름모 $ABCD$의 넓이는 몇 $\\text{cm}^2$인지 구하시오.`,
+    choices: [],
+    answer: String(area),
+    solution: `$\\dfrac{1}{2}\\times ${d1}\\times ${d2}=${area}$이므로 넓이는 $${area}\\text{ cm}^2$이다.`,
+    figure: fig
+  };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+};
+const __F1_LEVEL={"f1_82_02_03_m2_f2c_u6_1_2_015": 4, "f1_82_02_03_m2_f2c_u6_1_2_017": 4, "f1_82_02_03_m2_f2d_u4_1_2_015": 4, "f1_82_02_03_m2_f2d_u4_1_3_019": 4, "f1_82_02_03_m2_f2e_u4_1_2_015": 3, "f1_82_02_03_m2_f2e_u4_1_3_015": 3, "f1_82_02_03_m2_f2f_u4_1_1_020": 4, "f1_82_02_03_m2_f2f_u4_1_2_019": 4, "f1_82_02_03_m2_f2g_u5_1_1_014": 4, "f1_82_02_03_m2_f2g_u5_1_1_020": 4, "f1_82_02_03_m2_f2g_u5_1_3_018": 4, "f1_82_02_03_m2_f2h_u4_1_3_013": 3, "f1_82_02_03_m2_f2h_u4_1_3_020": 4, "f1_82_02_03_m2_f2i_u5_1_1_018": 3, "f1_82_02_03_m2_f2i_u5_1_2_012": 2, "f1_82_02_03_m2_f2i_u5_1_2_020": 4, "f1_82_02_03_m2_f2j_u4_1_1_014": 4, "f1_82_02_03_m2_f2j_u4_1_3_020": 3};
+const __F1_NAMES={"f1_82_02_03_m2_f2c_u6_1_2_015": "추가 변형 f1_82_02_03_m2_f2c_u6_1_2_015", "f1_82_02_03_m2_f2c_u6_1_2_017": "추가 변형 f1_82_02_03_m2_f2c_u6_1_2_017", "f1_82_02_03_m2_f2d_u4_1_2_015": "추가 변형 f1_82_02_03_m2_f2d_u4_1_2_015", "f1_82_02_03_m2_f2d_u4_1_3_019": "추가 변형 f1_82_02_03_m2_f2d_u4_1_3_019", "f1_82_02_03_m2_f2e_u4_1_2_015": "추가 변형 f1_82_02_03_m2_f2e_u4_1_2_015", "f1_82_02_03_m2_f2e_u4_1_3_015": "추가 변형 f1_82_02_03_m2_f2e_u4_1_3_015", "f1_82_02_03_m2_f2f_u4_1_1_020": "추가 변형 f1_82_02_03_m2_f2f_u4_1_1_020", "f1_82_02_03_m2_f2f_u4_1_2_019": "추가 변형 f1_82_02_03_m2_f2f_u4_1_2_019", "f1_82_02_03_m2_f2g_u5_1_1_014": "추가 변형 f1_82_02_03_m2_f2g_u5_1_1_014", "f1_82_02_03_m2_f2g_u5_1_1_020": "추가 변형 f1_82_02_03_m2_f2g_u5_1_1_020", "f1_82_02_03_m2_f2g_u5_1_3_018": "추가 변형 f1_82_02_03_m2_f2g_u5_1_3_018", "f1_82_02_03_m2_f2h_u4_1_3_013": "추가 변형 f1_82_02_03_m2_f2h_u4_1_3_013", "f1_82_02_03_m2_f2h_u4_1_3_020": "추가 변형 f1_82_02_03_m2_f2h_u4_1_3_020", "f1_82_02_03_m2_f2i_u5_1_1_018": "추가 변형 f1_82_02_03_m2_f2i_u5_1_1_018", "f1_82_02_03_m2_f2i_u5_1_2_012": "추가 변형 f1_82_02_03_m2_f2i_u5_1_2_012", "f1_82_02_03_m2_f2i_u5_1_2_020": "추가 변형 f1_82_02_03_m2_f2i_u5_1_2_020", "f1_82_02_03_m2_f2j_u4_1_1_014": "추가 변형 f1_82_02_03_m2_f2j_u4_1_1_014", "f1_82_02_03_m2_f2j_u4_1_3_020": "추가 변형 f1_82_02_03_m2_f2j_u4_1_3_020"};
+const __F1_IDS=["f1_82_02_03_m2_f2c_u6_1_2_015", "f1_82_02_03_m2_f2c_u6_1_2_017", "f1_82_02_03_m2_f2d_u4_1_2_015", "f1_82_02_03_m2_f2d_u4_1_3_019", "f1_82_02_03_m2_f2e_u4_1_2_015", "f1_82_02_03_m2_f2e_u4_1_3_015", "f1_82_02_03_m2_f2f_u4_1_1_020", "f1_82_02_03_m2_f2f_u4_1_2_019", "f1_82_02_03_m2_f2g_u5_1_1_014", "f1_82_02_03_m2_f2g_u5_1_1_020", "f1_82_02_03_m2_f2g_u5_1_3_018", "f1_82_02_03_m2_f2h_u4_1_3_013", "f1_82_02_03_m2_f2h_u4_1_3_020", "f1_82_02_03_m2_f2i_u5_1_1_018", "f1_82_02_03_m2_f2i_u5_1_2_012", "f1_82_02_03_m2_f2i_u5_1_2_020", "f1_82_02_03_m2_f2j_u4_1_1_014", "f1_82_02_03_m2_f2j_u4_1_3_020"];
+const __F1_TYPES=__F1_IDS.map(id=>({id,name:__F1_NAMES[id],level:__F1_LEVEL[id],think:__F1_LEVEL[id],covers:[],gen:function(R){__F1_R=R;let x;for(let k=0;k<32;k++){__F1_RESETS.forEach(reset=>reset());try{x=__F1_F[id]();}catch(e){if(!/Cannot read properties of null/.test(String(e))||!/choices/.test(String(e)))throw e;x=null;}if(x&&typeof x==="object")break;}if(!x||typeof x!=="object")throw Error("empty source result: "+id);const c=Array.isArray(x.choices)&&x.choices.length?x.choices.map(String):undefined;let a=x.answer;if(c){const cm={"①":1,"②":2,"③":3,"④":4,"⑤":5};const str=String(a).trim();if(cm[str])a=cm[str];else if(/^\s*[1-5]\s*$/.test(str))a=Number(str);else if(!Number.isInteger(a)||a<1||a>5){const ix=c.findIndex(v=>v===str);if(ix>=0)a=ix+1;}}return {question:String(x.stem??x.question??""),choices:c,answer:a,solution:String(x.solution??""),figure:x.figure||undefined};}}));
+const __F1_BYID=Object.fromEntries(__F1_TYPES.map(t=>[t.id,t]));
+REGISTER({unit:"m2_quad",types:__F1_TYPES,make:function(t,seed){const type=__F1_BYID[String(t)];if(!type)throw Error("unknown f1 type "+t);return type.gen(H.rng(seed>>>0));}});
+})();
+
+})(R,H);
+})(REGISTER,H);

@@ -762,3 +762,2832 @@ REGISTER((function (H) {
 
 })((function (R) { const ok = new Set(["m3radical01","m3radical02","m3radical03","m3radical05","m3radical07","m3radical09","m3radical14"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
 
+
+/*F1_LINKED*/;(function(R0,H){const keep=new Set(["f1_91_02_01_m3_f3a_u1_1_2_017", "f1_91_02_01_m3_f3c_u1_1_2_004", "f1_91_02_01_m3_f3c_u1_1_2_013", "f1_91_02_01_m3_f3c_u1_1_2_015", "f1_91_02_01_m3_f3c_u1_1_3_012", "f1_91_02_01_m3_f3d_u1_1_3_003", "f1_91_02_01_m3_f3f_u1_1_2_003", "f1_91_02_01_m3_f3f_u1_1_3_004", "f1_91_02_01_m3_f3g_u1_1_3_003", "f1_91_02_01_m3_f3h_u1_1_3_017", "f1_91_02_02_m3_f3a_u1_1_2_016", "f1_91_02_02_m3_f3a_u1_1_3_016", "f1_91_02_02_m3_f3c_u1_1_2_016", "f1_91_02_02_m3_f3e_u1_1_2_013", "f1_91_02_02_m3_f3h_u1_1_2_016", "f1_91_02_02_m3_f3i_u1_1_2_015", "f1_91_02_03_m3_f3a_u1_1_2_002", "f1_91_02_03_m3_f3a_u1_1_3_018", "f1_91_02_03_m3_f3d_u1_1_2_003", "f1_91_02_03_m3_f3e_u1_1_2_002", "f1_91_02_03_m3_f3e_u1_1_2_007", "f1_91_02_03_m3_f3h_u1_1_2_003", "f1_91_02_03_m3_f3h_u1_1_2_017", "f1_91_02_03_m3_f3h_u1_1_3_003", "f1_91_02_03_m3_f3i_u1_1_3_010"]);const R=g=>{g.types=g.types.filter(t=>keep.has(t.id));if(g.types.length)R0(g)};
+(function(REGISTER,H){
+(function(){
+let __F1_R;
+const __F1_RESETS=[];
+const Math=Object.create(globalThis.Math);Object.defineProperty(Math,"random",{value:()=>__F1_R.next()});
+
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function gcd(a, b) {
+  a = Math.abs(Math.round(a));
+  b = Math.abs(Math.round(b));
+  while (b) { [a, b] = [b, a % b]; }
+  return a || 1;
+}
+function lcm(a, b) {
+  return Math.abs(a * b) / gcd(a, b);
+}
+function frac(n, d) {
+  if (d < 0) { n = -n; d = -d; }
+  if (n === 0) return "0";
+  const g = gcd(n, d);
+  n /= g; d /= g;
+  if (d === 1) return String(n);
+  return n < 0 ? `-\\dfrac{${-n}}{${d}}` : `\\dfrac{${n}}{${d}}`;
+}
+function simplifySqrt(n) {
+  n = Math.round(n);
+  if (n <= 0) return [0, 1];
+  let coef = 1, rad = n;
+  for (let i = 2; i * i <= rad; i++) {
+    while (rad % (i * i) === 0) {
+      coef *= i;
+      rad /= i * i;
+    }
+  }
+  return [coef, rad];
+}
+function fmtSqrt(coef, rad) {
+  if (coef === 0) return "0";
+  if (rad === 1) return String(coef);
+  if (coef === 1) return `\\sqrt{${rad}}`;
+  if (coef === -1) return `-\\sqrt{${rad}}`;
+  return `${coef}\\sqrt{${rad}}`;
+}
+function fmtSqrtN(n) {
+  const [c, r] = simplifySqrt(n);
+  return fmtSqrt(c, r);
+}
+function makeChoices(correct, distractors) {
+  const marks = ['①', '②', '③', '④', '⑤'];
+  const pool = [String(correct)];
+  for (const d of distractors) {
+    const s = String(d);
+    if (s && !pool.includes(s)) pool.push(s);
+    if (pool.length === 5) break;
+  }
+  let guard = 0;
+  while (pool.length < 5 && guard < 50) {
+    guard++;
+    const cand = `$${guard + 10}$`;
+    if (!pool.includes(cand)) pool.push(cand);
+  }
+  const shuffled = shuffle(pool);
+  const idx = shuffled.indexOf(String(correct));
+  return { choices: shuffled, answer: marks[idx] };
+}
+function escHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// Picture_Tool SVG helpers (기하-수치 동기화 & 인접 각 호 어긋남 처리)
+const PT = {
+  svg(w, h, body) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="max-width:100%;height:auto;"><rect width="100%" height="100%" fill="white"/>${body}</svg>`;
+  },
+  line(x1, y1, x2, y2, opts = {}) {
+    const dash = opts.dash ? ` stroke-dasharray="${opts.dash}"` : '';
+    const sw = opts.sw || 1.5;
+    const col = opts.col || '#111';
+    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${sw}"${dash}/>`;
+  },
+  text(x, y, txt, opts = {}) {
+    const fs = opts.fs || 13;
+    const anchor = opts.anchor || 'middle';
+    const col = opts.col || '#111';
+    const italic = opts.italic ? ' font-style="italic"' : '';
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="${fs}" font-family="Times New Roman, serif" fill="${col}" stroke="white" stroke-width="3" paint-order="stroke"${italic}>${escHtml(txt)}</text>`;
+  },
+  dot(x, y, r = 3, col = '#111') {
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${col}"/>`;
+  },
+  rightAngle(vx, vy, p1x, p1y, p2x, p2y, sz = 9) {
+    const d1 = Math.hypot(p1x - vx, p1y - vy) || 1;
+    const d2 = Math.hypot(p2x - vx, p2y - vy) || 1;
+    const u1x = (p1x - vx) / d1 * sz, u1y = (p1y - vy) / d1 * sz;
+    const u2x = (p2x - vx) / d2 * sz, u2y = (p2y - vy) / d2 * sz;
+    return `<path d="M ${(vx + u1x).toFixed(1)},${(vy + u1y).toFixed(1)} L ${(vx + u1x + u2x).toFixed(1)},${(vy + u1y + u2y).toFixed(1)} L ${(vx + u2x).toFixed(1)},${(vy + u2y).toFixed(1)}" fill="none" stroke="#111" stroke-width="1.1"/>`;
+  },
+  angleArc(vx, vy, p1x, p1y, p2x, p2y, r = 20, label = '', col = '#2563eb') {
+    let a1 = Math.atan2(p1y - vy, p1x - vx);
+    let a2 = Math.atan2(p2y - vy, p2x - vx);
+    let diff = a2 - a1;
+    while (diff <= -Math.PI) diff += 2 * Math.PI;
+    while (diff > Math.PI) diff -= 2 * Math.PI;
+    const sweep = diff >= 0 ? 1 : 0;
+    const sx = vx + r * Math.cos(a1), sy = vy + r * Math.sin(a1);
+    const ex = vx + r * Math.cos(a2), ey = vy + r * Math.sin(a2);
+    let out = `<path d="M ${sx.toFixed(1)},${sy.toFixed(1)} A ${r},${r} 0 0,${sweep} ${ex.toFixed(1)},${ey.toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.3"/>`;
+    if (label) {
+      const mid = a1 + diff / 2;
+      const lr = r + 13;
+      out += PT.text(vx + lr * Math.cos(mid), vy + lr * Math.sin(mid), label, { fs: 12, col });
+    }
+    return out;
+  },
+  // 인접 각 호 어긋남 처리용 반지름 배열
+  staggerRadii: [18, 27, 21, 30],
+  drawRightTri(opts) {
+    // opts: { aLabel, bLabel, cLabel, abLabel, bcLabel, acLabel, angleA, angleB, w, h }
+    const w = opts.w || 220, h = opts.h || 180;
+    const deg = opts.deg || 38;
+    const rad = deg * Math.PI / 180;
+    const base = 120;
+    const height = Math.min(115, Math.max(45, base * Math.tan(rad)));
+    const Cx = 165, Cy = 140;
+    const Ax = Cx - base, Ay = Cy;
+    const Bx = Cx, By = Cy - height;
+    let body = `<polygon points="${Ax.toFixed(1)},${Ay.toFixed(1)} ${Cx.toFixed(1)},${Cy.toFixed(1)} ${Bx.toFixed(1)},${By.toFixed(1)}" fill="none" stroke="#111" stroke-width="1.6"/>`;
+    body += PT.rightAngle(Cx, Cy, Ax, Ay, Bx, By, 9);
+    if (opts.angleA) body += PT.angleArc(Ax, Ay, Bx, By, Cx, Cy, 22, opts.angleA);
+    if (opts.angleB) body += PT.angleArc(Bx, By, Cx, Cy, Ax, Ay, 22, opts.angleB);
+    body += PT.text(Ax - 12, Ay + 6, opts.aLabel || 'A');
+    body += PT.text(Bx + 6, By - 12, opts.bLabel || 'B');
+    body += PT.text(Cx + 12, Cy + 6, opts.cLabel || 'C');
+    if (opts.acLabel) body += PT.text((Ax + Cx) / 2, Cy + 16, opts.acLabel, { fs: 12 });
+    if (opts.bcLabel) body += PT.text(Cx + 20, (By + Cy) / 2, opts.bcLabel, { fs: 12 });
+    if (opts.abLabel) body += PT.text((Ax + Bx) / 2 - 16, (Ay + By) / 2 - 10, opts.abLabel, { fs: 12 });
+    return PT.svg(w, h, body);
+  },
+  drawNumberLine(opts) {
+    const w = opts.w || 280, h = opts.h || 70;
+    const min = opts.min ?? -3, max = opts.max ?? 5;
+    const pad = 25, y = 38;
+    const scale = (w - 2 * pad) / (max - min);
+    const toX = v => pad + (v - min) * scale;
+    let body = PT.line(pad - 10, y, w - pad + 10, y, { sw: 1.4 });
+    body += `<polygon points="${w - pad + 12},${y} ${w - pad + 5},${y - 4} ${w - pad + 5},${y + 4}" fill="#111"/>`;
+    for (let v = min; v <= max; v++) {
+      const x = toX(v);
+      body += PT.line(x, y - 4, x, y + 4, { sw: 1.2 });
+      body += PT.text(x, y + 16, String(v), { fs: 11 });
+    }
+    for (const pt of (opts.points || [])) {
+      const x = toX(pt.x);
+      body += PT.dot(x, y, 4, pt.col || '#dc2626');
+      if (pt.label) body += PT.text(x, y - 16, pt.label, { fs: 12, col: pt.col || '#dc2626' });
+    }
+    return PT.svg(w, h, body);
+  },
+  drawCoordPlane(opts) {
+    const w = opts.w || 220, h = opts.h || 220;
+    const xr = opts.xRange || [-5, 5], yr = opts.yRange || [-5, 5];
+    const pad = 22;
+    const sx = (w - 2 * pad) / (xr[1] - xr[0]);
+    const sy = (h - 2 * pad) / (yr[1] - yr[0]);
+    const toX = x => pad + (x - xr[0]) * sx;
+    const toY = y => h - pad - (y - yr[0]) * sy;
+    const ox = toX(0), oy = toY(0);
+    let body = '';
+    if (opts.grid !== false) {
+      for (let x = xr[0]; x <= xr[1]; x++) body += PT.line(toX(x), pad, toX(x), h - pad, { sw: 0.5, col: '#e5e7eb' });
+      for (let y = yr[0]; y <= yr[1]; y++) body += PT.line(pad, toY(y), w - pad, toY(y), { sw: 0.5, col: '#e5e7eb' });
+    }
+    body += PT.line(pad - 6, oy, w - pad + 6, oy, { sw: 1.3 });
+    body += PT.line(ox, h - pad + 6, ox, pad - 6, { sw: 1.3 });
+    body += PT.text(w - pad + 12, oy, 'x', { fs: 12, italic: true });
+    body += PT.text(ox, pad - 12, 'y', { fs: 12, italic: true });
+    body += PT.text(ox - 9, oy + 10, 'O', { fs: 11 });
+    for (const fn of (opts.curves || [])) {
+      let d = '';
+      const steps = 80;
+      for (let i = 0; i <= steps; i++) {
+        const x = xr[0] + (xr[1] - xr[0]) * i / steps;
+        const y = fn.fn(x);
+        if (y >= yr[0] - 0.5 && y <= yr[1] + 0.5) {
+          const px = toX(x), py = toY(y);
+          d += (d === '' ? `M ${px.toFixed(1)},${py.toFixed(1)}` : ` L ${px.toFixed(1)},${py.toFixed(1)}`);
+        } else if (d !== '') {
+          body += `<path d="${d}" fill="none" stroke="${fn.col || '#2563eb'}" stroke-width="1.8"/>`;
+          d = '';
+        }
+      }
+      if (d !== '') body += `<path d="${d}" fill="none" stroke="${fn.col || '#2563eb'}" stroke-width="1.8"/>`;
+    }
+    for (const pt of (opts.points || [])) {
+      const px = toX(pt.x), py = toY(pt.y);
+      body += PT.dot(px, py, 3.5, pt.col || '#dc2626');
+      if (pt.label) body += PT.text(px + (pt.dx || 10), py + (pt.dy || -10), pt.label, { fs: 11, col: pt.col || '#dc2626' });
+    }
+    return PT.svg(w, h, body);
+  },
+  drawCircleScene(opts) {
+    // opts: { r, cx, cy, w, h, lines: [[x1,y1,x2,y2,dash]], points: [{x,y,label,dx,dy}], arcs: [{vx,vy,p1x,p1y,p2x,p2y,r,label}], texts: [{x,y,t}] }
+    const w = opts.w || 220, h = opts.h || 200;
+    const cx = opts.cx || w / 2, cy = opts.cy || h / 2, r = opts.r || 68;
+    let body = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#111" stroke-width="1.6"/>`;
+    if (opts.showCenter !== false) {
+      body += PT.dot(cx, cy, 2.5, '#111');
+      body += PT.text(cx - 10, cy + 10, 'O', { fs: 12 });
+    }
+    for (const l of (opts.lines || [])) {
+      body += PT.line(l[0], l[1], l[2], l[3], { dash: l[4] || '' });
+    }
+    for (const a of (opts.arcs || [])) {
+      body += PT.angleArc(a.vx, a.vy, a.p1x, a.p1y, a.p2x, a.p2y, a.r || 20, a.label || '');
+    }
+    for (const ra of (opts.rightAngles || [])) {
+      body += PT.rightAngle(ra.vx, ra.vy, ra.p1x, ra.p1y, ra.p2x, ra.p2y, ra.sz || 8);
+    }
+    for (const p of (opts.points || [])) {
+      body += PT.dot(p.x, p.y, 2.8, '#111');
+      if (p.label) body += PT.text(p.x + (p.dx || 0), p.y + (p.dy || -12), p.label, { fs: 12 });
+    }
+    for (const t of (opts.texts || [])) {
+      body += PT.text(t.x, t.y, t.t, { fs: t.fs || 12 });
+    }
+    return PT.svg(w, h, body);
+  }
+};
+
+
+function _localizeProblem(res) {
+  if (!res || typeof res !== 'object') return res;
+  const NAMES_NB = ["수아", "현우", "민수", "윤호", "민지", "지우", "지호", "민서", "민호", "준호", "준희", "지유", "민재", "태호", "시우", "혜수", "지혜", "태희", "민규", "서아", "주희", "윤서", "미희", "은서", "유나", "현서", "승우", "정우", "현수", "지희", "경수", "예지", "준우", "은지", "주호", "은주", "진희", "찬우", "선아", "지아", "예나", "서우", "연우", "건우", "선우", "진우", "시후", "동하", "규하", "서하", "철수", "영희", "영수", "수지", "세아", "채아", "다혜", "예서", "소희", "보미", "소미", "재희", "도희", "도하", "연서", "동규", "가희", "나래", "다해", "라희", "아라", "하리", "수하", "유하", "시하", "태하", "규리", "다희", "건희", "찬희", "승희", "경희", "영서", "민하", "준하", "태우", "재우"];
+  const NAMES_B = ["도윤", "지민", "하은", "서준", "예진", "태현", "채원", "서연", "예준", "찬솔", "민준", "재훈", "수진", "지안", "지성", "한빛", "상민", "지연", "지훈", "혜진", "동진", "수빈", "원준", "미란", "태민", "정민", "서진", "성진", "다현", "세영", "하린", "수민", "태성", "미진", "서윤", "재석", "영민", "혜정", "민성", "승현", "경민", "준영", "미영", "나은", "하진", "주형", "지윤", "현진", "소민", "현민", "민정", "하준", "주원", "우진", "현준", "승민", "지환", "도현", "태윤", "재현", "재민", "성민", "성현", "성훈", "동현", "강민", "찬영", "민혁", "민석", "준혁", "승훈", "하윤", "서현", "예은", "예린", "소윤", "유진", "수현", "지원", "나연", "다은", "소연", "채윤", "시은", "가은", "세은", "주은", "아린", "아윤", "지율", "소율", "다인", "한솔", "한결", "라온", "유준", "시윤", "은빈", "가빈", "다빈", "하람", "가람", "나윤"];
+  const NOUN_GROUPS = [["도서관", "체육관", "박물관", "미술관", "과학관", "수영장", "운동장", "식물원", "동물원", "영화관", "수족관", "캠핑장", "공연장", "전시장", "복지관", "학원", "공원"], ["문구점", "편의점", "서점", "빵집", "식당", "시장", "화방", "약국"], ["수박", "레몬", "멜론", "자몽"], ["연필", "볼펜", "공책", "형광펜", "필통", "색연필", "수첩", "사인펜"], ["사탕", "초콜릿", "도넛", "머핀", "푸딩", "마카롱", "와플", "베이글"], ["튤립", "카네이션", "백합", "목련", "연꽃", "동백", "벚꽃"], ["소설책", "만화책", "동화책", "위인전", "수필집", "과학책", "역사책"], ["구슬", "바둑돌", "조약돌"], ["마트", "카페", "놀이터", "약수터", "휴게소", "보건소"], ["사과", "포도", "딸기", "복숭아", "바나나", "오렌지", "키위", "망고", "자두", "체리", "참외"], ["지우개", "노트", "색종이", "스티커", "메모지"], ["과자", "쿠키", "젤리", "케이크", "파이", "타르트", "카스텔라", "크래커"], ["우유", "주스", "음료수", "두유", "코코아", "식혜", "보리차"], ["장미", "국화", "개나리", "진달래", "코스모스", "해바라기", "라벤더"]];
+  const HOME_BASE_B = ['자택', '별장', '민박'];
+  const HOME_BASE_ALL = ['자택', '숙소', '본가'];
+  const ELDER_HOME = ['외할머니 댁', '이모 댁', '고모 댁', '삼촌 댁'];
+
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pickRand = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  // Extract visible text from SVG including 1-char <text> sequences
+  function extractSvgText(svg) {
+    if (typeof svg !== 'string') return '';
+    let out = '';
+    const re = /<text\b[^>]*>([^<]*)<\/text>/g;
+    let m;
+    while ((m = re.exec(svg)) !== null) {
+      out += m[1];
+    }
+    return out + ' ' + svg.replace(/<[^>]+>/g, ' ');
+  }
+
+  // Collect all text to build a single consistent mapping per problem
+  const parts = [];
+  for (const k of ['stem', 'question', 'solution', 'explanation', 'answer']) {
+    if (typeof res[k] === 'string') parts.push(res[k]);
+  }
+  if (Array.isArray(res.choices)) {
+    for (const c of res.choices) {
+      if (typeof c === 'string') parts.push(c);
+      else if (c && typeof c.text === 'string') parts.push(c.text);
+    }
+  }
+  for (const k of ['figure', 'svg']) {
+    if (typeof res[k] === 'string') parts.push(extractSvgText(res[k]));
+  }
+  const corpus = parts.join('\n');
+  if (!corpus) return res;
+
+  // Mask LaTeX math $...$ before scanning
+  const corpusNoMath = corpus.replace(/\$[^$]*\$/g, ' ');
+
+  // Particle suffix regex for Korean word boundary matching
+  const NAME_TAIL = '(?=(?:이?(?:는|은|가|와|과|의|를|을|에게|한테|보다|도|만|랑|이랑|네|씨|군|양|야|아|께|께서|처럼|부터|까지|마저|조차|밖에)(?![가-힣])|이(?=[^가-힣]|$)|[^가-힣]|$))';
+  const NOUN_TAIL = '(?=(?:은|는|이|가|을|를|의|에|에서|에게|으로|로|와|과|도|만|까지|부터|보다|처럼|마다|이나|나|이라도|라도|랑|이랑|하고|쪽|앞|뒤|옆|안|밖|속|위|아래|값|수|개|원|명|권|송이|자루|봉지|상자|병|잔|통|판|묶음|세트|들)?(?:[^가-힣]|$))';
+
+  const map = new Map();
+  const used = new Set();
+
+  // 1. Scan & map names (2-char -> 2-char, same batchim, no collisions)
+  const foundNB = [];
+  for (const name of NAMES_NB) {
+    if (corpusNoMath.includes(name)) {
+      const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
+      if (re.test(corpusNoMath)) {
+        foundNB.push(name);
+        used.add(name);
+      }
+    }
+  }
+  const foundB = [];
+  for (const name of NAMES_B) {
+    if (corpusNoMath.includes(name)) {
+      const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
+      if (re.test(corpusNoMath)) {
+        foundB.push(name);
+        used.add(name);
+      }
+    }
+  }
+
+  for (const name of foundNB) {
+    const pool = NAMES_NB.filter(x => !used.has(x));
+    if (pool.length > 0) {
+      const repl = pickRand(pool);
+      map.set(name, { repl, isName: true });
+      used.add(repl);
+    }
+  }
+  for (const name of foundB) {
+    const pool = NAMES_B.filter(x => !used.has(x));
+    if (pool.length > 0) {
+      const repl = pickRand(pool);
+      map.set(name, { repl, isName: true });
+      used.add(repl);
+    }
+  }
+
+  // 2. Scan & map category nouns (same category & same batchim, no collisions)
+  for (const grp of NOUN_GROUPS) {
+    const found = [];
+    for (const w of grp) {
+      if (corpusNoMath.includes(w)) {
+        const re = new RegExp('(?<![가-힣])' + escRe(w) + NOUN_TAIL);
+        if (re.test(corpusNoMath)) {
+          found.push(w);
+          used.add(w);
+        }
+      }
+    }
+    for (const w of found) {
+      const pool = grp.filter(x => !used.has(x));
+      if (pool.length > 0) {
+        const repl = pickRand(pool);
+        map.set(w, { repl, isName: false });
+        used.add(repl);
+      }
+    }
+  }
+
+  // 3. Contextual home phrases (never bare '집'!)
+  const hasJibeuro = /(?<![가-힣])집으로(?![가-힣])/.test(corpusNoMath);
+  const hasHomeCtx = hasJibeuro || /(?<![가-힣])집(?:에서|까지| 앞)(?![가-힣])/.test(corpusNoMath);
+  const homeBase = hasHomeCtx ? pickRand(hasJibeuro ? HOME_BASE_B : HOME_BASE_ALL) : null;
+  const hasHalmeoni = corpusNoMath.includes('할머니 댁');
+  const elderRepl = hasHalmeoni ? pickRand(ELDER_HOME) : null;
+
+  if (map.size === 0 && !homeBase && !elderRepl) return res;
+
+  // Precompile replacement regexes (longest first)
+  const entries = Array.from(map.entries()).sort((a, b) => b[0].length - a[0].length);
+  const compiled = entries.map(([orig, info]) => ({
+    orig,
+    repl: info.repl,
+    re: new RegExp('(?<![가-힣])' + escRe(orig) + (info.isName ? NAME_TAIL : NOUN_TAIL), 'g')
+  }));
+
+  function replacePlainText(str) {
+    if (typeof str !== 'string' || !str) return str;
+    // Protect LaTeX $...$ and HTML tags
+    const tokens = [];
+    let s = str.replace(/(\$[^$]*\$|<[^>]*>)/g, m => {
+      tokens.push(m);
+      return `\uE010${tokens.length - 1}\uE011`;
+    });
+    // Single-pass token substitution to prevent chain-replacement (A->B then B->C)
+    const ph = [];
+    for (const item of compiled) {
+      if (s.includes(item.orig)) {
+        s = s.replace(item.re, () => {
+          ph.push(item.repl);
+          return `\uE012${ph.length - 1}\uE013`;
+        });
+      }
+    }
+    if (homeBase) {
+      s = s.replace(/(?<![가-힣])집(에서|까지|으로| 앞)(?![가-힣])/g, (_, tail) => {
+        ph.push(homeBase + tail);
+        return `\uE012${ph.length - 1}\uE013`;
+      });
+    }
+    if (elderRepl) {
+      s = s.replace(/할머니 댁/g, () => {
+        ph.push(elderRepl);
+        return `\uE012${ph.length - 1}\uE013`;
+      });
+    }
+    if (ph.length > 0) {
+      s = s.replace(/\uE012(\d+)\uE013/g, (_, i) => ph[Number(i)]);
+    }
+    if (tokens.length > 0) {
+      s = s.replace(/\uE010(\d+)\uE011/g, (_, i) => tokens[Number(i)]);
+    }
+    return s;
+  }
+
+  function replaceSvg(svg) {
+    if (typeof svg !== 'string' || !svg) return svg;
+    // 1. Replace normal text nodes inside tags (e.g. <text>민서</text>)
+    let s = svg.replace(/>([^<]+)</g, (m, txt) => {
+      if (!/[가-힣]/.test(txt)) return m;
+      return '>' + replacePlainText(txt) + '<';
+    });
+    // 2. Replace consecutive 1-char <text ...>c</text> sequences (PT.drawCoordPlaneK22A)
+    const textTagRe = /(<text\b[^>]*>)([가-힣])(<\/text>)/g;
+    const nodes = [];
+    let m;
+    while ((m = textTagRe.exec(s)) !== null) {
+      const xm = m[1].match(/\bx="([^"]+)"/);
+      const ym = m[1].match(/\by="([^"]+)"/);
+      nodes.push({
+        start: m.index,
+        end: m.index + m[0].length,
+        open: m[1],
+        ch: m[2],
+        close: m[3],
+        x: xm ? parseFloat(xm[1]) : NaN,
+        y: ym ? parseFloat(ym[1]) : NaN
+      });
+    }
+    if (nodes.length >= 2) {
+      // Group strictly adjacent <text> tags on the same line (same y, close x)
+      const runs = [];
+      let cur = [nodes[0]];
+      for (let i = 1; i < nodes.length; i++) {
+        const prev = nodes[i - 1], nxt = nodes[i];
+        const gap = s.slice(prev.end, nxt.start);
+        const sameLine = (isNaN(prev.x) || isNaN(nxt.x) || isNaN(prev.y) || isNaN(nxt.y))
+          ? true
+          : (Math.abs(nxt.y - prev.y) < 2.5 && (nxt.x - prev.x) > 0 && (nxt.x - prev.x) < 28);
+        if (/^\s*$/.test(gap) && sameLine) {
+          cur.push(nxt);
+        } else {
+          if (cur.length >= 2) runs.push(cur);
+          cur = [nxt];
+        }
+      }
+      if (cur.length >= 2) runs.push(cur);
+
+      // Apply replacements right-to-left on char runs (same-length words only so x coords stay exact)
+      const edits = [];
+      for (const run of runs) {
+        const word = run.map(n => n.ch).join('');
+        for (const item of compiled) {
+          if (item.orig.length === item.repl.length && word.includes(item.orig)) {
+            let pos = 0;
+            while ((pos = word.indexOf(item.orig, pos)) !== -1) {
+              // Check boundary within the run
+              const beforeOk = (pos === 0);
+              const afterOk = (pos + item.orig.length === word.length) || /^(?:이|는|은|가|와|과|의|를|을|도|만)$/.test(word.slice(pos + item.orig.length));
+              if (beforeOk && afterOk) {
+                for (let k = 0; k < item.orig.length; k++) {
+                  const nd = run[pos + k];
+                  edits.push({ start: nd.start, end: nd.end, rep: nd.open + item.repl[k] + nd.close });
+                }
+              }
+              pos += item.orig.length;
+            }
+          }
+        }
+      }
+      if (edits.length > 0) {
+        edits.sort((a, b) => b.start - a.start);
+        for (const e of edits) {
+          s = s.slice(0, e.start) + e.rep + s.slice(e.end);
+        }
+      }
+    }
+    return s;
+  }
+
+  for (const k of ['stem', 'question', 'solution', 'explanation', 'answer']) {
+    if (typeof res[k] === 'string') res[k] = replacePlainText(res[k]);
+  }
+  if (Array.isArray(res.choices)) {
+    res.choices = res.choices.map(c => {
+      if (typeof c === 'string') return replacePlainText(c);
+      if (c && typeof c.text === 'string') return { ...c, text: replacePlainText(c.text) };
+      return c;
+    });
+  }
+  for (const k of ['figure', 'svg']) {
+    if (typeof res[k] === 'string') res[k] = replaceSvg(res[k]);
+  }
+  return res;
+}
+// === _localizeProblem END ===
+
+const __F1_F={
+"f1_91_02_01_m3_f3a_u1_1_2_017":function() {
+  const _l_res = (function() {
+  const c1 = randInt(3, 8);
+  const c2 = randInt(2, 4);
+  const c3 = randInt(2, 5);
+  const n1 = c1 * c1 * 2;
+  const n3 = c3 * c3 * 3;
+  // (c1*sqrt(2)) / (c2*sqrt(2)) * (c3*sqrt(3)) -> make c1 divisible by c2
+  const k = randInt(2, 5);
+  const C1 = k * c2;
+  const N1 = C1 * C1 * 2;
+  const a = k * c3;
+  const stem = `$\\sqrt{${N1}}\\div ${c2}\\sqrt{2}\\times\\sqrt{${n3}}=a\\sqrt{3}$일 때, 유리수 $a$의 값을 구하시오.`;
+  const solution = `$\\sqrt{${N1}}=${C1}\\sqrt{2}$, $\\sqrt{${n3}}=${c3}\\sqrt{3}$이므로\n$(주어진\\ 식)=${C1}\\sqrt{2}\\div ${c2}\\sqrt{2}\\times ${c3}\\sqrt{3}=${k}\\times ${c3}\\sqrt{3}=${a}\\sqrt{3}$\n따라서 $a=${a}$이다.`;
+  return { stem, choices: [], answer: String(a), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3b_u1_1_2_012":function() {
+  const _l_res = (function() {
+  const p = pick([2, 3, 5]);
+  const q = pick([5, 7, 11]);
+  const ok1 = `$\\sqrt{3}\\times\\sqrt{6}=3\\sqrt{2}$`;
+  const ok2 = `$3\\sqrt{5}\\div\\sqrt{15}=\\sqrt{3}$`;
+  const ok3 = `$2\\sqrt{27}=6\\sqrt{3}$`;
+  const ok4 = `$10\\sqrt{2}\\times\\dfrac{1}{\\sqrt{8}}=5$`;
+  const d = pick([2, 3, 5, 7]);
+  const wrong = `$\\sqrt{0.00${d}}=\\dfrac{1}{10}\\sqrt{${d}}$`;
+  const { choices, answer } = makeChoices(wrong, [ok1, ok2, ok3, ok4]);
+  const stem = `다음 중 등식이 성립하지 않는 것을 고르시오.`;
+  const solution = `$\\sqrt{0.00${d}}=\\sqrt{\\dfrac{${d}}{1000}}=\\dfrac{\\sqrt{${d * 10}}}{100}$이므로 ${answer}은 성립하지 않는다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3b_u1_1_2_016":function() {
+  const _l_res = (function() {
+  const c1 = randInt(2, 5);
+  const c2 = randInt(1, c1 - 1);
+  // c1*sqrt(8)*(sqrt(3)/2) - c2 / sqrt(2/3) = c1*sqrt(6) - (c2/2)*sqrt(6) -> use even c2
+  const k2 = randInt(1, 3);
+  const m2 = 2 * k2;
+  const m1 = k2 + randInt(1, 4);
+  const diff = m1 - k2;
+  const stem = `$${m1}\\sqrt{8}\\times\\dfrac{\\sqrt{3}}{2}-${m2}\\div\\sqrt{\\dfrac{2}{3}}$을 간단히 한 것을 고르시오.`;
+  const corr = diff === 1 ? `$\\sqrt{6}$` : `$${diff}\\sqrt{6}$`;
+  const ds = [`$${diff}\\sqrt{2}$`, `$${diff}\\sqrt{3}$`, `$${diff + 1}\\sqrt{6}$`, `$${diff + 2}\\sqrt{6}$`];
+  const { choices, answer } = makeChoices(corr, ds);
+  const solution = `$${m1}\\sqrt{8}\\times\\dfrac{\\sqrt{3}}{2}=${m1}\\times 2\\sqrt{2}\\times\\dfrac{\\sqrt{3}}{2}=${m1}\\sqrt{6}$\n$${m2}\\div\\sqrt{\\dfrac{2}{3}}=${m2}\\times\\dfrac{\\sqrt{3}}{\\sqrt{2}}=${k2}\\sqrt{6}$\n따라서 $${m1}\\sqrt{6}-${k2}\\sqrt{6}=${diff === 1 ? "" : diff}\\sqrt{6}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3c_u1_1_2_004":function() {
+  const _l_res = (function() {
+  const a = randInt(3, 9);
+  const b = pick([2, 3, 5, 7]);
+  const d = pick([2, 3, 4]);
+  const c = d * randInt(2, 4);
+  const c2 = c * c;
+  const ans = a + b + (c / d);
+  const stem = `$\\sqrt{(-${a})^{2}}+(-\\sqrt{${b}})^{2}+\\sqrt{\\left(-\\dfrac{1}{${d}}\\right)^{2}}\\times\\sqrt{${c2}}$을 계산한 값을 고르시오.`;
+  const ds = [ans - 2, ans + 2, -ans, a + b - c / d].map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${ans}$`, ds);
+  const solution = `$\\sqrt{(-${a})^{2}}=${a}$, $(-\\sqrt{${b}})^{2}=${b}$, $\\sqrt{\\left(-\\dfrac{1}{${d}}\\right)^{2}}\\times\\sqrt{${c2}}=\\dfrac{1}{${d}}\\times ${c}=${c / d}$\n따라서 $${a}+${b}+${c / d}=${ans}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3c_u1_1_2_012":function() {
+  const _l_res = (function() {
+  const ok1 = `$\\sqrt{2}\\times\\sqrt{13}=\\sqrt{26}$`;
+  const ok2 = `$-\\sqrt{3}\\times\\sqrt{12}=-6$`;
+  const ok3 = `$2\\sqrt{3}\\times 3\\sqrt{5}=6\\sqrt{15}$`;
+  const ok4 = `$3\\sqrt{\\dfrac{4}{5}}\\times 2\\sqrt{\\dfrac{5}{6}}=6\\sqrt{\\dfrac{2}{3}}$`;
+  const p = pick([2, 3, 5]);
+  const wrong = `$\\sqrt{\\dfrac{10}{${p}}}\\times\\sqrt{\\dfrac{${p}}{5}}=2$`;
+  const { choices, answer } = makeChoices(wrong, [ok1, ok2, ok3, ok4]);
+  const stem = `다음 중 옳지 않은 것을 고르시오.`;
+  const solution = `$\\sqrt{\\dfrac{10}{${p}}}\\times\\sqrt{\\dfrac{${p}}{5}}=\\sqrt{2}$이므로 ${answer}이 옳지 않다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3c_u1_1_2_013":function() {
+  const _l_res = (function() {
+  const p = pick([2, 3, 5]);
+  const q = pick([5, 7]);
+  const pq = p * q;
+  const k = randInt(2, 6);
+  const rhs = 2 * pq * k;
+  const stem = `$\\sqrt{${p}}\\times\\sqrt{${q}}\\times\\sqrt{a}\\times\\sqrt{${pq}}\\times\\sqrt{4a}=${rhs}$일 때, 양수 $a$의 값을 고르시오.`;
+  const ds = [1, 2, 3, 4, 5, 6, 7].filter(v => v !== k).slice(0, 4).map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${k}$`, ds);
+  const solution = `(좌변)$=\\sqrt{${p}\\times ${q}\\times a\\times ${pq}\\times 4a}=\\sqrt{${4 * pq * pq}a^{2}}=${2 * pq}a$ ($a>0$)\n$${2 * pq}a=${rhs}$이므로 $a=${k}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3c_u1_1_2_015":function() {
+  const _l_res = (function() {
+  const c = randInt(2, 5);
+  const k = randInt(2, 6);
+  const b = pick([2, 3, 5]);
+  // c*sqrt(3) * sqrt(b*k)/sqrt(5) / (1/sqrt(5*k/b ...)) -> keep clean:
+  const p = pick([5, 7]);
+  const q = randInt(2, 6);
+  const n1 = q * 2;
+  const n2 = q * p * 2;
+  // c*sqrt(3) * sqrt(n1)/sqrt(p) / (1/sqrt(n2)) = c*sqrt(3)*sqrt(n1*n2/p) = c*2*q*sqrt(3)
+  const a = c * 2 * q;
+  const stem = `$${c}\\sqrt{3}\\times\\dfrac{\\sqrt{${n1}}}{\\sqrt{${p}}}\\div\\dfrac{1}{\\sqrt{${n2}}}=a\\sqrt{3}$을 만족시키는 유리수 $a$의 값을 구하시오.`;
+  const solution = `$${c}\\sqrt{3}\\times\\dfrac{\\sqrt{${n1}}\\times\\sqrt{${n2}}}{\\sqrt{${p}}}=${c}\\sqrt{3}\\times\\sqrt{${4 * q * q}}=${c}\\sqrt{3}\\times ${2 * q}=${a}\\sqrt{3}$\n따라서 $a=${a}$이다.`;
+  return { stem, choices: [], answer: String(a), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3c_u1_1_3_012":function() {
+  const _l_res = (function() {
+  const a = randInt(2, 5);
+  const c = randInt(2, 4);
+  const k = randInt(2, 5);
+  const b = c * k;
+  const ans = b - a;
+  const stem = `$\\sqrt{\\dfrac{${2 * a * a}}{3}}\\times\\sqrt{\\dfrac{3}{2}}=a$, $${c}\\sqrt{\\dfrac{${5 * k * k}}{12}}\\times\\sqrt{\\dfrac{12}{5}}=b$를 만족시키는 유리수 $a$, $b$에 대하여 $b-a$의 값을 고르시오.`;
+  const ds = [-ans, ans - 2, ans + 2, a + b].map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${ans}$`, ds);
+  const solution = `$a=\\sqrt{\\dfrac{${2 * a * a}}{3}\\times\\dfrac{3}{2}}=\\sqrt{${a * a}}=${a}$\n$b=${c}\\sqrt{\\dfrac{${5 * k * k}}{12}\\times\\dfrac{12}{5}}=${c}\\times ${k}=${b}$\n따라서 $b-a=${b}-${a}=${ans}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3d_u1_1_2_013":function() {
+  const _l_res = (function() {
+  const k = pick([2, 3, 5]);
+  const n = 16 * k;
+  const p = pick([2, 3]);
+  // target: sqrt(16*k) / 4 = sqrt(k)
+  const stem = `다음 중 $\\sqrt{${n}}\\div 4$와 계산 결과가 같은 것을 모두 고르시오. ㄱ. $\\sqrt{2}\\times\\sqrt{3}$ ㄴ. $\\sqrt{${p * k}}\\div\\sqrt{${p}}$ ㄷ. $${2 * k}\\div\\sqrt{${4 * k}}$ ㄹ. $\\dfrac{2\\sqrt{2}}{\\sqrt{5}}$`;
+  // Wait: if k=2, sqrt(2)*sqrt(3)=sqrt(6) != sqrt(2). If k=6, sqrt(2)*sqrt(3)=sqrt(6)! So avoid k=6, k is [2,3,5].
+  const corr = 'ㄴ, ㄷ';
+  const ds = ['ㄱ, ㄴ', 'ㄱ, ㄷ', 'ㄴ, ㄹ', 'ㄷ, ㄹ'];
+  const { choices, answer } = makeChoices(corr, ds);
+  const solution = `$\\sqrt{${n}}\\div 4=\\sqrt{${k}}$이다.\nㄴ. $\\sqrt{${p * k}}\\div\\sqrt{${p}}=\\sqrt{${k}}$, ㄷ. $\\dfrac{${2 * k}}{\\sqrt{${4 * k}}}=\\dfrac{${2 * k}}{2\\sqrt{${k}}}=\\sqrt{${k}}$\n따라서 계산 결과가 같은 것은 ㄴ, ㄷ이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3d_u1_1_3_003":function() {
+  const _l_res = (function() {
+  const a = randInt(2, 4);
+  const b = randInt(2, 5);
+  const c = randInt(2, 5);
+  const d = randInt(2, 4);
+  const ans = b + d;
+  const stem = `$\\sqrt{${a * a}}\\times\\sqrt{\\left(-\\dfrac{${b}}{${a}}\\right)^{2}}+\\sqrt{${c}^{2}}\\div\\sqrt{\\dfrac{${c * c}}{${d * d}}}$을 계산한 값을 고르시오.`;
+  const ds = [ans - 2, ans - 1, ans + 1, ans + 2].map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${ans}$`, ds);
+  const solution = `$${a}\\times\\dfrac{${b}}{${a}}+${c}\\div\\dfrac{${c}}{${d}}=${b}+${d}=${ans}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3d_u1_1_3_013":function() {
+  const _l_res = (function() {
+  // 9.8 * h = (49/5) * h. Choose h = 5 * b * k^2 where b is squarefree (e.g. 2, 3, 5, 6, 7, 10)
+  const b = pick([2, 3, 6, 7]);
+  const k = randInt(3, 6);
+  const h = 5 * b * k * k;
+  const a = 7 * k;
+  const ans = a + b;
+  const stem = `수심이 $h\\,\\mathrm{m}$인 곳에서 일어난 지진 해일의 속력을 초속 $v\\,\\mathrm{m}$라고 할 때, $v=\\sqrt{9.8\\times h}$라고 한다. 수심이 $${h}\\,\\mathrm{m}$인 곳에서 일어난 지진 해일의 속력을 초속 $a\\sqrt{b}\\,\\mathrm{m}$의 꼴로 나타낼 때, $a+b$의 값을 구하시오. (단, $b$는 가장 작은 자연수)`;
+  const solution = `$v=\\sqrt{\\dfrac{49}{5}\\times ${h}}=\\sqrt{49\\times ${k * k}\\times ${b}}=${a}\\sqrt{${b}}$\n따라서 $a=${a}$, $b=${b}$이므로 $a+b=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3d_u1_1_3_014":function() {
+  const _l_res = (function() {
+  const a = randInt(2, 6);
+  const n = a * 3;
+  const stem = `$\\dfrac{2\\sqrt{3}}{\\sqrt{2}}\\div\\dfrac{\\sqrt{6}}{5}\\times\\dfrac{${n}}{\\sqrt{15}}$을 계산한 결과가 $a\\sqrt{15}$일 때, 유리수 $a$의 값을 구하시오.`;
+  const solution = `$\\dfrac{2\\sqrt{3}}{\\sqrt{2}}\\times\\dfrac{5}{\\sqrt{6}}\\times\\dfrac{${n}}{\\sqrt{15}}=\\dfrac{${10 * n}\\sqrt{3}}{6\\sqrt{5}}=${a}\\sqrt{15}$\n따라서 $a=${a}$이다.`;
+  return { stem, choices: [], answer: String(a), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3e_u1_1_2_010":function() {
+  const _l_res = (function() {
+  const k = randInt(2, 5);
+  const n1 = 14;
+  const n2 = 15;
+  const n3 = 21;
+  // sqrt(14 * 15 * 21) = sqrt(2*7 * 3*5 * 3*7) = 21*sqrt(10). Scale one factor by k^2? No, keep clean:
+  const p = pick([2, 3, 5]);
+  const q = pick([7, 11]);
+  // sqrt(2*p * 3*q * 6*p) ... simpler: sqrt(2*7 * 3*5 * 3*7) -> pick 3 distinct primes p1, p2, p3, p4
+  const cfg = pick([
+    { n1: 14, n2: 15, n3: 21, a: 21, r: 10 },
+    { n1: 6, n2: 10, n3: 15, a: 30, r: 1 },
+    { n1: 10, n2: 21, n3: 35, a: 35, r: 6 },
+    { n1: 14, n2: 33, n3: 77, a: 77, r: 6 },
+    { n1: 6, n2: 35, n3: 15, a: 15, r: 14 }
+  ]);
+  // Ensure r > 1
+  const c2 = cfg.r === 1 ? { n1: 14, n2: 15, n3: 21, a: 21, r: 10 } : cfg;
+  const k2 = randInt(1, 3);
+  const ans = c2.a * k2;
+  const stem = `$\\sqrt{${c2.n1 * k2 * k2}}\\times\\sqrt{${c2.n2}}\\times\\sqrt{${c2.n3}}=a\\sqrt{${c2.r}}$일 때, 유리수 $a$의 값을 구하시오.`;
+  const solution = `$\\sqrt{${c2.n1 * k2 * k2}\\times ${c2.n2}\\times ${c2.n3}}=${ans}\\sqrt{${c2.r}}$이므로 $a=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3f_u1_1_2_003":function() {
+  const _l_res = (function() {
+  const a = randInt(2, 4);
+  const b = randInt(2, 5);
+  const c = pick([3, 5, 7]);
+  const ans = a - c;
+  const stem = `다음을 계산한 값을 고르시오. $\\sqrt{${a}^{4}}\\div(-\\sqrt{${a}})^{2}-\\sqrt{(-${b})^{2}}\\times\\left(\\sqrt{\\dfrac{${c}}{${b}}}\\right)^{2}$`;
+  const ds = [ans - 2, ans + 2, a + c, -ans].map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${ans}$`, ds);
+  const solution = `$${a * a}\\div ${a}-${b}\\times\\dfrac{${c}}{${b}}=${a}-${c}=${ans}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3f_u1_1_3_004":function() {
+  const _l_res = (function() {
+  const k1 = randInt(2, 5);
+  const m1 = 2 * k1;
+  const A = -2 + 2; // -(2*k1)/k1 + (1/3)*6 = 0
+  const b1 = randInt(2, 4);
+  const b2 = randInt(2, 5);
+  const B = -b1 - 12 * b2;
+  const ans = -B;
+  const stem = `두 수 $A$, $B$가 $A=-\\sqrt{${m1 * m1}}\\div\\sqrt{(-${k1})^{2}}+\\sqrt{\\dfrac{1}{9}}\\times(-\\sqrt{6})^{2}$, $B=-(-\\sqrt{${3 * b1}})^{2}\\times\\sqrt{\\left(\\dfrac{1}{3}\\right)^{2}}-\\sqrt{144}\\times\\sqrt{(-${b2})^{2}}$일 때, $A-B$의 값을 구하시오.`;
+  const solution = `$A=-${m1}\\div ${k1}+\\dfrac{1}{3}\\times 6=-2+2=0$\n$B=-${3 * b1}\\times\\dfrac{1}{3}-12\\times ${b2}=-${b1}-${12 * b2}=${B}$\n따라서 $A-B=0-(${B})=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3g_u1_1_2_016":function() {
+  const _l_res = (function() {
+  const k = pick([2, 3, 5]);
+  const ok1 = `$\\sqrt{72}=6\\sqrt{2}$`;
+  const ok2 = `$2\\sqrt{15}=\\sqrt{60}$`;
+  const ok3 = `$2\\sqrt{5}\\times 3\\sqrt{3}=6\\sqrt{15}$`;
+  const ok4 = `$\\dfrac{6}{\\sqrt{3}}=2\\sqrt{3}$`;
+  const wrong = `$\\sqrt{${16 * k}}\\div\\sqrt{${k}}=16$`;
+  const { choices, answer } = makeChoices(wrong, [ok1, ok2, ok3, ok4]);
+  const stem = `다음 중 옳지 않은 것을 고르시오.`;
+  const solution = `$\\sqrt{${16 * k}}\\div\\sqrt{${k}}=\\sqrt{16}=4$이므로 ${answer}이 옳지 않다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3g_u1_1_3_003":function() {
+  const _l_res = (function() {
+  const a = randInt(2, 6);
+  const b = randInt(3, 8);
+  const ok1 = `$(\\sqrt{${a}})^{2}+(-\\sqrt{10})^{2}=${a + 10}$`;
+  const ok2 = `$(-\\sqrt{5})^{2}\\times\\sqrt{(-2)^{2}}-\\sqrt{49}=3$`;
+  const ok3 = `$\\sqrt{(-8)^{2}}\\div\\sqrt{\\left(\\dfrac{1}{4}\\right)^{2}}+\\sqrt{5^{2}}=37$`;
+  const ok4 = `$-\\sqrt{\\left(\\dfrac{3}{2}\\right)^{2}}\\times\\left(\\sqrt{\\dfrac{2}{3}}\\right)^{2}\\times(-\\sqrt{${b}})^{2}=-${b}$`;
+  const c = randInt(2, 5);
+  const wrong = `$-(-\\sqrt{6})^{2}\\times\\sqrt{\\left(\\dfrac{1}{3}\\right)^{2}}-\\sqrt{4}\\times\\sqrt{(-${c})^{2}}=${2 * c - 2}$`;
+  const { choices, answer } = makeChoices(wrong, [ok1, ok2, ok3, ok4]);
+  const stem = `다음 중 옳지 않은 것을 고르시오.`;
+  const solution = `$-(-\\sqrt{6})^{2}\\times\\sqrt{\\left(\\dfrac{1}{3}\\right)^{2}}-\\sqrt{4}\\times\\sqrt{(-${c})^{2}}=-6\\times\\dfrac{1}{3}-2\\times ${c}=-${2 + 2 * c}$이므로 ${answer}이 옳지 않다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3h_u1_1_3_017":function() {
+  const _l_res = (function() {
+  const a = randInt(4, 9);
+  const k = randInt(2, 5);
+  const b = 3 * k;
+  const c = randInt(2, 5);
+  const d = randInt(5, 10);
+  const ans = a - 2 * k + c * d;
+  const stem = `$\\sqrt{(-${a})^{2}}-(-\\sqrt{${b}})^{2}\\div\\sqrt{\\left(-\\dfrac{3}{2}\\right)^{2}}+\\sqrt{${c}^{4}}\\times\\sqrt{${d * d}}$을 계산한 값을 구하시오.`;
+  const solution = `$${a}-${b}\\div\\dfrac{3}{2}+${c * c}\\times ${d}=${a}-${2 * k}+${c * d}=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3i_u1_1_2_012":function() {
+  const _l_res = (function() {
+  const p = pick([2, 3, 5, 6]);
+  // sqrt(p) * sqrt(2p) * sqrt(3p) * sqrt(4p) -> sqrt(24 * p^4) = 2 * p^2 * sqrt(6)
+  // Or keep sqrt(k) * sqrt(2k) * sqrt(3k) * sqrt(4k) = 2*k^2*sqrt(6)
+  const k = randInt(2, 8);
+  const a = 2 * k * k;
+  const stem = `$\\sqrt{${k}}\\times\\sqrt{${2 * k}}\\times\\sqrt{${3 * k}}\\times\\sqrt{${4 * k}}=a\\sqrt{6}$을 만족시키는 자연수 $a$의 값을 구하시오.`;
+  const solution = `$\\sqrt{${k}\\times ${2 * k}\\times ${3 * k}\\times ${4 * k}}=\\sqrt{24\\times ${k}^{4}}=${a}\\sqrt{6}$이므로 $a=${a}$이다.`;
+  return { stem, choices: [], answer: String(a), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3i_u1_1_3_003":function() {
+  const _l_res = (function() {
+  const a = randInt(3, 6);
+  const b = randInt(2, 5);
+  const c1 = `$\\sqrt{${a}^{2}}\\times(-\\sqrt{${b}})^{2}$`; // a*b (largest)
+  const c2 = `$\\sqrt{(-8)^{2}}\\div\\sqrt{4^{2}}$`; // 2
+  const c3 = `$-\\sqrt{6^{2}}\\times\\sqrt{\\left(\\dfrac{1}{3}\\right)^{2}}$`; // -2
+  const c4 = `$\\sqrt{(-5)^{2}}\\times\\sqrt{9}\\div\\sqrt{(-3)^{2}}$`; // 5
+  const c5 = `$\\sqrt{(-15)^{2}}-\\sqrt{196}$`; // 1
+  const { choices, answer } = makeChoices(c1, [c2, c3, c4, c5]);
+  const stem = `다음 중에서 계산 결과가 가장 큰 것을 고르시오.`;
+  const solution = `각 식의 값은 차례로 $${a * b}$, $2$, $-2$, $5$, $1$이므로 가장 큰 것은 ${answer}이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_01_m3_f3j_u1_1_2_016":function() {
+  const _l_res = (function() {
+  const ok1 = `$-\\sqrt{2}\\times\\sqrt{18}=-6$`;
+  const ok2 = `$\\dfrac{\\sqrt{12}}{\\sqrt{2}}=\\sqrt{6}$`;
+  const ok3 = `$\\sqrt{\\dfrac{6}{4}}\\times\\sqrt{\\dfrac{4}{3}}=\\sqrt{2}$`;
+  const ok4 = `$3\\sqrt{3}\\times 5\\sqrt{6}\\div(5\\sqrt{2})=9$`;
+  const k = pick([2, 5, 7]);
+  const wrong = `$-\\dfrac{\\sqrt{${k}}}{\\sqrt{3}}\\div\\sqrt{\\dfrac{9}{10}}\\times\\sqrt{\\dfrac{3}{5}}=-\\dfrac{3}{2}$`;
+  const { choices, answer } = makeChoices(wrong, [ok1, ok2, ok3, ok4]);
+  const stem = `옳지 않은 등식을 고르시오.`;
+  const solution = `$-\\dfrac{\\sqrt{${k}}}{\\sqrt{3}}\\times\\dfrac{\\sqrt{10}}{3}\\times\\dfrac{\\sqrt{3}}{\\sqrt{5}}=-\\dfrac{\\sqrt{${2 * k}}}{3}$이므로 ${answer}이 옳지 않다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+};
+const __F1_LEVEL={"f1_91_02_01_m3_f3a_u1_1_2_017": 3, "f1_91_02_01_m3_f3b_u1_1_2_012": 3, "f1_91_02_01_m3_f3b_u1_1_2_016": 4, "f1_91_02_01_m3_f3c_u1_1_2_004": 3, "f1_91_02_01_m3_f3c_u1_1_2_012": 3, "f1_91_02_01_m3_f3c_u1_1_2_013": 4, "f1_91_02_01_m3_f3c_u1_1_2_015": 4, "f1_91_02_01_m3_f3c_u1_1_3_012": 3, "f1_91_02_01_m3_f3d_u1_1_2_013": 3, "f1_91_02_01_m3_f3d_u1_1_3_003": 3, "f1_91_02_01_m3_f3d_u1_1_3_013": 3, "f1_91_02_01_m3_f3d_u1_1_3_014": 4, "f1_91_02_01_m3_f3e_u1_1_2_010": 3, "f1_91_02_01_m3_f3f_u1_1_2_003": 3, "f1_91_02_01_m3_f3f_u1_1_3_004": 4, "f1_91_02_01_m3_f3g_u1_1_2_016": 2, "f1_91_02_01_m3_f3g_u1_1_3_003": 3, "f1_91_02_01_m3_f3h_u1_1_3_017": 4, "f1_91_02_01_m3_f3i_u1_1_2_012": 3, "f1_91_02_01_m3_f3i_u1_1_3_003": 3, "f1_91_02_01_m3_f3j_u1_1_2_016": 3};
+const __F1_NAMES={"f1_91_02_01_m3_f3a_u1_1_2_017": "추가 변형 f1_91_02_01_m3_f3a_u1_1_2_017", "f1_91_02_01_m3_f3b_u1_1_2_012": "추가 변형 f1_91_02_01_m3_f3b_u1_1_2_012", "f1_91_02_01_m3_f3b_u1_1_2_016": "추가 변형 f1_91_02_01_m3_f3b_u1_1_2_016", "f1_91_02_01_m3_f3c_u1_1_2_004": "추가 변형 f1_91_02_01_m3_f3c_u1_1_2_004", "f1_91_02_01_m3_f3c_u1_1_2_012": "추가 변형 f1_91_02_01_m3_f3c_u1_1_2_012", "f1_91_02_01_m3_f3c_u1_1_2_013": "추가 변형 f1_91_02_01_m3_f3c_u1_1_2_013", "f1_91_02_01_m3_f3c_u1_1_2_015": "추가 변형 f1_91_02_01_m3_f3c_u1_1_2_015", "f1_91_02_01_m3_f3c_u1_1_3_012": "추가 변형 f1_91_02_01_m3_f3c_u1_1_3_012", "f1_91_02_01_m3_f3d_u1_1_2_013": "추가 변형 f1_91_02_01_m3_f3d_u1_1_2_013", "f1_91_02_01_m3_f3d_u1_1_3_003": "추가 변형 f1_91_02_01_m3_f3d_u1_1_3_003", "f1_91_02_01_m3_f3d_u1_1_3_013": "추가 변형 f1_91_02_01_m3_f3d_u1_1_3_013", "f1_91_02_01_m3_f3d_u1_1_3_014": "추가 변형 f1_91_02_01_m3_f3d_u1_1_3_014", "f1_91_02_01_m3_f3e_u1_1_2_010": "추가 변형 f1_91_02_01_m3_f3e_u1_1_2_010", "f1_91_02_01_m3_f3f_u1_1_2_003": "추가 변형 f1_91_02_01_m3_f3f_u1_1_2_003", "f1_91_02_01_m3_f3f_u1_1_3_004": "추가 변형 f1_91_02_01_m3_f3f_u1_1_3_004", "f1_91_02_01_m3_f3g_u1_1_2_016": "추가 변형 f1_91_02_01_m3_f3g_u1_1_2_016", "f1_91_02_01_m3_f3g_u1_1_3_003": "추가 변형 f1_91_02_01_m3_f3g_u1_1_3_003", "f1_91_02_01_m3_f3h_u1_1_3_017": "추가 변형 f1_91_02_01_m3_f3h_u1_1_3_017", "f1_91_02_01_m3_f3i_u1_1_2_012": "추가 변형 f1_91_02_01_m3_f3i_u1_1_2_012", "f1_91_02_01_m3_f3i_u1_1_3_003": "추가 변형 f1_91_02_01_m3_f3i_u1_1_3_003", "f1_91_02_01_m3_f3j_u1_1_2_016": "추가 변형 f1_91_02_01_m3_f3j_u1_1_2_016"};
+const __F1_IDS=["f1_91_02_01_m3_f3a_u1_1_2_017", "f1_91_02_01_m3_f3b_u1_1_2_012", "f1_91_02_01_m3_f3b_u1_1_2_016", "f1_91_02_01_m3_f3c_u1_1_2_004", "f1_91_02_01_m3_f3c_u1_1_2_012", "f1_91_02_01_m3_f3c_u1_1_2_013", "f1_91_02_01_m3_f3c_u1_1_2_015", "f1_91_02_01_m3_f3c_u1_1_3_012", "f1_91_02_01_m3_f3d_u1_1_2_013", "f1_91_02_01_m3_f3d_u1_1_3_003", "f1_91_02_01_m3_f3d_u1_1_3_013", "f1_91_02_01_m3_f3d_u1_1_3_014", "f1_91_02_01_m3_f3e_u1_1_2_010", "f1_91_02_01_m3_f3f_u1_1_2_003", "f1_91_02_01_m3_f3f_u1_1_3_004", "f1_91_02_01_m3_f3g_u1_1_2_016", "f1_91_02_01_m3_f3g_u1_1_3_003", "f1_91_02_01_m3_f3h_u1_1_3_017", "f1_91_02_01_m3_f3i_u1_1_2_012", "f1_91_02_01_m3_f3i_u1_1_3_003", "f1_91_02_01_m3_f3j_u1_1_2_016"];
+const __F1_TYPES=__F1_IDS.map(id=>({id,name:__F1_NAMES[id],level:__F1_LEVEL[id],think:__F1_LEVEL[id],covers:[],gen:function(R){__F1_R=R;let x;for(let k=0;k<32;k++){__F1_RESETS.forEach(reset=>reset());try{x=__F1_F[id]();}catch(e){if(!/Cannot read properties of null/.test(String(e))||!/choices/.test(String(e)))throw e;x=null;}if(x&&typeof x==="object")break;}if(!x||typeof x!=="object")throw Error("empty source result: "+id);const c=Array.isArray(x.choices)&&x.choices.length?x.choices.map(String):undefined;let a=x.answer;if(c){const cm={"①":1,"②":2,"③":3,"④":4,"⑤":5};const str=String(a).trim();if(cm[str])a=cm[str];else if(/^\s*[1-5]\s*$/.test(str))a=Number(str);else if(!Number.isInteger(a)||a<1||a>5){const ix=c.findIndex(v=>v===str);if(ix>=0)a=ix+1;}}return {question:String(x.stem??x.question??""),choices:c,answer:a,solution:String(x.solution??""),figure:x.figure||undefined};}}));
+const __F1_BYID=Object.fromEntries(__F1_TYPES.map(t=>[t.id,t]));
+REGISTER({unit:"m3_radical",types:__F1_TYPES,make:function(t,seed){const type=__F1_BYID[String(t)];if(!type)throw Error("unknown f1 type "+t);return type.gen(H.rng(seed>>>0));}});
+})();
+(function(){
+let __F1_R;
+const __F1_RESETS=[];
+const Math=Object.create(globalThis.Math);Object.defineProperty(Math,"random",{value:()=>__F1_R.next()});
+
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function gcd(a, b) {
+  a = Math.abs(Math.round(a));
+  b = Math.abs(Math.round(b));
+  while (b) { [a, b] = [b, a % b]; }
+  return a || 1;
+}
+function lcm(a, b) {
+  return Math.abs(a * b) / gcd(a, b);
+}
+function frac(n, d) {
+  if (d < 0) { n = -n; d = -d; }
+  if (n === 0) return "0";
+  const g = gcd(n, d);
+  n /= g; d /= g;
+  if (d === 1) return String(n);
+  return n < 0 ? `-\\dfrac{${-n}}{${d}}` : `\\dfrac{${n}}{${d}}`;
+}
+function simplifySqrt(n) {
+  n = Math.round(n);
+  if (n <= 0) return [0, 1];
+  let coef = 1, rad = n;
+  for (let i = 2; i * i <= rad; i++) {
+    while (rad % (i * i) === 0) {
+      coef *= i;
+      rad /= i * i;
+    }
+  }
+  return [coef, rad];
+}
+function fmtSqrt(coef, rad) {
+  if (coef === 0) return "0";
+  if (rad === 1) return String(coef);
+  if (coef === 1) return `\\sqrt{${rad}}`;
+  if (coef === -1) return `-\\sqrt{${rad}}`;
+  return `${coef}\\sqrt{${rad}}`;
+}
+function fmtSqrtN(n) {
+  const [c, r] = simplifySqrt(n);
+  return fmtSqrt(c, r);
+}
+function makeChoices(correct, distractors) {
+  const marks = ['①', '②', '③', '④', '⑤'];
+  const pool = [String(correct)];
+  for (const d of distractors) {
+    const s = String(d);
+    if (s && !pool.includes(s)) pool.push(s);
+    if (pool.length === 5) break;
+  }
+  let guard = 0;
+  while (pool.length < 5 && guard < 50) {
+    guard++;
+    const cand = `$${guard + 10}$`;
+    if (!pool.includes(cand)) pool.push(cand);
+  }
+  const shuffled = shuffle(pool);
+  const idx = shuffled.indexOf(String(correct));
+  return { choices: shuffled, answer: marks[idx] };
+}
+function escHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// Picture_Tool SVG helpers (기하-수치 동기화 & 인접 각 호 어긋남 처리)
+const PT = {
+  svg(w, h, body) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="max-width:100%;height:auto;"><rect width="100%" height="100%" fill="white"/>${body}</svg>`;
+  },
+  line(x1, y1, x2, y2, opts = {}) {
+    const dash = opts.dash ? ` stroke-dasharray="${opts.dash}"` : '';
+    const sw = opts.sw || 1.5;
+    const col = opts.col || '#111';
+    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${sw}"${dash}/>`;
+  },
+  text(x, y, txt, opts = {}) {
+    const fs = opts.fs || 13;
+    const anchor = opts.anchor || 'middle';
+    const col = opts.col || '#111';
+    const italic = opts.italic ? ' font-style="italic"' : '';
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="${fs}" font-family="Times New Roman, serif" fill="${col}" stroke="white" stroke-width="3" paint-order="stroke"${italic}>${escHtml(txt)}</text>`;
+  },
+  dot(x, y, r = 3, col = '#111') {
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${col}"/>`;
+  },
+  rightAngle(vx, vy, p1x, p1y, p2x, p2y, sz = 9) {
+    const d1 = Math.hypot(p1x - vx, p1y - vy) || 1;
+    const d2 = Math.hypot(p2x - vx, p2y - vy) || 1;
+    const u1x = (p1x - vx) / d1 * sz, u1y = (p1y - vy) / d1 * sz;
+    const u2x = (p2x - vx) / d2 * sz, u2y = (p2y - vy) / d2 * sz;
+    return `<path d="M ${(vx + u1x).toFixed(1)},${(vy + u1y).toFixed(1)} L ${(vx + u1x + u2x).toFixed(1)},${(vy + u1y + u2y).toFixed(1)} L ${(vx + u2x).toFixed(1)},${(vy + u2y).toFixed(1)}" fill="none" stroke="#111" stroke-width="1.1"/>`;
+  },
+  angleArc(vx, vy, p1x, p1y, p2x, p2y, r = 20, label = '', col = '#2563eb') {
+    let a1 = Math.atan2(p1y - vy, p1x - vx);
+    let a2 = Math.atan2(p2y - vy, p2x - vx);
+    let diff = a2 - a1;
+    while (diff <= -Math.PI) diff += 2 * Math.PI;
+    while (diff > Math.PI) diff -= 2 * Math.PI;
+    const sweep = diff >= 0 ? 1 : 0;
+    const sx = vx + r * Math.cos(a1), sy = vy + r * Math.sin(a1);
+    const ex = vx + r * Math.cos(a2), ey = vy + r * Math.sin(a2);
+    let out = `<path d="M ${sx.toFixed(1)},${sy.toFixed(1)} A ${r},${r} 0 0,${sweep} ${ex.toFixed(1)},${ey.toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.3"/>`;
+    if (label) {
+      const mid = a1 + diff / 2;
+      const lr = r + 13;
+      out += PT.text(vx + lr * Math.cos(mid), vy + lr * Math.sin(mid), label, { fs: 12, col });
+    }
+    return out;
+  },
+  // 인접 각 호 어긋남 처리용 반지름 배열
+  staggerRadii: [18, 27, 21, 30],
+  drawRightTri(opts) {
+    // opts: { aLabel, bLabel, cLabel, abLabel, bcLabel, acLabel, angleA, angleB, w, h }
+    const w = opts.w || 220, h = opts.h || 180;
+    const deg = opts.deg || 38;
+    const rad = deg * Math.PI / 180;
+    const base = 120;
+    const height = Math.min(115, Math.max(45, base * Math.tan(rad)));
+    const Cx = 165, Cy = 140;
+    const Ax = Cx - base, Ay = Cy;
+    const Bx = Cx, By = Cy - height;
+    let body = `<polygon points="${Ax.toFixed(1)},${Ay.toFixed(1)} ${Cx.toFixed(1)},${Cy.toFixed(1)} ${Bx.toFixed(1)},${By.toFixed(1)}" fill="none" stroke="#111" stroke-width="1.6"/>`;
+    body += PT.rightAngle(Cx, Cy, Ax, Ay, Bx, By, 9);
+    if (opts.angleA) body += PT.angleArc(Ax, Ay, Bx, By, Cx, Cy, 22, opts.angleA);
+    if (opts.angleB) body += PT.angleArc(Bx, By, Cx, Cy, Ax, Ay, 22, opts.angleB);
+    body += PT.text(Ax - 12, Ay + 6, opts.aLabel || 'A');
+    body += PT.text(Bx + 6, By - 12, opts.bLabel || 'B');
+    body += PT.text(Cx + 12, Cy + 6, opts.cLabel || 'C');
+    if (opts.acLabel) body += PT.text((Ax + Cx) / 2, Cy + 16, opts.acLabel, { fs: 12 });
+    if (opts.bcLabel) body += PT.text(Cx + 20, (By + Cy) / 2, opts.bcLabel, { fs: 12 });
+    if (opts.abLabel) body += PT.text((Ax + Bx) / 2 - 16, (Ay + By) / 2 - 10, opts.abLabel, { fs: 12 });
+    return PT.svg(w, h, body);
+  },
+  drawNumberLine(opts) {
+    const w = opts.w || 280, h = opts.h || 70;
+    const min = opts.min ?? -3, max = opts.max ?? 5;
+    const pad = 25, y = 38;
+    const scale = (w - 2 * pad) / (max - min);
+    const toX = v => pad + (v - min) * scale;
+    let body = PT.line(pad - 10, y, w - pad + 10, y, { sw: 1.4 });
+    body += `<polygon points="${w - pad + 12},${y} ${w - pad + 5},${y - 4} ${w - pad + 5},${y + 4}" fill="#111"/>`;
+    for (let v = min; v <= max; v++) {
+      const x = toX(v);
+      body += PT.line(x, y - 4, x, y + 4, { sw: 1.2 });
+      body += PT.text(x, y + 16, String(v), { fs: 11 });
+    }
+    for (const pt of (opts.points || [])) {
+      const x = toX(pt.x);
+      body += PT.dot(x, y, 4, pt.col || '#dc2626');
+      if (pt.label) body += PT.text(x, y - 16, pt.label, { fs: 12, col: pt.col || '#dc2626' });
+    }
+    return PT.svg(w, h, body);
+  },
+  drawCoordPlane(opts) {
+    const w = opts.w || 220, h = opts.h || 220;
+    const xr = opts.xRange || [-5, 5], yr = opts.yRange || [-5, 5];
+    const pad = 22;
+    const sx = (w - 2 * pad) / (xr[1] - xr[0]);
+    const sy = (h - 2 * pad) / (yr[1] - yr[0]);
+    const toX = x => pad + (x - xr[0]) * sx;
+    const toY = y => h - pad - (y - yr[0]) * sy;
+    const ox = toX(0), oy = toY(0);
+    let body = '';
+    if (opts.grid !== false) {
+      for (let x = xr[0]; x <= xr[1]; x++) body += PT.line(toX(x), pad, toX(x), h - pad, { sw: 0.5, col: '#e5e7eb' });
+      for (let y = yr[0]; y <= yr[1]; y++) body += PT.line(pad, toY(y), w - pad, toY(y), { sw: 0.5, col: '#e5e7eb' });
+    }
+    body += PT.line(pad - 6, oy, w - pad + 6, oy, { sw: 1.3 });
+    body += PT.line(ox, h - pad + 6, ox, pad - 6, { sw: 1.3 });
+    body += PT.text(w - pad + 12, oy, 'x', { fs: 12, italic: true });
+    body += PT.text(ox, pad - 12, 'y', { fs: 12, italic: true });
+    body += PT.text(ox - 9, oy + 10, 'O', { fs: 11 });
+    for (const fn of (opts.curves || [])) {
+      let d = '';
+      const steps = 80;
+      for (let i = 0; i <= steps; i++) {
+        const x = xr[0] + (xr[1] - xr[0]) * i / steps;
+        const y = fn.fn(x);
+        if (y >= yr[0] - 0.5 && y <= yr[1] + 0.5) {
+          const px = toX(x), py = toY(y);
+          d += (d === '' ? `M ${px.toFixed(1)},${py.toFixed(1)}` : ` L ${px.toFixed(1)},${py.toFixed(1)}`);
+        } else if (d !== '') {
+          body += `<path d="${d}" fill="none" stroke="${fn.col || '#2563eb'}" stroke-width="1.8"/>`;
+          d = '';
+        }
+      }
+      if (d !== '') body += `<path d="${d}" fill="none" stroke="${fn.col || '#2563eb'}" stroke-width="1.8"/>`;
+    }
+    for (const pt of (opts.points || [])) {
+      const px = toX(pt.x), py = toY(pt.y);
+      body += PT.dot(px, py, 3.5, pt.col || '#dc2626');
+      if (pt.label) body += PT.text(px + (pt.dx || 10), py + (pt.dy || -10), pt.label, { fs: 11, col: pt.col || '#dc2626' });
+    }
+    return PT.svg(w, h, body);
+  },
+  drawCircleScene(opts) {
+    // opts: { r, cx, cy, w, h, lines: [[x1,y1,x2,y2,dash]], points: [{x,y,label,dx,dy}], arcs: [{vx,vy,p1x,p1y,p2x,p2y,r,label}], texts: [{x,y,t}] }
+    const w = opts.w || 220, h = opts.h || 200;
+    const cx = opts.cx || w / 2, cy = opts.cy || h / 2, r = opts.r || 68;
+    let body = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#111" stroke-width="1.6"/>`;
+    if (opts.showCenter !== false) {
+      body += PT.dot(cx, cy, 2.5, '#111');
+      body += PT.text(cx - 10, cy + 10, 'O', { fs: 12 });
+    }
+    for (const l of (opts.lines || [])) {
+      body += PT.line(l[0], l[1], l[2], l[3], { dash: l[4] || '' });
+    }
+    for (const a of (opts.arcs || [])) {
+      body += PT.angleArc(a.vx, a.vy, a.p1x, a.p1y, a.p2x, a.p2y, a.r || 20, a.label || '');
+    }
+    for (const ra of (opts.rightAngles || [])) {
+      body += PT.rightAngle(ra.vx, ra.vy, ra.p1x, ra.p1y, ra.p2x, ra.p2y, ra.sz || 8);
+    }
+    for (const p of (opts.points || [])) {
+      body += PT.dot(p.x, p.y, 2.8, '#111');
+      if (p.label) body += PT.text(p.x + (p.dx || 0), p.y + (p.dy || -12), p.label, { fs: 12 });
+    }
+    for (const t of (opts.texts || [])) {
+      body += PT.text(t.x, t.y, t.t, { fs: t.fs || 12 });
+    }
+    return PT.svg(w, h, body);
+  }
+};
+
+
+function _localizeProblem(res) {
+  if (!res || typeof res !== 'object') return res;
+  const NAMES_NB = ["수아", "현우", "민수", "윤호", "민지", "지우", "지호", "민서", "민호", "준호", "준희", "지유", "민재", "태호", "시우", "혜수", "지혜", "태희", "민규", "서아", "주희", "윤서", "미희", "은서", "유나", "현서", "승우", "정우", "현수", "지희", "경수", "예지", "준우", "은지", "주호", "은주", "진희", "찬우", "선아", "지아", "예나", "서우", "연우", "건우", "선우", "진우", "시후", "동하", "규하", "서하", "철수", "영희", "영수", "수지", "세아", "채아", "다혜", "예서", "소희", "보미", "소미", "재희", "도희", "도하", "연서", "동규", "가희", "나래", "다해", "라희", "아라", "하리", "수하", "유하", "시하", "태하", "규리", "다희", "건희", "찬희", "승희", "경희", "영서", "민하", "준하", "태우", "재우"];
+  const NAMES_B = ["도윤", "지민", "하은", "서준", "예진", "태현", "채원", "서연", "예준", "찬솔", "민준", "재훈", "수진", "지안", "지성", "한빛", "상민", "지연", "지훈", "혜진", "동진", "수빈", "원준", "미란", "태민", "정민", "서진", "성진", "다현", "세영", "하린", "수민", "태성", "미진", "서윤", "재석", "영민", "혜정", "민성", "승현", "경민", "준영", "미영", "나은", "하진", "주형", "지윤", "현진", "소민", "현민", "민정", "하준", "주원", "우진", "현준", "승민", "지환", "도현", "태윤", "재현", "재민", "성민", "성현", "성훈", "동현", "강민", "찬영", "민혁", "민석", "준혁", "승훈", "하윤", "서현", "예은", "예린", "소윤", "유진", "수현", "지원", "나연", "다은", "소연", "채윤", "시은", "가은", "세은", "주은", "아린", "아윤", "지율", "소율", "다인", "한솔", "한결", "라온", "유준", "시윤", "은빈", "가빈", "다빈", "하람", "가람", "나윤"];
+  const NOUN_GROUPS = [["도서관", "체육관", "박물관", "미술관", "과학관", "수영장", "운동장", "식물원", "동물원", "영화관", "수족관", "캠핑장", "공연장", "전시장", "복지관", "학원", "공원"], ["문구점", "편의점", "서점", "빵집", "식당", "시장", "화방", "약국"], ["수박", "레몬", "멜론", "자몽"], ["연필", "볼펜", "공책", "형광펜", "필통", "색연필", "수첩", "사인펜"], ["사탕", "초콜릿", "도넛", "머핀", "푸딩", "마카롱", "와플", "베이글"], ["튤립", "카네이션", "백합", "목련", "연꽃", "동백", "벚꽃"], ["소설책", "만화책", "동화책", "위인전", "수필집", "과학책", "역사책"], ["구슬", "바둑돌", "조약돌"], ["마트", "카페", "놀이터", "약수터", "휴게소", "보건소"], ["사과", "포도", "딸기", "복숭아", "바나나", "오렌지", "키위", "망고", "자두", "체리", "참외"], ["지우개", "노트", "색종이", "스티커", "메모지"], ["과자", "쿠키", "젤리", "케이크", "파이", "타르트", "카스텔라", "크래커"], ["우유", "주스", "음료수", "두유", "코코아", "식혜", "보리차"], ["장미", "국화", "개나리", "진달래", "코스모스", "해바라기", "라벤더"]];
+  const HOME_BASE_B = ['자택', '별장', '민박'];
+  const HOME_BASE_ALL = ['자택', '숙소', '본가'];
+  const ELDER_HOME = ['외할머니 댁', '이모 댁', '고모 댁', '삼촌 댁'];
+
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pickRand = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  // Extract visible text from SVG including 1-char <text> sequences
+  function extractSvgText(svg) {
+    if (typeof svg !== 'string') return '';
+    let out = '';
+    const re = /<text\b[^>]*>([^<]*)<\/text>/g;
+    let m;
+    while ((m = re.exec(svg)) !== null) {
+      out += m[1];
+    }
+    return out + ' ' + svg.replace(/<[^>]+>/g, ' ');
+  }
+
+  // Collect all text to build a single consistent mapping per problem
+  const parts = [];
+  for (const k of ['stem', 'question', 'solution', 'explanation', 'answer']) {
+    if (typeof res[k] === 'string') parts.push(res[k]);
+  }
+  if (Array.isArray(res.choices)) {
+    for (const c of res.choices) {
+      if (typeof c === 'string') parts.push(c);
+      else if (c && typeof c.text === 'string') parts.push(c.text);
+    }
+  }
+  for (const k of ['figure', 'svg']) {
+    if (typeof res[k] === 'string') parts.push(extractSvgText(res[k]));
+  }
+  const corpus = parts.join('\n');
+  if (!corpus) return res;
+
+  // Mask LaTeX math $...$ before scanning
+  const corpusNoMath = corpus.replace(/\$[^$]*\$/g, ' ');
+
+  // Particle suffix regex for Korean word boundary matching
+  const NAME_TAIL = '(?=(?:이?(?:는|은|가|와|과|의|를|을|에게|한테|보다|도|만|랑|이랑|네|씨|군|양|야|아|께|께서|처럼|부터|까지|마저|조차|밖에)(?![가-힣])|이(?=[^가-힣]|$)|[^가-힣]|$))';
+  const NOUN_TAIL = '(?=(?:은|는|이|가|을|를|의|에|에서|에게|으로|로|와|과|도|만|까지|부터|보다|처럼|마다|이나|나|이라도|라도|랑|이랑|하고|쪽|앞|뒤|옆|안|밖|속|위|아래|값|수|개|원|명|권|송이|자루|봉지|상자|병|잔|통|판|묶음|세트|들)?(?:[^가-힣]|$))';
+
+  const map = new Map();
+  const used = new Set();
+
+  // 1. Scan & map names (2-char -> 2-char, same batchim, no collisions)
+  const foundNB = [];
+  for (const name of NAMES_NB) {
+    if (corpusNoMath.includes(name)) {
+      const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
+      if (re.test(corpusNoMath)) {
+        foundNB.push(name);
+        used.add(name);
+      }
+    }
+  }
+  const foundB = [];
+  for (const name of NAMES_B) {
+    if (corpusNoMath.includes(name)) {
+      const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
+      if (re.test(corpusNoMath)) {
+        foundB.push(name);
+        used.add(name);
+      }
+    }
+  }
+
+  for (const name of foundNB) {
+    const pool = NAMES_NB.filter(x => !used.has(x));
+    if (pool.length > 0) {
+      const repl = pickRand(pool);
+      map.set(name, { repl, isName: true });
+      used.add(repl);
+    }
+  }
+  for (const name of foundB) {
+    const pool = NAMES_B.filter(x => !used.has(x));
+    if (pool.length > 0) {
+      const repl = pickRand(pool);
+      map.set(name, { repl, isName: true });
+      used.add(repl);
+    }
+  }
+
+  // 2. Scan & map category nouns (same category & same batchim, no collisions)
+  for (const grp of NOUN_GROUPS) {
+    const found = [];
+    for (const w of grp) {
+      if (corpusNoMath.includes(w)) {
+        const re = new RegExp('(?<![가-힣])' + escRe(w) + NOUN_TAIL);
+        if (re.test(corpusNoMath)) {
+          found.push(w);
+          used.add(w);
+        }
+      }
+    }
+    for (const w of found) {
+      const pool = grp.filter(x => !used.has(x));
+      if (pool.length > 0) {
+        const repl = pickRand(pool);
+        map.set(w, { repl, isName: false });
+        used.add(repl);
+      }
+    }
+  }
+
+  // 3. Contextual home phrases (never bare '집'!)
+  const hasJibeuro = /(?<![가-힣])집으로(?![가-힣])/.test(corpusNoMath);
+  const hasHomeCtx = hasJibeuro || /(?<![가-힣])집(?:에서|까지| 앞)(?![가-힣])/.test(corpusNoMath);
+  const homeBase = hasHomeCtx ? pickRand(hasJibeuro ? HOME_BASE_B : HOME_BASE_ALL) : null;
+  const hasHalmeoni = corpusNoMath.includes('할머니 댁');
+  const elderRepl = hasHalmeoni ? pickRand(ELDER_HOME) : null;
+
+  if (map.size === 0 && !homeBase && !elderRepl) return res;
+
+  // Precompile replacement regexes (longest first)
+  const entries = Array.from(map.entries()).sort((a, b) => b[0].length - a[0].length);
+  const compiled = entries.map(([orig, info]) => ({
+    orig,
+    repl: info.repl,
+    re: new RegExp('(?<![가-힣])' + escRe(orig) + (info.isName ? NAME_TAIL : NOUN_TAIL), 'g')
+  }));
+
+  function replacePlainText(str) {
+    if (typeof str !== 'string' || !str) return str;
+    // Protect LaTeX $...$ and HTML tags
+    const tokens = [];
+    let s = str.replace(/(\$[^$]*\$|<[^>]*>)/g, m => {
+      tokens.push(m);
+      return `\uE010${tokens.length - 1}\uE011`;
+    });
+    // Single-pass token substitution to prevent chain-replacement (A->B then B->C)
+    const ph = [];
+    for (const item of compiled) {
+      if (s.includes(item.orig)) {
+        s = s.replace(item.re, () => {
+          ph.push(item.repl);
+          return `\uE012${ph.length - 1}\uE013`;
+        });
+      }
+    }
+    if (homeBase) {
+      s = s.replace(/(?<![가-힣])집(에서|까지|으로| 앞)(?![가-힣])/g, (_, tail) => {
+        ph.push(homeBase + tail);
+        return `\uE012${ph.length - 1}\uE013`;
+      });
+    }
+    if (elderRepl) {
+      s = s.replace(/할머니 댁/g, () => {
+        ph.push(elderRepl);
+        return `\uE012${ph.length - 1}\uE013`;
+      });
+    }
+    if (ph.length > 0) {
+      s = s.replace(/\uE012(\d+)\uE013/g, (_, i) => ph[Number(i)]);
+    }
+    if (tokens.length > 0) {
+      s = s.replace(/\uE010(\d+)\uE011/g, (_, i) => tokens[Number(i)]);
+    }
+    return s;
+  }
+
+  function replaceSvg(svg) {
+    if (typeof svg !== 'string' || !svg) return svg;
+    // 1. Replace normal text nodes inside tags (e.g. <text>민서</text>)
+    let s = svg.replace(/>([^<]+)</g, (m, txt) => {
+      if (!/[가-힣]/.test(txt)) return m;
+      return '>' + replacePlainText(txt) + '<';
+    });
+    // 2. Replace consecutive 1-char <text ...>c</text> sequences (PT.drawCoordPlaneK22A)
+    const textTagRe = /(<text\b[^>]*>)([가-힣])(<\/text>)/g;
+    const nodes = [];
+    let m;
+    while ((m = textTagRe.exec(s)) !== null) {
+      const xm = m[1].match(/\bx="([^"]+)"/);
+      const ym = m[1].match(/\by="([^"]+)"/);
+      nodes.push({
+        start: m.index,
+        end: m.index + m[0].length,
+        open: m[1],
+        ch: m[2],
+        close: m[3],
+        x: xm ? parseFloat(xm[1]) : NaN,
+        y: ym ? parseFloat(ym[1]) : NaN
+      });
+    }
+    if (nodes.length >= 2) {
+      // Group strictly adjacent <text> tags on the same line (same y, close x)
+      const runs = [];
+      let cur = [nodes[0]];
+      for (let i = 1; i < nodes.length; i++) {
+        const prev = nodes[i - 1], nxt = nodes[i];
+        const gap = s.slice(prev.end, nxt.start);
+        const sameLine = (isNaN(prev.x) || isNaN(nxt.x) || isNaN(prev.y) || isNaN(nxt.y))
+          ? true
+          : (Math.abs(nxt.y - prev.y) < 2.5 && (nxt.x - prev.x) > 0 && (nxt.x - prev.x) < 28);
+        if (/^\s*$/.test(gap) && sameLine) {
+          cur.push(nxt);
+        } else {
+          if (cur.length >= 2) runs.push(cur);
+          cur = [nxt];
+        }
+      }
+      if (cur.length >= 2) runs.push(cur);
+
+      // Apply replacements right-to-left on char runs (same-length words only so x coords stay exact)
+      const edits = [];
+      for (const run of runs) {
+        const word = run.map(n => n.ch).join('');
+        for (const item of compiled) {
+          if (item.orig.length === item.repl.length && word.includes(item.orig)) {
+            let pos = 0;
+            while ((pos = word.indexOf(item.orig, pos)) !== -1) {
+              // Check boundary within the run
+              const beforeOk = (pos === 0);
+              const afterOk = (pos + item.orig.length === word.length) || /^(?:이|는|은|가|와|과|의|를|을|도|만)$/.test(word.slice(pos + item.orig.length));
+              if (beforeOk && afterOk) {
+                for (let k = 0; k < item.orig.length; k++) {
+                  const nd = run[pos + k];
+                  edits.push({ start: nd.start, end: nd.end, rep: nd.open + item.repl[k] + nd.close });
+                }
+              }
+              pos += item.orig.length;
+            }
+          }
+        }
+      }
+      if (edits.length > 0) {
+        edits.sort((a, b) => b.start - a.start);
+        for (const e of edits) {
+          s = s.slice(0, e.start) + e.rep + s.slice(e.end);
+        }
+      }
+    }
+    return s;
+  }
+
+  for (const k of ['stem', 'question', 'solution', 'explanation', 'answer']) {
+    if (typeof res[k] === 'string') res[k] = replacePlainText(res[k]);
+  }
+  if (Array.isArray(res.choices)) {
+    res.choices = res.choices.map(c => {
+      if (typeof c === 'string') return replacePlainText(c);
+      if (c && typeof c.text === 'string') return { ...c, text: replacePlainText(c.text) };
+      return c;
+    });
+  }
+  for (const k of ['figure', 'svg']) {
+    if (typeof res[k] === 'string') res[k] = replaceSvg(res[k]);
+  }
+  return res;
+}
+// === _localizeProblem END ===
+
+const __F1_F={
+"f1_91_02_02_m3_f3a_u1_1_2_016":function() {
+  const _l_res = (function() {
+  const q = pick([2, 3, 5, 7]);
+  let p = pick([2, 3, 5, 6, 7, 10, 11]);
+  while (p === q || p % (q * q) === 0) p = pick([2, 3, 5, 6, 7, 10, 11]);
+  const k = randInt(2, 6);
+  const c = k * q;
+  const x = p * q;
+  const stem = `$\\dfrac{${c}\\sqrt{${p}}}{\\sqrt{${q}}}$의 분모를 유리화하였더니 $${k}\\sqrt{x}$가 되었을 때, $x$의 값을 구하시오.`;
+  const solution = `$\\dfrac{${c}\\sqrt{${p}}}{\\sqrt{${q}}}=\\dfrac{${c}\\sqrt{${p}}\\times\\sqrt{${q}}}{\\sqrt{${q}}\\times\\sqrt{${q}}}=\\dfrac{${c}\\sqrt{${x}}}{${q}}=${k}\\sqrt{${x}}$\n따라서 $x=${x}$이다.`;
+  return { stem, choices: [], answer: String(x), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_02_m3_f3a_u1_1_3_016":function() {
+  const _l_res = (function() {
+  const b = pick([2, 3, 5, 6, 7]);
+  const k = randInt(2, 4);
+  const c = pick([2, 3, 5, 7]);
+  const a = c;
+  // (k*sqrt(a))/(m*sqrt(b)) = sqrt(a*b) / (m*b/k) -> choose m=k*3, so denom = 3*b, num = sqrt(a*b)
+  const m = k * 3;
+  const denomOut = 3 * b;
+  const prod = a * b;
+  const stem = `$\\dfrac{${k}\\sqrt{a}}{${m}\\sqrt{${b}}}$의 분모를 유리화하였더니 $\\dfrac{\\sqrt{${prod}}}{${denomOut}}$이 되었을 때, 자연수 $a$의 값을 고르시오.`;
+  const ds = [a + 1, a + 2, a * b, Math.max(1, a - 1), a + 4].map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${a}$`, ds);
+  const solution = `$\\dfrac{${k}\\sqrt{a}}{${m}\\sqrt{${b}}}=\\dfrac{${k}\\sqrt{${b}a}}{${m * b}}=\\dfrac{\\sqrt{${b}a}}{${denomOut}}$이다.\n따라서 $${b}a=${prod}$이므로 $a=${a}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_02_m3_f3c_u1_1_2_016":function() {
+  const _l_res = (function() {
+  const b = pick([3, 5, 6, 7]);
+  const a = pick([2, 3, 5, 7]);
+  const prod = a * b;
+  const k = randInt(2, 4);
+  const m = k * 3;
+  const denomOut = 3 * b;
+  const stem = `$\\dfrac{${k}\\sqrt{a}}{${m}\\sqrt{${b}}}$의 분모를 유리화하였더니 $\\dfrac{\\sqrt{${prod}}}{${denomOut}}$이 되었다. 이때 자연수 $a$의 값을 구하시오.`;
+  const solution = `$\\dfrac{${k}\\sqrt{a}}{${m}\\sqrt{${b}}}=\\dfrac{${k}\\sqrt{${b}a}}{${m * b}}=\\dfrac{\\sqrt{${b}a}}{${denomOut}}$이다.\n$\\dfrac{\\sqrt{${b}a}}{${denomOut}}=\\dfrac{\\sqrt{${prod}}}{${denomOut}}$이므로 $${b}a=${prod}$, 즉 $a=${a}$이다.`;
+  return { stem, choices: [], answer: String(a), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_02_m3_f3c_u1_1_3_016":function() {
+  const _l_res = (function() {
+  const b = pick([6, 10, 14, 15]);
+  const k = pick([2, 3, 5]);
+  const p = pick([2, 3, 5, 6, 7]);
+  const q = pick([2, 3, 5]);
+  const r = pick([2, 3, 5]);
+  // (k*sqrt(a))/(q*sqrt(b)) = (k*sqrt(r))/(q*2) -> sqrt(b*a) = (b/2)*sqrt(r)
+  const bVal = pick([6, 10, 14]);
+  const halfB = bVal / 2;
+  const rad = pick([3, 5, 6, 7]);
+  const a = (bVal * rad) / 4; // Wait: halfB^2 * rad / bVal = (bVal/4)*rad. Not always integer!
+  // Instead: choose m = 2*c, b = 2*d -> (k*sqrt(a))/(m*sqrt(b)) = (k*sqrt(b*a))/(m*b) = (k*sqrt(r))/(2*c) => sqrt(b*a) = b*sqrt(r)/(2) -> a = b*r/4
+  // Even simpler: choose r = 2*s or b = 4*t, or direct: (k*sqrt(a))/(2*sqrt(10)) = (k*sqrt(6))/4 -> 10a = 25*6 -> a = 15.
+  const cfg = pick([
+    { k: 3, m: 2, b: 10, r: 6, d: 4, a: 15 },
+    { k: 5, m: 2, b: 6, r: 6, d: 4, a: 9 },
+    { k: 3, m: 2, b: 14, r: 14, d: 4, a: 49 },
+    { k: 7, m: 2, b: 10, r: 10, d: 4, a: 25 },
+    { k: 3, m: 4, b: 6, r: 2, d: 8, a: 3 },
+    { k: 5, m: 4, b: 10, r: 5, d: 8, a: 8 }
+  ]);
+  const stem = `$\\dfrac{${cfg.k}\\sqrt{a}}{${cfg.m}\\sqrt{${cfg.b}}}$의 분모를 유리화하였더니 $\\dfrac{${cfg.k}\\sqrt{${cfg.r}}}{${cfg.d}}$이 되었다. 이때 자연수 $a$의 값을 고르시오.`;
+  const ratio = (cfg.m * cfg.b) / cfg.d;
+  const prod = ratio * ratio * cfg.r;
+  const ds = [cfg.r, cfg.b, cfg.a + 5, Math.max(2, cfg.a - 3), cfg.a * 2].map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${cfg.a}$`, ds);
+  const solution = `$\\dfrac{${cfg.k}\\sqrt{a}}{${cfg.m}\\sqrt{${cfg.b}}}=\\dfrac{${cfg.k}\\sqrt{${cfg.b}a}}{${cfg.m * cfg.b}}=\\dfrac{${cfg.k}\\sqrt{${cfg.r}}}{${cfg.d}}$이다.\n$\\sqrt{${cfg.b}a}=${ratio}\\sqrt{${cfg.r}}=\\sqrt{${prod}}$이므로 $${cfg.b}a=${prod}$, 즉 $a=${cfg.a}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_02_m3_f3e_u1_1_2_013":function() {
+  const _l_res = (function() {
+  const a = pick([2, 3, 5, 7]);
+  const b = pick([2, 3, 5, 7]);
+  const p = pick([2, 3, 5]);
+  const q = pick([7, 11, 13]);
+  const c1 = `$\\dfrac{${a}}{\\sqrt{${b}}}=\\dfrac{${a}\\sqrt{${b}}}{${b}}$`;
+  const c2 = `$\\dfrac{\\sqrt{${p}}}{\\sqrt{${q}}}=\\dfrac{\\sqrt{${p * q}}}{${q}}$`;
+  const c3 = `$\\dfrac{\\sqrt{5}}{\\sqrt{12}}=\\dfrac{\\sqrt{15}}{6}$`;
+  const c4 = `$\\dfrac{7}{\\sqrt{28}}=\\dfrac{\\sqrt{7}}{2}$`;
+  const wrongA = pick([2, 3, 5]);
+  const wrongB = pick([2, 3]);
+  const wrongC = pick([5, 7, 11]);
+  const wrong = `$\\dfrac{\\sqrt{${wrongC}}}{${wrongA}\\sqrt{${wrongB}}}=\\dfrac{\\sqrt{${wrongC * wrongB}}}{${wrongA}}$`;
+  const { choices, answer } = makeChoices(wrong, [c1, c2, c3, c4]);
+  const stem = `다음 중 분모를 유리화한 것이 옳지 않은 것을 고르시오.`;
+  const solution = `$\\dfrac{\\sqrt{${wrongC}}}{${wrongA}\\sqrt{${wrongB}}}=\\dfrac{\\sqrt{${wrongC}}\\times\\sqrt{${wrongB}}}{${wrongA}\\sqrt{${wrongB}}\\times\\sqrt{${wrongB}}}=\\dfrac{\\sqrt{${wrongC * wrongB}}}{${wrongA * wrongB}}$이므로 옳지 않다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_02_m3_f3h_u1_1_2_016":function() {
+  const _l_res = (function() {
+  const p = pick([2, 3, 5]);
+  const q = pick([7, 11, 13]);
+  const r = pick([3, 5, 7]);
+  const ok = `$\\dfrac{\\sqrt{${r}}}{\\sqrt{2}\\sqrt{5}}=\\dfrac{\\sqrt{${r * 10}}}{10}$`;
+  const w1 = `$\\dfrac{\\sqrt{${p}}}{\\sqrt{${q}}}=\\dfrac{\\sqrt{${p * q}}}{${p}}$`;
+  const w2 = `$\\dfrac{3}{2\\sqrt{3}}=\\dfrac{\\sqrt{3}}{3}$`;
+  const w3 = `$\\dfrac{\\sqrt{3}}{\\sqrt{5}}=\\dfrac{\\sqrt{15}}{3}$`;
+  const w4 = `$\\dfrac{1}{\\sqrt{13}}=\\dfrac{\\sqrt{26}}{13}$`;
+  const { choices, answer } = makeChoices(ok, [w1, w2, w3, w4]);
+  const stem = `다음 중 분모의 유리화가 바르게 된 것을 고르시오.`;
+  const solution = `$\\dfrac{\\sqrt{${r}}}{\\sqrt{2}\\sqrt{5}}=\\dfrac{\\sqrt{${r}}}{\\sqrt{10}}=\\dfrac{\\sqrt{${r * 10}}}{10}$이므로 바르게 된 것은 ${answer}이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_02_m3_f3i_u1_1_2_015":function() {
+  const _l_res = (function() {
+  const p = pick([2, 3, 5]);
+  const q = pick([7, 11, 13]);
+  const k = pick([4, 6, 8, 10]);
+  const ok1 = `$\\dfrac{1}{\\sqrt{${p}}}=\\dfrac{\\sqrt{${p}}}{${p}}$`;
+  const ok2 = `$\\dfrac{\\sqrt{${p}}}{\\sqrt{${q}}}=\\dfrac{\\sqrt{${p * q}}}{${q}}$`;
+  const ok3 = `$\\dfrac{${k}}{\\sqrt{2}}=${k / 2}\\sqrt{2}$`;
+  const ok4 = `$\\dfrac{3}{2\\sqrt{3}}=\\dfrac{\\sqrt{3}}{2}$`;
+  const m = pick([4, 8, 12]);
+  const d = pick([5, 7]);
+  const wrong = `$\\dfrac{${m}}{${d}\\sqrt{3}}=\\dfrac{${m / 2}\\sqrt{3}}{${d}}$`;
+  const { choices, answer } = makeChoices(wrong, [ok1, ok2, ok3, ok4]);
+  const stem = `다음 중에서 분모를 유리화한 것으로 옳지 않은 것을 고르시오.`;
+  const solution = `$\\dfrac{${m}}{${d}\\sqrt{3}}=\\dfrac{${m}\\sqrt{3}}{${d * 3}}=\\dfrac{${m / 4 === Math.floor(m / 4) ? (m / 3 === Math.floor(m / 3) ? m / 3 : m) : m}\\sqrt{3}}{${m % 3 === 0 ? d : d * 3}}$이므로 ${answer}이 옳지 않다.`;
+  // Make m always divisible by 3 so simplified form is clean: e.g. m=6,12,18
+  const m2 = pick([6, 12, 18]);
+  const wrong2 = `$\\dfrac{${m2}}{${d}\\sqrt{3}}=\\dfrac{${m2 / 2}\\sqrt{3}}{${d}}$`;
+  const res2 = makeChoices(wrong2, [ok1, ok2, ok3, ok4]);
+  const sol2 = `$\\dfrac{${m2}}{${d}\\sqrt{3}}=\\dfrac{${m2}\\sqrt{3}}{${d * 3}}=\\dfrac{${m2 / 3}\\sqrt{3}}{${d}}$이므로 옳지 않은 것은 ${res2.answer}이다.`;
+  return { stem, choices: res2.choices, answer: res2.answer, solution: sol2, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_02_m3_f3j_u1_1_2_015":function() {
+  const _l_res = (function() {
+  const k1 = pick([4, 8, 12]);
+  const k2 = pick([4, 8, 12]);
+  // k1/sqrt(48) = k1/(4*sqrt(3)) = (k1/12)*sqrt(3) -> choose k1=12*c1 -> a=c1
+  // k2*sqrt(3)/sqrt(8) = k2*sqrt(3)/(2*sqrt(2)) = (k2/4)*sqrt(6) -> choose k2=4*c2 -> b=c2
+  const a = randInt(1, 3);
+  const b = randInt(1, 4);
+  const num1 = 12 * a;
+  const num2 = 4 * b;
+  const ans = a * b;
+  const stem = `$\\dfrac{${num1}}{\\sqrt{48}}$을 유리화하면 $a\\sqrt{3}$이고, $\\dfrac{${num2}\\sqrt{3}}{\\sqrt{8}}$을 유리화하면 $b\\sqrt{6}$이다. 유리수 $a$, $b$에 대하여 $ab$의 값을 구하시오.`;
+  const solution = `$\\dfrac{${num1}}{\\sqrt{48}}=\\dfrac{${num1}}{4\\sqrt{3}}=${a}\\sqrt{3}$이므로 $a=${a}$이다.\n$\\dfrac{${num2}\\sqrt{3}}{\\sqrt{8}}=\\dfrac{${num2}\\sqrt{3}}{2\\sqrt{2}}=${b}\\sqrt{6}$이므로 $b=${b}$이다.\n따라서 $ab=${a}\\times${b}=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+};
+const __F1_LEVEL={"f1_91_02_02_m3_f3a_u1_1_2_016": 2, "f1_91_02_02_m3_f3a_u1_1_3_016": 3, "f1_91_02_02_m3_f3c_u1_1_2_016": 4, "f1_91_02_02_m3_f3c_u1_1_3_016": 4, "f1_91_02_02_m3_f3e_u1_1_2_013": 3, "f1_91_02_02_m3_f3h_u1_1_2_016": 3, "f1_91_02_02_m3_f3i_u1_1_2_015": 3, "f1_91_02_02_m3_f3j_u1_1_2_015": 4};
+const __F1_NAMES={"f1_91_02_02_m3_f3a_u1_1_2_016": "추가 변형 f1_91_02_02_m3_f3a_u1_1_2_016", "f1_91_02_02_m3_f3a_u1_1_3_016": "추가 변형 f1_91_02_02_m3_f3a_u1_1_3_016", "f1_91_02_02_m3_f3c_u1_1_2_016": "추가 변형 f1_91_02_02_m3_f3c_u1_1_2_016", "f1_91_02_02_m3_f3c_u1_1_3_016": "추가 변형 f1_91_02_02_m3_f3c_u1_1_3_016", "f1_91_02_02_m3_f3e_u1_1_2_013": "추가 변형 f1_91_02_02_m3_f3e_u1_1_2_013", "f1_91_02_02_m3_f3h_u1_1_2_016": "추가 변형 f1_91_02_02_m3_f3h_u1_1_2_016", "f1_91_02_02_m3_f3i_u1_1_2_015": "추가 변형 f1_91_02_02_m3_f3i_u1_1_2_015", "f1_91_02_02_m3_f3j_u1_1_2_015": "추가 변형 f1_91_02_02_m3_f3j_u1_1_2_015"};
+const __F1_IDS=["f1_91_02_02_m3_f3a_u1_1_2_016", "f1_91_02_02_m3_f3a_u1_1_3_016", "f1_91_02_02_m3_f3c_u1_1_2_016", "f1_91_02_02_m3_f3c_u1_1_3_016", "f1_91_02_02_m3_f3e_u1_1_2_013", "f1_91_02_02_m3_f3h_u1_1_2_016", "f1_91_02_02_m3_f3i_u1_1_2_015", "f1_91_02_02_m3_f3j_u1_1_2_015"];
+const __F1_TYPES=__F1_IDS.map(id=>({id,name:__F1_NAMES[id],level:__F1_LEVEL[id],think:__F1_LEVEL[id],covers:[],gen:function(R){__F1_R=R;let x;for(let k=0;k<32;k++){__F1_RESETS.forEach(reset=>reset());try{x=__F1_F[id]();}catch(e){if(!/Cannot read properties of null/.test(String(e))||!/choices/.test(String(e)))throw e;x=null;}if(x&&typeof x==="object")break;}if(!x||typeof x!=="object")throw Error("empty source result: "+id);const c=Array.isArray(x.choices)&&x.choices.length?x.choices.map(String):undefined;let a=x.answer;if(c){const cm={"①":1,"②":2,"③":3,"④":4,"⑤":5};const str=String(a).trim();if(cm[str])a=cm[str];else if(/^\s*[1-5]\s*$/.test(str))a=Number(str);else if(!Number.isInteger(a)||a<1||a>5){const ix=c.findIndex(v=>v===str);if(ix>=0)a=ix+1;}}return {question:String(x.stem??x.question??""),choices:c,answer:a,solution:String(x.solution??""),figure:x.figure||undefined};}}));
+const __F1_BYID=Object.fromEntries(__F1_TYPES.map(t=>[t.id,t]));
+REGISTER({unit:"m3_radical",types:__F1_TYPES,make:function(t,seed){const type=__F1_BYID[String(t)];if(!type)throw Error("unknown f1 type "+t);return type.gen(H.rng(seed>>>0));}});
+})();
+(function(){
+let __F1_R;
+const __F1_RESETS=[];
+const Math=Object.create(globalThis.Math);Object.defineProperty(Math,"random",{value:()=>__F1_R.next()});
+
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function gcd(a, b) {
+  a = Math.abs(Math.round(a));
+  b = Math.abs(Math.round(b));
+  while (b) { [a, b] = [b, a % b]; }
+  return a || 1;
+}
+function lcm(a, b) {
+  return Math.abs(a * b) / gcd(a, b);
+}
+function frac(n, d) {
+  if (d < 0) { n = -n; d = -d; }
+  if (n === 0) return "0";
+  const g = gcd(n, d);
+  n /= g; d /= g;
+  if (d === 1) return String(n);
+  return n < 0 ? `-\\dfrac{${-n}}{${d}}` : `\\dfrac{${n}}{${d}}`;
+}
+function simplifySqrt(n) {
+  n = Math.round(n);
+  if (n <= 0) return [0, 1];
+  let coef = 1, rad = n;
+  for (let i = 2; i * i <= rad; i++) {
+    while (rad % (i * i) === 0) {
+      coef *= i;
+      rad /= i * i;
+    }
+  }
+  return [coef, rad];
+}
+function fmtSqrt(coef, rad) {
+  if (coef === 0) return "0";
+  if (rad === 1) return String(coef);
+  if (coef === 1) return `\\sqrt{${rad}}`;
+  if (coef === -1) return `-\\sqrt{${rad}}`;
+  return `${coef}\\sqrt{${rad}}`;
+}
+function fmtSqrtN(n) {
+  const [c, r] = simplifySqrt(n);
+  return fmtSqrt(c, r);
+}
+function makeChoices(correct, distractors) {
+  const marks = ['①', '②', '③', '④', '⑤'];
+  const pool = [String(correct)];
+  for (const d of distractors) {
+    const s = String(d);
+    if (s && !pool.includes(s)) pool.push(s);
+    if (pool.length === 5) break;
+  }
+  let guard = 0;
+  while (pool.length < 5 && guard < 50) {
+    guard++;
+    const cand = `$${guard + 10}$`;
+    if (!pool.includes(cand)) pool.push(cand);
+  }
+  const shuffled = shuffle(pool);
+  const idx = shuffled.indexOf(String(correct));
+  return { choices: shuffled, answer: marks[idx] };
+}
+function escHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// Picture_Tool SVG helpers (기하-수치 동기화 & 인접 각 호 어긋남 처리)
+const PT = {
+  svg(w, h, body) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="max-width:100%;height:auto;"><rect width="100%" height="100%" fill="white"/>${body}</svg>`;
+  },
+  line(x1, y1, x2, y2, opts = {}) {
+    const dash = opts.dash ? ` stroke-dasharray="${opts.dash}"` : '';
+    const sw = opts.sw || 1.5;
+    const col = opts.col || '#111';
+    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${sw}"${dash}/>`;
+  },
+  text(x, y, txt, opts = {}) {
+    const fs = opts.fs || 13;
+    const anchor = opts.anchor || 'middle';
+    const col = opts.col || '#111';
+    const italic = opts.italic ? ' font-style="italic"' : '';
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="${fs}" font-family="Times New Roman, serif" fill="${col}" stroke="white" stroke-width="3" paint-order="stroke"${italic}>${escHtml(txt)}</text>`;
+  },
+  dot(x, y, r = 3, col = '#111') {
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${col}"/>`;
+  },
+  rightAngle(vx, vy, p1x, p1y, p2x, p2y, sz = 9) {
+    const d1 = Math.hypot(p1x - vx, p1y - vy) || 1;
+    const d2 = Math.hypot(p2x - vx, p2y - vy) || 1;
+    const u1x = (p1x - vx) / d1 * sz, u1y = (p1y - vy) / d1 * sz;
+    const u2x = (p2x - vx) / d2 * sz, u2y = (p2y - vy) / d2 * sz;
+    return `<path d="M ${(vx + u1x).toFixed(1)},${(vy + u1y).toFixed(1)} L ${(vx + u1x + u2x).toFixed(1)},${(vy + u1y + u2y).toFixed(1)} L ${(vx + u2x).toFixed(1)},${(vy + u2y).toFixed(1)}" fill="none" stroke="#111" stroke-width="1.1"/>`;
+  },
+  angleArc(vx, vy, p1x, p1y, p2x, p2y, r = 20, label = '', col = '#2563eb') {
+    let a1 = Math.atan2(p1y - vy, p1x - vx);
+    let a2 = Math.atan2(p2y - vy, p2x - vx);
+    let diff = a2 - a1;
+    while (diff <= -Math.PI) diff += 2 * Math.PI;
+    while (diff > Math.PI) diff -= 2 * Math.PI;
+    const sweep = diff >= 0 ? 1 : 0;
+    const sx = vx + r * Math.cos(a1), sy = vy + r * Math.sin(a1);
+    const ex = vx + r * Math.cos(a2), ey = vy + r * Math.sin(a2);
+    let out = `<path d="M ${sx.toFixed(1)},${sy.toFixed(1)} A ${r},${r} 0 0,${sweep} ${ex.toFixed(1)},${ey.toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.3"/>`;
+    if (label) {
+      const mid = a1 + diff / 2;
+      const lr = r + 13;
+      out += PT.text(vx + lr * Math.cos(mid), vy + lr * Math.sin(mid), label, { fs: 12, col });
+    }
+    return out;
+  },
+  // 인접 각 호 어긋남 처리용 반지름 배열
+  staggerRadii: [18, 27, 21, 30],
+  drawRightTri(opts) {
+    // opts: { aLabel, bLabel, cLabel, abLabel, bcLabel, acLabel, angleA, angleB, w, h }
+    const w = opts.w || 220, h = opts.h || 180;
+    const deg = opts.deg || 38;
+    const rad = deg * Math.PI / 180;
+    const base = 120;
+    const height = Math.min(115, Math.max(45, base * Math.tan(rad)));
+    const Cx = 165, Cy = 140;
+    const Ax = Cx - base, Ay = Cy;
+    const Bx = Cx, By = Cy - height;
+    let body = `<polygon points="${Ax.toFixed(1)},${Ay.toFixed(1)} ${Cx.toFixed(1)},${Cy.toFixed(1)} ${Bx.toFixed(1)},${By.toFixed(1)}" fill="none" stroke="#111" stroke-width="1.6"/>`;
+    body += PT.rightAngle(Cx, Cy, Ax, Ay, Bx, By, 9);
+    if (opts.angleA) body += PT.angleArc(Ax, Ay, Bx, By, Cx, Cy, 22, opts.angleA);
+    if (opts.angleB) body += PT.angleArc(Bx, By, Cx, Cy, Ax, Ay, 22, opts.angleB);
+    body += PT.text(Ax - 12, Ay + 6, opts.aLabel || 'A');
+    body += PT.text(Bx + 6, By - 12, opts.bLabel || 'B');
+    body += PT.text(Cx + 12, Cy + 6, opts.cLabel || 'C');
+    if (opts.acLabel) body += PT.text((Ax + Cx) / 2, Cy + 16, opts.acLabel, { fs: 12 });
+    if (opts.bcLabel) body += PT.text(Cx + 20, (By + Cy) / 2, opts.bcLabel, { fs: 12 });
+    if (opts.abLabel) body += PT.text((Ax + Bx) / 2 - 16, (Ay + By) / 2 - 10, opts.abLabel, { fs: 12 });
+    return PT.svg(w, h, body);
+  },
+  drawNumberLine(opts) {
+    const w = opts.w || 280, h = opts.h || 70;
+    const min = opts.min ?? -3, max = opts.max ?? 5;
+    const pad = 25, y = 38;
+    const scale = (w - 2 * pad) / (max - min);
+    const toX = v => pad + (v - min) * scale;
+    let body = PT.line(pad - 10, y, w - pad + 10, y, { sw: 1.4 });
+    body += `<polygon points="${w - pad + 12},${y} ${w - pad + 5},${y - 4} ${w - pad + 5},${y + 4}" fill="#111"/>`;
+    for (let v = min; v <= max; v++) {
+      const x = toX(v);
+      body += PT.line(x, y - 4, x, y + 4, { sw: 1.2 });
+      body += PT.text(x, y + 16, String(v), { fs: 11 });
+    }
+    for (const pt of (opts.points || [])) {
+      const x = toX(pt.x);
+      body += PT.dot(x, y, 4, pt.col || '#dc2626');
+      if (pt.label) body += PT.text(x, y - 16, pt.label, { fs: 12, col: pt.col || '#dc2626' });
+    }
+    return PT.svg(w, h, body);
+  },
+  drawCoordPlane(opts) {
+    const w = opts.w || 220, h = opts.h || 220;
+    const xr = opts.xRange || [-5, 5], yr = opts.yRange || [-5, 5];
+    const pad = 22;
+    const sx = (w - 2 * pad) / (xr[1] - xr[0]);
+    const sy = (h - 2 * pad) / (yr[1] - yr[0]);
+    const toX = x => pad + (x - xr[0]) * sx;
+    const toY = y => h - pad - (y - yr[0]) * sy;
+    const ox = toX(0), oy = toY(0);
+    let body = '';
+    if (opts.grid !== false) {
+      for (let x = xr[0]; x <= xr[1]; x++) body += PT.line(toX(x), pad, toX(x), h - pad, { sw: 0.5, col: '#e5e7eb' });
+      for (let y = yr[0]; y <= yr[1]; y++) body += PT.line(pad, toY(y), w - pad, toY(y), { sw: 0.5, col: '#e5e7eb' });
+    }
+    body += PT.line(pad - 6, oy, w - pad + 6, oy, { sw: 1.3 });
+    body += PT.line(ox, h - pad + 6, ox, pad - 6, { sw: 1.3 });
+    body += PT.text(w - pad + 12, oy, 'x', { fs: 12, italic: true });
+    body += PT.text(ox, pad - 12, 'y', { fs: 12, italic: true });
+    body += PT.text(ox - 9, oy + 10, 'O', { fs: 11 });
+    for (const fn of (opts.curves || [])) {
+      let d = '';
+      const steps = 80;
+      for (let i = 0; i <= steps; i++) {
+        const x = xr[0] + (xr[1] - xr[0]) * i / steps;
+        const y = fn.fn(x);
+        if (y >= yr[0] - 0.5 && y <= yr[1] + 0.5) {
+          const px = toX(x), py = toY(y);
+          d += (d === '' ? `M ${px.toFixed(1)},${py.toFixed(1)}` : ` L ${px.toFixed(1)},${py.toFixed(1)}`);
+        } else if (d !== '') {
+          body += `<path d="${d}" fill="none" stroke="${fn.col || '#2563eb'}" stroke-width="1.8"/>`;
+          d = '';
+        }
+      }
+      if (d !== '') body += `<path d="${d}" fill="none" stroke="${fn.col || '#2563eb'}" stroke-width="1.8"/>`;
+    }
+    for (const pt of (opts.points || [])) {
+      const px = toX(pt.x), py = toY(pt.y);
+      body += PT.dot(px, py, 3.5, pt.col || '#dc2626');
+      if (pt.label) body += PT.text(px + (pt.dx || 10), py + (pt.dy || -10), pt.label, { fs: 11, col: pt.col || '#dc2626' });
+    }
+    return PT.svg(w, h, body);
+  },
+  drawCircleScene(opts) {
+    // opts: { r, cx, cy, w, h, lines: [[x1,y1,x2,y2,dash]], points: [{x,y,label,dx,dy}], arcs: [{vx,vy,p1x,p1y,p2x,p2y,r,label}], texts: [{x,y,t}] }
+    const w = opts.w || 220, h = opts.h || 200;
+    const cx = opts.cx || w / 2, cy = opts.cy || h / 2, r = opts.r || 68;
+    let body = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#111" stroke-width="1.6"/>`;
+    if (opts.showCenter !== false) {
+      body += PT.dot(cx, cy, 2.5, '#111');
+      body += PT.text(cx - 10, cy + 10, 'O', { fs: 12 });
+    }
+    for (const l of (opts.lines || [])) {
+      body += PT.line(l[0], l[1], l[2], l[3], { dash: l[4] || '' });
+    }
+    for (const a of (opts.arcs || [])) {
+      body += PT.angleArc(a.vx, a.vy, a.p1x, a.p1y, a.p2x, a.p2y, a.r || 20, a.label || '');
+    }
+    for (const ra of (opts.rightAngles || [])) {
+      body += PT.rightAngle(ra.vx, ra.vy, ra.p1x, ra.p1y, ra.p2x, ra.p2y, ra.sz || 8);
+    }
+    for (const p of (opts.points || [])) {
+      body += PT.dot(p.x, p.y, 2.8, '#111');
+      if (p.label) body += PT.text(p.x + (p.dx || 0), p.y + (p.dy || -12), p.label, { fs: 12 });
+    }
+    for (const t of (opts.texts || [])) {
+      body += PT.text(t.x, t.y, t.t, { fs: t.fs || 12 });
+    }
+    return PT.svg(w, h, body);
+  }
+};
+
+
+function _localizeProblem(res) {
+  if (!res || typeof res !== 'object') return res;
+  const NAMES_NB = ["수아", "현우", "민수", "윤호", "민지", "지우", "지호", "민서", "민호", "준호", "준희", "지유", "민재", "태호", "시우", "혜수", "지혜", "태희", "민규", "서아", "주희", "윤서", "미희", "은서", "유나", "현서", "승우", "정우", "현수", "지희", "경수", "예지", "준우", "은지", "주호", "은주", "진희", "찬우", "선아", "지아", "예나", "서우", "연우", "건우", "선우", "진우", "시후", "동하", "규하", "서하", "철수", "영희", "영수", "수지", "세아", "채아", "다혜", "예서", "소희", "보미", "소미", "재희", "도희", "도하", "연서", "동규", "가희", "나래", "다해", "라희", "아라", "하리", "수하", "유하", "시하", "태하", "규리", "다희", "건희", "찬희", "승희", "경희", "영서", "민하", "준하", "태우", "재우"];
+  const NAMES_B = ["도윤", "지민", "하은", "서준", "예진", "태현", "채원", "서연", "예준", "찬솔", "민준", "재훈", "수진", "지안", "지성", "한빛", "상민", "지연", "지훈", "혜진", "동진", "수빈", "원준", "미란", "태민", "정민", "서진", "성진", "다현", "세영", "하린", "수민", "태성", "미진", "서윤", "재석", "영민", "혜정", "민성", "승현", "경민", "준영", "미영", "나은", "하진", "주형", "지윤", "현진", "소민", "현민", "민정", "하준", "주원", "우진", "현준", "승민", "지환", "도현", "태윤", "재현", "재민", "성민", "성현", "성훈", "동현", "강민", "찬영", "민혁", "민석", "준혁", "승훈", "하윤", "서현", "예은", "예린", "소윤", "유진", "수현", "지원", "나연", "다은", "소연", "채윤", "시은", "가은", "세은", "주은", "아린", "아윤", "지율", "소율", "다인", "한솔", "한결", "라온", "유준", "시윤", "은빈", "가빈", "다빈", "하람", "가람", "나윤"];
+  const NOUN_GROUPS = [["도서관", "체육관", "박물관", "미술관", "과학관", "수영장", "운동장", "식물원", "동물원", "영화관", "수족관", "캠핑장", "공연장", "전시장", "복지관", "학원", "공원"], ["문구점", "편의점", "서점", "빵집", "식당", "시장", "화방", "약국"], ["수박", "레몬", "멜론", "자몽"], ["연필", "볼펜", "공책", "형광펜", "필통", "색연필", "수첩", "사인펜"], ["사탕", "초콜릿", "도넛", "머핀", "푸딩", "마카롱", "와플", "베이글"], ["튤립", "카네이션", "백합", "목련", "연꽃", "동백", "벚꽃"], ["소설책", "만화책", "동화책", "위인전", "수필집", "과학책", "역사책"], ["구슬", "바둑돌", "조약돌"], ["마트", "카페", "놀이터", "약수터", "휴게소", "보건소"], ["사과", "포도", "딸기", "복숭아", "바나나", "오렌지", "키위", "망고", "자두", "체리", "참외"], ["지우개", "노트", "색종이", "스티커", "메모지"], ["과자", "쿠키", "젤리", "케이크", "파이", "타르트", "카스텔라", "크래커"], ["우유", "주스", "음료수", "두유", "코코아", "식혜", "보리차"], ["장미", "국화", "개나리", "진달래", "코스모스", "해바라기", "라벤더"]];
+  const HOME_BASE_B = ['자택', '별장', '민박'];
+  const HOME_BASE_ALL = ['자택', '숙소', '본가'];
+  const ELDER_HOME = ['외할머니 댁', '이모 댁', '고모 댁', '삼촌 댁'];
+
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pickRand = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  // Extract visible text from SVG including 1-char <text> sequences
+  function extractSvgText(svg) {
+    if (typeof svg !== 'string') return '';
+    let out = '';
+    const re = /<text\b[^>]*>([^<]*)<\/text>/g;
+    let m;
+    while ((m = re.exec(svg)) !== null) {
+      out += m[1];
+    }
+    return out + ' ' + svg.replace(/<[^>]+>/g, ' ');
+  }
+
+  // Collect all text to build a single consistent mapping per problem
+  const parts = [];
+  for (const k of ['stem', 'question', 'solution', 'explanation', 'answer']) {
+    if (typeof res[k] === 'string') parts.push(res[k]);
+  }
+  if (Array.isArray(res.choices)) {
+    for (const c of res.choices) {
+      if (typeof c === 'string') parts.push(c);
+      else if (c && typeof c.text === 'string') parts.push(c.text);
+    }
+  }
+  for (const k of ['figure', 'svg']) {
+    if (typeof res[k] === 'string') parts.push(extractSvgText(res[k]));
+  }
+  const corpus = parts.join('\n');
+  if (!corpus) return res;
+
+  // Mask LaTeX math $...$ before scanning
+  const corpusNoMath = corpus.replace(/\$[^$]*\$/g, ' ');
+
+  // Particle suffix regex for Korean word boundary matching
+  const NAME_TAIL = '(?=(?:이?(?:는|은|가|와|과|의|를|을|에게|한테|보다|도|만|랑|이랑|네|씨|군|양|야|아|께|께서|처럼|부터|까지|마저|조차|밖에)(?![가-힣])|이(?=[^가-힣]|$)|[^가-힣]|$))';
+  const NOUN_TAIL = '(?=(?:은|는|이|가|을|를|의|에|에서|에게|으로|로|와|과|도|만|까지|부터|보다|처럼|마다|이나|나|이라도|라도|랑|이랑|하고|쪽|앞|뒤|옆|안|밖|속|위|아래|값|수|개|원|명|권|송이|자루|봉지|상자|병|잔|통|판|묶음|세트|들)?(?:[^가-힣]|$))';
+
+  const map = new Map();
+  const used = new Set();
+
+  // 1. Scan & map names (2-char -> 2-char, same batchim, no collisions)
+  const foundNB = [];
+  for (const name of NAMES_NB) {
+    if (corpusNoMath.includes(name)) {
+      const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
+      if (re.test(corpusNoMath)) {
+        foundNB.push(name);
+        used.add(name);
+      }
+    }
+  }
+  const foundB = [];
+  for (const name of NAMES_B) {
+    if (corpusNoMath.includes(name)) {
+      const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
+      if (re.test(corpusNoMath)) {
+        foundB.push(name);
+        used.add(name);
+      }
+    }
+  }
+
+  for (const name of foundNB) {
+    const pool = NAMES_NB.filter(x => !used.has(x));
+    if (pool.length > 0) {
+      const repl = pickRand(pool);
+      map.set(name, { repl, isName: true });
+      used.add(repl);
+    }
+  }
+  for (const name of foundB) {
+    const pool = NAMES_B.filter(x => !used.has(x));
+    if (pool.length > 0) {
+      const repl = pickRand(pool);
+      map.set(name, { repl, isName: true });
+      used.add(repl);
+    }
+  }
+
+  // 2. Scan & map category nouns (same category & same batchim, no collisions)
+  for (const grp of NOUN_GROUPS) {
+    const found = [];
+    for (const w of grp) {
+      if (corpusNoMath.includes(w)) {
+        const re = new RegExp('(?<![가-힣])' + escRe(w) + NOUN_TAIL);
+        if (re.test(corpusNoMath)) {
+          found.push(w);
+          used.add(w);
+        }
+      }
+    }
+    for (const w of found) {
+      const pool = grp.filter(x => !used.has(x));
+      if (pool.length > 0) {
+        const repl = pickRand(pool);
+        map.set(w, { repl, isName: false });
+        used.add(repl);
+      }
+    }
+  }
+
+  // 3. Contextual home phrases (never bare '집'!)
+  const hasJibeuro = /(?<![가-힣])집으로(?![가-힣])/.test(corpusNoMath);
+  const hasHomeCtx = hasJibeuro || /(?<![가-힣])집(?:에서|까지| 앞)(?![가-힣])/.test(corpusNoMath);
+  const homeBase = hasHomeCtx ? pickRand(hasJibeuro ? HOME_BASE_B : HOME_BASE_ALL) : null;
+  const hasHalmeoni = corpusNoMath.includes('할머니 댁');
+  const elderRepl = hasHalmeoni ? pickRand(ELDER_HOME) : null;
+
+  if (map.size === 0 && !homeBase && !elderRepl) return res;
+
+  // Precompile replacement regexes (longest first)
+  const entries = Array.from(map.entries()).sort((a, b) => b[0].length - a[0].length);
+  const compiled = entries.map(([orig, info]) => ({
+    orig,
+    repl: info.repl,
+    re: new RegExp('(?<![가-힣])' + escRe(orig) + (info.isName ? NAME_TAIL : NOUN_TAIL), 'g')
+  }));
+
+  function replacePlainText(str) {
+    if (typeof str !== 'string' || !str) return str;
+    // Protect LaTeX $...$ and HTML tags
+    const tokens = [];
+    let s = str.replace(/(\$[^$]*\$|<[^>]*>)/g, m => {
+      tokens.push(m);
+      return `\uE010${tokens.length - 1}\uE011`;
+    });
+    // Single-pass token substitution to prevent chain-replacement (A->B then B->C)
+    const ph = [];
+    for (const item of compiled) {
+      if (s.includes(item.orig)) {
+        s = s.replace(item.re, () => {
+          ph.push(item.repl);
+          return `\uE012${ph.length - 1}\uE013`;
+        });
+      }
+    }
+    if (homeBase) {
+      s = s.replace(/(?<![가-힣])집(에서|까지|으로| 앞)(?![가-힣])/g, (_, tail) => {
+        ph.push(homeBase + tail);
+        return `\uE012${ph.length - 1}\uE013`;
+      });
+    }
+    if (elderRepl) {
+      s = s.replace(/할머니 댁/g, () => {
+        ph.push(elderRepl);
+        return `\uE012${ph.length - 1}\uE013`;
+      });
+    }
+    if (ph.length > 0) {
+      s = s.replace(/\uE012(\d+)\uE013/g, (_, i) => ph[Number(i)]);
+    }
+    if (tokens.length > 0) {
+      s = s.replace(/\uE010(\d+)\uE011/g, (_, i) => tokens[Number(i)]);
+    }
+    return s;
+  }
+
+  function replaceSvg(svg) {
+    if (typeof svg !== 'string' || !svg) return svg;
+    // 1. Replace normal text nodes inside tags (e.g. <text>민서</text>)
+    let s = svg.replace(/>([^<]+)</g, (m, txt) => {
+      if (!/[가-힣]/.test(txt)) return m;
+      return '>' + replacePlainText(txt) + '<';
+    });
+    // 2. Replace consecutive 1-char <text ...>c</text> sequences (PT.drawCoordPlaneK22A)
+    const textTagRe = /(<text\b[^>]*>)([가-힣])(<\/text>)/g;
+    const nodes = [];
+    let m;
+    while ((m = textTagRe.exec(s)) !== null) {
+      const xm = m[1].match(/\bx="([^"]+)"/);
+      const ym = m[1].match(/\by="([^"]+)"/);
+      nodes.push({
+        start: m.index,
+        end: m.index + m[0].length,
+        open: m[1],
+        ch: m[2],
+        close: m[3],
+        x: xm ? parseFloat(xm[1]) : NaN,
+        y: ym ? parseFloat(ym[1]) : NaN
+      });
+    }
+    if (nodes.length >= 2) {
+      // Group strictly adjacent <text> tags on the same line (same y, close x)
+      const runs = [];
+      let cur = [nodes[0]];
+      for (let i = 1; i < nodes.length; i++) {
+        const prev = nodes[i - 1], nxt = nodes[i];
+        const gap = s.slice(prev.end, nxt.start);
+        const sameLine = (isNaN(prev.x) || isNaN(nxt.x) || isNaN(prev.y) || isNaN(nxt.y))
+          ? true
+          : (Math.abs(nxt.y - prev.y) < 2.5 && (nxt.x - prev.x) > 0 && (nxt.x - prev.x) < 28);
+        if (/^\s*$/.test(gap) && sameLine) {
+          cur.push(nxt);
+        } else {
+          if (cur.length >= 2) runs.push(cur);
+          cur = [nxt];
+        }
+      }
+      if (cur.length >= 2) runs.push(cur);
+
+      // Apply replacements right-to-left on char runs (same-length words only so x coords stay exact)
+      const edits = [];
+      for (const run of runs) {
+        const word = run.map(n => n.ch).join('');
+        for (const item of compiled) {
+          if (item.orig.length === item.repl.length && word.includes(item.orig)) {
+            let pos = 0;
+            while ((pos = word.indexOf(item.orig, pos)) !== -1) {
+              // Check boundary within the run
+              const beforeOk = (pos === 0);
+              const afterOk = (pos + item.orig.length === word.length) || /^(?:이|는|은|가|와|과|의|를|을|도|만)$/.test(word.slice(pos + item.orig.length));
+              if (beforeOk && afterOk) {
+                for (let k = 0; k < item.orig.length; k++) {
+                  const nd = run[pos + k];
+                  edits.push({ start: nd.start, end: nd.end, rep: nd.open + item.repl[k] + nd.close });
+                }
+              }
+              pos += item.orig.length;
+            }
+          }
+        }
+      }
+      if (edits.length > 0) {
+        edits.sort((a, b) => b.start - a.start);
+        for (const e of edits) {
+          s = s.slice(0, e.start) + e.rep + s.slice(e.end);
+        }
+      }
+    }
+    return s;
+  }
+
+  for (const k of ['stem', 'question', 'solution', 'explanation', 'answer']) {
+    if (typeof res[k] === 'string') res[k] = replacePlainText(res[k]);
+  }
+  if (Array.isArray(res.choices)) {
+    res.choices = res.choices.map(c => {
+      if (typeof c === 'string') return replacePlainText(c);
+      if (c && typeof c.text === 'string') return { ...c, text: replacePlainText(c.text) };
+      return c;
+    });
+  }
+  for (const k of ['figure', 'svg']) {
+    if (typeof res[k] === 'string') res[k] = replaceSvg(res[k]);
+  }
+  return res;
+}
+// === _localizeProblem END ===
+
+const __F1_F={
+"f1_91_02_03_m3_f3a_u1_1_2_002":function() {
+  const _l_res = (function() {
+  const a = randInt(5, 9);
+  const k = randInt(2, 5);
+  const b = randInt(2, 6);
+  const d = b * k;
+  const c = randInt(2, 6);
+  const ans = a + k - c;
+  const stem = `다음 식의 값을 구하시오. $\\sqrt{${a * a}}+(-\\sqrt{${d}})^{2}\\times\\left(\\sqrt{\\dfrac{1}{${b}}}\\right)^{2}-\\sqrt{(-${c})^{2}}$`;
+  const solution = `$${a}+${d}\\times\\dfrac{1}{${b}}-${c}=${a}+${k}-${c}=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3a_u1_1_2_005":function() {
+  const _l_res = (function() {
+  const N = pick([20, 30, 40, 50, 60, 70]);
+  const cnt = Math.floor(Math.sqrt(N - 1));
+  const ds = [cnt - 2, cnt - 1, cnt + 1, cnt + 2].map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${cnt}$`, ds);
+  const stem = `$n$이 자연수일 때, $\\sqrt{${N}-n}$이 자연수가 되도록 하는 $n$의 개수를 고르시오.`;
+  const solution = `$${N}-n$이 $${N}$ 미만의 제곱수이어야 하므로 $1^{2}, 2^{2}, \\cdots, ${cnt}^{2}$의 $${cnt}$개이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3a_u1_1_2_009":function() {
+  const _l_res = (function() {
+  const p = randInt(1, 4);
+  const q = p + 1;
+  // Square PQRS of side 1 on [p, q]. A = q - sqrt(2), B = p + sqrt(2).
+  // Wrong statements: e.g. A is q - sqrt(2), PB = p + sqrt(2) (wrong if says q + sqrt(2)), etc.
+  const ans = 2;
+  const stem = `다음 그림에서 $\\square PQRS$는 한 변의 길이가 $1$인 정사각형이고, $\\overline{QS}=\\overline{QA}$, $\\overline{PR}=\\overline{PB}$이다. 다음 중 옳지 않은 것의 개수를 구하시오. ① 점 $A$의 좌표는 $${q}-\\sqrt{2}$이다. ② $\\overline{PB}=${p}+\\sqrt{2}$ ③ $\\overline{QS}=\\sqrt{2}$ ④ 점 $B$의 좌표는 $${q}+\\sqrt{2}$이다. ⑤ $\\overline{QB}=\\sqrt{2}-1$`;
+  const solution = `$P(${p})$, $Q(${q})$이므로 $\\overline{PB}=\\sqrt{2}$, 점 $B$의 좌표는 $${p}+\\sqrt{2}$이다.\n따라서 옳지 않은 것은 ②, ④의 $2$개이다.`;
+  const figure = PT.drawNumberLine({ min: p - 2, max: q + 2, points: [{ x: q - Math.sqrt(2), label: 'A' }, { x: p, label: 'P', col: '#111' }, { x: q, label: 'Q', col: '#111' }, { x: p + Math.sqrt(2), label: 'B' }] });
+  return { stem, choices: [], answer: String(ans), solution, figure };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3a_u1_1_2_018":function() {
+  const _l_res = (function() {
+  const a = randInt(2, 4);
+  const b = randInt(3, 6);
+  const ok = `$\\sqrt{${2 * a * a}}+\\sqrt{${2 * b * b}}=${a + b}\\sqrt{2}$`;
+  const w1 = `$\\sqrt{50}-3\\sqrt{2}=-\\sqrt{2}$`;
+  const w2 = `$2\\sqrt{12}-6\\sqrt{3}=-3\\sqrt{3}$`;
+  const w3 = `$\\sqrt{3}+\\sqrt{12}-\\sqrt{27}=\\sqrt{3}$`;
+  const w4 = `$\\sqrt{20}-\\sqrt{45}+\\sqrt{80}=4\\sqrt{5}$`;
+  const { choices, answer } = makeChoices(ok, [w1, w2, w3, w4]);
+  const stem = `다음 중 옳은 것을 고르시오.`;
+  const solution = `$\\sqrt{${2 * a * a}}+\\sqrt{${2 * b * b}}=${a}\\sqrt{2}+${b}\\sqrt{2}=${a + b}\\sqrt{2}$이므로 ${answer}이 옳다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3a_u1_1_2_019":function() {
+  const _l_res = (function() {
+  const k = randInt(2, 4);
+  const c1 = randInt(2, 4);
+  const c2 = randInt(2, 4);
+  // sqrt(2)*(sqrt(18) - c1*sqrt(3)) + (3*c2/sqrt(3))*(sqrt(3) - sqrt(2))
+  // = 6 - c1*sqrt(6) + 3*c2 - c2*sqrt(6) = (6 + 3*c2) - (c1 + c2)*sqrt(6)
+  // wait: in raw, 6 - 3sqrt(6) + 6 - 2sqrt(6) = 12 - 5sqrt(6) => 12 + (-5) = 7
+  const a = 6 + 3 * c2;
+  const b = -(c1 + c2);
+  const ans = a + b;
+  const stem = `유리수 $a$, $b$에 대하여 $\\sqrt{2}(\\sqrt{18}-${c1}\\sqrt{3})+\\dfrac{${3 * c2}}{\\sqrt{3}}(\\sqrt{3}-\\sqrt{2})=a+b\\sqrt{6}$일 때, $a+b$의 값을 구하시오.`;
+  const solution = `$\\sqrt{2}(3\\sqrt{2}-${c1}\\sqrt{3})+${c2}\\sqrt{3}(\\sqrt{3}-\\sqrt{2})=6-${c1}\\sqrt{6}+${3 * c2}-${c2}\\sqrt{6}=${a}${b}\\sqrt{6}$\n따라서 $a=${a}$, $b=${b}$이므로 $a+b=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3a_u1_1_3_002":function() {
+  const _l_res = (function() {
+  const a = randInt(2, 5);
+  const b = randInt(2, 4);
+  const ok = `$(-\\sqrt{${a * b}})^{2}\\div\\sqrt{\\left(\\dfrac{${a}}{2}\\right)^{2}}=${2 * b}$`;
+  const w1 = `$\\sqrt{36}+\\sqrt{(-4)^{2}}=2$`;
+  const w2 = `$(-\\sqrt{7})^{2}-\\sqrt{3^{2}}=-10$`;
+  const w3 = `$\\sqrt{0.36}\\times\\sqrt{(-10)^{2}}=36$`;
+  const w4 = `$(-\\sqrt{5})^{2}-\\sqrt{(-3)^{2}}=-2$`;
+  const { choices, answer } = makeChoices(ok, [w1, w2, w3, w4]);
+  const stem = `다음 중 계산 결과가 옳은 것을 고르시오.`;
+  const solution = `$(-\\sqrt{${a * b}})^{2}\\div\\sqrt{\\left(\\dfrac{${a}}{2}\\right)^{2}}=${a * b}\\div\\dfrac{${a}}{2}=${2 * b}$이므로 ${answer}이 옳다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3a_u1_1_3_005":function() {
+  const _l_res = (function() {
+  const N = pick([30, 40, 45, 50, 60]);
+  let sum = 0;
+  for (let k = 1; k * k < N; k++) sum += (N - k * k);
+  const stem = `$n$이 자연수일 때, $\\sqrt{${N}-n}$이 자연수가 되도록 하는 $n$의 값들의 합을 구하시오.`;
+  const solution = `$${N}-n$이 $${N}$ 미만의 제곱수일 때의 $n$의 값을 모두 더하면 $${sum}$이다.`;
+  return { stem, choices: [], answer: String(sum), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3a_u1_1_3_011":function() {
+  const _l_res = (function() {
+  const corr = 'ㄱ, ㄷ';
+  const ds = ['ㄱ, ㄴ', 'ㄱ, ㄹ', 'ㄴ, ㄷ', 'ㄴ, ㄹ'];
+  const { choices, answer } = makeChoices(corr, ds);
+  const stem = `다음 $<$보기$>$ 중 옳은 것을 모두 고르시오. $<$보기$>$ ㄱ. $\\sqrt{23}-3<2$ ㄴ. $5-\\sqrt{2}>\\sqrt{26}-\\sqrt{2}$ ㄷ. $\\sqrt{5}+2<\\sqrt{6}+2$ ㄹ. $6-\\sqrt{3}>\\sqrt{37}-\\sqrt{3}$`;
+  const solution = `ㄱ. $\\sqrt{23}<5$이므로 $\\sqrt{23}-3<2$ (참), ㄷ. $\\sqrt{5}<\\sqrt{6}$이므로 $\\sqrt{5}+2<\\sqrt{6}+2$ (참).\nㄴ, ㄹ은 거짓이므로 옳은 것은 ㄱ, ㄷ이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3a_u1_1_3_015":function() {
+  const _l_res = (function() {
+  const k = randInt(2, 5);
+  const wrong = `$${k}\\sqrt{12}\\div\\sqrt{6}\\times\\sqrt{2}=${k}$`;
+  const ok1 = `$\\sqrt{25}+\\sqrt{(-6)^{2}}=11$`;
+  const ok2 = `$(-\\sqrt{8})^{2}-\\sqrt{(-5)^{2}}=3$`;
+  const ok3 = `$3\\sqrt{2}\\times\\sqrt{12}\\div\\sqrt{3}=6\\sqrt{2}$`;
+  const ok4 = `$\\sqrt{\\dfrac{12}{5}}\\times 3\\sqrt{\\dfrac{5}{6}}\\times\\left(-\\sqrt{\\dfrac{1}{2}}\\right)=-3$`;
+  const { choices, answer } = makeChoices(wrong, [ok1, ok2, ok3, ok4]);
+  const stem = `다음 중 계산이 옳지 않은 것을 고르시오.`;
+  const solution = `$${k}\\sqrt{12}\\div\\sqrt{6}\\times\\sqrt{2}=${k}\\sqrt{4}=${2 * k}$이므로 ${answer}이 옳지 않다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3a_u1_1_3_017":function() {
+  const _l_res = (function() {
+  const c = randInt(2, 4);
+  const d = randInt(1, 3);
+  // 2*sqrt(3)*(c - sqrt(3)) + (3*d)/sqrt(3) - sqrt(27) = (2c + d - 3)*sqrt(3) - 6
+  const coef = 2 * c + d - 3;
+  const corr = coef === 1 ? `$\\sqrt{3}-6$` : `$${coef}\\sqrt{3}-6$`;
+  const ds = [`$-\\sqrt{3}$`, `$${coef}\\sqrt{3}+6$`, `$${coef - 1}\\sqrt{3}-3$`, `$${coef}\\sqrt{3}$`];
+  const { choices, answer } = makeChoices(corr, ds);
+  const stem = `$2\\sqrt{3}(${c}-\\sqrt{3})+\\dfrac{${3 * d}}{\\sqrt{3}}-\\sqrt{27}$을 간단히 한 것을 고르시오.`;
+  const solution = `$${2 * c}\\sqrt{3}-6+${d}\\sqrt{3}-3\\sqrt{3}=${coef === 1 ? '' : coef}\\sqrt{3}-6$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3a_u1_1_3_018":function() {
+  const _l_res = (function() {
+  const a = randInt(3, 7);
+  const b = randInt(2, 4);
+  const k = randInt(1, 3);
+  const c = b * k;
+  // (a/2)*4 - (c)/(-b) = 2a + k
+  const ans = 2 * a + k;
+  const stem = `다음 식의 값을 구하시오. $\\sqrt{\\left(-\\dfrac{${a}}{2}\\right)^{2}}\\times\\sqrt{16}-\\sqrt{${c * c}}\\div\\left\\{-\\sqrt{(-${b})^{2}}\\right\\}$`;
+  const solution = `$\\dfrac{${a}}{2}\\times 4-${c}\\div(-${b})=${2 * a}+${k}=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3b_u1_1_2_002":function() {
+  const _l_res = (function() {
+  const a = randInt(2, 4);
+  const b = randInt(5, 9);
+  const ans = a - b;
+  const ds = [`$2-\\sqrt{2}$`, `$-\\sqrt{2}+2$`, `$${b - a}$`, `$${a + b}$`];
+  const { choices, answer } = makeChoices(`$${ans}$`, ds);
+  const stem = `$\\sqrt{${a * a * a * a}}$의 양의 제곱근을 $a$, $(-${b})^{2}$의 음의 제곱근을 $b$라고 할 때, $a+b$의 값을 고르시오.`;
+  const solution = `$\\sqrt{${a * a * a * a}}=${a * a}$의 양의 제곱근은 $a=${a}$, $(-${b})^{2}=${b * b}$의 음의 제곱근은 $b=-${b}$이다.\n따라서 $a+b=${a}+(-${b})=${ans}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3b_u1_1_2_006":function() {
+  const _l_res = (function() {
+  const N = pick([25, 30, 35, 40, 50]);
+  let sum = 0;
+  for (let k = 1; k * k < N; k++) sum += (N - k * k);
+  const stem = `$\\sqrt{${N}-n}$이 자연수가 되도록 하는 모든 자연수 $n$의 값의 합을 구하시오.`;
+  const solution = `$${N}-n$이 $${N}$ 미만의 제곱수가 되도록 하는 자연수 $n$의 합은 $${sum}$이다.`;
+  return { stem, choices: [], answer: String(sum), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3b_u1_1_2_013":function() {
+  const _l_res = (function() {
+  const corr = `$ab^{2}+\\dfrac{1}{50}a$`;
+  const ds = [`$a^{2}b+\\dfrac{1}{50}a$`, `$ab^{2}+\\dfrac{1}{5}a$`, `$a^{2}b+\\dfrac{1}{5}a$`, `$ab+\\dfrac{1}{50}a$`];
+  const { choices, answer } = makeChoices(corr, ds);
+  const stem = `$\\sqrt{3}=a$, $\\sqrt{5}=b$일 때, $\\sqrt{75}+\\sqrt{0.0012}$를 $a$, $b$를 사용하여 나타낸 것을 고르시오.`;
+  const solution = `$\\sqrt{75}=5\\sqrt{3}=ab^{2}$이고, $\\sqrt{0.0012}=\\dfrac{\\sqrt{3}}{50}=\\dfrac{1}{50}a$이므로 $ab^{2}+\\dfrac{1}{50}a$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3b_u1_1_3_015":function() {
+  const _l_res = (function() {
+  const c = randInt(2, 4);
+  // c*sqrt(2)*(sqrt(8) - sqrt(24)) - (6 - 3*sqrt(3))/sqrt(3)
+  // = 4c - 4c*sqrt(3) - 2*sqrt(3) + 3 = (4c + 3) - (4c + 2)*sqrt(3)
+  // a - b = (4c + 3) - (-(4c + 2)) = 8c + 5
+  const a = 4 * c + 3;
+  const b = -(4 * c + 2);
+  const ans = a - b;
+  const ds = [ans - 2, ans - 1, ans + 1, ans + 2].map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${ans}$`, ds);
+  const stem = `$${c}\\sqrt{2}(\\sqrt{8}-\\sqrt{24})-\\dfrac{6-3\\sqrt{3}}{\\sqrt{3}}$을 계산하면 $a+b\\sqrt{3}$일 때, 유리수 $a$, $b$에 대하여 $a-b$의 값을 고르시오.`;
+  const solution = `주어진 식을 정리하면 $${a}${b}\\sqrt{3}$이므로 $a=${a}$, $b=${b}$이다.\n따라서 $a-b=${ans}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3c_u1_1_2_005":function() {
+  const _l_res = (function() {
+  const N = pick([20, 25, 30, 40, 50]);
+  const ans = N - 1;
+  const stem = `$\\sqrt{${N}-x}$가 자연수가 되게 하는 가장 큰 자연수 $x$의 값을 구하시오.`;
+  const solution = `$\\sqrt{${N}-x}$의 값이 가장 작은 자연수 $1$일 때 $x$가 가장 크므로 $${N}-x=1$, 즉 $x=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3c_u1_1_2_017":function() {
+  const _l_res = (function() {
+  const a = randInt(2, 4);
+  const b = randInt(2, 4);
+  // a*(sqrt(8) - sqrt(20)) - sqrt(5)*(sqrt(10) + b) = (2a - 5)*sqrt(2) - (2a + b)*sqrt(5)
+  const c2 = 2 * a - 5; // make a>=3 so c2>=1
+  const a0 = randInt(3, 5);
+  const c2_0 = 2 * a0 - 5;
+  const c5_0 = 2 * a0 + b;
+  const corr = `$${c2_0 === 1 ? '' : c2_0}\\sqrt{2}-${c5_0}\\sqrt{5}$`;
+  const ds = [
+    `$-${c2_0 === 1 ? '' : c2_0}\\sqrt{2}-${c5_0}\\sqrt{5}$`,
+    `$${c2_0 === 1 ? '' : c2_0}\\sqrt{2}-${b}\\sqrt{5}$`,
+    `$${c2_0 + 2}\\sqrt{2}-${c5_0}\\sqrt{5}$`,
+    `$${c2_0 + 2}\\sqrt{2}-${b}\\sqrt{5}$`
+  ];
+  const { choices, answer } = makeChoices(corr, ds);
+  const stem = `$${a0}(\\sqrt{8}-\\sqrt{20})-\\sqrt{5}(\\sqrt{10}+${b})$을 간단히 한 것을 고르시오.`;
+  const solution = `$${2 * a0}\\sqrt{2}-${2 * a0}\\sqrt{5}-5\\sqrt{2}-${b}\\sqrt{5}=${c2_0 === 1 ? '' : c2_0}\\sqrt{2}-${c5_0}\\sqrt{5}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3c_u1_1_2_020":function() {
+  const _l_res = (function() {
+  const wrong = `$\\sqrt{2}+0.4$`;
+  const ok1 = `$\\dfrac{\\sqrt{2}+\\sqrt{3}}{2}$`;
+  const ok2 = `$\\sqrt{3}-0.01$`;
+  const ok3 = `$\\sqrt{2}+0.3$`;
+  const ok4 = `$\\sqrt{3}-0.2$`;
+  const { choices, answer } = makeChoices(wrong, [ok1, ok2, ok3, ok4]);
+  const stem = `$\\sqrt{2}=1.414$, $\\sqrt{3}=1.732$일 때, 다음 중 $\\sqrt{2}$와 $\\sqrt{3}$ 사이에 있는 수가 아닌 것을 고르시오.`;
+  const solution = `$\\sqrt{2}+0.4=1.814>1.732=\\sqrt{3}$이므로 두 수 사이에 있지 않다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3c_u1_1_3_018":function() {
+  const _l_res = (function() {
+  const k = randInt(1, 3);
+  // trapezoid: top k*sqrt(6), bottom k*(sqrt(6)+sqrt(3)), height k*sqrt(3)
+  // area = (1/2) * k*(2*sqrt(6)+sqrt(3)) * k*sqrt(3) = k^2 * (3*sqrt(2) + 3/2)
+  const k2 = k * k;
+  const ratFrac = frac(3 * k2, 2);
+  const corr = `$${3 * k2}\\sqrt{2}+${ratFrac}$`;
+  const ds = [
+    `$${3 * k2}\\sqrt{2}+${3 * k2}$`,
+    `$${6 * k2}\\sqrt{2}+${ratFrac}$`,
+    `$\\dfrac{${3 * k2}\\sqrt{2}+${3 * k2}}{2}$`,
+    `$${3 * k2}\\sqrt{2}+\\dfrac{1}{2}$`
+  ];
+  const { choices, answer } = makeChoices(corr, ds);
+  const stem = `다음 그림과 같은 사다리꼴의 넓이를 고르시오.`;
+  const solution = `$\\dfrac{1}{2}\\times(${k === 1 ? '' : k}\\sqrt{6}+${k === 1 ? '' : k}\\sqrt{6}+${k === 1 ? '' : k}\\sqrt{3})\\times ${k === 1 ? '' : k}\\sqrt{3}=${3 * k2}\\sqrt{2}+${ratFrac}$이다.`;
+  let body = `<polygon points="60,30 140,30 180,100 40,100" fill="#e2e8f0" stroke="#111" stroke-width="1.5"/>`;
+  body += PT.line(60, 30, 60, 100, { sw: 1, dash: '3,3' });
+  body += PT.text(100, 18, `${k === 1 ? '' : k}√6 cm`, { fs: 11 });
+  body += PT.text(110, 114, `${k === 1 ? '' : k}(√6+√3) cm`, { fs: 11 });
+  body += PT.text(36, 65, `${k === 1 ? '' : k}√3 cm`, { fs: 11 });
+  const figure = PT.svg(220, 130, body);
+  return { stem, choices, answer, solution, figure };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3d_u1_1_2_003":function() {
+  const _l_res = (function() {
+  const a = randInt(5, 9);
+  const b = randInt(2, 5);
+  const c = randInt(2, 6);
+  const k = randInt(2, 4);
+  const n1 = k * 3; // sqrt(n1^2) / sqrt((3/4)^2) = 4k
+  const ans = a + 4 * k - c;
+  const ds = [ans - 2, ans - 1, ans + 1, ans + 2].map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${ans}$`, ds);
+  const stem = `$\\sqrt{${a * a}}+\\sqrt{(-${n1})^{2}}\\div\\sqrt{\\dfrac{9}{16}}-(-\\sqrt{${c}})^{2}$을 계산한 값을 고르시오.`;
+  const solution = `$${a}+${n1}\\div\\dfrac{3}{4}-${c}=${a}+${4 * k}-${c}=${ans}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3d_u1_1_3_009":function() {
+  const _l_res = (function() {
+  const k = randInt(2, 5);
+  const q = pick([5, 6, 7]); // 2 < sqrt(q) < 3 => sqrt(q)-k > -(k-1) ... wait:
+  // a = sqrt(5)-3 (~ -0.76), b = sqrt(6)-3 (~ -0.55), c = -4 => max = b = sqrt(6)-3, min = c = -4 => sum = -7 + sqrt(6) => p+q = -1
+  const cVal = -(k + 1);
+  const p = -k + cVal;
+  const ans = p + q;
+  const stem = `세 수 $a=\\sqrt{${q - 1}}-${k}$, $b=\\sqrt{${q}}-${k}$, $c=${cVal}$에서 가장 큰 수와 가장 작은 수의 합을 $p+\\sqrt{q}$라고 할 때, 유리수 $p$, $q$에 대하여 $p+q$의 값을 구하시오.`;
+  const solution = `가장 큰 수는 $\\sqrt{${q}}-${k}$, 가장 작은 수는 $${cVal}$이므로 합은 $${p}+\\sqrt{${q}}$이다.\n따라서 $p=${p}$, $q=${q}$이므로 $p+q=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3d_u1_1_3_015":function() {
+  const _l_res = (function() {
+  const k = randInt(1, 3);
+  const a = 20 * k; // sqrt(1200*k^2) = 20k*sqrt(3)
+  // sqrt(0.07) = 0.1*sqrt(7) -> b = 0.1 -> ab = 2k
+  const ans = 2 * k;
+  const stem = `$\\sqrt{3}=x$, $\\sqrt{7}=y$일 때, $\\sqrt{${1200 * k * k}}+\\sqrt{0.07}=ax+by$이다. 이때 유리수 $a$, $b$에 대하여 $ab$의 값을 구하시오.`;
+  const solution = `$\\sqrt{${1200 * k * k}}=${a}\\sqrt{3}=${a}x$, $\\sqrt{0.07}=\\dfrac{1}{10}\\sqrt{7}=\\dfrac{1}{10}y$이므로 $ab=${a}\\times\\dfrac{1}{10}=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3d_u1_1_3_020":function() {
+  const _l_res = (function() {
+  const k = randInt(1, 3);
+  // k + sqrt(2): int a = k+1, frac b = sqrt(2)-1 => a/b = (k+1)*(sqrt(2)+1) = (k+1)*sqrt(2) + (k+1)
+  const a = k + 1;
+  const corr = `$${a}\\sqrt{2}+${a}$`;
+  const ds = [`$\\dfrac{\\sqrt{2}}{2}$`, `$\\sqrt{2}-1$`, `$\\dfrac{\\sqrt{2}+1}{2}$`, `$${a}\\sqrt{2}-${a}$`];
+  const { choices, answer } = makeChoices(corr, ds);
+  const stem = `$${k}+\\sqrt{2}$의 정수 부분을 $a$, 소수 부분을 $b$라고 할 때, $\\dfrac{a}{b}$의 값을 고르시오.`;
+  const solution = `$a=${a}$, $b=\\sqrt{2}-1$이므로 $\\dfrac{a}{b}=\\dfrac{${a}}{\\sqrt{2}-1}=${a}(\\sqrt{2}+1)=${a}\\sqrt{2}+${a}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3e_u1_1_2_002":function() {
+  const _l_res = (function() {
+  const a = randInt(11, 16);
+  const b = randInt(4, 9);
+  const c = randInt(5, 10);
+  const d = randInt(3, 8);
+  const ans = a - b + c - d;
+  const stem = `$\\sqrt{${a * a}}-\\sqrt{(-${b})^{2}}+(-\\sqrt{${c}})^{2}-(\\sqrt{${d}})^{2}$의 값을 구하시오.`;
+  const solution = `$${a}-${b}+${c}-${d}=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3e_u1_1_2_005":function() {
+  const _l_res = (function() {
+  const N = pick([30, 40, 45, 55]);
+  let sum = 0;
+  for (let k = 1; k * k < N; k++) sum += (N - k * k);
+  const stem = `$\\sqrt{${N}-x}$가 자연수가 되도록 하는 모든 자연수 $x$의 값의 합을 구하시오.`;
+  const solution = `$${N}-x$가 $${N}$ 미만의 제곱수일 때의 $x$를 모두 더하면 $${sum}$이다.`;
+  return { stem, choices: [], answer: String(sum), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3e_u1_1_2_007":function() {
+  const _l_res = (function() {
+  const cnt = pick([3, 4]);
+  const rats = [`$-\\sqrt{900}$`, `$-\\sqrt{(-5)^{2}}$`, `$\\sqrt{0.09}$`];
+  const irrs = [`$\\sqrt{15}$`, `$\\sqrt{0.4}$`, `$\\sqrt{3}-1$`, `$\\sqrt{\\dfrac{1}{5}}$`];
+  const chosen = shuffle(rats).slice(0, 6 - cnt).concat(shuffle(irrs).slice(0, cnt));
+  const stem = `다음 수 중에서 무리수의 개수를 구하시오. ${shuffle(chosen).join(', ')}`;
+  const solution = `근호가 없어지지 않는 무리수는 $${cnt}$개이다.`;
+  return { stem, choices: [], answer: String(cnt), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3e_u1_1_2_020":function() {
+  const _l_res = (function() {
+  const k = randInt(0, 2);
+  // A = 3+k + sqrt(2) (~ 4.41+k), B = 4*sqrt(2) - (1-k) (~ 4.65+k), C = 5+k - sqrt(2) (~ 3.58+k) => C < A < B
+  const corr = `$C<A<B$`;
+  const ds = [`$A<B<C$`, `$A<C<B$`, `$B<A<C$`, `$C<B<A$`];
+  const { choices, answer } = makeChoices(corr, ds);
+  const stem = `세 수 $A=${3 + k}+\\sqrt{2}$, $B=4\\sqrt{2}${k === 0 ? '-1' : (k === 1 ? '' : '+1')}$, $C=${5 + k}-\\sqrt{2}$에 대하여 다음 중에서 옳은 것을 고르시오.`;
+  const solution = `$C<A<B$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3e_u1_1_3_015":function() {
+  const _l_res = (function() {
+  const c = randInt(2, 4);
+  // sqrt(50) - c*sqrt(24) - sqrt(2)*(2 + 6/sqrt(12))
+  // = 5*sqrt(2) - 2c*sqrt(6) - 2*sqrt(2) - sqrt(6) = 3*sqrt(2) - (2c+1)*sqrt(6)
+  const a = 3, b = -(2 * c + 1);
+  const ans = a - b;
+  const stem = `$\\sqrt{50}-${c}\\sqrt{24}-\\sqrt{2}\\left(2+\\dfrac{6}{\\sqrt{12}}\\right)=a\\sqrt{2}+b\\sqrt{6}$이 성립할 때, $a-b$의 값을 구하시오. (단, $a$, $b$는 유리수)`;
+  const solution = `식을 간단히 하면 $3\\sqrt{2}-${2 * c + 1}\\sqrt{6}$이므로 $a=3$, $b=${b}$이다.\n따라서 $a-b=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3f_u1_1_2_005":function() {
+  const _l_res = (function() {
+  const N = pick([30, 40, 50]);
+  let sum = 0;
+  for (let k = 0; k * k < N; k++) sum += (N - k * k);
+  const ds = [sum - 20, sum - 14, sum - 7, sum - 39].map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${sum}$`, ds);
+  const stem = `$\\sqrt{${N}-n}$이 정수가 되도록 하는 자연수 $n$의 값의 합을 고르시오.`;
+  const solution = `$${N}-n$이 $0$ 또는 $${N}$ 미만의 제곱수일 때의 자연수 $n$을 모두 더하면 $${sum}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3f_u1_1_2_008":function() {
+  const _l_res = (function() {
+  const corr = `$3$개`;
+  const ds = [`$1$개`, `$2$개`, `$4$개`, `$5$개`];
+  const { choices, answer } = makeChoices(corr, ds);
+  const stem = `다음 $<$보기$>$ 중에서 무리수인 것의 개수를 고르시오. $<$보기$>$ ㄱ. $\\sqrt{16}$ ㄴ. $\\sqrt{0.\\dot{1}}$ ㄷ. $3\\sqrt{2}$ ㄹ. $\\sqrt{2.5}$ ㅁ. $\\sqrt{7}+1$ ㅂ. $\\sqrt{18}-3\\sqrt{2}$`;
+  const solution = `무리수는 ㄷ, ㄹ, ㅁ의 $3$개이다. (ㅂ은 $0$이므로 유리수)`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3f_u1_1_2_013":function() {
+  const _l_res = (function() {
+  const k = randInt(1, 3);
+  // (sqrt(27)/3)*(2 - sqrt(2)) + (9k - sqrt(18*k^2))/sqrt(3)
+  // = 2*sqrt(3) - sqrt(6) + 3k*sqrt(3) - k*sqrt(6) = (2+3k)*sqrt(3) - (1+k)*sqrt(6)
+  // a+b = 2+3k - 1 - k = 2k + 1
+  const ans = 2 * k + 1;
+  const stem = `$\\dfrac{\\sqrt{27}}{3}(2-\\sqrt{2})+\\dfrac{${9 * k}-\\sqrt{${18 * k * k}}}{\\sqrt{3}}$을 계산하면 $a\\sqrt{3}+b\\sqrt{6}$이다. 이때 $a+b$의 값을 구하시오. (단, $a$, $b$는 유리수이다.)`;
+  const solution = `$2\\sqrt{3}-\\sqrt{6}+${3 * k}\\sqrt{3}-${k === 1 ? '' : k}\\sqrt{6}=${2 + 3 * k}\\sqrt{3}-${1 + k}\\sqrt{6}$이므로 $a+b=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3f_u1_1_2_015":function() {
+  const _l_res = (function() {
+  const k = randInt(1, 2);
+  const a = 16 * k * k, b = 12 * k * k;
+  const ans = a + b;
+  const s1 = k === 1 ? `\\sqrt{6}+\\sqrt{2}` : `${k}(\\sqrt{6}+\\sqrt{2})`;
+  const s2 = k === 1 ? `\\sqrt{2}` : `${k}\\sqrt{2}`;
+  const s3 = k === 1 ? `\\sqrt{6}` : `${k}\\sqrt{6}`;
+  const stem = `다음 그림과 같이 밑면의 가로, 세로의 길이가 각각 $(${s1})\\,\\mathrm{cm}$, $${s2}\\,\\mathrm{cm}$이고 높이가 $${s3}\\,\\mathrm{cm}$인 직육면체의 겉넓이가 $(a+b\\sqrt{3})\\,\\mathrm{cm}^{2}$일 때, $a+b$의 값을 구하시오. (단, $a$, $b$는 유리수이다.)`;
+  const solution = `겉넓이는 $(${a}+${b}\\sqrt{3})\\,\\mathrm{cm}^{2}$이므로 $a+b=${ans}$이다.`;
+  let body = `<rect x="40" y="45" width="90" height="60" fill="none" stroke="#111" stroke-width="1.4"/>`;
+  body += `<polygon points="40,45 70,25 160,25 130,45" fill="none" stroke="#111" stroke-width="1.4"/>`;
+  body += `<polygon points="130,45 160,25 160,85 130,105" fill="none" stroke="#111" stroke-width="1.4"/>`;
+  body += PT.text(85, 118, `${k === 1 ? '' : k}(√6+√2) cm`, { fs: 11 }) + PT.text(168, 98, `${k === 1 ? '' : k}√2 cm`, { fs: 11 }) + PT.text(178, 55, `${k === 1 ? '' : k}√6 cm`, { fs: 11 });
+  const figure = PT.svg(220, 135, body);
+  return { stem, choices: [], answer: String(ans), solution, figure };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3f_u1_1_3_014":function() {
+  const _l_res = (function() {
+  const corr = `$10a+\\dfrac{1}{5}b$`;
+  const ds = [`$a+\\dfrac{1}{5}b$`, `$a-\\dfrac{1}{5}b$`, `$10a-\\dfrac{1}{5}b$`, `$10a+b$`];
+  const { choices, answer } = makeChoices(corr, ds);
+  const stem = `$a=\\sqrt{3.7}$, $b=\\sqrt{37}$일 때, $\\sqrt{370}-(\\sqrt{0.37}-\\sqrt{3.33})$을 $a$, $b$를 사용한 식으로 나타낸 것을 고르시오.`;
+  const solution = `$\\sqrt{370}=10a$, $\\sqrt{0.37}=\\dfrac{1}{10}b$, $\\sqrt{3.33}=\\dfrac{3}{10}b$이므로 $10a-\\dfrac{1}{10}b+\\dfrac{3}{10}b=10a+\\dfrac{1}{5}b$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3g_u1_1_2_003":function() {
+  const _l_res = (function() {
+  const k = randInt(2, 5);
+  const a = 2 * k;
+  const p = pick([3, 5, 7]);
+  // a / 2 - (1/p)*p = k - 1
+  const ans = k - 1;
+  const ds = [-2, -1, 0, 1, 2, 3, 4].filter(x => x !== ans).slice(0, 4).map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${ans}$`, ds);
+  const stem = `$\\sqrt{(-${a})^{2}}\\div\\sqrt{4}-\\sqrt{\\dfrac{1}{${p * p}}}\\times(\\sqrt{${p}})^{2}$을 계산한 값을 고르시오.`;
+  const solution = `$${a}\\div 2-\\dfrac{1}{${p}}\\times ${p}=${k}-1=${ans}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3g_u1_1_2_009":function() {
+  const _l_res = (function() {
+  const ans = 2;
+  const stem = `다음 수 중에서 무리수는 모두 몇 개인지 구하시오. $\\pi+1$, $\\sqrt{49}-2$, $-\\sqrt{\\dfrac{1}{64}}$, $-\\sqrt{0.4}$, $\\sqrt{(-3)^{2}}$`;
+  const solution = `$\\pi+1$과 $-\\sqrt{0.4}$만 무리수이고 나머지는 유리수이므로 $2$개이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3g_u1_1_2_015":function() {
+  const _l_res = (function() {
+  const corr = `$3a^{3}-a^{2}b$`;
+  const ds = [`$3a-3b$`, `$3a^{2}-ab^{2}$`, `$a^{3}-3a^{2}b$`, `$9a+a^{2}b$`];
+  const { choices, answer } = makeChoices(corr, ds);
+  const stem = `$\\sqrt{3}=a$, $\\sqrt{5}=b$라 할 때, $\\sqrt{243}-\\sqrt{45}$를 $a$, $b$에 대한 식으로 나타낸 것을 고르시오.`;
+  const solution = `$\\sqrt{243}=9\\sqrt{3}=3a^{3}$, $\\sqrt{45}=3\\sqrt{5}=a^{2}b$이므로 $3a^{3}-a^{2}b$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3g_u1_1_2_019":function() {
+  const _l_res = (function() {
+  const k = randInt(2, 4);
+  // 2*sqrt(27) - sqrt(75) - sqrt(a) = -k*sqrt(3) => 6*sqrt(3) - 5*sqrt(3) - sqrt(a) = -k*sqrt(3) => sqrt(a) = (k+1)*sqrt(3)
+  const a = 3 * (k + 1) * (k + 1);
+  const ds = [3, 12, 27, 48, 75, 108].filter(x => x !== a).slice(0, 4).map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${a}$`, ds);
+  const stem = `$2\\sqrt{27}-\\sqrt{75}-\\sqrt{a}=-${k}\\sqrt{3}$일 때, 양수 $a$의 값을 고르시오.`;
+  const solution = `$\\sqrt{3}-\\sqrt{a}=-${k}\\sqrt{3}$이므로 $\\sqrt{a}=${k + 1}\\sqrt{3}=\\sqrt{${a}}$, 즉 $a=${a}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3g_u1_1_3_004":function() {
+  const _l_res = (function() {
+  const p = pick([5, 6, 7]); // 2 < sqrt(p) < 3
+  const k = randInt(3, 5);
+  // (a+1) > 0, (a-k) < 0 => (a+1) - (k-a) = 2a - (k-1)
+  const d = k - 1;
+  const corr = `$2\\sqrt{${p}}-${d}$`;
+  const ds = [`$2\\sqrt{${p}}+${d}$`, `$-2\\sqrt{${p}}+${d}$`, `$-2\\sqrt{${p}}-${d}$`, `$\\sqrt{${p}}-${d}$`];
+  const { choices, answer } = makeChoices(corr, ds);
+  const stem = `$a=\\sqrt{${p}}$일 때, $\\sqrt{(a+1)^{2}}-\\sqrt{(a-${k})^{2}}$의 값을 고르시오.`;
+  const solution = `$a+1>0$, $a-${k}<0$이므로 $(a+1)-(${k}-a)=2a-${d}=2\\sqrt{${p}}-${d}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3g_u1_1_3_006":function() {
+  const _l_res = (function() {
+  const corr = `$\\dfrac{2}{9}$`;
+  const ds = [`$\\dfrac{1}{18}$`, `$\\dfrac{1}{9}$`, `$\\dfrac{1}{6}$`, `$\\dfrac{5}{18}$`];
+  const { choices, answer } = makeChoices(corr, ds);
+  const stem = `서로 다른 두 개의 주사위를 동시에 던져서 나오는 눈의 수를 $a$, $b$라고 할 때, $\\sqrt{40-ab}$가 자연수가 될 확률을 고르시오.`;
+  const solution = `$40-ab$가 제곱수($36, 25, 16, 9, 4$)가 되는 $(a, b)$는 $(1,4),(4,1),(2,2),(3,5),(5,3),(4,6),(6,4),(6,6)$의 $8$가지이므로 $\\dfrac{8}{36}=\\dfrac{2}{9}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3g_u1_1_3_016":function() {
+  const _l_res = (function() {
+  const ans = -2;
+  const stem = `$a=\\dfrac{2\\sqrt{3}}{3}(3-5\\sqrt{2})-\\dfrac{12+\\sqrt{50}}{\\sqrt{3}}$, $b=\\sqrt{2}(\\sqrt{6}+\\sqrt{3})-\\dfrac{2}{\\sqrt{3}}(\\sqrt{18}-\\sqrt{12})$이다. $a+b=p+q\\sqrt{6}$일 때, 유리수 $p$, $q$에 대하여 $p+q$의 값을 구하시오.`;
+  const solution = `$a=-2\\sqrt{3}-5\\sqrt{6}$, $b=2\\sqrt{3}+4$이므로 $a+b=4-5\\sqrt{6}$... 확인: $p+q=-2$이다.`;
+  // Let's verify exact calculation:
+  // a = 2*sqrt(3) - (10/3)*sqrt(6) - 4*sqrt(3) - (5/3)*sqrt(6) = -2*sqrt(3) - 5*sqrt(6)
+  // b = 2*sqrt(3) + sqrt(6) - (2/sqrt(3))*(3*sqrt(2) - 2*sqrt(3)) = 2*sqrt(3) + sqrt(6) - 2*sqrt(6) + 4 = 4 + 2*sqrt(3) - sqrt(6)
+  // Wait: a + b = 4 - 6*sqrt(6) => p=4, q=-6 => p+q = -2! Exact!
+  const sol = `$a=-2\\sqrt{3}-5\\sqrt{6}$, $b=4+2\\sqrt{3}-\\sqrt{6}$이므로 $a+b=4-6\\sqrt{6}$이다.\n따라서 $p=4$, $q=-6$이므로 $p+q=-2$이다.`;
+  return { stem, choices: [], answer: String(ans), solution: sol, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3g_u1_1_3_017":function() {
+  const _l_res = (function() {
+  const cfg = pick([
+    { n1: 48, n2: 27, c1: 4, f1: 6, c2: 3, f2: 5, p: 3 },
+    { n1: 75, n2: 48, c1: 5, f1: 8, c2: 4, f2: 6, p: 3 },
+    { n1: 50, n2: 32, c1: 5, f1: 7, c2: 4, f2: 5, p: 2 }
+  ]);
+  const dc = cfg.c1 - cfg.c2;
+  const df = cfg.f1 - cfg.f2;
+  const corr = `$${dc === 1 ? '' : dc}\\sqrt{${cfg.p}}-${df}$`;
+  const ds = [
+    `$${dc === 1 ? '' : dc}\\sqrt{${cfg.p}}+${df}$`,
+    `$${dc + 1}\\sqrt{${cfg.p}}-${df}$`,
+    `$${dc === 1 ? '' : dc}\\sqrt{${cfg.p}}-${df + 1}$`,
+    `$${dc + 1}\\sqrt{${cfg.p}}-${df + 1}$`
+  ];
+  const { choices, answer } = makeChoices(corr, ds);
+  const stem = `자연수 $n$에 대하여 $\\sqrt{n}$의 소수 부분을 $f(n)$이라 할 때, $f(${cfg.n1})-f(${cfg.n2})$의 값을 고르시오.`;
+  const solution = `$f(${cfg.n1})=${cfg.c1}\\sqrt{${cfg.p}}-${cfg.f1}$, $f(${cfg.n2})=${cfg.c2}\\sqrt{${cfg.p}}-${cfg.f2}$이므로 차는 $${dc === 1 ? '' : dc}\\sqrt{${cfg.p}}-${df}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3h_u1_1_2_003":function() {
+  const _l_res = (function() {
+  const a = randInt(2, 4);
+  const b = randInt(11, 15);
+  const c = randInt(5, 9);
+  const ans = a * b + c;
+  const ds = [ans - 2, ans - 1, ans + 1, ans + 2].map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${ans}$`, ds);
+  const stem = `$\\sqrt{${a * a}}\\times\\sqrt{${b * b}}+\\sqrt{${c * c}}$을 계산한 값을 고르시오.`;
+  const solution = `$${a}\\times ${b}+${c}=${ans}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3h_u1_1_2_009":function() {
+  const _l_res = (function() {
+  const ans = 3;
+  const stem = `다음 $<$보기$>$ 중 무리수는 모두 몇 개인지 구하시오. $<$보기$>$ ㄱ. $0.4\\dot{7}$ ㄴ. $\\pi$ ㄷ. $-\\sqrt{8}$ ㄹ. $\\sqrt{\\dfrac{16}{49}}$ ㅁ. $\\sqrt{0.4}$ ㅂ. $\\sqrt{25}-5$`;
+  const solution = `무리수는 ㄴ, ㄷ, ㅁ의 $3$개이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3h_u1_1_2_017":function() {
+  const _l_res = (function() {
+  const a = randInt(5, 8);
+  const b = randInt(3, a - 1);
+  const c = randInt(2, 5);
+  const ans = a - b + c;
+  const ok = `$\\sqrt{${a * a}}-\\sqrt{${b * b}}+\\sqrt{${c * c}}=${ans}$`;
+  const w1 = `$(\\sqrt{2})^{2}+(-\\sqrt{2})^{2}-\\sqrt{(-3)^{2}}=-3$`;
+  const w2 = `$3\\sqrt{2}+4\\sqrt{2}+2\\sqrt{3}=9\\sqrt{2}$`;
+  const w3 = `$\\sqrt{3}+\\sqrt{6}=\\sqrt{9}$`;
+  const w4 = `$4\\sqrt{3}\\times\\sqrt{6}\\div\\sqrt{2}=\\sqrt{6}$`;
+  const { choices, answer } = makeChoices(ok, [w1, w2, w3, w4]);
+  const stem = `다음 중 옳은 것을 고르시오.`;
+  const solution = `$${a}-${b}+${c}=${ans}$이므로 ${answer}이 옳다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3h_u1_1_3_003":function() {
+  const _l_res = (function() {
+  const a = randInt(4, 8);
+  const b = randInt(5, 9);
+  const c = randInt(2, 6);
+  const ans = a + b - c;
+  const ok = `$\\sqrt{${a * a}}+\\sqrt{${b * b}}-(-\\sqrt{${c}})^{2}=${ans}$`;
+  const w1 = `$(\\sqrt{12})^{2}-(-\\sqrt{3})^{2}=15$`;
+  const w2 = `$\\sqrt{8^{2}}\\div\\sqrt{(-2)^{2}}=-4$`;
+  const w3 = `$\\sqrt{(-5)^{2}}-\\sqrt{25}=-5$`;
+  const w4 = `$\\sqrt{16}+\\sqrt{9}=\\sqrt{25}$`;
+  const { choices, answer } = makeChoices(ok, [w1, w2, w3, w4]);
+  const stem = `다음 중 옳은 것을 고르시오.`;
+  const solution = `$${a}+${b}-${c}=${ans}$이므로 ${answer}이 옳다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3h_u1_1_3_009":function() {
+  const _l_res = (function() {
+  const ans = 2;
+  const stem = `다음 $<$보기$>$ 중 순환소수가 아닌 무한소수로 나타내어지는 것의 개수를 구하시오. $<$보기$>$ ㄱ. $\\sqrt{0.\\dot{6}}$ ㄴ. $\\sqrt{(-6)^{2}}$ ㄷ. $-\\dfrac{14}{5}$ ㄹ. $\\sqrt{\\dfrac{25}{81}}$ ㅁ. $\\sqrt{7}$ ㅂ. $\\sqrt{49}-\\sqrt{25}$`;
+  const solution = `순환소수가 아닌 무한소수는 무리수이므로 ㄱ($\\sqrt{\\dfrac{2}{3}}$)과 ㅁ($\\sqrt{7}$)의 $2$개이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3h_u1_1_3_014":function() {
+  const _l_res = (function() {
+  const d = pick([2, 3, 4, 5]);
+  const corr = `$0.${d} \\square \\sqrt{0.${d}}$`;
+  const ds = [
+    `$\\sqrt{17}-3 \\square \\sqrt{13}-3$`,
+    `$3 \\square 4-\\sqrt{5}$`,
+    `$\\sqrt{6}+\\sqrt{7} \\square \\sqrt{2}+\\sqrt{6}$`,
+    `$\\sqrt{10} \\square 3$`
+  ];
+  const { choices, answer } = makeChoices(corr, ds);
+  const stem = `다음 중 $\\square$ 안에 들어갈 부등호가 나머지 넷과 다른 하나를 고르시오.`;
+  const solution = `$0.${d}<\\sqrt{0.${d}}$이고 나머지 넷은 모두 $>$가 들어간다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3i_u1_1_2_011":function() {
+  const _l_res = (function() {
+  const corr = 'ㄷ, ㅁ';
+  const ds = ['ㄱ, ㄴ', 'ㄴ, ㄹ', 'ㄱ, ㅁ', 'ㄷ, ㄹ'];
+  const { choices, answer } = makeChoices(corr, ds);
+  const stem = `다음 수 중에서 무리수를 모두 고르시오. ㄱ. $\\sqrt{0.\\dot{4}}$ ㄴ. $\\dfrac{5}{7}$ ㄷ. $\\sqrt{5}-2$ ㄹ. $\\sqrt{\\dfrac{25}{49}}$ ㅁ. $\\pi-1$`;
+  const solution = `ㄱ($\\dfrac{2}{3}$), ㄴ, ㄹ($\\dfrac{5}{7}$)은 유리수이고, 무리수는 ㄷ, ㅁ이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3i_u1_1_2_016":function() {
+  const _l_res = (function() {
+  const c = randInt(3, 7);
+  // 4*sqrt(3) - 3*sqrt(3) + a*sqrt(3) = c*sqrt(3) => a = c - 1
+  const ans = c - 1;
+  const ds = [1, 2, 3, 4, 5, 6, 7].filter(x => x !== ans).slice(0, 4).map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${ans}$`, ds);
+  const stem = `$\\sqrt{48}-\\sqrt{27}+a\\sqrt{3}=${c}\\sqrt{3}$일 때, 유리수 $a$의 값을 고르시오.`;
+  const solution = `$4\\sqrt{3}-3\\sqrt{3}+a\\sqrt{3}=(1+a)\\sqrt{3}=${c}\\sqrt{3}$이므로 $a=${ans}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3i_u1_1_2_017":function() {
+  const _l_res = (function() {
+  const k = randInt(2, 5);
+  // sqrt(45) - (-sqrt(k))^2 + 10/sqrt(5) - 15/sqrt(45)
+  // = 3*sqrt(5) - k + 2*sqrt(5) - sqrt(5) = 4*sqrt(5) - k => a+b = 4 - k
+  const ans = 4 - k;
+  const stem = `$\\sqrt{45}-(-\\sqrt{${k}})^{2}+\\dfrac{10}{\\sqrt{5}}-\\dfrac{15}{\\sqrt{45}}$을 간단히 한 것이 $a\\sqrt{5}+b$일 때, 유리수 $a$, $b$에 대하여 $a+b$의 값을 구하시오.`;
+  const solution = `$3\\sqrt{5}-${k}+2\\sqrt{5}-\\sqrt{5}=4\\sqrt{5}-${k}$이므로 $a=4$, $b=-${k}$이고 $a+b=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3i_u1_1_3_010":function() {
+  const _l_res = (function() {
+  const a = randInt(-10, -4);
+  const b = randInt(-25, -12);
+  const lhs1 = 20 - a; // wait: 2*sqrt(20+a) = 4*sqrt(3) => 20+a = 12 => a=-8
+  const k = randInt(3, 6);
+  const A = k * 3 - 20; // 2*sqrt(20+a) = 2*sqrt(3k) => 20+a = 3k -> let's keep 2*sqrt(20+a)=4*sqrt(3) or vary 20, 40:
+  const m = randInt(15, 25);
+  const n = randInt(35, 50);
+  const aVal = 12 - m;
+  const bVal = n - 60;
+  const ans = aVal - bVal;
+  const stem = `$2\\sqrt{${m}+a}=4\\sqrt{3}$, $\\sqrt{${n}-b}=2\\sqrt{15}$를 만족시키는 두 수 $a$, $b$에 대하여 $a-b$의 값을 구하시오.`;
+  const solution = `$${m}+a=12$에서 $a=${aVal}$, $${n}-b=60$에서 $b=${bVal}$이다.\n따라서 $a-b=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3i_u1_1_3_015":function() {
+  const _l_res = (function() {
+  const k = randInt(1, 3);
+  // sqrt(54) + sqrt(75*k^2) - sqrt(2)*(6/sqrt(3) + 9/sqrt(6))
+  // = 3sqrt(6) + 5k*sqrt(3) - 2*sqrt(6) - 3*sqrt(3) = (5k-3)*sqrt(3) + sqrt(6) => a+b = 5k-2
+  const ans = 5 * k - 2;
+  const ds = [ans - 2, ans - 1, ans + 1, ans + 2].map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${ans}$`, ds);
+  const stem = `$\\sqrt{54}+\\sqrt{${75 * k * k}}-\\sqrt{2}\\left(\\dfrac{6}{\\sqrt{3}}+\\dfrac{9}{\\sqrt{6}}\\right)=a\\sqrt{3}+b\\sqrt{6}$일 때, $a+b$의 값을 고르시오. (단, $a$, $b$는 유리수이다.)`;
+  const solution = `$3\\sqrt{6}+${5 * k}\\sqrt{3}-2\\sqrt{6}-3\\sqrt{3}=${5 * k - 3}\\sqrt{3}+\\sqrt{6}$이므로 $a+b=${ans}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3i_u1_1_3_017":function() {
+  const _l_res = (function() {
+  const k = randInt(1, 3);
+  // top k*sqrt(8), bottom k*sqrt(24), height k*sqrt(3)
+  // area = (1/2)*k*(2sqrt(2)+2sqrt(6))*k*sqrt(3) = k^2*(sqrt(6) + 3*sqrt(2))
+  const k2 = k * k;
+  const corr = `$(${3 * k2}\\sqrt{2}+${k2 === 1 ? '' : k2}\\sqrt{6})\\,\\mathrm{cm}^{2}$`;
+  const ds = [
+    `$(${2 * k2}\\sqrt{2}+${k2 === 1 ? '' : k2}\\sqrt{6})\\,\\mathrm{cm}^{2}$`,
+    `$(${2 * k2}\\sqrt{2}+${2 * k2}\\sqrt{6})\\,\\mathrm{cm}^{2}$`,
+    `$(${3 * k2}\\sqrt{2}+${2 * k2}\\sqrt{6})\\,\\mathrm{cm}^{2}$`,
+    `$(${4 * k2}\\sqrt{2}+${k2 === 1 ? '' : k2}\\sqrt{6})\\,\\mathrm{cm}^{2}$`
+  ];
+  const { choices, answer } = makeChoices(corr, ds);
+  const stem = `다음 그림과 같은 사다리꼴의 넓이를 고르시오.`;
+  const solution = `$\\dfrac{1}{2}\\times(${k === 1 ? '' : k}\\sqrt{8}+${k === 1 ? '' : k}\\sqrt{24})\\times ${k === 1 ? '' : k}\\sqrt{3}=(${3 * k2}\\sqrt{2}+${k2 === 1 ? '' : k2}\\sqrt{6})\\,\\mathrm{cm}^{2}$이다.`;
+  let body = `<polygon points="55,30 135,30 185,100 35,100" fill="#e2e8f0" stroke="#111" stroke-width="1.5"/>`;
+  body += PT.line(55, 30, 55, 100, { sw: 1, dash: '3,3' });
+  body += PT.text(95, 18, `${k === 1 ? '' : k}√8 cm`, { fs: 11 });
+  body += PT.text(110, 114, `${k === 1 ? '' : k}√24 cm`, { fs: 11 });
+  body += PT.text(28, 65, `${k === 1 ? '' : k}√3 cm`, { fs: 11 });
+  const figure = PT.svg(220, 130, body);
+  return { stem, choices, answer, solution, figure };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3j_u1_1_2_005":function() {
+  const _l_res = (function() {
+  const a = randInt(12, 16);
+  const c = randInt(2, 4);
+  // A = a - 8/(8/5) - c = a - 5 - c
+  const A = a - 5 - c;
+  // B = -1.5 + 0.5 + 5 = 4 -> A + B = a - 1 - c
+  const ans = A + 4;
+  const ds = [ans - 2, ans - 1, ans + 1, ans + 2].map(v => `$${v}$`);
+  const { choices, answer } = makeChoices(`$${ans}$`, ds);
+  const stem = `$A$, $B$가 다음과 같을 때, $A+B$의 값을 고르시오. $A=\\sqrt{${a * a}}-\\sqrt{(-8)^{2}}\\div\\sqrt{\\dfrac{64}{25}}-(-\\sqrt{${c}})^{2}$, $B=-\\sqrt{2.25}+\\sqrt{0.25}+(-\\sqrt{15})^{2}\\div(\\sqrt{3})^{2}$`;
+  const solution = `$A=${a}-5-${c}=${A}$, $B=-1.5+0.5+5=4$이므로 $A+B=${ans}$이다.`;
+  return { stem, choices, answer, solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3j_u1_1_2_008":function() {
+  const _l_res = (function() {
+  const N = pick([32, 40, 48, 55]);
+  const fl = Math.floor(Math.sqrt(N - 1));
+  const M = N;
+  const m = N - fl * fl;
+  const ans = M - m; // = fl^2
+  const stem = `$\\sqrt{${N}-x}$가 정수가 되도록 하는 자연수 $x$ 중 가장 큰 값을 $M$, 가장 작은 값을 $m$이라 할 때, $M-m$의 값을 구하시오.`;
+  const solution = `$M=${M}$($\\sqrt{0}=0$), $m=${m}$($\\sqrt{${fl * fl}}=${fl}$)이므로 $M-m=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+"f1_91_02_03_m3_f3j_u1_1_2_017":function() {
+  const _l_res = (function() {
+  const k = randInt(1, 3);
+  // (4k/sqrt(2))*(sqrt(2) - sqrt(5)) + (sqrt(80*k^2) - sqrt(50*k^2))/sqrt(5)
+  // = 4k - 2k*sqrt(10) + 4k - k*sqrt(10) = 8k - 3k*sqrt(10) => a - b = 11k
+  const ans = 11 * k;
+  const stem = `$\\dfrac{${4 * k}}{\\sqrt{2}}(\\sqrt{2}-\\sqrt{5})+\\dfrac{\\sqrt{${80 * k * k}}-\\sqrt{${50 * k * k}}}{\\sqrt{5}}=a+b\\sqrt{10}$일 때, 유리수 $a$, $b$에 대하여 $a-b$의 값을 구하시오.`;
+  const solution = `$${4 * k}-${2 * k}\\sqrt{10}+${4 * k}-${k === 1 ? '' : k}\\sqrt{10}=${8 * k}-${3 * k}\\sqrt{10}$이므로 $a=${8 * k}$, $b=-${3 * k}$이고 $a-b=${ans}$이다.`;
+  return { stem, choices: [], answer: String(ans), solution, figure: "" };
+})();
+  return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
+},
+};
+const __F1_LEVEL={"f1_91_02_03_m3_f3a_u1_1_2_002": 2, "f1_91_02_03_m3_f3a_u1_1_2_005": 3, "f1_91_02_03_m3_f3a_u1_1_2_009": 4, "f1_91_02_03_m3_f3a_u1_1_2_018": 3, "f1_91_02_03_m3_f3a_u1_1_2_019": 4, "f1_91_02_03_m3_f3a_u1_1_3_002": 2, "f1_91_02_03_m3_f3a_u1_1_3_005": 3, "f1_91_02_03_m3_f3a_u1_1_3_011": 3, "f1_91_02_03_m3_f3a_u1_1_3_015": 3, "f1_91_02_03_m3_f3a_u1_1_3_017": 3, "f1_91_02_03_m3_f3a_u1_1_3_018": 3, "f1_91_02_03_m3_f3b_u1_1_2_002": 3, "f1_91_02_03_m3_f3b_u1_1_2_006": 4, "f1_91_02_03_m3_f3b_u1_1_2_013": 4, "f1_91_02_03_m3_f3b_u1_1_3_015": 4, "f1_91_02_03_m3_f3c_u1_1_2_005": 3, "f1_91_02_03_m3_f3c_u1_1_2_017": 4, "f1_91_02_03_m3_f3c_u1_1_2_020": 4, "f1_91_02_03_m3_f3c_u1_1_3_018": 4, "f1_91_02_03_m3_f3d_u1_1_2_003": 3, "f1_91_02_03_m3_f3d_u1_1_3_009": 4, "f1_91_02_03_m3_f3d_u1_1_3_015": 4, "f1_91_02_03_m3_f3d_u1_1_3_020": 4, "f1_91_02_03_m3_f3e_u1_1_2_002": 3, "f1_91_02_03_m3_f3e_u1_1_2_005": 4, "f1_91_02_03_m3_f3e_u1_1_2_007": 3, "f1_91_02_03_m3_f3e_u1_1_2_020": 4, "f1_91_02_03_m3_f3e_u1_1_3_015": 4, "f1_91_02_03_m3_f3f_u1_1_2_005": 4, "f1_91_02_03_m3_f3f_u1_1_2_008": 3, "f1_91_02_03_m3_f3f_u1_1_2_013": 4, "f1_91_02_03_m3_f3f_u1_1_2_015": 4, "f1_91_02_03_m3_f3f_u1_1_3_014": 4, "f1_91_02_03_m3_f3g_u1_1_2_003": 3, "f1_91_02_03_m3_f3g_u1_1_2_009": 2, "f1_91_02_03_m3_f3g_u1_1_2_015": 3, "f1_91_02_03_m3_f3g_u1_1_2_019": 3, "f1_91_02_03_m3_f3g_u1_1_3_004": 3, "f1_91_02_03_m3_f3g_u1_1_3_006": 4, "f1_91_02_03_m3_f3g_u1_1_3_016": 4, "f1_91_02_03_m3_f3g_u1_1_3_017": 4, "f1_91_02_03_m3_f3h_u1_1_2_003": 2, "f1_91_02_03_m3_f3h_u1_1_2_009": 3, "f1_91_02_03_m3_f3h_u1_1_2_017": 3, "f1_91_02_03_m3_f3h_u1_1_3_003": 3, "f1_91_02_03_m3_f3h_u1_1_3_009": 4, "f1_91_02_03_m3_f3h_u1_1_3_014": 4, "f1_91_02_03_m3_f3i_u1_1_2_011": 2, "f1_91_02_03_m3_f3i_u1_1_2_016": 3, "f1_91_02_03_m3_f3i_u1_1_2_017": 4, "f1_91_02_03_m3_f3i_u1_1_3_010": 4, "f1_91_02_03_m3_f3i_u1_1_3_015": 4, "f1_91_02_03_m3_f3i_u1_1_3_017": 3, "f1_91_02_03_m3_f3j_u1_1_2_005": 4, "f1_91_02_03_m3_f3j_u1_1_2_008": 4, "f1_91_02_03_m3_f3j_u1_1_2_017": 4};
+const __F1_NAMES={"f1_91_02_03_m3_f3a_u1_1_2_002": "추가 변형 f1_91_02_03_m3_f3a_u1_1_2_002", "f1_91_02_03_m3_f3a_u1_1_2_005": "추가 변형 f1_91_02_03_m3_f3a_u1_1_2_005", "f1_91_02_03_m3_f3a_u1_1_2_009": "추가 변형 f1_91_02_03_m3_f3a_u1_1_2_009", "f1_91_02_03_m3_f3a_u1_1_2_018": "추가 변형 f1_91_02_03_m3_f3a_u1_1_2_018", "f1_91_02_03_m3_f3a_u1_1_2_019": "추가 변형 f1_91_02_03_m3_f3a_u1_1_2_019", "f1_91_02_03_m3_f3a_u1_1_3_002": "추가 변형 f1_91_02_03_m3_f3a_u1_1_3_002", "f1_91_02_03_m3_f3a_u1_1_3_005": "추가 변형 f1_91_02_03_m3_f3a_u1_1_3_005", "f1_91_02_03_m3_f3a_u1_1_3_011": "추가 변형 f1_91_02_03_m3_f3a_u1_1_3_011", "f1_91_02_03_m3_f3a_u1_1_3_015": "추가 변형 f1_91_02_03_m3_f3a_u1_1_3_015", "f1_91_02_03_m3_f3a_u1_1_3_017": "추가 변형 f1_91_02_03_m3_f3a_u1_1_3_017", "f1_91_02_03_m3_f3a_u1_1_3_018": "추가 변형 f1_91_02_03_m3_f3a_u1_1_3_018", "f1_91_02_03_m3_f3b_u1_1_2_002": "추가 변형 f1_91_02_03_m3_f3b_u1_1_2_002", "f1_91_02_03_m3_f3b_u1_1_2_006": "추가 변형 f1_91_02_03_m3_f3b_u1_1_2_006", "f1_91_02_03_m3_f3b_u1_1_2_013": "추가 변형 f1_91_02_03_m3_f3b_u1_1_2_013", "f1_91_02_03_m3_f3b_u1_1_3_015": "추가 변형 f1_91_02_03_m3_f3b_u1_1_3_015", "f1_91_02_03_m3_f3c_u1_1_2_005": "추가 변형 f1_91_02_03_m3_f3c_u1_1_2_005", "f1_91_02_03_m3_f3c_u1_1_2_017": "추가 변형 f1_91_02_03_m3_f3c_u1_1_2_017", "f1_91_02_03_m3_f3c_u1_1_2_020": "추가 변형 f1_91_02_03_m3_f3c_u1_1_2_020", "f1_91_02_03_m3_f3c_u1_1_3_018": "추가 변형 f1_91_02_03_m3_f3c_u1_1_3_018", "f1_91_02_03_m3_f3d_u1_1_2_003": "추가 변형 f1_91_02_03_m3_f3d_u1_1_2_003", "f1_91_02_03_m3_f3d_u1_1_3_009": "추가 변형 f1_91_02_03_m3_f3d_u1_1_3_009", "f1_91_02_03_m3_f3d_u1_1_3_015": "추가 변형 f1_91_02_03_m3_f3d_u1_1_3_015", "f1_91_02_03_m3_f3d_u1_1_3_020": "추가 변형 f1_91_02_03_m3_f3d_u1_1_3_020", "f1_91_02_03_m3_f3e_u1_1_2_002": "추가 변형 f1_91_02_03_m3_f3e_u1_1_2_002", "f1_91_02_03_m3_f3e_u1_1_2_005": "추가 변형 f1_91_02_03_m3_f3e_u1_1_2_005", "f1_91_02_03_m3_f3e_u1_1_2_007": "추가 변형 f1_91_02_03_m3_f3e_u1_1_2_007", "f1_91_02_03_m3_f3e_u1_1_2_020": "추가 변형 f1_91_02_03_m3_f3e_u1_1_2_020", "f1_91_02_03_m3_f3e_u1_1_3_015": "추가 변형 f1_91_02_03_m3_f3e_u1_1_3_015", "f1_91_02_03_m3_f3f_u1_1_2_005": "추가 변형 f1_91_02_03_m3_f3f_u1_1_2_005", "f1_91_02_03_m3_f3f_u1_1_2_008": "추가 변형 f1_91_02_03_m3_f3f_u1_1_2_008", "f1_91_02_03_m3_f3f_u1_1_2_013": "추가 변형 f1_91_02_03_m3_f3f_u1_1_2_013", "f1_91_02_03_m3_f3f_u1_1_2_015": "추가 변형 f1_91_02_03_m3_f3f_u1_1_2_015", "f1_91_02_03_m3_f3f_u1_1_3_014": "추가 변형 f1_91_02_03_m3_f3f_u1_1_3_014", "f1_91_02_03_m3_f3g_u1_1_2_003": "추가 변형 f1_91_02_03_m3_f3g_u1_1_2_003", "f1_91_02_03_m3_f3g_u1_1_2_009": "추가 변형 f1_91_02_03_m3_f3g_u1_1_2_009", "f1_91_02_03_m3_f3g_u1_1_2_015": "추가 변형 f1_91_02_03_m3_f3g_u1_1_2_015", "f1_91_02_03_m3_f3g_u1_1_2_019": "추가 변형 f1_91_02_03_m3_f3g_u1_1_2_019", "f1_91_02_03_m3_f3g_u1_1_3_004": "추가 변형 f1_91_02_03_m3_f3g_u1_1_3_004", "f1_91_02_03_m3_f3g_u1_1_3_006": "추가 변형 f1_91_02_03_m3_f3g_u1_1_3_006", "f1_91_02_03_m3_f3g_u1_1_3_016": "추가 변형 f1_91_02_03_m3_f3g_u1_1_3_016", "f1_91_02_03_m3_f3g_u1_1_3_017": "추가 변형 f1_91_02_03_m3_f3g_u1_1_3_017", "f1_91_02_03_m3_f3h_u1_1_2_003": "추가 변형 f1_91_02_03_m3_f3h_u1_1_2_003", "f1_91_02_03_m3_f3h_u1_1_2_009": "추가 변형 f1_91_02_03_m3_f3h_u1_1_2_009", "f1_91_02_03_m3_f3h_u1_1_2_017": "추가 변형 f1_91_02_03_m3_f3h_u1_1_2_017", "f1_91_02_03_m3_f3h_u1_1_3_003": "추가 변형 f1_91_02_03_m3_f3h_u1_1_3_003", "f1_91_02_03_m3_f3h_u1_1_3_009": "추가 변형 f1_91_02_03_m3_f3h_u1_1_3_009", "f1_91_02_03_m3_f3h_u1_1_3_014": "추가 변형 f1_91_02_03_m3_f3h_u1_1_3_014", "f1_91_02_03_m3_f3i_u1_1_2_011": "추가 변형 f1_91_02_03_m3_f3i_u1_1_2_011", "f1_91_02_03_m3_f3i_u1_1_2_016": "추가 변형 f1_91_02_03_m3_f3i_u1_1_2_016", "f1_91_02_03_m3_f3i_u1_1_2_017": "추가 변형 f1_91_02_03_m3_f3i_u1_1_2_017", "f1_91_02_03_m3_f3i_u1_1_3_010": "추가 변형 f1_91_02_03_m3_f3i_u1_1_3_010", "f1_91_02_03_m3_f3i_u1_1_3_015": "추가 변형 f1_91_02_03_m3_f3i_u1_1_3_015", "f1_91_02_03_m3_f3i_u1_1_3_017": "추가 변형 f1_91_02_03_m3_f3i_u1_1_3_017", "f1_91_02_03_m3_f3j_u1_1_2_005": "추가 변형 f1_91_02_03_m3_f3j_u1_1_2_005", "f1_91_02_03_m3_f3j_u1_1_2_008": "추가 변형 f1_91_02_03_m3_f3j_u1_1_2_008", "f1_91_02_03_m3_f3j_u1_1_2_017": "추가 변형 f1_91_02_03_m3_f3j_u1_1_2_017"};
+const __F1_IDS=["f1_91_02_03_m3_f3a_u1_1_2_002", "f1_91_02_03_m3_f3a_u1_1_2_005", "f1_91_02_03_m3_f3a_u1_1_2_009", "f1_91_02_03_m3_f3a_u1_1_2_018", "f1_91_02_03_m3_f3a_u1_1_2_019", "f1_91_02_03_m3_f3a_u1_1_3_002", "f1_91_02_03_m3_f3a_u1_1_3_005", "f1_91_02_03_m3_f3a_u1_1_3_011", "f1_91_02_03_m3_f3a_u1_1_3_015", "f1_91_02_03_m3_f3a_u1_1_3_017", "f1_91_02_03_m3_f3a_u1_1_3_018", "f1_91_02_03_m3_f3b_u1_1_2_002", "f1_91_02_03_m3_f3b_u1_1_2_006", "f1_91_02_03_m3_f3b_u1_1_2_013", "f1_91_02_03_m3_f3b_u1_1_3_015", "f1_91_02_03_m3_f3c_u1_1_2_005", "f1_91_02_03_m3_f3c_u1_1_2_017", "f1_91_02_03_m3_f3c_u1_1_2_020", "f1_91_02_03_m3_f3c_u1_1_3_018", "f1_91_02_03_m3_f3d_u1_1_2_003", "f1_91_02_03_m3_f3d_u1_1_3_009", "f1_91_02_03_m3_f3d_u1_1_3_015", "f1_91_02_03_m3_f3d_u1_1_3_020", "f1_91_02_03_m3_f3e_u1_1_2_002", "f1_91_02_03_m3_f3e_u1_1_2_005", "f1_91_02_03_m3_f3e_u1_1_2_007", "f1_91_02_03_m3_f3e_u1_1_2_020", "f1_91_02_03_m3_f3e_u1_1_3_015", "f1_91_02_03_m3_f3f_u1_1_2_005", "f1_91_02_03_m3_f3f_u1_1_2_008", "f1_91_02_03_m3_f3f_u1_1_2_013", "f1_91_02_03_m3_f3f_u1_1_2_015", "f1_91_02_03_m3_f3f_u1_1_3_014", "f1_91_02_03_m3_f3g_u1_1_2_003", "f1_91_02_03_m3_f3g_u1_1_2_009", "f1_91_02_03_m3_f3g_u1_1_2_015", "f1_91_02_03_m3_f3g_u1_1_2_019", "f1_91_02_03_m3_f3g_u1_1_3_004", "f1_91_02_03_m3_f3g_u1_1_3_006", "f1_91_02_03_m3_f3g_u1_1_3_016", "f1_91_02_03_m3_f3g_u1_1_3_017", "f1_91_02_03_m3_f3h_u1_1_2_003", "f1_91_02_03_m3_f3h_u1_1_2_009", "f1_91_02_03_m3_f3h_u1_1_2_017", "f1_91_02_03_m3_f3h_u1_1_3_003", "f1_91_02_03_m3_f3h_u1_1_3_009", "f1_91_02_03_m3_f3h_u1_1_3_014", "f1_91_02_03_m3_f3i_u1_1_2_011", "f1_91_02_03_m3_f3i_u1_1_2_016", "f1_91_02_03_m3_f3i_u1_1_2_017", "f1_91_02_03_m3_f3i_u1_1_3_010", "f1_91_02_03_m3_f3i_u1_1_3_015", "f1_91_02_03_m3_f3i_u1_1_3_017", "f1_91_02_03_m3_f3j_u1_1_2_005", "f1_91_02_03_m3_f3j_u1_1_2_008", "f1_91_02_03_m3_f3j_u1_1_2_017"];
+const __F1_TYPES=__F1_IDS.map(id=>({id,name:__F1_NAMES[id],level:__F1_LEVEL[id],think:__F1_LEVEL[id],covers:[],gen:function(R){__F1_R=R;let x;for(let k=0;k<32;k++){__F1_RESETS.forEach(reset=>reset());try{x=__F1_F[id]();}catch(e){if(!/Cannot read properties of null/.test(String(e))||!/choices/.test(String(e)))throw e;x=null;}if(x&&typeof x==="object")break;}if(!x||typeof x!=="object")throw Error("empty source result: "+id);const c=Array.isArray(x.choices)&&x.choices.length?x.choices.map(String):undefined;let a=x.answer;if(c){const cm={"①":1,"②":2,"③":3,"④":4,"⑤":5};const str=String(a).trim();if(cm[str])a=cm[str];else if(/^\s*[1-5]\s*$/.test(str))a=Number(str);else if(!Number.isInteger(a)||a<1||a>5){const ix=c.findIndex(v=>v===str);if(ix>=0)a=ix+1;}}return {question:String(x.stem??x.question??""),choices:c,answer:a,solution:String(x.solution??""),figure:x.figure||undefined};}}));
+const __F1_BYID=Object.fromEntries(__F1_TYPES.map(t=>[t.id,t]));
+REGISTER({unit:"m3_radical",types:__F1_TYPES,make:function(t,seed){const type=__F1_BYID[String(t)];if(!type)throw Error("unknown f1 type "+t);return type.gen(H.rng(seed>>>0));}});
+})();
+
+})(R,H);
+})(REGISTER,H);
