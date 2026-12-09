@@ -16,7 +16,7 @@ Promise.all([J('updates'),J('blog'),J('videos')]).then(function(r){
 var u=r[0],b=r[1],v=r[2],h='';
 if(u.length)h+='<section class="news-box"><h2>업데이트 소식</h2><ul class="news-list">'+u.map(function(x){return'<li><time>'+esc(x.d)+'</time>'+esc(x.t)+'</li>'}).join('')+'</ul></section>';
 if(b.length)h+='<section class="news-box"><h2>구구단닷컴 블로그</h2><ul class="news-list">'+b.map(function(x){return'<li><time>'+esc(x.d)+'</time><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t)+'</a></li>'}).join('')+'</ul></section>';
-if(v.length)h+='<section class="news-box"><h2>영상</h2><div class="news-video"></div><div class="news-vnav"><button type="button" data-prev aria-label="이전 영상">◀</button><span class="news-vtitle"></span><button type="button" data-next aria-label="다음 영상">▶</button></div><div class="news-vtools"><button type="button" data-big>크게 보기</button></div><ul class="news-list news-vlist">'+v.map(function(x,i){return'<li><time>'+esc(x.d)+'</time><button type="button" data-i="'+i+'">'+esc(x.t)+'</button></li>'}).join('')+'</ul></section>';
+if(v.length)h+='<section class="news-box"><h2>영상</h2><div class="news-vnav"><button type="button" data-prev aria-label="이전 영상">◀</button><span class="news-vtitle"></span><button type="button" data-next aria-label="다음 영상">▶</button></div><div class="news-video"></div><div class="news-vtools"><button type="button" data-big>크게 보기</button></div></section>';
 rail.innerHTML=h;
 if(!v.length)return;
 var cur=0,box=rail.querySelector('.news-video');
@@ -26,7 +26,6 @@ function play(i){cur=i;setT(i);box.innerHTML='<iframe src="'+embed(v[i].id)+'" t
 poster(0);
 function go(d){poster((cur+d+v.length)%v.length)}
 rail.querySelector('[data-prev]').onclick=function(){go(-1)};rail.querySelector('[data-next]').onclick=function(){go(1)};
-rail.querySelector('.news-vlist').addEventListener('click',function(e){var t=e.target.closest('button[data-i]');if(t)play(+t.dataset.i)});
 var m=document.createElement('div');m.className='news-modal';m.hidden=true;m.innerHTML='<div class="box"><button class="x" type="button">✕ 닫기</button><div class="in" style="width:100%;height:100%"></div></div>';document.body.appendChild(m);
 function close(){m.hidden=true;m.querySelector('.in').innerHTML=''}
 m.addEventListener('click',function(e){if(e.target===m||e.target.className==='x')close()});
