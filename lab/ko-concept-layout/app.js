@@ -187,3 +187,5 @@
 })().catch(()=>{document.querySelector('#content').innerHTML='<p role="alert">자료를 불러오지 못했습니다. 새로고침하여 다시 시도해 주세요.</p>';});
 
 
+
+;(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='/assets/news-rail.css?v=2';document.head.appendChild(l);var s=document.createElement('script');s.src='/assets/news-rail.js?v=1';s.defer=true;document.head.appendChild(s);})();
