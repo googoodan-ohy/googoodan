@@ -1,3 +1,7 @@
+(function(){var m=document.querySelector('.site-header a.mock-link');if(!m||document.querySelector('.site-header a[href="/ko/elementary-calc/"]'))return;
+var st='display:inline-flex;align-items:center;padding:7px 14px;border:1.5px solid #176e5c;border-radius:20px;background:#fff;color:#176e5c;font-size:14px;font-weight:bold;text-decoration:none;white-space:nowrap';
+var ma=m.style.marginRight==='auto';if(ma)m.style.marginRight='';
+var prev=m;[['초등단원평가','/ko/elementary-calc/'],['중등단원평가','/ko/middle/'],['고등단원평가','/ko/high/']].forEach(function(x,i){var a=document.createElement('a');a.className='mock-link';a.href=x[1];a.textContent=x[0];a.setAttribute('style',st+(ma&&i===2?';margin-right:auto':''));prev.after(a);prev=a})})();
 (function(){
 var L=document.querySelector('.layout');if(!L||L.querySelector('.news-rail'))return;
 var rail=document.createElement('div');rail.className='news-rail';rail.setAttribute('aria-label','소식');
