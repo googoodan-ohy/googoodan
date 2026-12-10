@@ -327,8 +327,8 @@ function btns(box,list,on,cb){box.innerHTML='';for(const x of list){const b=docu
 const has=u=>u.types.length>0;
 // 화면은 대단원까지만. 안의 유형은 소단원 구분 없이 섞는다(연결표는 UNITS 에 남김)
 // 눈검수에서 확인된 오류: 간단히 못 고치는 유형은 내지 않고, 문장·표기 오류는 만든 뒤 바로잡는다
-const HIDE2=new Set(["e301b09", "i2101007", "i2104030", "w40230", "w60804"]);
-const EDITS={"i2105024": [["choices", "털의 있고 없음", "털이 있고 없음", 0]], "i4105018": [["question", "(를)", "", 0], ["solution", "(를)", "", 0]], "i5204101": [["solution", "곱하는 두 수의 소수점 아래 자릿수의 합은 \\d+ \\+ \\d+ = \\d+자리이므로 ", "곱셈식에서 소수점을 옮기면 ", 1]], "i2101012": [["solution", "만들 수 있는 세 자리 수는 .*로 모두 (\\d+)개입니다\\.", "만들 수 있는 세 자리 수는 모두 $1개입니다.", 1]]};
+const HIDE2=new Set(["e301b09", "i2101007", "i2104030", "i3102039", "i4202086", "i6101056", "w40230", "w51422", "w60702", "w60804"]);
+const EDITS={"i2105024": [["choices", "털의 있고 없음", "털이 있고 없음", 0]], "i4105018": [["question", "(를)", "", 0], ["solution", "(를)", "", 0]], "i5204101": [["solution", "곱하는 두 수의 소수점 아래 자릿수의 합은 \\d+ \\+ \\d+ = \\d+자리이므로 ", "곱셈식에서 소수점을 옮기면 ", 1]], "i2101012": [["solution", "만들 수 있는 세 자리 수는 .*로 모두 (\\d+)개입니다\\.", "만들 수 있는 세 자리 수는 모두 $1개입니다.", 1]], "i6103058": [["question", "방울토마토", "토마토", 0], ["solution", "방울토마토", "토마토", 0]], "i1105002": [["solution", "은(는)", "는", 0]], "i2202035": [["question", "([13678])와 같은", "$1과 같은", 1]]};
 function applyEdits(r,id){const L=EDITS[id];if(!L||r.edited)return r;r.edited=1;for(const [f,a,b,x] of L){const g=t=>typeof t!=='string'?t:x?t.replace(new RegExp(a,'g'),b):t.split(a).join(b);if(f==='choices'){if(r.choices)r.choices=r.choices.map(g);}else r[f]=g(r[f]);}return r;}
 for(const u of UNITS)u.types=u.types.filter(t=>!HIDE2.has(t.id));
 const BOOK=[];for(const u of UNITS.filter(has)){const k=u.id.slice(0,5);let g=BOOK.find(x=>x.id===k);if(!g)BOOK.push(g={id:k,grade:u.grade,sem:u.sem,big:u.big,title:u.big,types:[],figs:[],calls:[],subs:[]});g.subs.push(u);g.types.push(...u.types);for(const f of u.figs)if(!g.figs.includes(f))g.figs.push(f);for(const c of u.calls)if(!g.calls.includes(c))g.calls.push(c);}
