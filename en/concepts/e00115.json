@@ -1,8 +1,0 @@
-{
-  "id": "e00115",
-  "title": "Measurement Conversion Worksheets: Larger Units",
-  "intro": "Explain why a larger unit requires a smaller count for the same measurement.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Compare the given unit sizes before converting. Use a concrete example to show the measured quantity staying fixed.</p><h3>Ask your student</h3><blockquote><p>How many of the smaller units fit in one larger unit?</p></blockquote><h3>If your student needs help</h3><p>If the answer grows when it should shrink, return to the unit relationship and estimate its size.</p><h3>Choosing and using the worksheet</h3><p>Each set has one question for each of the four unit pairs. The original problems have whole-number answers from 2 to 9. They do not include decimal answers such as 5 cm = 0.05 m, mixed units, or multi-step stories.</p>",
-  "source": "content/en-US/measurement-units-larger.json",
-  "origin": "reused"
-}

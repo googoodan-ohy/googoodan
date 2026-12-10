@@ -1,8 +1,0 @@
-{
-  "id": "e00142",
-  "title": "Missing Part Number Bonds Worksheets Within 9",
-  "intro": "Teach a number bond as two parts of one pictured whole.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Have the student circle the requested part and count the uncircled pictures. Discuss a zero part separately when using that activity.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p>Start with <strong>7</strong> pictures. Circle <strong>3</strong> of them. Count the pictures outside the circles: <strong>4</strong>. The whole is 7, and its two parts are 3 and 4. Together, 3 and 4 make 7.</p><p>On the number bond, the number labeled Whole describes every picture. The two connected numbers under Parts describe the circled and uncircled groups. Write the missing part, not the whole again.</p></div><h3>Ask your student</h3><blockquote><p>Do the two parts still account for every picture?</p></blockquote><h3>If your student needs help</h3><p>If the student counts the whole as the missing part, separate the circled and uncircled groups.</p><h3>Choosing and using the worksheet</h3><p>The default activity uses totals from 2 through 9 and two nonempty parts. Choose “One empty part (0)” below for two questions with a given part of zero and two with a missing part of zero. Both activities have four questions and keep totals within 9. Neither includes a whole of 10 or teen numbers. Choose the related making-10 activity when the child is ready to work with a total of ten.</p>",
-  "source": "content/en-US/kindergarten-missing-part-bonds.json",
-  "origin": "reused"
-}

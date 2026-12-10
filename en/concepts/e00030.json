@@ -1,8 +1,0 @@
-{
-  "id": "e00030",
-  "title": "Find and Fix the Mistake Word Problems",
-  "intro": "Teach students to check a proposed solution against the question.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Read the friend&#x27;s claim aloud. Have the student identify what the printed total includes and explain why the suggested operation does or does not fit.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>The friend’s calculation:</strong> 13 + 4 = 17.</p><p><strong>The missing quantity:</strong> the number of cards before Maya arrived.</p><p class=\"sample-equation\">? + 4 = 13<br>13 − 4 = 9</p><p>Nine cards were there before. The final thirteen already includes Maya’s four cards.</p></div><h3>Ask your student</h3><blockquote><p>Would this calculation find the starting amount or a new total?</p></blockquote><h3>If your student needs help</h3><p>If the student corrects only the arithmetic, return to the meaning of the unknown.</p><h3>Choosing and using the worksheet</h3><p>These four questions repeat the same kind of mistaken claim with new numbers within twenty. The answer key provides an example explanation. Accept other correct wording or a clear labeled drawing. This is practice in one specific reasoning error, not a test of every possible addition or subtraction mistake.</p>",
-  "source": "content/en-US/word-problems-error-analysis.json",
-  "origin": "reused"
-}

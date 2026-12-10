@@ -1,8 +1,0 @@
-{
-  "id": "e00102",
-  "title": "Factors and Multiples Worksheets: Prime and Composite Numbers",
-  "intro": "Use factor pairs to distinguish prime and composite numbers.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Build arrays or list factor pairs systematically. Then connect multiplication facts to tests for multiples.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>12 = 1 × 12 = 2 × 6 = 3 × 4</strong></p><p>A factor pair other than one times the number proves that the number is composite. To call a number prime, check that no such pair exists.</p></div><h3>Ask your student</h3><blockquote><p>How many positive factors does a prime number have?</p></blockquote><h3>If your student needs help</h3><p>If the student calls one prime, compare its single positive factor with the definition.</p><h3>Choosing and using the worksheet</h3><p>Each sheet contains three prime-or-composite questions and three multiple checks. Numbers to classify or test range from 2 through 100. Multiple checks use divisors from 2 through 9.</p>",
-  "source": "content/en-US/prime-composite-multiples.json",
-  "origin": "reused"
-}

@@ -1,8 +1,0 @@
-{
-  "id": "e00110",
-  "title": "Angles Worksheets: Measuring and Drawing Angles",
-  "intro": "Model how to position and read a protractor.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Place the center at the vertex and align one ray with zero. Follow the scale that begins at that zero.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Estimate, align, read, check.</strong></p><p>First decide whether the opening is smaller than, equal to, or larger than a right angle. Then place the tool carefully and compare the reading with that estimate.</p></div><h3>Ask your student</h3><blockquote><p>Which scale starts at the ray we lined up?</p></blockquote><h3>If your student needs help</h3><p>If the student reads the other scale, compare the result with whether the angle is acute or obtuse.</p><h3>Choosing and using the worksheet</h3><p>Each sheet reuses two measurement tasks and two drawing tasks. The original bank uses 30°, 45°, 60°, 90°, 120°, 135°, and 150°. Values differ within each pair, but a particular angle or an acute/obtuse balance is not guaranteed.</p>",
-  "source": "content/en-US/measure-draw-angles.json",
-  "origin": "reused"
-}

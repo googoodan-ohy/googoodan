@@ -1,8 +1,0 @@
-{
-  "id": "e00136",
-  "title": "Make 10 Missing Addend Worksheets for Kindergarten",
-  "intro": "Connect a missing-addend equation to a model of ten.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Build the known part, then add counters until there are ten. Match the newly added group to the blank.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p>Keep the eight counters together. Add one counter and say “nine.” Add one more and say “ten.” Two counters were added, so <strong>8 + 2 = 10</strong>.</p><p>The 10 is already the total. The box asks for the missing part. To check, count all eight original counters and the two new counters together.</p></div><h3>Ask your student</h3><blockquote><p>What number makes this equation true?</p></blockquote><h3>If your student needs help</h3><p>If the student adds the printed numbers, point to ten as the total already given.</p>",
-  "source": "content/en-US/kindergarten-make-ten-missing.json",
-  "origin": "reused"
-}

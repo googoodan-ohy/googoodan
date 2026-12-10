@@ -1,8 +1,0 @@
-{
-  "id": "e00114",
-  "title": "Comparing Decimals Worksheets Through Hundredths",
-  "intro": "Teach decimal comparison through hundredths using equal place values.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Line up decimal points and compare the whole-number parts, tenths, and hundredths in order.</p><h3>Ask your student</h3><blockquote><p>Does having more decimal digits always make a number larger?</p></blockquote><h3>If your student needs help</h3><p>If the student compares digit counts, show equivalent forms such as 0.5 and 0.50.</p><h3>Choosing and using the worksheet</h3><p>Each set selects six distinct original pairs: four symbol questions and two questions that explicitly ask for a place-value explanation. Values range from 0 through 9.99, with at most two decimal places. Whole numbers may appear, and trailing zeros are omitted. An equal pair is possible but is not guaranteed in each set.</p>",
-  "source": "content/en-US/decimal-compare-hundredths.json",
-  "origin": "reused"
-}

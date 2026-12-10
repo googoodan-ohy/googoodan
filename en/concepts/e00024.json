@@ -1,8 +1,0 @@
-{
-  "id": "e00024",
-  "title": "3-Digit Addition and Subtraction Worksheets Within 1,000",
-  "intro": "Use place-value models to teach addition and subtraction within 1,000.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Break an addend into hundreds, tens, and ones. For subtraction across a zero, show each exchange and record the renamed number.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p class=\"sample-equation\">368 + 200 = 568<br>568 + 50 = 618<br>618 + 7 = 625</p><p>All three steps together add 257, so 368 + 257 = 625.</p></div><div class=\"model\"><p class=\"sample-equation\">602 = 500 + 90 + 12<br>602 − 278 = 324<br>324 + 278 = 602</p></div><h3>Ask your student</h3><blockquote><p>How can we rename this number without changing its value?</p></blockquote><h3>If your student needs help</h3><p>If a regrouped digit is overlooked, rebuild the starting number and match each change to the written work.</p><h3>Choosing and using the worksheet</h3><p>These twelve horizontal questions allow room for working. The set can include zero and one-, two-, or three-digit numbers, and a quantity can reach 1,000. “Within 1,000” is an upper limit; this is not a set in which every number has exactly three digits. Use addition to check subtraction and compare the result with a rough estimate.</p>",
-  "source": "content/en-US/addition-subtraction-within-1000.json",
-  "origin": "reused"
-}

@@ -1,8 +1,0 @@
-{
-  "id": "e00085",
-  "title": "Area Worksheets: Counting Square Units",
-  "intro": "Use unit squares to distinguish area from perimeter.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Cover a rectangle with equal squares without gaps or overlaps. Count the squares, then connect rows and columns to multiplication.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>3 rows of 4 squares cover 12 square units.</strong></p><p>Count each square once, or add the rows: 4 + 4 + 4 = 12.</p></div><h3>Ask your student</h3><blockquote><p>What does one square represent?</p></blockquote><h3>If your student needs help</h3><p>If the student counts grid lines, shade one complete square and count the regions together.</p><h3>Choosing and using the worksheet</h3><p>Each set has six distinct rectangular grids with one to five rows and one to five columns. All tiles are whole squares. Count them or use equal rows; the answer key gives the total area. Use the working space to show a repeated sum or multiplication equation.</p>",
-  "source": "content/en-US/area-count-square-units.json",
-  "origin": "reused"
-}

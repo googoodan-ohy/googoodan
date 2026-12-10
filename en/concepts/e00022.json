@@ -1,8 +1,0 @@
-{
-  "id": "e00022",
-  "title": "Money Word Problems: Finding Cents Spent",
-  "intro": "Use this worksheet to teach an unknown amount spent, rather than coin identification.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Represent the starting money with counters worth one cent each. Separate the amount left and identify the other part as the amount spent.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Before:</strong> 16 cents.</p><p><strong>Spent:</strong> an unknown amount.</p><p><strong>After:</strong> 7 cents remain.</p><p class=\"sample-equation\">16 − ? = 7<br>16 − 7 = 9</p><p>Alex spent 9 cents. The 9 cents spent and the 7 cents remaining account for all 16 cents.</p></div><h3>Ask your student</h3><blockquote><p>How could we check that the money spent and the money left account for the starting amount?</p></blockquote><h3>If your student needs help</h3><p>If the student answers with the amount left, have them complete the sentence about how much was spent.</p><h3>Choosing and using the worksheet</h3><p>These six questions focus on the unknown change in a spending situation. All quantities are below twenty. They are not a coin-identification activity or a worksheet about finding change from a cashier.</p>",
-  "source": "content/en-US/word-problems-unknown-change.json",
-  "origin": "reused"
-}

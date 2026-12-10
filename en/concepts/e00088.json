@@ -1,8 +1,0 @@
-{
-  "id": "e00088",
-  "title": "Rounding Worksheets to the Nearest 10 and 100",
-  "intro": "Teach rounding by comparing distances to neighboring multiples.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Place the number between consecutive tens or hundreds on a number line. Locate the midpoint before using a digit rule.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Nearest ten:</strong> 347 is between 340 and 350; choose 350.</p><p><strong>Nearest hundred:</strong> 347 is between 300 and 400; choose 300.</p></div><h3>Ask your student</h3><blockquote><p>Which endpoint is closer to this number?</p></blockquote><h3>If your student needs help</h3><p>If the student rounds to the wrong place, have them name the two possible rounded values first.</p><h3>Choosing and using the worksheet</h3><p>Each set contains six distinct number-and-place questions from the original bank. Numbers range from 10 through 989, with requests for the nearest 10 or 100. The key gives the rounded value. Write neighboring multiples or a short distance comparison in the working space.</p>",
-  "source": "content/en-US/rounding-tens-hundreds.json",
-  "origin": "reused"
-}

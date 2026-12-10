@@ -1,8 +1,0 @@
-{
-  "id": "e00031",
-  "title": "Write Your Own Question Word Problems",
-  "intro": "Help your student write a question that can be answered from the story.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Discuss what is known and invite the student to ask about the combined amount. Check that the question, equation, and answer agree.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Already earned:</strong> $8.</p><p><strong>New money:</strong> $5.</p><p><strong>Example question:</strong> How much money does the class have now?</p><p class=\"sample-equation\">8 + 5 = 13</p><p><strong>Answer:</strong> The class has $13 now.</p></div><h3>Ask your student</h3><blockquote><p>Does the story give us enough information to answer your question?</p></blockquote><h3>If your student needs help</h3><p>If the question asks about an unrelated quantity, point back to the amounts the story provides.</p>",
-  "source": "content/en-US/word-problems-write-question.json",
-  "origin": "reused"
-}

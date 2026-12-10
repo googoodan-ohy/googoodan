@@ -1,8 +1,0 @@
-{
-  "id": "e00002",
-  "title": "2-Digit Addition Worksheets Without Regrouping",
-  "intro": "Use this worksheet to teach place value before introducing regrouping.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Build 23 and 14 with tens and ones. Place the matching units together, then connect the model to the columns in 23 + 14.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>23:</strong> 2 tens and 3 ones.</p><p><strong>14:</strong> 1 ten and 4 ones.</p><p class=\"sample-equation\">20 + 10 = 30<br>3 + 4 = 7<br>30 + 7 = 37</p></div><h3>Ask your student</h3><blockquote><p>What does the 2 in 23 stand for?</p></blockquote><h3>If your student needs help</h3><p>If the columns are misaligned, have the student label the tens and ones before adding.</p>",
-  "source": "content/en-US/addition-two-digit-no-regrouping.json",
-  "origin": "reused"
-}

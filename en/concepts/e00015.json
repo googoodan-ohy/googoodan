@@ -1,8 +1,0 @@
-{
-  "id": "e00015",
-  "title": "Subtracting Fractions With Like Denominators Worksheets",
-  "intro": "Use like-sized fraction pieces to explain subtraction with like denominators.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Start with a shaded fraction strip and remove the required pieces. Name the remaining pieces without changing their size.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><div class=\"bar-model\" role=\"img\" aria-label=\"Eight equal parts: three shaded parts remain, two shaded parts are marked as removed, and three were unshaded.\"><span class=\"part-a\"></span><span class=\"part-a\"></span><span class=\"part-a\"></span><span class=\"part-b\">×</span><span class=\"part-b\">×</span><span></span><span></span><span></span></div><p>Three green parts remain. Two yellow parts marked × are removed.</p><p class=\"sample-equation\">5/8 − 2/8 = 3/8</p></div><h3>Ask your student</h3><blockquote><p>Are these pieces still eighths after we take some away?</p></blockquote><h3>If your student needs help</h3><p>If the student subtracts denominators, point to the equal divisions of the whole strip.</p>",
-  "source": "content/en-US/fraction-subtraction-like-denominators.json",
-  "origin": "reused"
-}

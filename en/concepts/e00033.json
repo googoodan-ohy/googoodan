@@ -1,8 +1,0 @@
-{
-  "id": "e00033",
-  "title": "2-Digit Multiplication Word Problems",
-  "intro": "Connect two-digit multiplication to rectangular area.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Sketch rows of square units, then split a side length into tens and ones. Add the partial areas to explain the product.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Length:</strong> 24 feet. <strong>Width:</strong> 36 feet.</p><p class=\"sample-equation\">Area = length × width<br>24 × 36 = 864</p><p>The field covers <strong>864 square feet</strong>.</p></div><h3>Ask your student</h3><blockquote><p>What does each partial product measure in our rectangle?</p></blockquote><h3>If your student needs help</h3><p>If the student adds the side lengths, trace the boundary and contrast it with the surface being measured.</p>",
-  "source": "content/en-US/word-problems-two-digit-area.json",
-  "origin": "reused"
-}

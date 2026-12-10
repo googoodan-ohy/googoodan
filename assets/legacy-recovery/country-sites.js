@@ -11,7 +11,7 @@
     es:{summary:'Idiomas',label:'Elegir idioma y país'}
   };
 
-  var sites=[{key:'ko',href:'/',name:'한국어',nameLang:'ko',place:'Korea'},{key:'US',href:'/en/',name:'United States',nameLang:'en',place:'English'}];
+  var sites=[{key:'ko',href:'/',name:'한국어',nameLang:'ko',place:'Korea'}];
 
   function edition(){
     var path=(location.pathname||'/').split('/').filter(Boolean)[0];
@@ -107,6 +107,12 @@
     }
 
     var oldLinks=Array.prototype.filter.call(header.querySelectorAll('a'),isLanguageLink);
+    if(sites.length<2){
+      var parents=[];
+      oldLinks.forEach(function(link){if(link.parentNode){parents.push(link.parentNode);link.remove();}});
+      parents.forEach(tidySeparators);
+      return;
+    }
     var menu=makeMenu(edition());
     var touched=[];
     menu.classList.add('country-menu-floating');

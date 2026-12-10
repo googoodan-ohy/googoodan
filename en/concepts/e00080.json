@@ -1,8 +1,0 @@
-{
-  "id": "e00080",
-  "title": "Fractions on a Number Line Worksheets",
-  "intro": "Teach fractions on a number line by identifying the unit interval first.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Mark zero and one, then count the equal spaces between them. Have the student count intervals to the marked point.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><svg viewBox=\"0 0 300 105\" role=\"img\" aria-label=\"From zero to one, four equal intervals; the point is at three fourths.\" style=\"width:100%;max-width:360px;height:auto\"><path d=\"M30 40H270M30 32v16M90 32v16M150 32v16M210 32v16M270 32v16\" stroke=\"#164f5b\" fill=\"none\"/><circle cx=\"210\" cy=\"40\" r=\"6\" fill=\"#167563\"/><g fill=\"#164f5b\" font-size=\"18\"><text x=\"24\" y=\"73\">0</text><text x=\"263\" y=\"73\">1</text><text x=\"193\" y=\"24\">3/4</text><text x=\"30\" y=\"100\">Four equal intervals make one whole.</text></g></svg></div><h3>Ask your student</h3><blockquote><p>Are we counting tick marks or the spaces between them?</p></blockquote><h3>If your student needs help</h3><p>If the denominator is one too large, trace each interval rather than counting the endpoints.</p>",
-  "source": "content/en-US/fraction-number-line.json",
-  "origin": "reused"
-}

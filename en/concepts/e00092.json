@@ -1,8 +1,0 @@
-{
-  "id": "e00092",
-  "title": "10 More and 10 Less Worksheets",
-  "intro": "Show how adding or subtracting ten changes a number's groups.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Add or remove one tens rod while leaving the ones in place. Connect the action to the written result.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>10 less than 34 is 24.</strong><br><strong>10 more than 34 is 44.</strong></p><p>Build 34 with three bundles of ten objects and four loose objects. Remove one bundle to show 24. Rebuild 34, then add one bundle to show 44.</p></div><h3>Ask your student</h3><blockquote><p>What changed, and what stayed the same?</p></blockquote><h3>If your student needs help</h3><p>If the student relies on a digit shortcut across a hundred, model the necessary regrouping.</p><h3>Choosing and using the worksheet</h3><p>Each sheet contains three “ten more” and three “ten less” questions, alternating across six distinct prompts. Starting numbers range from 10 through 89, and answers range from 0 through 99. A set does not guarantee a zero answer or a starting number ending in zero.</p>",
-  "source": "content/en-US/ten-more-less.json",
-  "origin": "reused"
-}

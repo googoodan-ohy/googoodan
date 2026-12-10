@@ -1,8 +1,0 @@
-{
-  "id": "e00111",
-  "title": "Line Plot Worksheets: Fraction Measurements",
-  "intro": "Teach fraction line plots by separating the scale from the frequency.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Read one fractional length, then count how many marks appear at that length. Use equivalent fractions when discussing the scale.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Three crosses above 1/2 mean three measurements of half a unit.</strong></p><p>The fraction describes each length. The number of crosses describes how many times that length appears. Three crosses do not change the label to three units.</p></div><h3>Ask your student</h3><blockquote><p>Does this fraction name a length or a number of measurements?</p></blockquote><h3>If your student needs help</h3><p>If the student adds labels instead of counting marks, point to one recorded measurement at a time.</p><h3>Choosing and using the worksheet</h3><p>Each sheet reuses two total-count questions and two questions about how many measurements have the smallest shown value. Every plot uses 1/4, 1/2, 3/4, and 1, with one through three crosses at each value. All four values appear.</p>",
-  "source": "content/en-US/read-quarter-unit-lineplots.json",
-  "origin": "reused"
-}

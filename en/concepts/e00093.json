@@ -1,8 +1,0 @@
-{
-  "id": "e00093",
-  "title": "Fractions Worksheets: Halves, Thirds, and Fourths",
-  "intro": "Teach equal area as the essential feature of fractional parts.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Have the student divide a rectangle into equal-area parts and shade one. Compare different valid partitions.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Three equal parts need two dividing lines.</strong></p><p>To make three equal strips, mark about one third and two thirds of the rectangle's width. Draw a straight line at each mark, then shade one strip. Count the spaces, not the lines.</p></div><h3>Ask your student</h3><blockquote><p>How could we check that the parts have equal area?</p></blockquote><h3>If your student needs help</h3><p>If the student makes unequal parts, use folding or a grid to compare their sizes.</p><h3>Choosing and using the worksheet</h3><p>Each sheet asks for halves, thirds, and fourths once, using the same original rectangle shape. The answer key gives checking guidance rather than a single completed drawing, because more than one partition can be correct. New numbers does not change these three fixed tasks.</p>",
-  "source": "content/en-US/rectangle-equal-parts.json",
-  "origin": "reused"
-}

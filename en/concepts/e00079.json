@@ -1,8 +1,0 @@
-{
-  "id": "e00079",
-  "title": "Comparing Numbers Worksheets: 3-Digit Numbers",
-  "intro": "Teach three-digit comparison from the greatest place value.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Compare hundreds first, then tens and ones only when needed. Use a place-value chart to explain the first difference.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><table><caption>Compare the same places</caption><thead><tr><th>Number</th><th>Hundreds</th><th>Tens</th><th>Ones</th></tr></thead><tbody><tr><th>482</th><td>4</td><td>8</td><td>2</td></tr><tr><th>428</th><td>4</td><td>2</td><td>8</td></tr></tbody></table></div><h3>Ask your student</h3><blockquote><p>Do we need to compare the ones if the hundreds are different?</p></blockquote><h3>If your student needs help</h3><p>If the student starts with the last digit, rebuild both numbers with hundreds, tens, and ones.</p>",
-  "source": "content/en-US/compare-three-digit-numbers.json",
-  "origin": "reused"
-}

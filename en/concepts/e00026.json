@@ -1,8 +1,0 @@
-{
-  "id": "e00026",
-  "title": "Choose an Equation Word Problems",
-  "intro": "Teach your student to choose an equation by identifying what is unknown.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Compare the offered expressions with a sketch of the story. Ask the student to name the starting amount, change, and ending amount.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Story A:</strong> 12 at first, then 4 arrive. Find the total.</p><p class=\"sample-equation\">12 + 4 = 16</p><p><strong>Story B:</strong> 4 arrive, making 12 altogether. Find the starting amount.</p><p class=\"sample-equation\">12 − 4 = 8</p></div><h3>Ask your student</h3><blockquote><p>Which quantity are we trying to find?</p></blockquote><h3>If your student needs help</h3><p>If the student chooses addition whenever more arrives, check whether the question asks about the beginning or the end.</p>",
-  "source": "content/en-US/word-problems-choose-equation.json",
-  "origin": "reused"
-}

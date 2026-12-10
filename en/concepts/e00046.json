@@ -1,8 +1,0 @@
-{
-  "id": "e00046",
-  "title": "4-Digit by 2-Digit Division Word Problems",
-  "intro": "Teach division with two-digit divisors using estimates and labeled groups.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Begin with a convenient multiple of the divisor and adjust it. Choose an activity that matches whether you want students to find group size, group count, or a remainder.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model partial-quotient-model\"><p class=\"sample-equation\">1,237 ÷ 24 = 51 R 13</p><table class=\"area-products\"><caption>Account for every counter using partial quotients</caption><thead><tr><th>Step</th><th>Full groups</th><th>Counters used</th><th>Counters left</th></tr></thead><tbody><tr><td>First chunk</td><td>50</td><td>24 × 50 = 1,200</td><td>37</td></tr><tr><td>Next chunk</td><td>1</td><td>24 × 1 = 24</td><td>13</td></tr></tbody></table><p><strong>Add the partial quotients:</strong> 50 + 1 = 51 groups.<br><strong>Check the total:</strong> 24 × 51 + 13 = 1,237 counters.</p></div><h3>Ask your student</h3><blockquote><p>What does the quotient count in this activity?</p></blockquote><h3>If your student needs help</h3><p>If the estimate is too large, compare its product with the dividend and revise it together.</p>",
-  "source": "content/en-US/word-problems-two-digit-division.json",
-  "origin": "reused"
-}

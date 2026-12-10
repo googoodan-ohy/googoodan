@@ -1,8 +1,0 @@
-{
-  "id": "e00009",
-  "title": "Picture Graph Worksheets",
-  "intro": "Show your student how a graph key connects each symbol to a count.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Read the key together, then count one row. Discuss whether a question asks for one category, all the votes, or the difference between two counts.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Example counts: A = 5, B = 3, C = 4.</strong></p><p>The total is 5 + 3 + 4 = 12 votes. The largest group has five votes and the smallest has three, so the difference is 5 − 3 = 2 votes.</p></div><h3>Ask your student</h3><blockquote><p>What does one block represent?</p></blockquote><h3>If your student needs help</h3><p>If the student counts categories instead of votes, have them touch each block as they count.</p><h3>Choosing and using the worksheet</h3><p>Each sheet includes two questions about A, two questions about the total, and two questions about the difference between the largest and smallest counts. Every graph has three groups with one through eight votes per group.</p>",
-  "source": "content/en-US/read-vote-graphs.json",
-  "origin": "reused"
-}

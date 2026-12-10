@@ -1,8 +1,0 @@
-{
-  "id": "e00028",
-  "title": "Same Numbers, Different Word Problems",
-  "intro": "Help your student see why the same numbers can require different operations.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Read the paired stories together and label what each number means in each story. Compare the unknowns before calculating.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Story A:</strong> Alex has 12 books. Maya brings 4 more. How many books are there altogether?</p><p class=\"sample-equation\">12 + 4 = 16</p><p><strong>Story B:</strong> After Maya brings 4 books, the class has 12. How many books were there before?</p><p class=\"sample-equation\">12 − 4 = 8</p></div><h3>Ask your student</h3><blockquote><p>What changes between the two questions even though the numbers stay the same?</p></blockquote><h3>If your student needs help</h3><p>If the student copies the first operation, ask them to retell the second story in order.</p>",
-  "source": "content/en-US/word-problems-same-numbers.json",
-  "origin": "reused"
-}

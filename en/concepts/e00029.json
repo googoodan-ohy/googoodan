@@ -1,8 +1,0 @@
-{
-  "id": "e00029",
-  "title": "Explain Your Thinking Word Problems",
-  "intro": "Use these problems to discuss reasoning as well as answers.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Have the student explain what the starting amount and the amount left represent. Accept a drawing or spoken explanation before asking for a written one.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Starting amount:</strong> 15 cookies.</p><p><strong>Amount left:</strong> 6 cookies.</p><p><strong>Amount used:</strong> unknown.</p><p class=\"sample-equation\">15 − 6 = 9</p><p>One explanation: “The used cookies and the six left make the starting fifteen. I remove the six left to find the nine used.”</p></div><h3>Ask your student</h3><blockquote><p>Why does this operation find the amount used?</p></blockquote><h3>If your student needs help</h3><p>If the explanation only says to subtract, ask what each number in the subtraction represents.</p><h3>Choosing and using the worksheet</h3><p>This set contains four one-step subtraction stories with numbers below twenty. The answer key includes an example explanation for each. Other mathematically valid explanations should be accepted; the printed wording is not a script children must copy.</p>",
-  "source": "content/en-US/word-problems-explain-thinking.json",
-  "origin": "reused"
-}

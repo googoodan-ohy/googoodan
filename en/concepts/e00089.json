@@ -1,8 +1,0 @@
-{
-  "id": "e00089",
-  "title": "Comparing Numbers Worksheets: Large Whole Numbers",
-  "intro": "Teach large-number comparison with aligned place-value columns.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Read both numbers by place value, then compare from the greatest place. Stop at the first difference.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>305,080 &lt; 350,008</strong></p><p>The hundred-thousands match. Zero ten-thousands are fewer than five ten-thousands, so stop there.</p></div><h3>Ask your student</h3><blockquote><p>Which place decides the comparison?</p></blockquote><h3>If your student needs help</h3><p>If comma groups cause confusion, label thousands and millions before comparing digits.</p><h3>Choosing and using the worksheet</h3><p>Each set contains six distinct ordered pairs from the original bank. Numbers range from 0 through 999,999; smaller numbers can appear alongside larger ones. A set does not guarantee an equal pair, a zero, or a particular place of difference.</p>",
-  "source": "content/en-US/compare-large-whole-numbers.json",
-  "origin": "reused"
-}

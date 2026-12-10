@@ -1,8 +1,0 @@
-{
-  "id": "e00020",
-  "title": "More and Fewer Word Problems",
-  "intro": "Use matching rows of counters to teach more-than and fewer-than comparisons.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Build the known collection, then match it in a second row. Add or remove the difference to represent the other person&#x27;s collection.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Alex:</strong> 8 cards.</p><p><strong>Maya:</strong> as many as Alex, plus 3 extra.</p><p class=\"sample-equation\">8 + 3 = 11</p><p>Maya has 11 cards. The extra 3 are only the part beyond Alex’s collection.</p></div><h3>Ask your student</h3><blockquote><p>Does this number tell us the whole collection or just the difference?</p></blockquote><h3>If your student needs help</h3><p>If the student copies the difference as the answer, have them count the entire row for the person named in the question.</p><h3>Choosing and using the worksheet</h3><p>Each question gives a reference amount and a difference, then asks for the compared person’s total. The set includes both larger and smaller collections, with numbers within twenty. Finding the difference between two given totals or finding an unknown reference amount are separate skills.</p>",
-  "source": "content/en-US/word-problems-more-fewer.json",
-  "origin": "reused"
-}

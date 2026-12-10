@@ -1,8 +1,0 @@
-{
-  "id": "e00069",
-  "title": "How Many More? Word Problems",
-  "intro": "Show how counting on finds the amount needed to reach a target.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Build the starting amount and add counters until the target is reached. Count only the newly added counters.</p><h3>Ask your student</h3><blockquote><p>Which counters tell us how many more were needed?</p></blockquote><h3>If your student needs help</h3><p>If the student gives the target as the answer, separate the starting counters from those added.</p><h3>Choosing and using the worksheet</h3><p>Each set contains four questions with positive additions and targets within twenty. In each strip, the filled spaces show the start and the empty spaces show room left before reaching the target. Shade the extra spaces, write an equation, and record the amount added. The answer key colors those extra spaces separately.</p>",
-  "source": "content/en-US/word-problems-how-many-more-within-20.json",
-  "origin": "reused"
-}

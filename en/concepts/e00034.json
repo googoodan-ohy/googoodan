@@ -1,8 +1,0 @@
-{
-  "id": "e00034",
-  "title": "4-Digit Division Word Problems",
-  "intro": "Teach students to interpret a remainder in the context of the story.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Label the total and group size before dividing. Have the student describe the complete groups and what is left, then choose a suitable activity range.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Total:</strong> 1,237 counters. <strong>Group size:</strong> 6 counters.</p><p class=\"sample-equation\">1,237 ÷ 6 = 206 R 1<br>206 × 6 + 1 = 1,237</p><p><strong>Quotient:</strong> 206 full groups. <strong>Remainder:</strong> 1 counter.</p></div><h3>Ask your student</h3><blockquote><p>What does the remainder represent here?</p></blockquote><h3>If your student needs help</h3><p>If the student ignores the remainder, ask where the leftover objects belong in the model.</p>",
-  "source": "content/en-US/word-problems-division-remainders.json",
-  "origin": "reused"
-}

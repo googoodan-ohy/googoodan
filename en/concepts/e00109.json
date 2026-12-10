@@ -1,8 +1,0 @@
-{
-  "id": "e00109",
-  "title": "Measurement Conversion Worksheets",
-  "intro": "Teach unit conversion as renaming an unchanged measurement.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Establish the relationship between the units, then model how many smaller units make the larger amount.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>1 meter = 100 centimeters</strong><br><strong>1 kilogram = 1000 grams</strong><br><strong>1 liter = 1000 milliliters</strong><br><strong>1 foot = 12 inches</strong></p></div><h3>Ask your student</h3><blockquote><p>Will the number of units get larger or smaller? Why?</p></blockquote><h3>If your student needs help</h3><p>If the student chooses the wrong operation, build one larger unit from its smaller units first.</p><h3>Choosing and using the worksheet</h3><p>Each sheet reuses four questions, one for each relationship above. Starting amounts are whole numbers from 2 through 9. Metric conversions stay within the metric system; feet to inches stays within the customary system.</p>",
-  "source": "content/en-US/measurement-unit-conversions.json",
-  "origin": "reused"
-}

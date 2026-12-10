@@ -1,8 +1,0 @@
-{
-  "id": "e00001",
-  "title": "Addition Worksheets Within 20",
-  "intro": "Help your student move from counting every object to counting on or making ten.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Start with eight counters, then add five. Model counting on from eight, and show how moving two of the new counters makes a group of ten.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><strong>Count on from 8:</strong><p class=\"sample-equation\">9 → 10 → 11 → 12 → 13</p><p>Five counting steps lead to 13, so 8 + 5 = 13.</p></div><h3>Ask your student</h3><blockquote><p>Which two counters could we move to make ten?</p></blockquote><h3>If your student needs help</h3><p>If the student counts eight as the first new counter, point to the next counter and say nine. Have them count the five added counters again.</p>",
-  "source": "content/en-US/addition-within-20.json",
-  "origin": "reused"
-}

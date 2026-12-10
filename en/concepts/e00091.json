@@ -1,8 +1,0 @@
-{
-  "id": "e00091",
-  "title": "Comparing Numbers Worksheets: 2-Digit Numbers",
-  "intro": "Teach two-digit comparison by comparing tens before ones.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Build both numbers with tens rods and ones. Compare the ones only if the number of tens matches.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>42 = 4 tens and 2 ones</strong><br><strong>37 = 3 tens and 7 ones</strong></p><p>Use bundles of ten objects and loose ones to show the two amounts. Keep each bundle together while comparing the tens.</p></div><h3>Ask your student</h3><blockquote><p>Could more ones outweigh a whole extra ten in these numbers?</p></blockquote><h3>If your student needs help</h3><p>If the student focuses on the larger ones digit, line up the tens in both models.</p><h3>Choosing and using the worksheet</h3><p>Each set has six distinct ordered pairs. Both numbers in every pair are from 10 through 99. Write &gt;, &lt;, or = in each box, then use the space below to draw tens and ones or explain which place decided the comparison. An adult can record a spoken explanation if writing it would distract from comparing.</p>",
-  "source": "content/en-US/compare-two-digit-numbers.json",
-  "origin": "reused"
-}

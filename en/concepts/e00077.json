@@ -1,8 +1,0 @@
-{
-  "id": "e00077",
-  "title": "Common Denominator Worksheets",
-  "intro": "Teach common denominators with matching wholes.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Partition both strips into pieces of the same size. Record the new numerator as well as the new denominator.</p><h3>Ask your student</h3><blockquote><p>How many new pieces replace each original piece?</p></blockquote><h3>If your student needs help</h3><p>If the student changes only the denominator, count the shaded pieces in the new partition.</p><h3>Choosing and using the worksheet</h3><p>Each question pairs a proper fraction with denominator 2 through 9 and a unit fraction whose denominator is one greater. For example, a denominator of 5 is paired with a denominator of 6. The least common denominators range from 6 through 90. These consecutive denominators have no shared factor greater than one, so their product is the least common denominator. Do not assume that multiplying the denominators always gives the least one: for 4 and 6, the product is 24 but the least common denominator is 12.</p>",
-  "source": "content/en-US/fraction-common-denominators.json",
-  "origin": "reused"
-}

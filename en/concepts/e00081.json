@@ -1,8 +1,0 @@
-{
-  "id": "e00081",
-  "title": "Place Value Worksheets: 3-Digit Expanded Form",
-  "intro": "Use expanded form to show the value represented by each digit.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Build the number with hundreds, tens, and ones, then record the matching sum. Discuss a zero place explicitly.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>352 = 300 + 50 + 2</strong></p><p>Three hundreds + five tens + two ones make the same 352.</p></div><h3>Ask your student</h3><blockquote><p>What amount does this digit contribute to the number?</p></blockquote><h3>If your student needs help</h3><p>If the student writes just the digit names, connect each digit to its group of units.</p>",
-  "source": "content/en-US/three-digit-expanded-form.json",
-  "origin": "reused"
-}

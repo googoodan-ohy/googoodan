@@ -1,8 +1,0 @@
-{
-  "id": "e00128",
-  "title": "Count and Write Worksheets for Kindergarten",
-  "intro": "Teach one-to-one counting by matching one spoken number to one picture.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Have the student point to or mark each picture once. Ask them to repeat the final number to name the whole collection.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Try it with six counters:</strong> move each counted counter to a new row while saying one number word. Stop when every counter has moved.</p><p>The last number spoken tells how many counters are in the whole group. It does not describe only the last counter.</p></div><h3>Ask your student</h3><blockquote><p>How can we keep track of the pictures already counted?</p></blockquote><h3>If your student needs help</h3><p>If a picture is counted twice, use a steady pointing path or movable counters.</p>",
-  "source": "content/en-US/kindergarten-count-write.json",
-  "origin": "reused"
-}

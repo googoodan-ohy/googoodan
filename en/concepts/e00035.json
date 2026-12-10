@@ -1,8 +1,0 @@
-{
-  "id": "e00035",
-  "title": "4-Digit by 1-Digit Multiplication Word Problems",
-  "intro": "Use an area model to explain multiplication with a four-digit factor.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Split the long side into thousands, hundreds, tens, and ones. Label and add the partial areas before introducing the shorter written method.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Length:</strong> 4,307 feet. <strong>Width:</strong> 6 feet.</p><p class=\"sample-equation\">4,307 × 6 = 25,842</p><p>The area is <strong>25,842 square feet</strong>.</p></div><h3>Ask your student</h3><blockquote><p>Why does this partial product have a different place value?</p></blockquote><h3>If your student needs help</h3><p>If a zero is missing, compare the written product with the value of its rectangle section.</p><h3>Choosing and using the worksheet</h3><p>Each set contains four rectangle-area stories. Lengths range from 1,000 to 9,999 feet, and widths range from one to nine feet. A width of one is allowed: multiplying by one leaves the numerical value unchanged, while the answer still names square feet. Zero-width rectangles and missing-side questions are not included.</p>",
-  "source": "content/en-US/word-problems-four-digit-area.json",
-  "origin": "reused"
-}

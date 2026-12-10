@@ -1,8 +1,0 @@
-{
-  "id": "e00087",
-  "title": "Coordinate Plane Worksheets: Reading Ordered Pairs",
-  "intro": "Model the order of coordinates before introducing faster plotting.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Start at the origin and move horizontally for the first number, then vertically for the second in these first-quadrant examples.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>(3, 2)</strong> means three units right from zero and two units up.</p><p>The first number is the x-coordinate. The second number is the y-coordinate.</p></div><h3>Ask your student</h3><blockquote><p>What changes if we reverse the two numbers?</p></blockquote><h3>If your student needs help</h3><p>If the student moves up first, trace the path from the origin and label the axes.</p>",
-  "source": "content/en-US/coordinate-ordered-pairs.json",
-  "origin": "reused"
-}

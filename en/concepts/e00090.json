@@ -1,8 +1,0 @@
-{
-  "id": "e00090",
-  "title": "Rounding Decimals Worksheets",
-  "intro": "Connect decimal rounding to a number line before teaching the shortcut.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Locate the number between neighboring whole numbers or tenths, depending on the requested place. Mark the midpoint and discuss the nearer endpoint.</p><h3>Ask your student</h3><blockquote><p>What are the two possible rounded answers?</p></blockquote><h3>If your student needs help</h3><p>If the student rounds in several steps, return to the original number and round directly to the requested place.</p><h3>Choosing and using the worksheet</h3><p>Each set contains six distinct original number-and-place questions with verified answers. Source numbers range from 1 through 90.99 and have at most two decimal places. Requests ask for the nearest whole number or tenth. The key may omit trailing zeros; equivalent values such as 14 and 14.0 are accepted.</p>",
-  "source": "content/en-US/rounding-decimals.json",
-  "origin": "reused"
-}

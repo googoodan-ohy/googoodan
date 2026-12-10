@@ -1,8 +1,0 @@
-{
-  "id": "e00140",
-  "title": "Counting Sides Worksheets for Kindergarten",
-  "intro": "Use tracing to help your student count each straight side once.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Mark a starting corner and follow the boundary around the shape. Say one number for each straight edge.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p>For these worksheets, a side means a straight boundary segment between neighboring corners. A triangle has <strong>3</strong> straight sides. The pictured square has <strong>4</strong>. A circle has <strong>0 straight sides</strong>, because its entire boundary is curved.</p><p>Choose a starting corner on a polygon. Trace one straight edge to the next corner and say “one.” Continue around the shape, counting each edge once. Stop when you return to the starting corner.</p></div><h3>Ask your student</h3><blockquote><p>How will we know when we have returned to the starting point?</p></blockquote><h3>If your student needs help</h3><p>If a side is counted twice, mark each edge after counting it.</p>",
-  "source": "content/en-US/kindergarten-count-shape-sides.json",
-  "origin": "reused"
-}

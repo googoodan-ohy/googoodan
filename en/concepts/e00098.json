@@ -1,8 +1,0 @@
-{
-  "id": "e00098",
-  "title": "Missing Number Worksheets: Factors and Dividends",
-  "intro": "Teach students to locate the unknown before choosing a related fact.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Compare a missing factor with a missing dividend. Label what the blank represents in each equation.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>4 × 7 = 28</strong><br><strong>28 ÷ 4 = 7</strong></p><p>Check the missing factor by multiplying it by the known factor. The product must match the number after the equal sign.</p></div><h3>Ask your student</h3><blockquote><p>Would multiplication or division help us recover the missing number?</p></blockquote><h3>If your student needs help</h3><p>If the student always divides the printed numbers, substitute the proposed answer into the original equation together.</p><h3>Choosing and using the worksheet</h3><p>Each sheet contains three missing-factor equations and three missing-dividend equations. Factors are from 2 through 9, and products or dividends range from 4 through 81. Division is exact, with no remainders.</p>",
-  "source": "content/en-US/missing-factor-dividend.json",
-  "origin": "reused"
-}

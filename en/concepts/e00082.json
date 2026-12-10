@@ -1,8 +1,0 @@
-{
-  "id": "e00082",
-  "title": "Place Value Worksheets: Tens and Ones Expanded Form",
-  "intro": "Teach a ten as a group of ten ones.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Bundle ten counters and place loose ones beside them. Connect the model to the two digits and to an expanded-form sum.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>23 = 20 + 3</strong></p><p>Two groups of ten have a value of 20. The three remaining ones have a value of 3.</p></div><h3>Ask your student</h3><blockquote><p>Why does the left digit represent tens?</p></blockquote><h3>If your student needs help</h3><p>If the student counts each bundle as one object, open a bundle and count the ten ones inside.</p><h3>Choosing and using the worksheet</h3><p>Each set shows six distinct numerals from 10 through 99. Children write the tens value plus the ones value. The printable uses numerals rather than pictures of bundles; provide objects or base-ten blocks when the child still needs a physical model. A set does not guarantee a teen number or a zero ones digit.</p>",
-  "source": "content/en-US/two-digit-expanded-form.json",
-  "origin": "reused"
-}

@@ -1,8 +1,0 @@
-{
-  "id": "e00023",
-  "title": "Word Problems Within 100",
-  "intro": "Separate understanding the story from carrying out the calculation.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Ask the student to sketch what happens to the collection. Once the equation matches the story, support the calculation with tens and ones.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>First collection:</strong> 38 counters.</p><p><strong>New counters:</strong> 27.</p><p class=\"sample-equation\">38 + 27 = 65</p><p>38 + 20 = 58, then 58 + 7 = 65.</p></div><div class=\"model\"><p class=\"sample-equation\">52 − 10 = 42<br>42 − 8 = 34<br>34 + 18 = 52</p><p>The last equation checks that the remaining counters and the given-away counters rebuild the starting collection.</p></div><h3>Ask your student</h3><blockquote><p>What happened to the starting collection?</p></blockquote><h3>If your student needs help</h3><p>If the equation is right but the calculation is wrong, work on the place-value step without changing the student&#x27;s model of the story.</p>",
-  "source": "content/en-US/word-problems-add-sub-within-100.json",
-  "origin": "reused"
-}

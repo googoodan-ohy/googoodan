@@ -1,8 +1,0 @@
-{
-  "id": "e00006",
-  "title": "Quadrilateral Worksheets: Shape Classification",
-  "intro": "Help your student classify shapes by their properties rather than their appearance.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Compare a square and a rectangle. Point out that both have four right angles, so a square also belongs to the rectangle family.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Square → rectangle → quadrilateral</strong></p><p>Each name in this chain includes the properties needed by the next family. A square has four right angles, which makes it a rectangle. A rectangle has four straight sides and is closed, which makes it a quadrilateral.</p></div><h3>Ask your student</h3><blockquote><p>Why is every square a rectangle?</p></blockquote><h3>If your student needs help</h3><p>If the student rejects a tilted square, rotate the paper and check its sides and angles together.</p><h3>Choosing and using the worksheet</h3><p>This sheet reuses three fixed activities: two explanations and one drawing. New numbers does not create different questions; the same tasks remain. It supports selected quadrilateral-family reasoning, not a complete shape-classification unit. Rhombus classification and sorting a varied collection of pictured shapes are not assessed here.</p>",
-  "source": "content/en-US/quadrilateral-families.json",
-  "origin": "reused"
-}

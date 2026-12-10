@@ -1,8 +1,0 @@
-{
-  "id": "e00105",
-  "title": "Number Names Worksheets: 3-Digit Numbers",
-  "intro": "Connect number names to place value, including unspoken zeros.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Have the student build the number in a chart before writing its name. For U.S. whole-number notation, model names such as three hundred five.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>346 ↔ three hundred forty-six</strong><br>300 + 40 + 6</p><p>The words describe the same quantity as the digits. Forty-six means four tens and six ones, not forty and sixty.</p></div><h3>Ask your student</h3><blockquote><p>Which place is empty even though we do not say zero in the name?</p></blockquote><h3>If your student needs help</h3><p>If the student writes 35 for three hundred five, compare the spoken hundreds with the place-value chart.</p><h3>Choosing and using the worksheet</h3><p>Each sheet reuses four questions with four distinct numbers from 100 through 999: two ask for digits and two ask for words. Particular zero digits or teen numbers are not guaranteed in every set.</p>",
-  "source": "content/en-US/three-digit-number-names.json",
-  "origin": "reused"
-}

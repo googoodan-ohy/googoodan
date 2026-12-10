@@ -1,8 +1,0 @@
-{
-  "id": "e00007",
-  "title": "Telling Time Worksheets to 5 Minutes",
-  "intro": "Use a clock with movable hands to teach time to the nearest five minutes.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Count by fives around the clock with your student. Then point out which hour the short hand has passed, especially when it is close to the next hour.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>4:20:</strong> the long hand points to 4. Count 5, 10, 15, 20. The short hand is just past 4, so the time is 4:20.</p></div><h3>Ask your student</h3><blockquote><p>At 7:55, has the hour hand reached 8 yet?</p></blockquote><h3>If your student needs help</h3><p>If the student reads the face number as minutes, count the five-minute intervals from 12 together.</p><h3>Choosing and using the worksheet</h3><p>Each set contains six distinct times. Minutes range from :00 through :55 in five-minute steps, including hours and half hours when selected. The clock drawings show twelve face numbers and two hands. Sets do not guarantee every minute value.</p><p>This activity covers reading an analog clock and recording a digital time. A clock face alone cannot determine AM or PM. Choosing AM or PM from a daily-life context, drawing hands, and calculating elapsed time are not assessed here.</p>",
-  "source": "content/en-US/clock-five-minutes.json",
-  "origin": "reused"
-}

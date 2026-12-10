@@ -1,8 +1,0 @@
-{
-  "id": "e00106",
-  "title": "Lines of Symmetry Worksheets",
-  "intro": "Teach symmetry by checking whether a fold makes the entire shape match.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Fold paper shapes or use tracing paper. Test proposed lines against the outline as well as the area on each side.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Square: four lines of symmetry.</strong><br>One vertical, one horizontal, and two diagonals.</p><p>Cut out a paper square and test each fold. Open the paper after every fold so the original shape remains easy to see.</p></div><h3>Ask your student</h3><blockquote><p>Would every point on one half match a point on the other?</p></blockquote><h3>If your student needs help</h3><p>If the student chooses any line that halves the area, compare it with an actual fold.</p><h3>Choosing and using the worksheet</h3><p>This sheet reuses one original square and one original non-square rectangle. New numbers keeps these same two diagrams; it does not create new shapes. Draw directly on each diagram.</p>",
-  "source": "content/en-US/rectangle-square-symmetry.json",
-  "origin": "reused"
-}

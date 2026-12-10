@@ -1,8 +1,0 @@
-{
-  "id": "e00084",
-  "title": "Perimeter Worksheets: Rectangles",
-  "intro": "Teach perimeter as one complete trip around a boundary.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Trace each side of a rectangle and label its length. Add all four lengths, noting that opposite sides match.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>6 + 3 + 6 + 3 = 18 units</strong></p><p>You can also add the two different lengths and double: 2 × (6 + 3) = 18.</p></div><h3>Ask your student</h3><blockquote><p>Have we counted every side exactly once?</p></blockquote><h3>If your student needs help</h3><p>If the student multiplies side lengths, contrast the outline with the surface inside it.</p><h3>Choosing and using the worksheet</h3><p>Each set has six distinct pairs of side lengths from 2 through 9 units. The original diagrams and numerical answers are preserved. The answer key gives the total perimeter. Use the space below each picture to record a sum that shows all four sides.</p>",
-  "source": "content/en-US/rectangle-perimeter.json",
-  "origin": "reused"
-}

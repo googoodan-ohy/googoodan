@@ -1,8 +1,0 @@
-{
-  "id": "e00074",
-  "title": "Decimal Place Value Worksheets: Identify the Digit",
-  "intro": "Use a place-value chart to distinguish a digit from its value.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Place a decimal in the chart and ask the student to identify the digit in a named place. Include a zero so it is treated as a digit too.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><table><caption>The three places in 0.406</caption><thead><tr><th>Tenths</th><th>Hundredths</th><th>Thousandths</th></tr></thead><tbody><tr><td>4</td><td>0</td><td>6</td></tr></tbody></table><p>0.406 = 4/10 + 0/100 + 6/1000</p></div><h3>Ask your student</h3><blockquote><p>What value does this digit have in this position?</p></blockquote><h3>If your student needs help</h3><p>If the student names a neighboring digit, read the place names outward from the decimal point together.</p>",
-  "source": "content/en-US/decimal-place-value-digits.json",
-  "origin": "reused"
-}

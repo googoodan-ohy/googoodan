@@ -1,8 +1,0 @@
-{
-  "id": "e00010",
-  "title": "Subtraction Within 10 Worksheets",
-  "intro": "Introduce subtraction by showing what is taken away and what remains.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Put out seven counters and remove three. Connect the four remaining counters to 7 − 3 = 4 before modeling counting back.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Start:</strong> ● ● ● ● ● ● ●</p><p><strong>Take away three:</strong> <s>● ● ●</s> ● ● ● ●</p><p class=\"sample-equation\">7 − 3 = 4</p></div><h3>Ask your student</h3><blockquote><p>Which counters does the answer count?</p></blockquote><h3>If your student needs help</h3><p>If the student counts the starting number as a backward step, model three actual moves from seven.</p><h3>Choosing and using the worksheet</h3><p>This set uses starting numbers from 1 to 10 and may subtract zero or the entire starting number. It does not contain negative answers or subtraction across ten. The space under each question can hold a small drawing or a number-line sketch.</p>",
-  "source": "content/en-US/subtraction-within-10.json",
-  "origin": "reused"
-}

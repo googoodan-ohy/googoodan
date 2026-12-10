@@ -1,8 +1,0 @@
-{
-  "id": "e00086",
-  "title": "Volume Worksheets: Unit Cubes and Layers",
-  "intro": "Teach volume by building and counting equal layers.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Count the unit cubes in one layer, including hidden cubes, then multiply by the number of layers.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>3 × 4 × 2 = 24 cubic units</strong></p><p>Rows × cubes in each row × layers counts every unit cube once.</p></div><h3>Ask your student</h3><blockquote><p>How many cubes are in each complete layer?</p></blockquote><h3>If your student needs help</h3><p>If the student counts only visible faces, build or sketch a layer separately.</p>",
-  "source": "content/en-US/volume-unit-cube-layers.json",
-  "origin": "reused"
-}

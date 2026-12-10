@@ -1,8 +1,0 @@
-{
-  "id": "e00103",
-  "title": "10 or 100 More and Less Worksheets",
-  "intro": "Teach changes of ten or one hundred using place-value units.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Add or remove a tens rod or a hundreds flat. Show any regrouping instead of changing one digit mechanically.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>346 + 10 = 356; 346 − 10 = 336</strong><br><strong>346 + 100 = 446; 346 − 100 = 246</strong></p><p>Use bundles or place-value blocks to show the change. Say the value of the group you add or remove before writing the new number.</p></div><h3>Ask your student</h3><blockquote><p>What exchange is needed when we cross a hundred or a thousand?</p></blockquote><h3>If your student needs help</h3><p>If a digit-only rule fails, rebuild the number and carry out the change with units.</p><h3>Choosing and using the worksheet</h3><p>Each sheet has four questions: one each for 10 more, 10 less, 100 more, and 100 less. Starting numbers range from 100 through 900, with answers from 0 through 1000. A particular set does not guarantee a regrouping case, zero, or 1000.</p>",
-  "source": "content/en-US/ten-hundred-more-less.json",
-  "origin": "reused"
-}

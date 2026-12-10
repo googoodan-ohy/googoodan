@@ -1,8 +1,0 @@
-{
-  "id": "e00138",
-  "title": "Sort and Count Shapes Worksheets for Kindergarten",
-  "intro": "Teach sorting by one named shape attribute at a time.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Read the target shape name and discuss its sides and corners. Have the student mark each matching shape, then count the marked group.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p>A collection might contain two circles, three triangles, and four squares. If the question asks for triangles, circle the three triangles and write <strong>3</strong>. The circles and squares stay on the page, but they do not belong to the category being counted.</p><p>First name the kind of shape. Next mark every matching picture. Finally count only the marked pictures. Separating these actions helps a child keep track of both the sorting rule and the number.</p></div><h3>Ask your student</h3><blockquote><p>What makes this shape belong in our group?</p></blockquote><h3>If your student needs help</h3><p>If color or size distracts the student, compare differently colored examples of the same shape.</p>",
-  "source": "content/en-US/kindergarten-count-by-shape.json",
-  "origin": "reused"
-}

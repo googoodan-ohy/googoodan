@@ -1,8 +1,0 @@
-{
-  "id": "e00014",
-  "title": "2-Digit Addition With Regrouping Worksheets",
-  "intro": "Teach regrouping in addition as an exchange of ten ones for one ten.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Combine two collections of tens and ones. When the ones total ten or more, make a new ten and record it in the tens column.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>36:</strong> 3 tens and 6 ones.</p><p><strong>27:</strong> 2 tens and 7 ones.</p><p class=\"sample-equation\">6 + 7 = 13 ones<br>13 ones = 1 ten + 3 ones<br>3 tens + 2 tens + 1 ten = 6 tens<br>36 + 27 = 63</p></div><h3>Ask your student</h3><blockquote><p>Where did the extra ten come from?</p></blockquote><h3>If your student needs help</h3><p>If the student forgets the new ten, have them match each written digit to the blocks.</p>",
-  "source": "content/en-US/addition-two-digit-regrouping.json",
-  "origin": "reused"
-}

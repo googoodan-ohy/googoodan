@@ -1,8 +1,0 @@
-{
-  "id": "e00032",
-  "title": "Multi-Digit Addition & Subtraction Word Problems",
-  "intro": "Teach large-number word problems by separating the situation from the arithmetic.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Sketch the warehouse&#x27;s starting cable supply and the amount received or shipped. After choosing an equation, model place-value alignment.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Stored:</strong> 248,650 feet. <strong>Received:</strong> 175,480 feet.</p><p class=\"sample-equation\">248,650 + 175,480 = 424,130</p><p>The warehouse now has <strong>424,130 feet</strong> of cable.</p></div><div class=\"model\"><p class=\"sample-equation\">500,000 − 176,450 = 323,550</p><p><strong>Check:</strong> 323,550 + 176,450 = 500,000.</p></div><h3>Ask your student</h3><blockquote><p>Does the answer describe cable received, cable shipped, or cable remaining?</p></blockquote><h3>If your student needs help</h3><p>If the student gets lost in the digits, use a smaller example of the same situation before returning to the problem.</p>",
-  "source": "content/en-US/word-problems-add-sub-million.json",
-  "origin": "reused"
-}

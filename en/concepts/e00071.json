@@ -1,8 +1,0 @@
-{
-  "id": "e00071",
-  "title": "Multiplicative Comparison Word Problems",
-  "intro": "Distinguish times-as-many comparisons from additive comparisons.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Draw one reference amount and repeat it the stated number of times. Use tens and ones to split a larger multiplier when helpful.</p><h3>Ask your student</h3><blockquote><p>Does the story mean this many more, or this many copies?</p></blockquote><h3>If your student needs help</h3><p>If the student adds the multiplier, compare an extra group with repeated copies of the reference amount.</p><h3>Choosing and using the worksheet</h3><p>The default activity has four short comparison questions with a reference amount and a whole-number multiplier from one through nine. One question uses a multiplier of one; three use a multiplier greater than one. The compared amount is always the unknown. Zero, fractional multipliers, unknown references, and unknown multipliers are not included in this set.</p><p>Each question includes matching bar units, an equation box, an amount box, and space to explain the relationship. The bars share a scale within a question; do not compare their lengths across different questions. The answer key gives a multiplication equation and the second amount. A correct reversed multiplication equation or division check can also show understanding.</p>",
-  "source": "content/en-US/word-problems-multiplicative-comparison.json",
-  "origin": "reused"
-}

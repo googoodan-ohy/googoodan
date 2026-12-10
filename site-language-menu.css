@@ -40,3 +40,5 @@ header.gd-report-anchor,.gd-report-anchor{padding-right:min(380px,45vw)!importan
 .gd-report-dialog .gd-report-actions button:disabled{opacity:.45;cursor:not-allowed}
 @media screen and (max-width:600px){.gd-report-dialog{width:calc(100vw - 28px);max-width:calc(100vw - 28px);padding:18px}.gd-report-dialog textarea{width:100%}}
 @media print{.gd-report-ko,.gd-report-dialog{display:none!important}}
+/* 해외판 정리: 언어 선택은 숨기고 오류 신고 단추만 남김 */
+#gd-language-switch .gd-language-trigger,#gd-language-switch .gd-language-options{display:none!important}

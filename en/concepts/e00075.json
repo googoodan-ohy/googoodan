@@ -1,8 +1,0 @@
-{
-  "id": "e00075",
-  "title": "Comparing Decimals Worksheets Through Thousandths",
-  "intro": "Teach decimal comparison by matching place values.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Line up decimal points and compare from the greatest place. Add trailing zeros to make equivalent forms easier to compare.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><table style=\"width:100%;max-width:30rem\"><caption>Matching places in 0.800 and 0.750</caption><thead><tr><th scope=\"col\">Place</th><th scope=\"col\">0.800</th><th scope=\"col\">0.750</th></tr></thead><tbody><tr><th scope=\"row\">Ones</th><td>0</td><td>0</td></tr><tr><th scope=\"row\">Tenths</th><td>8</td><td>7</td></tr><tr><th scope=\"row\">Hundredths</th><td>0</td><td>5</td></tr><tr><th scope=\"row\">Thousandths</th><td>0</td><td>0</td></tr></tbody></table><p>The first different place is tenths: 8 tenths is greater than 7 tenths. Therefore, <strong>0.8 &gt; 0.75</strong>. The 5 hundredths cannot make up the difference of 1 tenth.</p></div><h3>Ask your student</h3><blockquote><p>Does writing a zero at the end change this amount?</p></blockquote><h3>If your student needs help</h3><p>If the student chooses the number with more digits, compare both numbers on a place-value chart.</p>",
-  "source": "content/en-US/decimal-compare-thousandths.json",
-  "origin": "reused"
-}

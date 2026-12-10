@@ -1,8 +1,0 @@
-{
-  "id": "e00048",
-  "title": "Adding Four 2-Digit Numbers Word Problems",
-  "intro": "Teach flexible grouping when adding four two-digit numbers.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Invite the student to look for convenient pairs, then record the intermediate sums. Keep all four original addends visible.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model four-addend-model\"><table class=\"area-products\"><caption>Each row combines two different boxes.</caption><thead><tr><th>Boxes</th><th>Pair of counts</th><th>Subtotal</th></tr></thead><tbody><tr><th>1 and 2</th><td>23 + 47</td><td>70</td></tr><tr><th>3 and 4</th><td>36 + 14</td><td>50</td></tr></tbody></table><p class=\"sample-equation\">70 + 50 = 120 counters</p><p>The subtotals cover all four boxes. Do not add the original counts again after combining the subtotals.</p></div><h3>Ask your student</h3><blockquote><p>Which pair would make the next step easier?</p></blockquote><h3>If your student needs help</h3><p>If an addend is used twice or left out, mark each one as it is included.</p>",
-  "source": "content/en-US/word-problems-four-addends.json",
-  "origin": "reused"
-}

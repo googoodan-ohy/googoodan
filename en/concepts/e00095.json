@@ -1,8 +1,0 @@
-{
-  "id": "e00095",
-  "title": "Comparing Lengths Worksheets: Ordering 3 Objects",
-  "intro": "Teach length comparison with aligned starting points.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Place the three strips at the same starting line. Have the student explain the order using their endpoints.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Keep the labels with their strips.</strong></p><p>A, B, and C identify the pictures; they do not tell you which strip is longest. Compare the right ends before writing any letters.</p></div><h3>Ask your student</h3><blockquote><p>Would moving one strip forward change its actual length?</p></blockquote><h3>If your student needs help</h3><p>If the student compares only the far ends, realign the starting ends first.</p><h3>Choosing and using the worksheet</h3><p>Each set contains two ordering tasks and two longest-strip tasks from the original bank. The strips have different lengths and aligned left ends. The original source places them in increasing or decreasing length from top to bottom; it does not generate every possible arrangement.</p>",
-  "source": "content/en-US/order-three-lengths.json",
-  "origin": "reused"
-}

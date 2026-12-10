@@ -1,8 +1,0 @@
-{
-  "id": "e00008",
-  "title": "Skip Counting Worksheets by 5, 10, and 100",
-  "intro": "Teach skip counting as repeated equal jumps from the given starting number.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Mark 23 on a number line and model jumps of five. Ask the student to continue from 28 rather than starting a familiar sequence from zero.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Start at 23. Add 5 each time.</strong><br>23 → 28 → 33 → 38</p><p>The differences are all five: 28 − 23 = 5, 33 − 28 = 5, and 38 − 33 = 5. The starting number does not have to end in 0 or 5.</p></div><h3>Ask your student</h3><blockquote><p>How much did we add between these two numbers?</p></blockquote><h3>If your student needs help</h3><p>If a jump is wrong, return to the last correct number and mark the next jump together.</p><h3>Choosing and using the worksheet</h3><p>Each sheet uses six sequences: two adding 5, two adding 10, and two adding 100. Every sequence gives two numbers and leaves two numbers to complete. The sequences stay within 1000 and may start at numbers that are not multiples of the jump.</p>",
-  "source": "content/en-US/skip-count-five-ten-hundred.json",
-  "origin": "reused"
-}

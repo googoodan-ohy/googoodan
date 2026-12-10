@@ -1,8 +1,0 @@
-{
-  "id": "e00019",
-  "title": "Addition and Subtraction Word Problems: Unknown Starting Number",
-  "intro": "Help your student work backward from an ending total to an unknown starting amount.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Build the final collection first. Remove the objects that arrived later and connect what remains to the unknown starting amount.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Before:</strong> an unknown number of books.</p><p><strong>Change:</strong> 4 books arrive.</p><p><strong>After:</strong> 13 books.</p><p class=\"sample-equation\">? + 4 = 13<br>13 − 4 = 9</p><p>There were 9 books on the shelf before Ella arrived.</p></div><h3>Ask your student</h3><blockquote><p>Are the new objects already included in the final total?</p></blockquote><h3>If your student needs help</h3><p>If the student adds again, show how that would count the arriving objects twice.</p>",
-  "source": "content/en-US/word-problems-unknown-start.json",
-  "origin": "reused"
-}

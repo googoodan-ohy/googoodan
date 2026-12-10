@@ -1,8 +1,0 @@
-{
-  "id": "e00096",
-  "title": "Line Plot Worksheets: Reading Measurements",
-  "intro": "Teach students to read a line plot as repeated measurements.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Read the value below one stack and count the marks above it. Discuss the difference between a measurement and how often it occurs.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Three marks above 2 mean three measurements of length 2 units.</strong></p><p>They do not mean two measurements or a length of three units. Point to the bottom number to read the length, then count the marks to read its frequency.</p></div><h3>Ask your student</h3><blockquote><p>What does one mark above this value represent?</p></blockquote><h3>If your student needs help</h3><p>If the student treats the height of the stack as the length, point separately to the scale label and the count.</p><h3>Choosing and using the worksheet</h3><p>Each sheet has two total-count questions and two questions about the frequency of the smallest shown length. Values are 1, 2, 3, and 4 units, with one through three marks at each value. Every value appears at least once.</p>",
-  "source": "content/en-US/read-whole-number-lineplots.json",
-  "origin": "reused"
-}

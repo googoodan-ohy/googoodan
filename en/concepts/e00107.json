@@ -1,8 +1,0 @@
-{
-  "id": "e00107",
-  "title": "Geometry Worksheets: Lines, Rays, and Line Segments",
-  "intro": "Use endpoints and arrows to distinguish lines, rays, and segments.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Draw all three and describe which directions continue. Explain that the picture represents an object that may extend beyond the paper.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Line: two arrows.</strong><br><strong>Ray: one endpoint and one arrow.</strong><br><strong>Segment: two endpoints.</strong></p><p>The arrows mean the figure continues. They do not mean that the line stops at the arrow tip. Label each of your three drawings with its name.</p></div><h3>Ask your student</h3><blockquote><p>Which drawing has exactly one endpoint?</p></blockquote><h3>If your student needs help</h3><p>If the student judges only by drawn length, cover part of the line and discuss what its arrows mean.</p><h3>Choosing and using the worksheet</h3><p>This sheet reuses three fixed tasks: a parallel example, a perpendicular example, and a drawing task. Both example answers are Yes. New numbers does not supply different examples or negative cases.</p>",
-  "source": "content/en-US/lines-rays-segments.json",
-  "origin": "reused"
-}

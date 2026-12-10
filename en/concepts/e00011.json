@@ -1,8 +1,0 @@
-{
-  "id": "e00011",
-  "title": "2-Digit Subtraction Without Regrouping Worksheets",
-  "intro": "Use tens and ones to teach subtraction without regrouping.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Build the starting number, then remove the required ones and tens. Match each action to its column in the written calculation.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>Start with 58:</strong> 5 tens and 8 ones.</p><p><strong>Remove 23:</strong> 2 tens and 3 ones.</p><p class=\"sample-equation\">8 − 3 = 5 ones<br>5 − 2 = 3 tens<br>58 − 23 = 35</p></div><h3>Ask your student</h3><blockquote><p>Why can we subtract the ones without exchanging a ten?</p></blockquote><h3>If your student needs help</h3><p>If the student subtracts mismatched places, have them label each column and rebuild the number.</p>",
-  "source": "content/en-US/subtraction-two-digit-no-regrouping.json",
-  "origin": "reused"
-}

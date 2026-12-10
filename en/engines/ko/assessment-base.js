@@ -1,1 +1,0 @@
-window.KoAssessmentBase=window.KoMath;

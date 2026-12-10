@@ -1,8 +1,0 @@
-{
-  "id": "e00126",
-  "title": "Kindergarten Addition and Subtraction Worksheets Within 5",
-  "intro": "Introduce addition and subtraction within five through actions with objects.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Put out a small collection and act out adding or taking away. Write the equation after the student has described what happened.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p class=\"sample-equation\">2 + 1 = 3</p><p>Two objects, one more object, three objects altogether. The plus sign connects the groups; the equals sign says that both sides describe the same total.</p></div><div class=\"model\"><p class=\"sample-equation\">5 − 2 = 3</p><p>Start with five, remove two, and count only the three that remain. Put the two back to check that the starting group had five.</p></div><h3>Ask your student</h3><blockquote><p>How many are here after we make the change?</p></blockquote><h3>If your student needs help</h3><p>If the student focuses only on the new or removed objects, point to the collection that the question asks about.</p>",
-  "source": "content/en-US/kindergarten-picture-add-sub.json",
-  "origin": "reused"
-}

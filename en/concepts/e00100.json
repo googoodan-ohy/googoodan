@@ -1,8 +1,0 @@
-{
-  "id": "e00100",
-  "title": "Fractions and Decimals Worksheets: Tenths and Hundredths",
-  "intro": "Connect tenths, hundredths, and decimals with a hundred grid.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Shade tenths as complete columns, then count the same amount in hundredths. Match both fraction forms to decimal notation.</p><h3>Example to work through together</h3><p>Use the model below as you explain the example. Have your student point to the quantities as you discuss them.</p><div class=\"model\"><p><strong>7/100 = 0.07</strong><br><strong>70/100 = 0.70</strong></p><p>Seven hundredths and seventy hundredths are different amounts. In 0.07, the zero keeps the tenths place empty so the seven stays in the hundredths place.</p></div><h3>Ask your student</h3><blockquote><p>How many hundredths have the same value as one tenth?</p></blockquote><h3>If your student needs help</h3><p>If the student writes 0.7 for seven hundredths, use the chart to show the empty tenths place.</p><h3>Choosing and using the worksheet</h3><p>Each sheet has two fraction-to-decimal questions, two decimal-to-hundredths questions, and two tenths-to-hundredths questions. Hundredths numerators range from 1 to 99; tenths numerators range from 2 to 9. The original decimal forms keep two places.</p>",
-  "source": "content/en-US/tenths-hundredths-decimals.json",
-  "origin": "reused"
-}

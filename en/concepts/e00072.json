@@ -1,8 +1,0 @@
-{
-  "id": "e00072",
-  "title": "Decimal Scaling Word Problems",
-  "intro": "Use ribbon lengths to explain decimal scale factors.",
-  "html": "<h2>Teaching notes for parents and teachers</h2><h3>How to teach it</h3><p>Show one original length and discuss whether the multiplier is below, equal to, or above one before calculating.</p><h3>Ask your student</h3><blockquote><p>Should the second ribbon be shorter or longer? Why?</p></blockquote><h3>If your student needs help</h3><p>If the product contradicts the prediction, review the place value of the multiplier and the decimal point.</p><h3>Choosing and using the worksheet</h3><p>Each set has four ribbon stories: two with shorter second ribbons and two with longer second ribbons. First lengths are positive, non-whole-number tenths below 10 meters. Multipliers are positive, non-whole-number tenths below 2. Products are exact in hundredths. Predict whether each answer will be smaller or larger, show multiplication and partial products, then check the answer against the first length. The worked examples above illustrate the method; they are not guaranteed to appear in every set.</p>",
-  "source": "content/en-US/word-problems-decimal-scaling.json",
-  "origin": "reused"
-}
