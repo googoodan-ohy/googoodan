@@ -81,6 +81,7 @@ function fitFig(box,maxW,maxH){if(box._src===undefined)box._src=box.innerHTML;co
  if(!c){box.innerHTML=box._src;box.classList.remove('framed');delete box.dataset.small;const q=fitOne(box,maxW,maxH),d=box.dataset;c={q,html:box.innerHTML,framed:box.classList.contains('framed'),need:d.need,tall:d.tall,small:d.small,shape:d.shape};if(FIT.size>600)FIT.clear();FIT.set(key,c);return q;}
  box.innerHTML=c.html;box.classList.toggle('framed',c.framed);for(const k of ['need','tall','small','shape']){if(c[k]===undefined)delete box.dataset[k];else box.dataset[k]=c[k];}return c.q;}
 function fitOne(box,maxW,maxH){const s=box.querySelector('svg');if(!s)return 1;
+ if(box.dataset.raw)return fitRaw(box,s,maxW,maxH);
  if(!s.dataset.fit){const v=s.viewBox.baseVal;let w=v&&v.width||parseFloat(s.getAttribute('width'))||300,h=v&&v.height||parseFloat(s.getAttribute('height'))||200;
   if(!s.getAttribute('viewBox'))s.setAttribute('viewBox','0 0 '+w+' '+h);
   const vert=VERT.test(box.dataset.tool||'');s.style.cssText='';
@@ -104,6 +105,14 @@ function fitOne(box,maxW,maxH){const s=box.querySelector('svg');if(!s)return 1;
  if(!VERT.test(box.dataset.tool||'')){const key=shapeKey(box,w,h),H=Math.max(capH(h,w,med),SAME.get(key)||0);k=Math.min(k,H/h);box.dataset.shape=key;}
  const q=med?typeset(s,box,w,h,k,Math.max(k,Math.min(maxW/w,420/h)),maxW):1;
  if(!med){s.style.width=(w*k)+'px';s.style.height=(h*k)+'px';}box.dataset.need=Math.round(w*want);box.dataset.tall=Math.round(h*want);return q;}
+// 완성된 SVG 는 글자·좌표를 건드리지 않고 비율대로 크기만 맞춘다
+function fitRaw(box,s,maxW,maxH){const all=[...box.querySelectorAll('svg')].filter(e=>!e.parentElement.closest('svg'));
+ // 보기 그림이 여러 장이면 한 줄에 두 장
+ const many=all.length>1,W=many?Math.floor((maxW-46)/2):box.firstElementChild===s?maxW:maxW-20,H=many?128:Math.min(maxH,300);let need=0,tall=0;
+ for(const e of all){if(!e.dataset.wh){const v=e.viewBox.baseVal,w=v&&v.width||parseFloat(e.getAttribute('width'))||300,h=v&&v.height||parseFloat(e.getAttribute('height'))||200;
+   if(!e.getAttribute('viewBox'))e.setAttribute('viewBox','0 0 '+w+' '+h);e.removeAttribute('width');e.removeAttribute('height');e.dataset.wh=w+' '+h;}
+  const [w,h]=e.dataset.wh.split(' ').map(Number),k=Math.min(1,W/w,H/h);e.style.width=w*k+'px';e.style.height=h*k+'px';e.style.maxWidth='100%';need=Math.max(need,Math.min(w,maxW));tall=Math.max(tall,h*k);}
+ box.dataset.need=Math.round(need);box.dataset.tall=Math.round(tall);return 1;}
 // ---- 그림·상자 안 글자도 화면에서 본문과 같은 크기(FS). 첨자·눈금처럼 원래 훨씬 작은 글자만 AUX 배.
 // 글자끼리 겹치거나 상자를 넘으면 그림(상자)을 단 폭까지 키우고, 그래도 안 되면 글자를 조금씩 줄여 data-small 로 남긴다
 const AUX=.87,pxOf=e=>parseFloat(getComputedStyle(e).fontSize);
@@ -150,7 +159,7 @@ const vis=x=>String(x).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,(m,a,b)=>a.leng
 function choiceHtml(r,w){const L=Math.max(...r.choices.map(vis));const k=L<=(w<250?3:4)?'k5':L<=(w<250?0:8)?'k3':L<=(w<250?7:16)?'k2':'k1';
  return '<div class="ch '+k+'">'+r.choices.map((x,i)=>'<div>'+N[i]+(String(x).trim()===N[i]?'':' '+RD.rich(x))+'</div>').join('')+'</div>';}
 const solHtml=r=>'<div class="sol">'+RD.rich(r.solution)+'</div>';
-const ansHtml=r=>'<div class="ans"><span class="a">정답 '+(r.choices?N[r.answer-1]:RD.rich(String(r.answer)))+'</span>'+solHtml(r)+'</div>';
+const ansHtml=r=>'<div class="ans"><span class="a">정답 '+(r.choices&&N[r.answer-1]||RD.rich(String(r.answer)))+'</span>'+solHtml(r)+'</div>';
 // 문항 하나. grouped 면 지시문은 묶음 머리에만
 function cell(r,no,width,grouped){const d=document.createElement('div'),L=r.L;d.className='q'+(L.kind!=='f'?' calc':'');d.dataset.t=r.t;if(r.s!==undefined)d.dataset.s=(r.s>>>0).toString(36);d.dataset.kind=L.kind;
  let h=grouped?'':'<div class="stem">'+RD.rich(instr(r))+'</div>';
@@ -158,7 +167,7 @@ function cell(r,no,width,grouped){const d=document.createElement('div'),L=r.L;d.
   if(!r.choices){const blank=/□/.test(L.tex);if(showAns){const a='<span class="fill">'+RD.rich('$'+r.answer+'$')+'</span>';tx=blank?tx.replace('<span class="bx"></span>',a):tx+' '+a;}else if(!blank)tx+=' <span class="blank"></span>';}
   h+='<div class="expr">'+tx+'</div>';if(r.choices)h+=choiceHtml(r,width);if(showAns)h+=r.choices?ansHtml(r):solHtml(r);}
  else{const c=r.question.split('\n').filter((x,i)=>!i||x.trim());if(L.kind==='f'&&c.length>1)h+='<div class="box">'+c.slice(1).map(RD.rich).join('<br>')+'</div>';
-  if(r.svg)h+='<div class="fig" data-tool="'+((r.figure&&r.figure.tool)||'')+'">'+r.svg+'</div>';if(r.choices)h+=choiceHtml(r,width);if(showAns)h+=ansHtml(r);else if(L.kind==='v')h+='<div class="work"></div>';}
+  if(r.svg)h+='<div class="fig"'+(r.raw?' data-raw="1"':'')+' data-tool="'+((r.figure&&r.figure.tool)||'')+'">'+r.svg+'</div>';if(r.choices)h+=choiceHtml(r,width);if(showAns)h+=ansHtml(r);else if(L.kind==='v')h+='<div class="work"></div>';}
  d.innerHTML='<span class="no">'+no+'</span><div class="qb">'+h+'</div><button class="re" hidden aria-hidden="true" tabindex="-1"></button>';return d;}
 // 2단 편집: 단 폭 348, 반 칸 2열(사이 14), 번호 자리 29
 const COL=348,colW=c=>(c===2?(COL-14)/2:COL)-29;
@@ -196,14 +205,14 @@ const JRE=[
 ];
 function fixKo(x){if(typeof x!=='string')return x;let y=x;for(const [re,k] of JRE)y=y.replace(re,(a,p1,p2,p3)=>{const w=k===2?p2:p1,p=k===2?p3:p2;const q=jfix(w,p);return q===p?a:(k===2?p1+p2+q:p1+q);});return y;}
 function fixKoR(r){r.question=fixKo(r.question);r.solution=fixKo(r.solution);if(r.choices)r.choices=r.choices.map(fixKo);return r;}
-function prepare(r,t){fixKoR(r);r.t=t.id;r.lv=t.lv;r.wb=t.wb;r.L=classify(r);const base=rfFor(t.f,t.wb),rf=t.nw?(n,i)=>WS.__colors(n,base(n,i)):base;r.svg=r.figure&&r.L.kind!=='h'?RD.figSvg(r,rf):'';RD.label(r,r.svg);
+function prepare(r,t){fixKoR(r);r.t=t.id;r.lv=t.lv;r.wb=t.wb;r.L=r.raw===undefined?classify(r):{kind:'f'};const base=rfFor(t.f,t.wb),rf=t.nw?(n,i)=>WS.__colors(n,base(n,i)):base;r.svg=r.raw!==undefined?r.raw:r.figure&&r.L.kind!=='h'?RD.figSvg(r,rf):'';RD.label(r,r.svg);
  const m=$('meas'),keep=showAns;showAns=false;
  const test=cols=>{const w=colW(cols);m.style.width=(w+29)+'px';m.innerHTML='';const d=cell(r,88,w,false);m.appendChild(d);fixChoices(d);const fg=d.querySelector('.fig');let ok=true;
   if(fg){fitFig(fg,w,figMax(r.L,w)[1]);ok=+fg.dataset.need<=w*1.05;}if(wider(d))ok=false;return ok;};
  if(r.L.cols===2){let ok=test(2);if(ok){showAns=true;ok=test(2);showAns=false;}if(!ok)r.L.cols=1;}if(r.L.kind==='f')r.L.cols=1;
  test(r.L.cols);r.H=m.firstChild.offsetHeight;m.innerHTML='';showAns=keep;return r;}
 // 계산식 문항은 화면에 보이는 식이 같으면 같은 문항
-const key=r=>(r.L&&r.L.kind==='h'?'h'+r.L.tex.replace(/\s/g,''):r.question+JSON.stringify(r.figure||''))+(r.choices?[...r.choices].sort().join():'');
+const key=r=>(r.L&&r.L.kind==='h'?'h'+r.L.tex.replace(/\s/g,''):r.question+JSON.stringify(r.figure||'')+(r.raw||''))+(r.choices?[...r.choices].sort().join():'');
 function draw(t,used){for(let k=0;k<120;k++){let r;const s=nextSeed();try{r=REG[t.id].make(t.id,s);}catch(e){continue;}r.s=s;prepare(r,t);if(used.has(key(r)))continue;used.add(key(r));return r;}return null;}
 const instr=r=>r.L.kind==='f'?r.question.split('\n')[0]:r.L.instr;
 // 담아 만든 문제지(MIX)는 담은 줄(seg)이 다르면 묶지 않는다
