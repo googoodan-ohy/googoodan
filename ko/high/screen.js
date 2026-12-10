@@ -72,7 +72,7 @@ function cell(r,no,grouped){const d=document.createElement('div'),P=r.P;d.classN
  if(P.body.length){const plain=P.body.length===1&&/^\$[^$]+\$$/.test(P.body[0]);h+=plain?'<div class="'+(grouped?'stem':'body2')+'">'+rich(P.body[0])+'</div>':'<div class="box">'+P.body.map(rich).join('<br>')+'</div>';}
  if(r.choices)h+=choiceHtml(r);
  if(showAns)h+=ansHtml(r);else h+='<div class="work'+(r.choices?' short':'')+'"></div>';
- d.innerHTML='<span class="no">'+no+'</span><div class="qb">'+h+'</div><button class="re" hidden aria-hidden="true" tabindex="-1"></button>';fixMinus(d);fixFig(d);return d;}
+ d.innerHTML='<span class="no">'+no+'</span><div class="qb">'+h+'</div><button class="re" hidden aria-hidden="true" tabindex="-1"></button>'+(r.lv?'<span class="lvt">'+r.lv+'단계</span>':'');fixMinus(d);fixFig(d);return d;}
 // 보기가 칸에서 꺾이면 5열 -> 3열 -> 2열 -> 1열
 function fixChoices(el){for(const c of el.querySelectorAll('.ch')){const D=[...c.children];for(const d of D)d.style.whiteSpace='nowrap';
  const bad=()=>c.scrollWidth>c.clientWidth+1||D.some(d=>d.scrollWidth>d.clientWidth+1);

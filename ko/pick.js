@@ -14,25 +14,29 @@ const PickUI=(function(){
   '.pkfly{position:fixed;z-index:50;width:24px;height:30px;border:2px solid #0f5a49;border-radius:3px;background:#fff;box-shadow:0 2px 6px #0004;pointer-events:none}.pkfly:before{content:"";position:absolute;left:4px;right:4px;top:6px;height:2px;background:#0f5a49;box-shadow:0 6px #0f5a49,0 12px #0f5a49}'+
     '@media(max-width:760px){#pk{left:0;right:0;bottom:0;width:auto;border-radius:14px 14px 0 0;border-width:3px 0 0}}'+
   '.qt button[data-a=add]{background:#0f5a49!important;border-color:#0f5a49;color:#fff!important;font-weight:700;opacity:1}.qt button[data-a=add]:hover{background:#0a4234!important}#pages .q .rp{border-color:#e0524d;color:#c62828;background:#fff;font-weight:700}#pages .q .rp:hover{background:#fdecea}.qt button[data-a=sol]{border-color:#e0524d;color:#c62828!important;border-radius:999px;font-weight:700}.qt button[data-a=sol]:hover{background:#fdecea!important}'+
-  '.pknote{position:absolute;z-index:40;width:min(300px,86%);background:#fff6b0;border:1px solid #e3cf5e;border-radius:3px;box-shadow:0 6px 14px #0004,0 1px 0 #fff8 inset;color:#c62828;font-size:14px;line-height:1.65;padding:0 12px 10px}.pknote .pkh{display:flex;align-items:center;gap:6px;margin:0 -12px 6px;padding:5px 8px 5px 12px;background:#f5e47a;border-bottom:1px solid #e3cf5e;cursor:move;touch-action:none}.pknote .pkh b{flex:1;color:#8a2a1c;font-size:13px}.pknote .pkh button{font:inherit;font-size:12px;line-height:1;padding:3px 7px;border:1px solid #c9b64a;border-radius:4px;background:#fffbd0!important;color:#8a2a1c!important;cursor:pointer}.pknote .pkn .a,.pknote .pkn .sol{color:#c62828}.pknote .pkn .ans{margin:0;padding:0;border:0;background:none}'+
+  '.pknote{box-sizing:border-box;position:relative;margin:28px 0 8px;border:2px dashed #e1352b;border-radius:8px;background:#fff;color:#e1352b;font-size:15px;line-height:1.75;padding:8px 36px 8px 12px;overflow-x:auto;animation:pkdown .25s ease-out}'+
+  '@keyframes pkdown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.pknote{animation:none}}'+
+  '.pknote .pkx{position:absolute;right:5px;top:5px;font:inherit;font-size:12px;line-height:1;padding:4px 7px;border:1px solid #ddd;border-radius:4px;background:#fff!important;color:#777!important;cursor:pointer}'+
+  '.pknote .a,.pknote .sol{color:#e1352b}.pknote .a{display:block;font-size:1.13em;margin-bottom:4px}.pknote .sol{font-size:1em;line-height:1.75}.pknote .ans{margin:0;padding:0;border:0;background:none}'+
+  // 해설을 편 쪽은 화면에서만 길어져 아래 문제가 밀려 내려간다(인쇄는 그대로 한 장)
+  '@media screen{.page.pkopen{height:auto!important;min-height:1122px;overflow:visible}.page.pkopen .body{flex:1 0 auto!important}.page.pkopen .col{overflow:visible!important;min-height:auto!important}}'+
   '@media screen{#pages .col{overflow:clip;overflow-clip-margin:26px}}.q>.qt{left:0;right:0;bottom:-23px;height:0;display:block}.qt button{position:absolute;bottom:0;white-space:nowrap}.qt button[data-a=add]{right:0}.qt button[data-a=sol]{left:38%;transform:translateX(-50%)}'+
+  // 번호 밑 단계 표시(화면·인쇄 모두)
+  '.q>.lvt{position:absolute;left:-6px;top:24px;width:31px;box-sizing:border-box;text-align:center;font-size:9.5px;font-weight:700;line-height:13px;border:1px solid #9cc3e0;border-radius:999px;background:#eaf4fc;color:#1f5f8f;letter-spacing:-.3px;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
   '@media print{.qt,#pk,.pknote,.pkfly{display:none!important}}';
   document.head.appendChild(st);
   const box=document.createElement('aside');box.id='pk';box.hidden=true;box.setAttribute('aria-label','담은 문제');
   box.innerHTML='<div class="hd"><b id="pksum" aria-live="polite"></b><button type="button" id="pkclear">비우기</button><button type="button" id="pkfold">접기 ▼</button></div><ol id="pklist"></ol><div class="ft"><div class="warn" id="pkwarn" role="status"></div><button type="button" class="mk" id="pkmake">문제지 만들기</button></div>';
   document.body.appendChild(box);
-  const notes=new Map(),view=document.getElementById('view')||document.body;
-  function closeNotes(only){for(const [c,n] of notes)if(!only||c===only||!c.isConnected){n.remove();notes.delete(c);const b=c.querySelector('[data-a=sol]');if(b)b.textContent='📖 해설 보기';}}
+  const notes=new Map();
+  function closeNotes(only){for(const [c,n] of notes)if(!only||c===only||!c.isConnected){const p=n.closest('.page');n.remove();notes.delete(c);if(p&&!p.querySelector('.pknote'))p.classList.remove('pkopen');const b=c.querySelector('[data-a=sol]');if(b)b.textContent='📖 해설 보기';}}
   function openNote(c,html,no){
-   if(getComputedStyle(view).position==='static')view.style.position='relative';
-   const n=document.createElement('div');n.className='pknote';n.innerHTML='<div class="pkh"><b>'+esc(no)+' 해설</b><button type="button" aria-label="해설 닫기">✕</button></div><div class="pkn">'+html+'</div>';view.appendChild(n);
-   const vr=view.getBoundingClientRect(),r=c.getBoundingClientRect(),w=n.offsetWidth;
-   let left=r.left-vr.left+view.scrollLeft+Math.min(34,Math.max(0,r.width-w)/2+10),top=r.top-vr.top+view.scrollTop+Math.min(r.height*.45,70);
-   left=Math.max(6,Math.min(left,view.scrollWidth-w-6));n.style.left=left+'px';n.style.top=top+'px';n.style.transform='rotate('+((notes.size%2?1:-1)*.7)+'deg)';
-   const h=n.querySelector('.pkh');let dx,dy,mv=0;
-   h.onpointerdown=e=>{if(e.target.closest('button'))return;mv=1;dx=e.clientX-n.offsetLeft;dy=e.clientY-n.offsetTop;h.setPointerCapture(e.pointerId);n.style.zIndex=45;};
-   h.onpointermove=e=>{if(mv){n.style.left=e.clientX-dx+'px';n.style.top=e.clientY-dy+'px';}};h.onpointerup=()=>{mv=0;};
-   n.querySelector('button').onclick=()=>closeNotes(c);notes.set(c,n);}
+   // 문제 바로 밑에 끼워 넣어 아래 문제를 밀어 내린다
+   const blk=c.closest('.blk'),page=c.closest('.page'),z=parseFloat(document.getElementById('pages').style.zoom)||1;
+   const n=document.createElement('div');n.className='pknote';n.setAttribute('aria-label',no+' 해설');n.innerHTML='<button type="button" class="pkx" aria-label="해설 닫기">✕</button><div class="pkn">'+html+'</div>';
+   if(z<1)n.style.fontSize=15*Math.min(1.4,1/z)+'px';
+   let at=c;while(blk&&at.parentElement!==blk)at=at.parentElement;at.after(n);if(page)page.classList.add('pkopen');
+   n.querySelector('.pkx').onclick=()=>closeNotes(c);notes.set(c,n);}
   const $=id=>box.querySelector('#'+id);
   function groups(){const g=new Map();for(const e of list){const k=o.info(e.t).label;g.set(k,(g.get(k)||0)+1);}return g;}
   function paint(){

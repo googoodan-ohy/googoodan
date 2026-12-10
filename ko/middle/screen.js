@@ -107,7 +107,7 @@ function cell(r,no,grouped){const d=document.createElement('div'),L=r.L;d.classN
  if(r.svg)h+='<div class="fig">'+r.svg+'</div>';
  if(r.choices)h+=choiceHtml(r);
  if(showAns)h+=ansHtml(r);else if(L.kind==='h'&&!r.choices)h+='<div class="work"></div>';
- d.innerHTML='<span class="no">'+no+'</span><div class="qb">'+h+'</div><button class="re" hidden aria-hidden="true" tabindex="-1"></button>';fixMinus(d);fixFig(d);return d;}
+ d.innerHTML='<span class="no">'+no+'</span><div class="qb">'+h+'</div><button class="re" hidden aria-hidden="true" tabindex="-1"></button>'+(r.lv?'<span class="lvt">'+r.lv+'단계</span>':'');fixMinus(d);fixFig(d);return d;}
 // 2단 편집: 단 폭 348, 반 칸 2열(사이 14), 번호 자리 29
 const COL=348,colW=c=>(c===2?(COL-14)/2:COL)-29,FIGH=300,WIDEN=.8;
 function fixChoices(el){for(const c of el.querySelectorAll('.ch')){const D=[...c.children];for(const d of D)d.style.whiteSpace='nowrap';

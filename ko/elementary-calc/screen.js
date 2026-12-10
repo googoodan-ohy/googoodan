@@ -168,7 +168,7 @@ function cell(r,no,width,grouped){const d=document.createElement('div'),L=r.L;d.
   h+='<div class="expr">'+tx+'</div>';if(r.choices)h+=choiceHtml(r,width);if(showAns)h+=r.choices?ansHtml(r):solHtml(r);}
  else{const c=r.question.split('\n').filter((x,i)=>!i||x.trim());if(L.kind==='f'&&c.length>1)h+='<div class="box">'+c.slice(1).map(RD.rich).join('<br>')+'</div>';
   if(r.svg)h+='<div class="fig"'+(r.raw?' data-raw="1"':'')+' data-tool="'+((r.figure&&r.figure.tool)||'')+'">'+r.svg+'</div>';if(r.choices)h+=choiceHtml(r,width);if(showAns)h+=ansHtml(r);else if(L.kind==='v')h+='<div class="work"></div>';}
- d.innerHTML='<span class="no">'+no+'</span><div class="qb">'+h+'</div><button class="re" hidden aria-hidden="true" tabindex="-1"></button>';return d;}
+ d.innerHTML='<span class="no">'+no+'</span><div class="qb">'+h+'</div><button class="re" hidden aria-hidden="true" tabindex="-1"></button>'+(r.lv?'<span class="lvt">'+r.lv+'단계</span>':'');return d;}
 // 2단 편집: 단 폭 348, 반 칸 2열(사이 14), 번호 자리 29
 const COL=348,colW=c=>(c===2?(COL-14)/2:COL)-29;
 const figMax=(L,w)=>L.kind==='v'?[w,230]:[w,360];
