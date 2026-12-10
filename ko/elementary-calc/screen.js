@@ -183,7 +183,7 @@ function fixChoices(el){for(const c of el.querySelectorAll('.ch')){const D=[...c
  const wrapped=()=>D.some(d=>d.offsetTop>D[0].offsetTop+14);
  if(c.classList.contains('k5')&&wrapped()){c.style.columnGap='11px';if(wrapped()){c.style.columnGap='';c.className='ch k3';}}
  if(c.classList.contains('k3')&&bad())c.className='ch k2';
- if(c.classList.contains('k2')&&bad())c.className='ch k1';if(c.classList.contains('k1')&&bad())for(const d of D)d.style.whiteSpace='';}}
+ if(c.classList.contains('k2')&&bad())c.className='ch k1';if(c.classList.contains('k1')&&bad()){for(const d of D)if(d.scrollWidth>d.clientWidth+1)d.style.fontSize=Math.max(.8,d.clientWidth/d.scrollWidth-.02)+'em';if(bad())for(const d of D){d.style.fontSize='';d.style.whiteSpace='';}}}}
 const wider=d=>[...d.querySelectorAll('.qb,.expr,.ch>div,.stem,.box')].some(e=>e.scrollWidth>e.clientWidth+2);
 // 문항 만들기 + 몇 칸 폭에 들어가는지 재기
 // 이름·사물·숫자 읽기·점 이름 뒤에 받침과 맞지 않게 붙은 조사(은/는, 이/가, 을/를)만 바로잡는다. 맞는 문장은 그대로 둔다.
