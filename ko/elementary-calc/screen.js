@@ -205,7 +205,7 @@ const JRE=[
 ];
 function fixKo(x){if(typeof x!=='string')return x;let y=x;for(const [re,k] of JRE)y=y.replace(re,(a,p1,p2,p3)=>{const w=k===2?p2:p1,p=k===2?p3:p2;const q=jfix(w,p);return q===p?a:(k===2?p1+p2+q:p1+q);});return y;}
 function fixKoR(r){r.question=fixKo(r.question);r.solution=fixKo(r.solution);if(r.choices)r.choices=r.choices.map(fixKo);return r;}
-function prepare(r,t){fixKoR(r);r.t=t.id;r.lv=t.lv;r.wb=t.wb;r.L=r.raw===undefined?classify(r):{kind:'f'};const base=rfFor(t.f,t.wb),rf=t.nw?(n,i)=>WS.__colors(n,base(n,i)):base;r.svg=r.raw!==undefined?r.raw:r.figure&&r.L.kind!=='h'?RD.figSvg(r,rf):'';RD.label(r,r.svg);
+function prepare(r,t){applyEdits(r,t.id);fixKoR(r);r.t=t.id;r.lv=t.lv;r.wb=t.wb;r.L=r.raw===undefined?classify(r):{kind:'f'};const base=rfFor(t.f,t.wb),rf=t.nw?(n,i)=>WS.__colors(n,base(n,i)):base;r.svg=r.raw!==undefined?r.raw:r.figure&&r.L.kind!=='h'?RD.figSvg(r,rf):'';RD.label(r,r.svg);
  const m=$('meas'),keep=showAns;showAns=false;
  const test=cols=>{const w=colW(cols);m.style.width=(w+29)+'px';m.innerHTML='';const d=cell(r,88,w,false);m.appendChild(d);fixChoices(d);const fg=d.querySelector('.fig');let ok=true;
   if(fg){fitFig(fg,w,figMax(r.L,w)[1]);ok=+fg.dataset.need<=w*1.05;}if(wider(d))ok=false;return ok;};
@@ -326,6 +326,11 @@ function fit(){const v=$('view'),c=getComputedStyle(v),w=v.clientWidth-parseFloa
 function btns(box,list,on,cb){box.innerHTML='';for(const x of list){const b=document.createElement('button');b.textContent=x.label;b.className=on(x.v)?'on':'';b.disabled=!!x.off;b.setAttribute('aria-pressed',on(x.v));b.onclick=()=>cb(x.v);box.appendChild(b);}}
 const has=u=>u.types.length>0;
 // 화면은 대단원까지만. 안의 유형은 소단원 구분 없이 섞는다(연결표는 UNITS 에 남김)
+// 눈검수에서 확인된 오류: 간단히 못 고치는 유형은 내지 않고, 문장·표기 오류는 만든 뒤 바로잡는다
+const HIDE2=new Set(["e301b09", "i2104030", "w40230", "w60804"]);
+const EDITS={"i2105024": [["choices", "털의 있고 없음", "털이 있고 없음", 0]], "i4105018": [["question", "(를)", "", 0], ["solution", "(를)", "", 0]], "i5204101": [["solution", "곱하는 두 수의 소수점 아래 자릿수의 합은 \\d+ \\+ \\d+ = \\d+자리이므로 ", "곱셈식에서 소수점을 옮기면 ", 1]]};
+function applyEdits(r,id){const L=EDITS[id];if(!L||r.edited)return r;r.edited=1;for(const [f,a,b,x] of L){const g=t=>typeof t!=='string'?t:x?t.replace(new RegExp(a,'g'),b):t.split(a).join(b);if(f==='choices'){if(r.choices)r.choices=r.choices.map(g);}else r[f]=g(r[f]);}return r;}
+for(const u of UNITS)u.types=u.types.filter(t=>!HIDE2.has(t.id));
 const BOOK=[];for(const u of UNITS.filter(has)){const k=u.id.slice(0,5);let g=BOOK.find(x=>x.id===k);if(!g)BOOK.push(g={id:k,grade:u.grade,sem:u.sem,big:u.big,title:u.big,types:[],figs:[],calls:[],subs:[]});g.subs.push(u);g.types.push(...u.types);for(const f of u.figs)if(!g.figs.includes(f))g.figs.push(f);for(const c of u.calls)if(!g.calls.includes(c))g.calls.push(c);}
 // 단계 다시 매기기(임시, 유형이 더 늘어날 때까지): 대단원의 유형을 원래 단계 순(같으면 원래 순서)으로 줄 세운 뒤 정확히 4등분해 1~4단계로 다시 정한다. 원래 단계는 lv0 에 남겨 둔다.
 for(const g of BOOK){const ts=g.types.map((t,i)=>({t,i})).sort((a,b)=>(a.t.lv0===undefined?a.t.lv:a.t.lv0)-(b.t.lv0===undefined?b.t.lv:b.t.lv0)||a.i-b.i),n=ts.length;ts.forEach((x,k)=>{if(x.t.lv0===undefined)x.t.lv0=x.t.lv;x.t.lv=Math.min(4,Math.floor(k*4/n)+1);});}

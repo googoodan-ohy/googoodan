@@ -10,6 +10,11 @@ const N='①②③④⑤';
 // 그래프에 세로 눈금이 없어 풀 수 없는 유형은 내지 않고, 꼭짓점 높이만 빠진 것은 문장에 적어 준다
 const HIDE=new Set(['h2m0236']);for(const u of UNITS)u.types=u.types.filter(t=>!HIDE.has(t.id));
 const PEAK={h2m0240:'(1,\\,2)',h2m0238:'(3,\\,6)',h2m0239:'(3,\\,6)'};
+// 눈검수에서 확인된 오류: 간단히 못 고치는 유형은 내지 않고, 문장·표기 오류는 만든 뒤 바로잡는다
+const HIDE2=new Set(["h2c0419", "h2d0008", "h2g0417", "h3h0565", "h4l0570"]);
+const EDITS={"cm1f00705": [["solution", "따라서 $Q(1)=-13$ 이다.", "따라서 $Q(2)=-13$ 이다.", 0]], "cm1f01416": [["solution", "$123-3-2$\n$252$\n$2520$", "조립제법 결과 몫은 $2x^{2}+5x+2$이고 나머지는 $0$이다.", 0]], "h4j0379": [["solution", " - ((?:\\d+)?x)\\+C", " + $1+C", 1]], "cm1f03591": [["solution", "[①②③④⑤]\\s*", "", 1]], "cm1f05111": [["solution", "$ABCD$\n$adc$\n$bcda$\n$dac$\n$adb$\n$cdba$\n$dab$\n$abc$\n$dcba$\n$cab$", "$badc$, $bcda$, $bdac$, $cadb$, $cdab$, $cdba$, $dabc$, $dcab$, $dcba$", 0]], "cm1f00450": [["question", "나머지를 $R$ 라 할 때", "나머지를 $R$ 이라 할 때", 0], ["solution", "를 $x-a$ 로 나누었을 때의 몫은", "를 $x+a$ 로 나누었을 때의 몫은", 0]]};
+function applyEdits(r,id){const L=EDITS[id];if(!L||r.edited)return r;r.edited=1;for(const [f,a,b,x] of L){const g=t=>typeof t!=='string'?t:x?t.replace(new RegExp(a,'g'),b):t.split(a).join(b);if(f==='choices'){if(r.choices)r.choices=r.choices.map(g);}else r[f]=g(r[f]);}return r;}
+for(const u of UNITS)u.types=u.types.filter(t=>!HIDE2.has(t.id));
 const UNITOF={},TYPE={};for(const u of UNITS)for(const t of u.types){UNITOF[t.id]=u;TYPE[t.id]=t;}
 const unitsOf=L=>[...new Set(L)];
 const done={},wait={};
@@ -114,7 +119,7 @@ const key=r=>r.question+(r.choices?[...r.choices].sort().join():'');
 function flawed(r){const P=[['Q',r.question],...(r.choices||[]).map(c=>['C',c]),['S',r.solution],...(r.choices?[]:[['C','$'+r.answer+'$']])];
  return P.some(([w,x])=>String(x).split('$').some((y,i)=>i%2&&flaws(y,w).length));}
 function clean(id,seed){for(let k=0;k<60;k++){const r=REG[id].make(id,(seed+Math.imul(k,40503))>>>0);if(!flawed(r)&&!CART.awkward(r))return r;}throw new Error('표기 흠 없는 판 없음');}
-function make(t,seed){const r=clean(t.id,seed);if(PEAK[t.id])r.question+=' (단, 그래프의 꼭짓점의 좌표는 $'+PEAK[t.id]+'$이다.)';r.s=seed>>>0;r.t=t.id;r.lv=t.lv;r.P=parts(r.question);return r;}
+function make(t,seed){const r=applyEdits(clean(t.id,seed),t.id);if(PEAK[t.id])r.question+=' (단, 그래프의 꼭짓점의 좌표는 $'+PEAK[t.id]+'$이다.)';r.s=seed>>>0;r.t=t.id;r.lv=t.lv;r.P=parts(r.question);return r;}
 function draw(t,used){for(let k=0;k<60;k++){let r;try{r=make(t,nextSeed());}catch(e){continue;}if(used.has(key(r)))continue;used.add(key(r));return r;}return null;}
 const group=r=>r.P.instr;
 const groupable=r=>!r.solo&&!r.P.one&&r.P.body.length>0;

@@ -15,6 +15,11 @@ const TEXTFIX={
  f1_72_03_01_m1_f1f_u5_1_1_005:r=>{const f=t=>t.split('\\angle x').join('\\angle BIC');r.question=f(r.question);if(r.solution)r.solution=f(r.solution);if(r.explanation)r.explanation=f(r.explanation);},
  f1_72_04_01_m1_f1g_u6_1_2_009:r=>{r.question='아래에 제시된 그림은 원뿔과 그 전개도이다. 전개도에서 부채꼴의 반지름의 길이를 $a\\,\\mathrm{cm}$, 호의 길이를 $b\\pi\\,\\mathrm{cm}$라 할 때, $a+b$의 값을 계산하여라.';}
 };
+// 눈검수에서 확인된 오류: 간단히 못 고치는 유형은 내지 않고, 문장·표기 오류는 만든 뒤 바로잡는다
+const HIDE2=new Set(["f1_72_04_01_m1_f1f_u5_2_3_016", "f1_81_02_03_m2_f2a_u1_2_2_017", "f1_81_02_03_m2_f2i_u2_1_1_019", "f1_81_03_02_m2_f2c_u3_1_3_010", "f1_81_04_03_m2_f2j_u2_3_2_002", "f1_81_05_04_m2_f2e_u3_1_3_015", "f1_82_01_01_m2_f2j_u4_1_1_005", "f1_82_02_02_m2_f2a_u4_1_1_015", "f1_82_03_01_m2_f2a_u5_1_2_002", "f1_82_03_01_m2_f2i_u6_1_1_007", "f1_82_03_02_m2_f2i_u6_1_1_006", "f1_82_04_01_m2_f2i_u6_1_2_014", "f1_82_04_02_m2_f2a_u5_1_3_014", "f1_82_04_02_m2_f2c_u7_1_2_010", "f1_82_06_01_m2_f2g_u7_1_1_007", "f1_82_06_03_m2_f2h_u6_1_1_015", "f1_91_03_02_m3_f3c_u2_1_1_016", "f1_91_04_01_m3_f3a_u2_2_3_015", "f1_91_04_01_m3_f3h_u2_2_3_008", "f1_91_05_02_m3_f3b_u3_1_2_003", "x02m2quad08"]);
+const EDITS={"f1_82_01_01_m2_f2e_u4_1_1_001": [["question", "&lt;보기&gt;", "<보기>", 0]], "f1_82_03_01_m2_f2b_u5_1_2_007": [["solution", "\\overline{AD}:\\overline{AB}=\\overline{AE}:\\overline{AC}", "\\overline{AD}:\\overline{AC}=\\overline{AE}:\\overline{AB}", 0], ["solution", "\\triangle ADE \\sim \\triangle ABC", "\\triangle ADE \\sim \\triangle ACB", 0]], "f1_81_02_03_m2_f2d_u1_2_3_010": [["solution", "$$", "$", 0]], "x02m2quad05": [["question", "서로 다른 것을", "서로를", 0]], "f1_71_02_02_m1_f1c_u2_1_2_001": [["choices", "(\\$[+-]?\\d*[1245789]\\$)으로", "$1로", 1]]};
+function applyEdits(r,id){const L=EDITS[id];if(!L||r.edited)return r;r.edited=1;for(const [f,a,b,x] of L){const g=t=>typeof t!=='string'?t:x?t.replace(new RegExp(a,'g'),b):t.split(a).join(b);if(f==='choices'){if(r.choices)r.choices=r.choices.map(g);}else r[f]=g(r[f]);}return r;}
+for(const id of HIDE2)HIDE.add(id);
 const BOOK=BOOK_ALL.map(g=>{const types=[],obj={};for(const s of g.subs)for(const id in RAW[s].types){const lv=RAW[s].types[id];if(lv<=4&&!HIDE.has(id)){types.push({id,lv,sub:s});obj[id]=lv;}}return {...g,list:types,types:obj,title:g.big};});
 const SUBOF={},UNITOF={};for(const g of BOOK)for(const t of g.list){SUBOF[t.id]=t.sub;UNITOF[t.id]=g;}
 // 담아서 만든 문제지: MIX = 묶음 목록(없으면 고른 단원 하나)
@@ -130,7 +135,7 @@ function fixChoices(el){for(const c of el.querySelectorAll('.ch')){const D=[...c
 const wider=d=>[...d.querySelectorAll('.qb,.expr,.ch>div,.stem,.box,.sol')].some(e=>e.scrollWidth>e.clientWidth+2);
 const make1=(t,s)=>{const r=REG[t].make(t,s);r.t=t;r.s=s;return r;};
 // 문항을 만들고 반 칸에 들어가는지 잰다
-function prepare(r){if(TEXTFIX[r.t]&&!r.fixed){r.fixed=1;TEXTFIX[r.t](r);}r.lv=UNITOF[r.t].types[r.t];r.L=classify(r);r.svg=figSvg(r);if(r.svg.startsWith('<div class="htmlfig"'))r.L.cols=1;
+function prepare(r){applyEdits(r,r.t);if(TEXTFIX[r.t]&&!r.fixed){r.fixed=1;TEXTFIX[r.t](r);}r.lv=UNITOF[r.t].types[r.t];r.L=classify(r);r.svg=figSvg(r);if(r.svg.startsWith('<div class="htmlfig"'))r.L.cols=1;
  if(r.L.cols===2){const m=$('meas'),keep=showAns,w=colW(2);let ok=true;for(const a of [false,true]){showAns=a;m.style.width=(w+29)+'px';m.innerHTML='';const d=cell(r,88,false);m.appendChild(d);
    if([...d.querySelectorAll('.m .base')].some(b=>b.getBoundingClientRect().right>d.getBoundingClientRect().right+1))ok=false;}
   showAns=keep;m.innerHTML='';if(!ok)r.L.cols=1;}return r;}
