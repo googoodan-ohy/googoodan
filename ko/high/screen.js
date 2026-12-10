@@ -14,7 +14,7 @@ function loadScript(src,cb){if(done[src])return cb();if(wait[src])return void wa
  s.onload=()=>{done[src]=1;const q=wait[src];delete wait[src];q.forEach(f=>f());};s.onerror=()=>{delete wait[src];s.remove();$('note').textContent='문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.';};document.body.appendChild(s);}
 function loadSubjects(L,cb){const q=unitsOf(L);const go=()=>{if(!q.length)return cb();const f=GENFILES[q.shift()];f?loadScript(f,go):go();};go();}
 // 과목 파일을 읽은 뒤, 필요한 단원의 추가 유형 파일만 더 읽는다
-function loadFor(units,cb){loadSubjects(units.map(u=>u.subject),()=>{const q=unitsOf(units.map(u=>EXTRA[u.id]).filter(Boolean));const go=()=>q.length?loadScript(q.shift(),go):cb();go();});}
+function loadFor(units,cb){loadSubjects(units.map(u=>u.subject),()=>{const q=unitsOf(units.flatMap(u=>[EXTRA[u.id],...(MOREGEN[u.id]||[])]).filter(Boolean));const go=()=>q.length?loadScript(q.shift(),go):cb();go();});}
 // 담아서 만든 문제지: MIX = 묶음 목록(없으면 고른 단원 하나)
 let MIX=null,busy=false,want=0;
 const itemUnit=r=>UNITOF[r.t].id;
@@ -55,6 +55,17 @@ function choiceHtml(r){const L=Math.max(...r.choices.map(vis));const k=L<=4?'k5'
  return '<div class="ch '+k+'">'+r.choices.map((x,i)=>'<div>'+N[i]+' '+rich(x)+'</div>').join('')+'</div>';}
 function answerText(r){if(r.choices)return N[r.answer-1];const a=String(r.answer);return rich(a.includes('$')||/[가-힣]/.test(a)?a:'$'+a+'$');}
 const ansHtml=r=>'<div class="ans"><span class="a">정답 '+answerText(r)+'</span><div class="sol">'+rich(r.solution)+'</div></div>';
+// 그림(추가 유형만). 그림 속 번호(id)는 문항마다 다르게 해 서로 섞이지 않게 한다
+let figN=0;
+// 그림 속 「y=5^(x+a)」 「log_5」 는 위·아래 첨자로 그린다
+function figScript(t){const sc=(x,up)=>'<tspan baseline-shift="'+(up?'super':'sub')+'" font-size="72%">'+x+'</tspan>';
+ return t.replace(/\^\(([^()]*)\)|\^([a-z0-9]+)/g,(m,a,b)=>sc(a??b,true)).replace(/_(\d+|[a-z])\s?/g,(m,a)=>sc(a,false)+' ');}
+function figHtml(r){const f=r.figure;if(!/^h[234][a-z]\d{4}$/.test(r.t)||typeof f!=='string'||!f.startsWith('<svg')||/<script|<foreignObject|\son\w+=|href=["'](?!#)/i.test(f))return '';
+ const g=f.replace(/(<text\b[^>]*>)([^<]*[\^_][^<]*)(<\/text>)/g,(m,o,t,c)=>o+figScript(t)+c);
+ const n=++figN;return '<div class="fig">'+g.replace(/(\sid=["']|url\(["']?#|href=["']#)/g,'$1f'+n+'-')+'</div>';}
+// 그림은 칸 폭과 높이 300 안에 맞춘다
+function fitFig(el){for(const s of el.querySelectorAll('.fig svg')){const v=s.viewBox.baseVal,a=s.getAttribute('width')||'',w=/^[\d.]+(px)?$/.test(a)?parseFloat(a):v&&v.width,h=v&&v.width?w*v.height/v.width:parseFloat(s.getAttribute('height'));
+ if(!(w>0&&h>0))continue;const k=Math.min(1,s.parentElement.clientWidth/w,300/h);Object.assign(s.style,{maxWidth:'none',width:w*k+'px',height:h*k+'px',margin:'0'});}}
 // 문항 하나. grouped 면 지시문은 묶음 머리에만
 // 그림 속: 뺄셈표는 en dash 두 개를 겹쳐 본문과 같은 길이(.543em)로, 한 글자 단위(㎞ 등)는 풀어 쓴다. 수식의 | 는 굵게
 const UNIT={'\u339e':'km','\u339d':'cm','\u339c':'mm','\u338f':'kg','\u3396':'mL'},SIGN=/([\u2212\u2013]|-(?=\s*[0-9a-z]|$)|[\u339e\u339d\u339c\u338f\u3396])/;
@@ -70,6 +81,7 @@ function fixMinus(d){const w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT),L
 function cell(r,no,grouped){const d=document.createElement('div'),P=r.P;d.className='q';d.dataset.t=r.t;if(r.s!==undefined)d.dataset.s=(r.s>>>0).toString(36);
  let h=grouped?'':'<div class="stem">'+rich(P.instr)+'</div>';
  if(P.body.length){const plain=P.body.length===1&&/^\$[^$]+\$$/.test(P.body[0]);h+=plain?'<div class="'+(grouped?'stem':'body2')+'">'+rich(P.body[0])+'</div>':'<div class="box">'+P.body.map(rich).join('<br>')+'</div>';}
+ h+=figHtml(r);
  if(r.choices)h+=choiceHtml(r);
  if(showAns)h+=ansHtml(r);else h+='<div class="work'+(r.choices?' short':'')+'"></div>';
  d.innerHTML='<span class="no">'+no+'</span><div class="qb">'+h+'</div><button class="re" hidden aria-hidden="true" tabindex="-1"></button>'+(r.lv?'<span class="lvt">'+r.lv+'단계</span>':'');fixMinus(d);fixFig(d);return d;}
@@ -153,7 +165,7 @@ function render(pack){const box=$('pages');box.innerHTML='';box.style.zoom=1;$('
  const place=b=>{const el=document.createElement('div');el.className='blk';const row=document.createElement('div');row.className='row c1';el.appendChild(row);
   // 묶음 지시문은 묶음 처음과, 새 쪽으로 이어질 때
   let head=null;if(b.g&&(b.first||(!side&&!body.children.length))){head=document.createElement('div');head.className='gh';head.innerHTML='<i>00 ~ 00</i><span>'+rich(b.g.text)+'</span>';fixMinus(head);el.prepend(head);}
-  row.appendChild(cell(b.r,no+1,!!b.g));body.appendChild(el);fixChoices(el);const k=fitMath(el);return {el,head,k};};
+  row.appendChild(cell(b.r,no+1,!!b.g));body.appendChild(el);fitFig(el);fixChoices(el);const k=fitMath(el);return {el,head,k};};
  const fits=b=>{const p=place(b);if(over()){p.el.remove();return null;}return p;};
  const commit=(b,p)=>{if(b.g){if(!heads.has(b.g))heads.set(b.g,{a:no+1,H:[]});if(p.head)heads.get(b.g).H.push(p.head);}
   p.el.querySelector('.re').dataset.i=no++;minK=Math.min(minK,p.k);order.push(b.r);};
