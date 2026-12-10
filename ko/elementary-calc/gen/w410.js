@@ -260,7 +260,7 @@ REGISTER((function (H) {
         b = R.int(23, 86);
         if (b % 10 === 0) b += R.int(2, 8);
         ans = a * b;
-        question = `${person}이네 농장에서 딴 ${fr.name}${H.josa(fr.name, '을를')} 한 상자에 $${a}$${fr.unit}씩 $${b}$상자에 담았습니다. 포장한 ${fr.name}${H.josa(fr.name, '은는')} 모두 몇 ${fr.unit}인지 구하세요.`;
+        question = `${person}${H.josa(person, '이') === '이' ? '이' : ''}네 농장에서 딴 ${fr.name}${H.josa(fr.name, '을를')} 한 상자에 $${a}$${fr.unit}씩 $${b}$상자에 담았습니다. 포장한 ${fr.name}${H.josa(fr.name, '은는')} 모두 몇 ${fr.unit}인지 구하세요.`;
         solution = `(포장한 ${fr.name} 수) $= ${a} \\times ${b} = ${ans}$(${fr.unit})이다.`;
       }
       return { question, answer: ans, solution };

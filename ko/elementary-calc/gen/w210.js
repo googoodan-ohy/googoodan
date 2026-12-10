@@ -632,7 +632,7 @@ REGISTER((function (H) {
           tool: 'drawMultGroupsE47H',
           input: {
             mode: 'grid',
-            kind: '원',
+            kind: item.kind,
             rows,
             cols
           }

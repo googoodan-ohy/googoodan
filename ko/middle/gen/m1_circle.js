@@ -6855,7 +6855,7 @@ function _localizeProblem(res) {
 
   // Particle suffix regex for Korean word boundary matching
   const NAME_TAIL = '(?=(?:이?(?:는|은|가|와|과|의|를|을|에게|한테|보다|도|만|랑|이랑|네|씨|군|양|야|아|께|께서|처럼|부터|까지|마저|조차|밖에)(?![가-힣])|이(?=[^가-힣]|$)|[^가-힣]|$))';
-  const NOUN_TAIL = '(?=(?:은|는|이|가|을|를|의|에|에서|에게|으로|로|와|과|도|만|까지|부터|보다|처럼|마다|이나|나|이라도|라도|랑|이랑|하고|쪽|앞|뒤|옆|안|밖|속|위|아래|값|수|개|원|명|권|송이|자루|봉지|상자|병|잔|통|판|묶음|세트|들)?(?:[^가-힣]|$))';
+  const NOUN_TAIL = '(?=(?:은|는|이|가|을|를|의|에|에서|에게|으로|로|와|과|도|만|까지|부터|보다|처럼|마다|이나|나|이라도|라도|랑|이랑|하고|쪽|앞|뒤|옆|안|밖|속|위|아래|값|수|개|원|명|권|송이|자루|봉지|상자|병|잔|통|판|묶음|세트|들){0,3}(?:[^가-힣]|$))';
 
   const map = new Map();
   const used = new Set();
@@ -6863,9 +6863,9 @@ function _localizeProblem(res) {
   // 1. Scan & map names (2-char -> 2-char, same batchim, no collisions)
   const foundNB = [];
   for (const name of NAMES_NB) {
-    if (corpusNoMath.includes(name)) {
+    if (corpusNoMath.includes(name)) { used.add(name);
       const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
-      if (re.test(corpusNoMath)) {
+      if (re.test(corpusNoMath) && corpusNoMath.split(name).length - 1 === (corpusNoMath.match(new RegExp(re.source, 'g')) || []).length) {
         foundNB.push(name);
         used.add(name);
       }
@@ -6873,9 +6873,9 @@ function _localizeProblem(res) {
   }
   const foundB = [];
   for (const name of NAMES_B) {
-    if (corpusNoMath.includes(name)) {
+    if (corpusNoMath.includes(name)) { used.add(name);
       const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
-      if (re.test(corpusNoMath)) {
+      if (re.test(corpusNoMath) && corpusNoMath.split(name).length - 1 === (corpusNoMath.match(new RegExp(re.source, 'g')) || []).length) {
         foundB.push(name);
         used.add(name);
       }
@@ -6903,9 +6903,9 @@ function _localizeProblem(res) {
   for (const grp of NOUN_GROUPS) {
     const found = [];
     for (const w of grp) {
-      if (corpusNoMath.includes(w)) {
+      if (corpusNoMath.includes(w)) { used.add(w);
         const re = new RegExp('(?<![가-힣])' + escRe(w) + NOUN_TAIL);
-        if (re.test(corpusNoMath)) {
+        if (re.test(corpusNoMath) && corpusNoMath.split(w).length - 1 === (corpusNoMath.match(new RegExp(re.source, 'g')) || []).length) {
           found.push(w);
           used.add(w);
         }

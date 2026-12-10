@@ -824,19 +824,19 @@ REGISTER((function (H) {
         { place: '농장', thing: '사과', verb: '수확할' }
       ];
       const it = R.pick(items);
-      const mk4 = (a, b, c, d) => '㉠ $' + a + '$, ㉡ $' + b + '$, ㉢ $' + c + '$, ㉣ $' + d + '$';
-      const correct = mk4(val, den, res, res);
+      const mk = (p, q, r) => '㉠ $' + p + '$, ㉡ $' + q + '$, ㉢ $' + r + '$';
+      const correct = mk(val, den, res);
       const wrongs = [
-        mk4(den, res, den, res),
-        mk4(val, den, val, res),
-        mk4(val, res, den, res),
-        mk4(val, den, res, den),
-        mk4(val, den - 1, val * (den - 1), val * (den - 1)),
-        mk4(res, den, res, den)
+        mk(den, val, res),
+        mk(val, res, den),
+        mk(val, den, val + den),
+        mk(val, den - 1, val * (den - 1)),
+        mk(val, den + 1, val * (den + 1)),
+        mk(res, den, res * den)
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: '어느 ' + it.place + '에서는 $\\frac{1}{' + den + '}$시간 동안 ' + it.thing + H.josa(it.thing, '을를') + ' $' + val + '\\text{ kg}$ ' + it.verb + ' 수 있습니다. $1$시간 동안 ' + it.verb + ' 수 있는 ' + it.thing + H.josa(it.thing, '은는') + ' 몇 $\\text{kg}$인지 구하려고 합니다. ㉠, ㉡, ㉢, ㉣에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
+        question: '어느 ' + it.place + '에서는 $\\frac{1}{' + den + '}$시간 동안 ' + it.thing + H.josa(it.thing, '을를') + ' $' + val + '\\text{ kg}$ ' + it.verb + ' 수 있습니다. $1$시간 동안 ' + it.verb + ' 수 있는 ' + it.thing + H.josa(it.thing, '은는') + ' 몇 $\\text{kg}$인지 구하려고 합니다. ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
         figure: {
           tool: 'drawUnitRateBarE220H',
           input: {
@@ -846,7 +846,7 @@ REGISTER((function (H) {
             unit: 'kg',
             unitBar: '시간',
             color: R.pick(['파랑', '주황', '노랑', '초록']),
-            blanks: ['㉠', '㉡', '㉢', '㉣']
+            blanks: ['㉠', '㉡', '㉢']
           }
         },
         choices: ch.choices,

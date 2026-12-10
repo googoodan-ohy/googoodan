@@ -91,7 +91,7 @@ REGISTER((function (H) {
           { title: '학생별 독서량', label: '권수(권)', unit: '권', name: '독서량' }
         ]);
         return {
-          question: `${kids[0]}${H.josa(kids[0], '이')}네 모둠 학생들의 ${subj.name}${H.josa(subj.name, '을를')} 조사하여 나타낸 표입니다. ${kids[0]}${H.josa(kids[0], '이')}네 모둠 학생들의 ${subj.name}의 평균은 몇 ${subj.unit}인지 구하세요.`,
+          question: `${kids[0]}${H.josa(kids[0], '이') === '이' ? '이' : ''}네 모둠 학생들의 ${subj.name}${H.josa(subj.name, '을를')} 조사하여 나타낸 표입니다. ${kids[0]}${H.josa(kids[0], '이') === '이' ? '이' : ''}네 모둠 학생들의 ${subj.name}의 평균은 몇 ${subj.unit}인지 구하세요.`,
           figure: {
             tool: 'drawRangeTableE176H',
             input: {
@@ -196,8 +196,8 @@ REGISTER((function (H) {
       const answer = choices.indexOf(correctName) + 1;
 
       const intro = subj.isClass
-        ? `${pool[0]}${H.josa(pool[0], '이')}네 학교 $5$학년 학생들 중 ${subj.desc}${H.josa(subj.desc, '을를')} 나타낸 표입니다. 가장 적절하게 말한 사람은 누구인지 고르세요.`
-        : `${row1[0]}${H.josa(row1[0], '이')}네 모둠 학생들의 ${subj.desc}${H.josa(subj.desc, '을를')} 나타낸 표입니다. ${subj.desc}${H.josa(subj.desc, '을를')} 학생별로 고르게 하여 구한 수를 가장 적절하게 말한 사람은 누구인지 고르세요.`;
+        ? `${pool[0]}${H.josa(pool[0], '이') === '이' ? '이' : ''}네 학교 $5$학년 학생들 중 ${subj.desc}${H.josa(subj.desc, '을를')} 나타낸 표입니다. 가장 적절하게 말한 사람은 누구인지 고르세요.`
+        : `${row1[0]}${H.josa(row1[0], '이') === '이' ? '이' : ''}네 모둠 학생들의 ${subj.desc}${H.josa(subj.desc, '을를')} 나타낸 표입니다. ${subj.desc}${H.josa(subj.desc, '을를')} 학생별로 고르게 하여 구한 수를 가장 적절하게 말한 사람은 누구인지 고르세요.`;
 
       return {
         question: intro,
@@ -381,32 +381,32 @@ REGISTER((function (H) {
       ]);
       const askBetter = R.int(0, 1) === 0;
       const win = askBetter
-        ? (avg1 > avg2 ? `${g1}이네 모둠` : `${g2}네 모둠`)
-        : (avg1 < avg2 ? `${g1}이네 모둠` : `${g2}네 모둠`);
-      const lose = win.startsWith(g1) ? `${g2}네 모둠` : `${g1}이네 모둠`;
+        ? (avg1 > avg2 ? `${g1}${H.josa(g1, '이') === '이' ? '이' : ''}네 모둠` : `${g2}${H.josa(g2, '이') === '이' ? '이' : ''}네 모둠`)
+        : (avg1 < avg2 ? `${g1}${H.josa(g1, '이') === '이' ? '이' : ''}네 모둠` : `${g2}${H.josa(g2, '이') === '이' ? '이' : ''}네 모둠`);
+      const lose = win.startsWith(g1) ? `${g2}${H.josa(g2, '이') === '이' ? '이' : ''}네 모둠` : `${g1}${H.josa(g1, '이') === '이' ? '이' : ''}네 모둠`;
       const ch = H.choices(R, win, [
         lose,
         `두 모둠의 평균이 같습니다`,
-        `학생 수가 더 많은 ${g1}이네 모둠이 항상 높습니다`,
+        `학생 수가 더 많은 ${g1}${H.josa(g1, '이') === '이' ? '이' : ''}네 모둠이 항상 높습니다`,
         `학생 수가 달라 비교할 수 없습니다`
       ]);
       return {
-        question: `다음은 ${g1}이네 모둠과 ${g2}네 모둠 학생들의 ${subj.name}${H.josa(subj.name, '을를')} 나타낸 것입니다. 어느 모둠 학생들의 평균 기록이 더 ${askBetter ? '높은지' : '낮은지'} 고르세요.`,
+        question: `다음은 ${g1}${H.josa(g1, '이') === '이' ? '이' : ''}네 모둠과 ${g2}${H.josa(g2, '이') === '이' ? '이' : ''}네 모둠 학생들의 ${subj.name}${H.josa(subj.name, '을를')} 나타낸 것입니다. 어느 모둠 학생들의 평균 기록이 더 ${askBetter ? '높은지' : '낮은지'} 고르세요.`,
         figure: {
           tool: 'drawTableBoxE177H',
           input: {
             mode: 'box',
             lines: [
-              `${g1}이네 모둠 (단위: ${subj.unit})`,
+              `${g1}${H.josa(g1, '이') === '이' ? '이' : ''}네 모둠 (단위: ${subj.unit})`,
               v1.join('   '),
-              `${g2}네 모둠 (단위: ${subj.unit})`,
+              `${g2}${H.josa(g2, '이') === '이' ? '이' : ''}네 모둠 (단위: ${subj.unit})`,
               v2.join('   ')
             ]
           }
         },
         choices: ch.choices,
         answer: ch.answer,
-        solution: `${g1}이네 모둠의 평균은 $(${v1.join('+')})\\div 6=${avg1}$(${subj.unit})이고, ${g2}네 모둠의 평균은 $(${v2.join('+')})\\div 5=${avg2}$(${subj.unit})이므로 평균 기록이 더 ${askBetter ? '높은' : '낮은'} 모둠은 ${win}이다.`
+        solution: `${g1}${H.josa(g1, '이') === '이' ? '이' : ''}네 모둠의 평균은 $(${v1.join('+')})\\div 6=${avg1}$(${subj.unit})이고, ${g2}${H.josa(g2, '이') === '이' ? '이' : ''}네 모둠의 평균은 $(${v2.join('+')})\\div 5=${avg2}$(${subj.unit})이므로 평균 기록이 더 ${askBetter ? '높은' : '낮은'} 모둠은 ${win}이다.`
       };
     }
   });
@@ -769,7 +769,7 @@ REGISTER((function (H) {
       const c2 = avg - d2;
       const c3 = avg + d1 + d2;
       return {
-        question: `${who}${H.josa(who, '이')}네 모둠 친구들이 가지고 있는 모형입니다. 그림을 보고 □ 안에 알맞은 수를 쓰세요.`,
+        question: `${who}${H.josa(who, '이') === '이' ? '이' : ''}네 모둠 친구들이 가지고 있는 모형입니다. 그림을 보고 □ 안에 알맞은 수를 쓰세요.`,
         figure: {
           tool: 'drawAvgVisualE195H',
           input: {
@@ -1083,8 +1083,8 @@ REGISTER((function (H) {
         const v1 = make5(avg1);
         const v2 = make5(avg2);
         const subj = R.pick(['과학 점수', '수학 점수', '국어 점수', '사회 점수']);
-        const n1 = `${g1[0]}${H.josa(g1[0], '이')}네 모둠`;
-        const n2 = `${g2[0]}${H.josa(g2[0], '이')}네 모둠`;
+        const n1 = `${g1[0]}${H.josa(g1[0], '이') === '이' ? '이' : ''}네 모둠`;
+        const n2 = `${g2[0]}${H.josa(g2[0], '이') === '이' ? '이' : ''}네 모둠`;
         const win = avg1 > avg2 ? `㉠ ${n1}` : `㉡ ${n2}`;
         const lose = avg1 > avg2 ? `㉡ ${n2}` : `㉠ ${n1}`;
         const ch = H.choices(R, win, [
@@ -1147,7 +1147,7 @@ REGISTER((function (H) {
       }
       const ch = H.choices(R, correct, R.sample(pairs, 5));
       return {
-        question: `${kids[0]}${H.josa(kids[0], '이')}네 모둠 학생들의 ${subj.title}을 나타낸 표입니다. ${subj.title}이 평균보다 좋은 학생을 모두 찾아 바르게 짝 지은 것을 고르세요.`,
+        question: `${kids[0]}${H.josa(kids[0], '이') === '이' ? '이' : ''}네 모둠 학생들의 ${subj.title}을 나타낸 표입니다. ${subj.title}이 평균보다 좋은 학생을 모두 찾아 바르게 짝 지은 것을 고르세요.`,
         figure: {
           tool: 'drawRangeTableE176H',
           input: {

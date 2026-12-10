@@ -763,7 +763,7 @@ REGISTER((function (H) {
         const total = pct === 25 ? R.pick([20, 24, 28, 32, 36]) : R.pick([20, 25, 30, 35, 40]);
         const part = (total * pct) / 100;
         return {
-          question: `${name}이네 반 학생의 $${pct}\\%$가 ${hobby}${H.josa(hobby, '을를')} 좋아합니다. ${hobby}${H.josa(hobby, '을를')} 좋아하는 ${name}이네 반 학생이 $${part}$명이라면 ${name}이네 반 전체 학생은 몇 명인가요?`,
+          question: `${name}${H.josa(name, '이') === '이' ? '이' : ''}네 반 학생의 $${pct}\\%$가 ${hobby}${H.josa(hobby, '을를')} 좋아합니다. ${hobby}${H.josa(hobby, '을를')} 좋아하는 ${name}${H.josa(name, '이') === '이' ? '이' : ''}네 반 학생이 $${part}$명이라면 ${name}${H.josa(name, '이') === '이' ? '이' : ''}네 반 전체 학생은 몇 명인가요?`,
           answer: total,
           solution: `전체 학생 수를 $□$명이라 하면 $${pct} : 100 = ${part} : □$이다. $${pct} \\times □ = ${part * 100}$이므로 $□ = ${total}$이다.`
         };
@@ -773,7 +773,7 @@ REGISTER((function (H) {
         const total = R.pick([20, 30, 40]);
         const part = (total * pct) / 100;
         return {
-          question: `${name}이네 반 학생의 $${pct}\\%$는 안경을 쓰고 있습니다. 안경을 쓴 ${name}이네 반 학생이 $${part}$명이라면 ${name}이네 반 전체 학생은 몇 명인가요?`,
+          question: `${name}${H.josa(name, '이') === '이' ? '이' : ''}네 반 학생의 $${pct}\\%$는 안경을 쓰고 있습니다. 안경을 쓴 ${name}${H.josa(name, '이') === '이' ? '이' : ''}네 반 학생이 $${part}$명이라면 ${name}${H.josa(name, '이') === '이' ? '이' : ''}네 반 전체 학생은 몇 명인가요?`,
           answer: total,
           solution: `전체 학생 수를 $□$명이라 하면 $${pct} : 100 = ${part} : □$이다. $${pct} \\times □ = ${part * 100}$이므로 $□ = ${total}$이다.`
         };

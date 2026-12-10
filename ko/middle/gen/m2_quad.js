@@ -1351,7 +1351,7 @@ REGISTER((function (H) {
         }
         const ch = H.choices(R, ans, QUADS.filter(x => x !== ans));
         return {
-          question: `다음 조건을 모두 만족시키는 사각형 $${A}${B}${C}${D}$는 어떤 사각형인지 고르세요.\n$${cond}$`,
+          question: `다음 조건을 모두 만족시키는 사각형 $${A}${B}${C}${D}$는 어떤 사각형인지 가장 정확한 이름을 고르세요.\n$${cond}$`,
           choices: ch.choices, answer: ch.answer, solution: sol
         };
       }
@@ -1429,8 +1429,8 @@ REGISTER((function (H) {
       const ch = H.choices(R, item.dst, QUADS.filter(x => x !== item.dst));
       if (!withFig) {
         const qText = item.cond
-          ? `${item.src} $${A}${B}${C}${D}$의 ${item.cond}사각형 $${A}${B}${C}${D}$의 각 변의 중점을 연결하여 만든 사각형은 어떤 사각형인지 고르세요.`
-          : `${item.src} $${A}${B}${C}${D}$의 각 변의 중점을 연결하여 만든 사각형 $${P1}${Q1}${R1}${S1}$는 어떤 사각형인지 고르세요.`;
+          ? `${item.src} $${A}${B}${C}${D}$의 ${item.cond}사각형 $${A}${B}${C}${D}$의 각 변의 중점을 연결하여 만든 사각형은 어떤 사각형인지 가장 정확한 이름을 고르세요.`
+          : `${item.src} $${A}${B}${C}${D}$의 각 변의 중점을 연결하여 만든 사각형 $${P1}${Q1}${R1}${S1}$는 어떤 사각형인지 가장 정확한 이름을 고르세요.`;
         return { question: qText, choices: ch.choices, answer: ch.answer, solution: item.why };
       }
       let pA, pB, pC, pD;
@@ -1466,7 +1466,7 @@ REGISTER((function (H) {
         }
       };
       return {
-        question: `다음 그림과 같은 ${item.src} $${A}${B}${C}${D}$에서 각 변의 중점을 각각 $${P1}$, $${Q1}$, $${R1}$, $${S1}$라 할 때, 사각형 $${P1}${Q1}${R1}${S1}$는 어떤 사각형인지 고르세요.`,
+        question: `다음 그림과 같은 ${item.src} $${A}${B}${C}${D}$에서 각 변의 중점을 각각 $${P1}$, $${Q1}$, $${R1}$, $${S1}$라 할 때, 사각형 $${P1}${Q1}${R1}${S1}$는 어떤 사각형인지 가장 정확한 이름을 고르세요.`,
         figure, choices: ch.choices, answer: ch.answer, solution: item.why
       };
     }
@@ -2956,7 +2956,7 @@ REGISTER((function (H) {
         const allNames = ['사다리꼴', '평행사변형', '직사각형', '마름모', '정사각형', '등변사다리꼴'];
         const ch = H.choices(R, resName, allNames.filter(x => x !== resName));
         return {
-          question: `다음 그림과 같은 ${origName} $${A}${B}${C}${D}$에서 네 변 $${A}${B}$, $${B}${C}$, $${C}${D}$, $${D}${A}$의 중점을 각각 $${P1}$, $${Q1}$, $${R1}$, $${S1}$라 할 때, 사각형 $${P1}${Q1}${R1}${S1}$는 어떤 사각형인지 고르세요.`,
+          question: `다음 그림과 같은 ${origName} $${A}${B}${C}${D}$에서 네 변 $${A}${B}$, $${B}${C}$, $${C}${D}$, $${D}${A}$의 중점을 각각 $${P1}$, $${Q1}$, $${R1}$, $${S1}$라 할 때, 사각형 $${P1}${Q1}${R1}${S1}$는 어떤 사각형인지 가장 정확한 이름을 고르세요.`,
           figure,
           choices: ch.choices,
           answer: ch.answer,
@@ -2974,7 +2974,7 @@ REGISTER((function (H) {
         const allNames = ['평행사변형', '직사각형', '마름모', '정사각형', '등변사다리꼴'];
         const ch = H.choices(R, cor, allNames.filter(x => x !== cor));
         return {
-          question: `${desc}의 각 변의 중점을 차례대로 연결하여 만든 사각형은 어떤 사각형인지 고르세요.`,
+          question: `${desc}의 각 변의 중점을 차례대로 연결하여 만든 사각형은 어떤 사각형인지 가장 정확한 이름을 고르세요.`,
           choices: ch.choices,
           answer: ch.answer,
           solution: sol
@@ -4290,7 +4290,7 @@ function _localizeProblem(res) {
 
   // Particle suffix regex for Korean word boundary matching
   const NAME_TAIL = '(?=(?:이?(?:는|은|가|와|과|의|를|을|에게|한테|보다|도|만|랑|이랑|네|씨|군|양|야|아|께|께서|처럼|부터|까지|마저|조차|밖에)(?![가-힣])|이(?=[^가-힣]|$)|[^가-힣]|$))';
-  const NOUN_TAIL = '(?=(?:은|는|이|가|을|를|의|에|에서|에게|으로|로|와|과|도|만|까지|부터|보다|처럼|마다|이나|나|이라도|라도|랑|이랑|하고|쪽|앞|뒤|옆|안|밖|속|위|아래|값|수|개|원|명|권|송이|자루|봉지|상자|병|잔|통|판|묶음|세트|들)?(?:[^가-힣]|$))';
+  const NOUN_TAIL = '(?=(?:은|는|이|가|을|를|의|에|에서|에게|으로|로|와|과|도|만|까지|부터|보다|처럼|마다|이나|나|이라도|라도|랑|이랑|하고|쪽|앞|뒤|옆|안|밖|속|위|아래|값|수|개|원|명|권|송이|자루|봉지|상자|병|잔|통|판|묶음|세트|들){0,3}(?:[^가-힣]|$))';
 
   const map = new Map();
   const used = new Set();
@@ -4298,9 +4298,9 @@ function _localizeProblem(res) {
   // 1. Scan & map names (2-char -> 2-char, same batchim, no collisions)
   const foundNB = [];
   for (const name of NAMES_NB) {
-    if (corpusNoMath.includes(name)) {
+    if (corpusNoMath.includes(name)) { used.add(name);
       const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
-      if (re.test(corpusNoMath)) {
+      if (re.test(corpusNoMath) && corpusNoMath.split(name).length - 1 === (corpusNoMath.match(new RegExp(re.source, 'g')) || []).length) {
         foundNB.push(name);
         used.add(name);
       }
@@ -4308,9 +4308,9 @@ function _localizeProblem(res) {
   }
   const foundB = [];
   for (const name of NAMES_B) {
-    if (corpusNoMath.includes(name)) {
+    if (corpusNoMath.includes(name)) { used.add(name);
       const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
-      if (re.test(corpusNoMath)) {
+      if (re.test(corpusNoMath) && corpusNoMath.split(name).length - 1 === (corpusNoMath.match(new RegExp(re.source, 'g')) || []).length) {
         foundB.push(name);
         used.add(name);
       }
@@ -4338,9 +4338,9 @@ function _localizeProblem(res) {
   for (const grp of NOUN_GROUPS) {
     const found = [];
     for (const w of grp) {
-      if (corpusNoMath.includes(w)) {
+      if (corpusNoMath.includes(w)) { used.add(w);
         const re = new RegExp('(?<![가-힣])' + escRe(w) + NOUN_TAIL);
-        if (re.test(corpusNoMath)) {
+        if (re.test(corpusNoMath) && corpusNoMath.split(w).length - 1 === (corpusNoMath.match(new RegExp(re.source, 'g')) || []).length) {
           found.push(w);
           used.add(w);
         }
@@ -12714,7 +12714,7 @@ function _localizeProblem(res) {
 
   // Particle suffix regex for Korean word boundary matching
   const NAME_TAIL = '(?=(?:이?(?:는|은|가|와|과|의|를|을|에게|한테|보다|도|만|랑|이랑|네|씨|군|양|야|아|께|께서|처럼|부터|까지|마저|조차|밖에)(?![가-힣])|이(?=[^가-힣]|$)|[^가-힣]|$))';
-  const NOUN_TAIL = '(?=(?:은|는|이|가|을|를|의|에|에서|에게|으로|로|와|과|도|만|까지|부터|보다|처럼|마다|이나|나|이라도|라도|랑|이랑|하고|쪽|앞|뒤|옆|안|밖|속|위|아래|값|수|개|원|명|권|송이|자루|봉지|상자|병|잔|통|판|묶음|세트|들)?(?:[^가-힣]|$))';
+  const NOUN_TAIL = '(?=(?:은|는|이|가|을|를|의|에|에서|에게|으로|로|와|과|도|만|까지|부터|보다|처럼|마다|이나|나|이라도|라도|랑|이랑|하고|쪽|앞|뒤|옆|안|밖|속|위|아래|값|수|개|원|명|권|송이|자루|봉지|상자|병|잔|통|판|묶음|세트|들){0,3}(?:[^가-힣]|$))';
 
   const map = new Map();
   const used = new Set();
@@ -12722,9 +12722,9 @@ function _localizeProblem(res) {
   // 1. Scan & map names (2-char -> 2-char, same batchim, no collisions)
   const foundNB = [];
   for (const name of NAMES_NB) {
-    if (corpusNoMath.includes(name)) {
+    if (corpusNoMath.includes(name)) { used.add(name);
       const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
-      if (re.test(corpusNoMath)) {
+      if (re.test(corpusNoMath) && corpusNoMath.split(name).length - 1 === (corpusNoMath.match(new RegExp(re.source, 'g')) || []).length) {
         foundNB.push(name);
         used.add(name);
       }
@@ -12732,9 +12732,9 @@ function _localizeProblem(res) {
   }
   const foundB = [];
   for (const name of NAMES_B) {
-    if (corpusNoMath.includes(name)) {
+    if (corpusNoMath.includes(name)) { used.add(name);
       const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
-      if (re.test(corpusNoMath)) {
+      if (re.test(corpusNoMath) && corpusNoMath.split(name).length - 1 === (corpusNoMath.match(new RegExp(re.source, 'g')) || []).length) {
         foundB.push(name);
         used.add(name);
       }
@@ -12762,9 +12762,9 @@ function _localizeProblem(res) {
   for (const grp of NOUN_GROUPS) {
     const found = [];
     for (const w of grp) {
-      if (corpusNoMath.includes(w)) {
+      if (corpusNoMath.includes(w)) { used.add(w);
         const re = new RegExp('(?<![가-힣])' + escRe(w) + NOUN_TAIL);
-        if (re.test(corpusNoMath)) {
+        if (re.test(corpusNoMath) && corpusNoMath.split(w).length - 1 === (corpusNoMath.match(new RegExp(re.source, 'g')) || []).length) {
           found.push(w);
           used.add(w);
         }
@@ -17883,7 +17883,7 @@ function _localizeProblem(res) {
 
   // Particle suffix regex for Korean word boundary matching
   const NAME_TAIL = '(?=(?:이?(?:는|은|가|와|과|의|를|을|에게|한테|보다|도|만|랑|이랑|네|씨|군|양|야|아|께|께서|처럼|부터|까지|마저|조차|밖에)(?![가-힣])|이(?=[^가-힣]|$)|[^가-힣]|$))';
-  const NOUN_TAIL = '(?=(?:은|는|이|가|을|를|의|에|에서|에게|으로|로|와|과|도|만|까지|부터|보다|처럼|마다|이나|나|이라도|라도|랑|이랑|하고|쪽|앞|뒤|옆|안|밖|속|위|아래|값|수|개|원|명|권|송이|자루|봉지|상자|병|잔|통|판|묶음|세트|들)?(?:[^가-힣]|$))';
+  const NOUN_TAIL = '(?=(?:은|는|이|가|을|를|의|에|에서|에게|으로|로|와|과|도|만|까지|부터|보다|처럼|마다|이나|나|이라도|라도|랑|이랑|하고|쪽|앞|뒤|옆|안|밖|속|위|아래|값|수|개|원|명|권|송이|자루|봉지|상자|병|잔|통|판|묶음|세트|들){0,3}(?:[^가-힣]|$))';
 
   const map = new Map();
   const used = new Set();
@@ -17891,9 +17891,9 @@ function _localizeProblem(res) {
   // 1. Scan & map names (2-char -> 2-char, same batchim, no collisions)
   const foundNB = [];
   for (const name of NAMES_NB) {
-    if (corpusNoMath.includes(name)) {
+    if (corpusNoMath.includes(name)) { used.add(name);
       const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
-      if (re.test(corpusNoMath)) {
+      if (re.test(corpusNoMath) && corpusNoMath.split(name).length - 1 === (corpusNoMath.match(new RegExp(re.source, 'g')) || []).length) {
         foundNB.push(name);
         used.add(name);
       }
@@ -17901,9 +17901,9 @@ function _localizeProblem(res) {
   }
   const foundB = [];
   for (const name of NAMES_B) {
-    if (corpusNoMath.includes(name)) {
+    if (corpusNoMath.includes(name)) { used.add(name);
       const re = new RegExp('(?<![가-힣])' + escRe(name) + NAME_TAIL);
-      if (re.test(corpusNoMath)) {
+      if (re.test(corpusNoMath) && corpusNoMath.split(name).length - 1 === (corpusNoMath.match(new RegExp(re.source, 'g')) || []).length) {
         foundB.push(name);
         used.add(name);
       }
@@ -17931,9 +17931,9 @@ function _localizeProblem(res) {
   for (const grp of NOUN_GROUPS) {
     const found = [];
     for (const w of grp) {
-      if (corpusNoMath.includes(w)) {
+      if (corpusNoMath.includes(w)) { used.add(w);
         const re = new RegExp('(?<![가-힣])' + escRe(w) + NOUN_TAIL);
-        if (re.test(corpusNoMath)) {
+        if (re.test(corpusNoMath) && corpusNoMath.split(w).length - 1 === (corpusNoMath.match(new RegExp(re.source, 'g')) || []).length) {
           found.push(w);
           used.add(w);
         }

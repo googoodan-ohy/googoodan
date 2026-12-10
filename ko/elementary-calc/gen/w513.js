@@ -797,7 +797,7 @@ REGISTER((function (H) {
         const [p1, p2] = R.pick(names);
         const mid = R.pick(mids);
         unit = 'km';
-        question = `${p1}네 집에서 ${mid}까지의 거리는 $${w1}\\frac{${n1}}{${d1}}\\text{ km}$이고, ${mid}에서 ${p2}이네 집까지의 거리는 $${w2}\\frac{${n2}}{${d2}}\\text{ km}$입니다. ${p1}네 집에서 ${mid}${H.josa(mid, '을를')} 지나 ${p2}이네 집까지의 거리는 몇 $\\text{km}$인지 고르세요.`;
+        question = `${p1}네 집에서 ${mid}까지의 거리는 $${w1}\\frac{${n1}}{${d1}}\\text{ km}$이고, ${mid}에서 ${p2}${H.josa(p2, '이') === '이' ? '이' : ''}네 집까지의 거리는 $${w2}\\frac{${n2}}{${d2}}\\text{ km}$입니다. ${p1}네 집에서 ${mid}${H.josa(mid, '을를')} 지나 ${p2}${H.josa(p2, '이') === '이' ? '이' : ''}네 집까지의 거리는 몇 $\\text{km}$인지 고르세요.`;
       }
       const ch = fracChoices(R, sum, L, [
         '$' + mReduced(sum - L, L) + '$',

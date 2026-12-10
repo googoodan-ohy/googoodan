@@ -978,7 +978,7 @@ REGISTER((function (H) {
       const ch = H.choices(R, correct, wrongs);
       return {
         question: '덧셈식의 규칙을 보고 ㉠, ㉡, ㉢, ㉣에 알맞은 수와 ㉤에 알맞은 말을 차례로 짝 지은 것을 고르세요.',
-        figure: { tool: 'drawTextBoxE26H', input: { mode: 'eqList', lines, bottom: startWord + ' 수에 같은 수를 더하면 합은 1씩 ( ㉤ ).' } },
+        figure: { tool: 'drawTextBoxE26H', input: { mode: 'eqList', lines, bottom: startWord + ' 수에 같은 수를 더하면 합은 ( ㉤ ).' } },
         choices: ch.choices,
         answer: ch.answer,
         solution: '합은 차례로 $' + vals.join('$, $') + '$이므로 ' + startWord + ' 수에 같은 수를 더하면 합은 $1$씩 ' + (dec ? '작아진다.' : '커진다.')

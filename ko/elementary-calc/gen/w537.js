@@ -583,7 +583,7 @@ REGISTER((function (H) {
         question: `다음 입체도형 중에서 직육면체는 모두 몇 개인지 구하세요.`,
         figure,
         answer: count,
-        solution: `직육면체는 직사각형 $6$개로 둘러싸인 도형이므로 ${cuboidLabels}(으)로 모두 $${count}$개이다.`
+        solution: `직육면체는 직사각형 $6$개로 둘러싸인 도형이므로 ${cuboidLabels}${H.josa(String(cuboidLabels), '으로')} 모두 $${count}$개이다.`
       };
     }
   });

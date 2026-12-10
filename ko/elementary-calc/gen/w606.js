@@ -637,7 +637,7 @@ REGISTER((function (H) {
       const { choices, answer } = H.choices(R, correct, wrongs);
 
       return {
-        question: `${name}이네 식구가 ${periodText} 동안 마신 ${drink}${H.josa(drink, '은는')} $${totalStr}\\text{ L}$입니다. 매일 같은 양의 ${drink}${H.josa(drink, '을를')} 마셨다면 하루에 마신 ${drink}${H.josa(drink, '은는')} 몇 $\\text{L}$인지 고르세요.`,
+        question: `${name}${H.josa(name, '이') === '이' ? '이' : ''}네 식구가 ${periodText} 동안 마신 ${drink}${H.josa(drink, '은는')} $${totalStr}\\text{ L}$입니다. 매일 같은 양의 ${drink}${H.josa(drink, '을를')} 마셨다면 하루에 마신 ${drink}${H.josa(drink, '은는')} 몇 $\\text{L}$인지 고르세요.`,
         figure: {
           tool: 'drawDecDivVisualE202H',
           input: {
@@ -878,7 +878,7 @@ REGISTER((function (H) {
       const total = ((qInt * d) / 100).toFixed(2);
 
       const qText = liquid === '바닷물'
-        ? `바닷물을 모아서 막아 놓고 햇빛, 바람 등 자연의 힘으로 바닷물을 증발시켜 소금을 만들어 내는 시설을 염전이라고 합니다. ${name}이네 모둠은 바닷물을 증발시켜 소금을 얻는 실험을 하려고 바닷물 $${total}\\text{ L}$를 비커 $${d}$개에 똑같이 나누어 담았습니다. 비커 한 개에 담은 바닷물은 몇 $\\text{L}$인지 구하세요.`
+        ? `바닷물을 모아서 막아 놓고 햇빛, 바람 등 자연의 힘으로 바닷물을 증발시켜 소금을 만들어 내는 시설을 염전이라고 합니다. ${name}${H.josa(name, '이') === '이' ? '이' : ''}네 모둠은 바닷물을 증발시켜 소금을 얻는 실험을 하려고 바닷물 $${total}\\text{ L}$를 비커 $${d}$개에 똑같이 나누어 담았습니다. 비커 한 개에 담은 바닷물은 몇 $\\text{L}$인지 구하세요.`
         : `물을 증발시켜 소금을 얻는 실험을 하려고 소금물 $${total}\\text{ L}$를 비커 $${d}$개에 똑같이 나누어 담았습니다. 비커 한 개에 담은 소금물은 몇 $\\text{L}$인지 구하세요.`;
 
       return {

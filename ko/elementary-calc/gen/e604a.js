@@ -559,13 +559,15 @@ REGISTER((function (H) {
           blanks: ['㉠', '㉡', '㉢', '㉣']
         }
       };
-      const correct = '㉠ $' + a + '$, ㉡ $' + b + '$, ㉢ $' + d + '$, ㉣ $' + ans + '$';
+      const mk = (p, q, r, t) => '㉠ $' + p + '$, ㉡ $' + q + '$, ㉢ $' + r + '$, ㉣ $' + t + '$';
+      const one = a / b;   // 그림: ㉠으로 나누면 ㉡, ㉢을 곱하면 ㉣
+      const correct = mk(b, one, d, ans);
       const wrongs = [
-        '㉠ $' + a + '$, ㉡ $' + d + '$, ㉢ $' + b + '$, ㉣ $' + ans + '$',
-        '㉠ $' + b + '$, ㉡ $' + a + '$, ㉢ $' + d + '$, ㉣ $' + ans + '$',
-        '㉠ $' + a + '$, ㉡ $' + b + '$, ㉢ $' + d + '$, ㉣ $' + (ans + d) + '$',
-        '㉠ $' + a + '$, ㉡ $' + b + '$, ㉢ $' + b + '$, ㉣ $' + ans + '$',
-        '㉠ $' + d + '$, ㉡ $' + b + '$, ㉢ $' + a + '$, ㉣ $' + ans + '$'
+        mk(d, one, b, ans),
+        mk(b, a, d, ans),
+        mk(b, one, d, ans + d),
+        mk(b, one, b, ans),
+        mk(d, a, b, ans)
       ];
       const { choices, answer } = H.choices(R, correct, wrongs);
       return {

@@ -977,7 +977,7 @@ REGISTER((function (H) {
       } else if (tpl === 1) {
         const bev = R.pick(['우유', '주스', '보리차', '식혜']);
         unit = 'L';
-        qText = `냉장고에 ${bev + H.josa(bev, '이가')} $${w1}\\frac{${n1}}{${d1}}\\text{ L}$ 있었습니다. ${nA}이네 가족이 ${bev + H.josa(bev, '을를')} 마셨더니 $${w2}\\frac{${n2}}{${d2}}\\text{ L}$ 남았습니다. ${nA}이네 가족이 마신 ${bev + H.josa(bev, '은는')} 모두 몇 $\\text{L}$인지 고르세요.`;
+        qText = `냉장고에 ${bev + H.josa(bev, '이가')} $${w1}\\frac{${n1}}{${d1}}\\text{ L}$ 있었습니다. ${nA}${H.josa(nA, '이') === '이' ? '이' : ''}네 가족이 ${bev + H.josa(bev, '을를')} 마셨더니 $${w2}\\frac{${n2}}{${d2}}\\text{ L}$ 남았습니다. ${nA}${H.josa(nA, '이') === '이' ? '이' : ''}네 가족이 마신 ${bev + H.josa(bev, '은는')} 모두 몇 $\\text{L}$인지 고르세요.`;
       } else if (tpl === 2) {
         const item = R.pick(['책가방', '여행 가방', '소포 상자']);
         unit = 'kg';

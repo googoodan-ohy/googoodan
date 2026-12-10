@@ -285,7 +285,7 @@ REGISTER((function (H) {
       });
       const ans = validNames.length;
       return {
-        question: `${names[0]}이네 모둠 학생들의 ${scenario.title}${H.josa(scenario.title, '을를')} 나타낸 표입니다. 기록이 $${target}\\text{ ${scenario.unit}}$ ${term}인 학생은 모두 몇 명인지 구하세요.`,
+        question: `${names[0]}${H.josa(names[0], '이') === '이' ? '이' : ''}네 모둠 학생들의 ${scenario.title}${H.josa(scenario.title, '을를')} 나타낸 표입니다. 기록이 $${target}\\text{ ${scenario.unit}}$ ${term}인 학생은 모두 몇 명인지 구하세요.`,
         figure: {
           tool: 'drawRangeTableE176H',
           input: {
@@ -507,7 +507,7 @@ REGISTER((function (H) {
         },
         choices: ch.choices,
         answer: ch.answer,
-        solution: `$${target}\\text{ cm}$ ${term}은 $${target}\\text{ cm}$를 포함하지 않으므로 조건에 맞는 학생은 모두 $${cnt}$명이다.`
+        solution: `$${target}\\text{ cm}$ ${term}${H.josa(term, '은는')} $${target}\\text{ cm}$를 포함하지 않으므로 조건에 맞는 학생은 모두 $${cnt}$명이다.`
       };
     }
   });

@@ -1164,7 +1164,7 @@ REGISTER((function (H) {
       const { choices, answer } = H.choices(R, correct, wrongs);
 
       return {
-        question: `${name}이네 집의 욕실 벽에서 깨진 타일을 새 타일로 바꾸어 붙이려고 합니다. 가, 나, 다 타일 중에서 바꾸어 붙일 수 있는 타일을 고르세요.`,
+        question: `${name}${H.josa(name, '이') === '이' ? '이' : ''}네 집의 욕실 벽에서 깨진 타일을 새 타일로 바꾸어 붙이려고 합니다. 가, 나, 다 타일 중에서 바꾸어 붙일 수 있는 타일을 고르세요.`,
         figure: {
           tool: 'drawLTileWallw528',
           input: { ansIdx, sizes }

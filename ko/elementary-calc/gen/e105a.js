@@ -227,7 +227,7 @@ REGISTER((function (H) {
         figure: { tool: 'drawBundleGroupE16H', input: { mode: 'blocks', kind: kind, color: color, tens: t, ones: 0 } },
         choices: ch.choices,
         answer: ch.answer,
-        solution: '10개씩 묶음 $' + t + '$개이므로 $' + v + '$이고, ' + S[t] + ' 또는 ' + N[t] + '(으)로 읽는다.'
+        solution: '10개씩 묶음 $' + t + '$개이므로 $' + v + '$이고, ' + S[t] + ' 또는 ' + N[t] + H.josa(N[t], '으로') + ' 읽는다.'
       };
     }
   });
@@ -251,7 +251,7 @@ REGISTER((function (H) {
         figure: { tool: 'drawBundleGroupE16H', input: { mode: 'blocks', kind: kind, color: color, tens: t, ones: 0 } },
         choices: ch.choices,
         answer: ch.answer,
-        solution: '10개씩 묶음 $' + t + '$개이므로 $' + v + '$이고, ' + S[t] + ' 또는 ' + N[t] + '(으)로 읽는다.'
+        solution: '10개씩 묶음 $' + t + '$개이므로 $' + v + '$이고, ' + S[t] + ' 또는 ' + N[t] + H.josa(N[t], '으로') + ' 읽는다.'
       };
     }
   });

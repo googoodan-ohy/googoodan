@@ -328,7 +328,9 @@ REGISTER((function (H) {
         mfTex(ansW + 1, n2 - n1, d),
         mfTex(ansW, ansN > 1 ? ansN - 1 : ansN + 1, d),
         mfTex(ansW + 2, ansN, d),
-        mfTex(ansW > 0 ? ansW - 1 : ansW + 2, n2 - n1, d)
+        mfTex(ansW > 0 ? ansW - 1 : ansW + 2, n2 - n1, d),
+        mfTex(ansW + 3, ansN, d),
+        mfTex(ansW + 2, n2 - n1, d)
       ];
       const ch = H.choices(R, correct, wrongs);
 

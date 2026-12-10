@@ -695,7 +695,7 @@ REGISTER((function (H) {
       const ch = H.choices(R, correct, wrongs);
 
       return {
-        question: `${name}이네 반 학생 $${total}$명 중 ${act.notDone} 학생은 $${notDoneCnt}$명입니다. ${name}이네 반에서 ${act.done} 학생은 전체 학생의 몇 분의 몇인지 기약분수로 나타낸 것을 고르세요.`,
+        question: `${name}${H.josa(name, '이') === '이' ? '이' : ''}네 반 학생 $${total}$명 중 ${act.notDone} 학생은 $${notDoneCnt}$명입니다. ${name}${H.josa(name, '이') === '이' ? '이' : ''}네 반에서 ${act.done} 학생은 전체 학생의 몇 분의 몇인지 기약분수로 나타낸 것을 고르세요.`,
         figure: {
           tool: 'drawFracDiagramE167H',
           input: {
@@ -783,11 +783,11 @@ REGISTER((function (H) {
       const ansIdx = c1 < c2 ? 1 : 2;
 
       return {
-        question: `${places[0]}${H.josa(places[0], '과와')} ${places[1]} 중 ${person}이네 집에서 더 가까운 곳은 어디인지 고르세요.\n① ${places[0]}   ② ${places[1]}`,
+        question: `${places[0]}${H.josa(places[0], '과와')} ${places[1]} 중 ${person}${H.josa(person, '이') === '이' ? '이' : ''}네 집에서 더 가까운 곳은 어디인지 고르세요.\n① ${places[0]}   ② ${places[1]}`,
         figure: {
           tool: 'drawTwoPlacesW512',
           input: {
-            centerName: `${person}이네 집`,
+            centerName: `${person}${H.josa(person, '이') === '이' ? '이' : ''}네 집`,
             leftName: places[0],
             rightName: places[1],
             leftDist: `${w} ${n1}/${d1} km`,

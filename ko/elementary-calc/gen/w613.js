@@ -1166,7 +1166,7 @@ REGISTER((function (H) {
       const ansC = pcts[0];
       const ansD = pcts[1];
 
-      const textLine = `${who}이네 학교 학생 $${total}$명이 ${th.title}${H.josa(th.title, '을를')} 조사하였더니 ${th.items[0]} $${counts[0]}$명, ${th.items[1]} $${counts[1]}$명, ${th.items[2]} $${counts[2]}$명, ${th.items[3]}는 $${counts[3]}$명이었습니다.`;
+      const textLine = `${who}${H.josa(who, '이') === '이' ? '이' : ''}네 학교 학생 $${total}$명이 ${th.title}${H.josa(th.title, '을를')} 조사하였더니 ${th.items[0]} $${counts[0]}$명, ${th.items[1]} $${counts[1]}$명, ${th.items[2]} $${counts[2]}$명, ${th.items[3]}는 $${counts[3]}$명이었습니다.`;
 
       const ans = `㉠ $${ansA}$, ㉡ $${ansB}$, ㉢ $${ansC}$, ㉣ $${ansD}$`;
       const w1 = `㉠ $${ansA}$, ㉡ $${ansB}$, ㉢ $${ansD}$, ㉣ $${ansC}$`;

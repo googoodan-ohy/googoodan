@@ -173,7 +173,7 @@ REGISTER((function (H) {
         },
         choices: ch.choices,
         answer: ch.answer,
-        solution: `$${aStr}$은 $${near}$에 가까우므로 $${near} \\div ${d} = ${q}$(으)로 어림할 수 있다.`
+        solution: `$${aStr}$은 $${near}$에 가까우므로 $${near} \\div ${d} = ${q}$${H.josa(String(q), '으로')} 어림할 수 있다.`
       };
     }
   });
@@ -293,7 +293,7 @@ REGISTER((function (H) {
         },
         choices: ch.choices,
         answer: ch.answer,
-        solution: `나누는 수가 $${d}$(으)로 모두 같으므로 나누어지는 수가 클수록 몫이 크다. 나누어지는 수를 비교하면 $${sorted.map(x => x.aStr).join(' > ')}$이므로 몫이 큰 것부터 차례로 쓰면 ${correct}이다.`
+        solution: `나누는 수가 $${d}$${H.josa(String(d), '으로')} 모두 같으므로 나누어지는 수가 클수록 몫이 크다. 나누어지는 수를 비교하면 $${sorted.map(x => x.aStr).join(' > ')}$이므로 몫이 큰 것부터 차례로 쓰면 ${correct}이다.`
       };
     }
   });

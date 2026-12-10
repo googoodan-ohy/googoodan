@@ -1145,7 +1145,7 @@ REGISTER((function (H) {
       const { choices, answer } = H.choices(R, winner, [...names.filter(n => n !== winner), ...otherNames]);
 
       return {
-        question: `${names[0]}이네 모둠 학생들이 말한 시간을 재어 표에 나타냈습니다. 말한 시간이 목표 시간인 $${targetMin}$분에 가장 가까운 학생은 누구인지 고르세요.`,
+        question: `${names[0]}${H.josa(names[0], '이') === '이' ? '이' : ''}네 모둠 학생들이 말한 시간을 재어 표에 나타냈습니다. 말한 시간이 목표 시간인 $${targetMin}$분에 가장 가까운 학생은 누구인지 고르세요.`,
         figure: {
           tool: 'drawTimeDiagramE78H',
           input: {
