@@ -7,6 +7,9 @@ const rand=n=>{let t=nextSeed();t^=t>>>15;t=Math.imul(t,2246822519)>>>0;t^=t>>>1
 const shuffle=a=>{const c=a.slice();for(let i=c.length-1;i>0;i--){const j=rand(i+1);[c[i],c[j]]=[c[j],c[i]];}return c;};
 const N='①②③④⑤';
 // 생성기는 과목별 파일(gen/과목.js)로, 고른 과목만 읽는다
+// 그래프에 세로 눈금이 없어 풀 수 없는 유형은 내지 않고, 꼭짓점 높이만 빠진 것은 문장에 적어 준다
+const HIDE=new Set(['h2m0236']);for(const u of UNITS)u.types=u.types.filter(t=>!HIDE.has(t.id));
+const PEAK={h2m0240:'(1,\\,2)',h2m0238:'(3,\\,6)',h2m0239:'(3,\\,6)'};
 const UNITOF={},TYPE={};for(const u of UNITS)for(const t of u.types){UNITOF[t.id]=u;TYPE[t.id]=t;}
 const unitsOf=L=>[...new Set(L)];
 const done={},wait={};
@@ -111,7 +114,7 @@ const key=r=>r.question+(r.choices?[...r.choices].sort().join():'');
 function flawed(r){const P=[['Q',r.question],...(r.choices||[]).map(c=>['C',c]),['S',r.solution],...(r.choices?[]:[['C','$'+r.answer+'$']])];
  return P.some(([w,x])=>String(x).split('$').some((y,i)=>i%2&&flaws(y,w).length));}
 function clean(id,seed){for(let k=0;k<60;k++){const r=REG[id].make(id,(seed+Math.imul(k,40503))>>>0);if(!flawed(r)&&!CART.awkward(r))return r;}throw new Error('표기 흠 없는 판 없음');}
-function make(t,seed){const r=clean(t.id,seed);r.s=seed>>>0;r.t=t.id;r.lv=t.lv;r.P=parts(r.question);return r;}
+function make(t,seed){const r=clean(t.id,seed);if(PEAK[t.id])r.question+=' (단, 그래프의 꼭짓점의 좌표는 $'+PEAK[t.id]+'$이다.)';r.s=seed>>>0;r.t=t.id;r.lv=t.lv;r.P=parts(r.question);return r;}
 function draw(t,used){for(let k=0;k<60;k++){let r;try{r=make(t,nextSeed());}catch(e){continue;}if(used.has(key(r)))continue;used.add(key(r));return r;}return null;}
 const group=r=>r.P.instr;
 const groupable=r=>!r.solo&&!r.P.one&&r.P.body.length>0;

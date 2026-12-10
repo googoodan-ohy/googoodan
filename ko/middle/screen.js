@@ -7,7 +7,15 @@ const shuffle=a=>{const c=a.slice();for(let i=c.length-1;i>0;i--){const j=rand(i
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 // ---- 단원: 대단원 하나에 생성기 묶음 여러 개
 const RAW={};for(const u of UNITS)RAW[u.id]=u;
-const BOOK=BOOK_ALL.map(g=>{const types=[],obj={};for(const s of g.subs)for(const id in RAW[s].types){const lv=RAW[s].types[id];if(lv<=4){types.push({id,lv,sub:s});obj[id]=lv;}}return {...g,list:types,types:obj,title:g.big};});
+// 그림에 점 이름·길이가 빠져 풀 수 없는 유형은 내지 않는다(그림을 고치면 여기서 뺀다)
+const HIDE=new Set(('f1_71_01_01_m1_f1c_u1_1_1_020 f1_71_01_02_m1_f1e_u1_1_3_020 f1_72_01_01_m1_f1c_u5_1_2_016 f1_72_01_01_m1_f1c_u5_1_3_014 f1_72_01_01_m1_f1e_u4_1_1_007 f1_72_01_01_m1_f1e_u4_1_1_020 f1_72_01_01_m1_f1i_u5_1_3_019 f1_72_01_02_m1_f11a_u4_1_1_009 f1_72_02_01_m1_f11a_u4_1_2_015 f1_72_02_01_m1_f1b_u4_1_1_014 f1_72_02_01_m1_f1b_u4_1_2_014 f1_72_02_01_m1_f1g_u4_1_1_014 f1_72_02_01_m1_f1g_u4_1_3_014 f1_72_02_01_m1_f1h_u4_1_1_013 f1_72_02_01_m1_f1h_u4_1_2_013 f1_72_02_01_m1_f1i_u5_1_2_014 f1_72_02_01_m1_f1i_u5_1_3_014 f1_72_02_01_m1_f1j_u4_1_2_013 f1_72_02_02_m1_f11a_u4_1_1_017 f1_72_02_02_m1_f1e_u4_1_1_016 f1_72_02_02_m1_f1f_u4_1_2_017 f1_72_03_01_m1_f11a_u5_1_1_006 f1_72_03_01_m1_f11a_u5_1_2_005 f1_72_04_02_m1_f1h_u5_2_3_014 f1_82_06_01_m2_f2c_u8_1_1_006 f1_82_06_01_m2_f2c_u8_1_3_005 f1_82_06_01_m2_f2e_u6_1_1_007 f1_82_06_01_m2_f2e_u6_1_3_007 f1_82_06_01_m2_f2f_u6_1_2_002 f1_82_06_01_m2_f2g_u7_1_3_005 f1_82_06_01_m2_f2i_u7_1_3_003').split(' '));
+// 그림에 없는 기호를 묻는 문장, 「x+0」 표기를 바로잡는다
+const TEXTFIX={
+ f1_71_04_02_m1_f1c_u3_2_2_006:r=>{const f=t=>t.replace(/([a-z])\+0(?![\d.])/g,'$1');r.question=f(r.question);if(r.solution)r.solution=f(r.solution);if(r.explanation)r.explanation=f(r.explanation);},
+ f1_72_03_01_m1_f1f_u5_1_1_005:r=>{const f=t=>t.split('\\angle x').join('\\angle BIC');r.question=f(r.question);if(r.solution)r.solution=f(r.solution);if(r.explanation)r.explanation=f(r.explanation);},
+ f1_72_04_01_m1_f1g_u6_1_2_009:r=>{r.question='아래에 제시된 그림은 원뿔과 그 전개도이다. 전개도에서 부채꼴의 반지름의 길이를 $a\\,\\mathrm{cm}$, 호의 길이를 $b\\pi\\,\\mathrm{cm}$라 할 때, $a+b$의 값을 계산하여라.';}
+};
+const BOOK=BOOK_ALL.map(g=>{const types=[],obj={};for(const s of g.subs)for(const id in RAW[s].types){const lv=RAW[s].types[id];if(lv<=4&&!HIDE.has(id)){types.push({id,lv,sub:s});obj[id]=lv;}}return {...g,list:types,types:obj,title:g.big};});
 const SUBOF={},UNITOF={};for(const g of BOOK)for(const t of g.list){SUBOF[t.id]=t.sub;UNITOF[t.id]=g;}
 // 담아서 만든 문제지: MIX = 묶음 목록(없으면 고른 단원 하나)
 let MIX=null;
@@ -34,11 +42,14 @@ function shrinkMath(d){for(const m of d.querySelectorAll('.m')){m.style.fontSize
 let figN=0;
 function halo(svg){svg=String(svg).replace(/<text\b([^>]*)>/g,(m,a)=>/paint-order|\/$/.test(a)?m:'<text'+a.replace(/\sstroke(-width|-linejoin)?="[^"]*"/g,'')+' stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round" paint-order="stroke">');if(!/<g\b|<defs\b/.test(svg)){const T=[];svg=svg.replace(/<text\b[\s\S]*?<\/text>/g,m=>{T.push(m);return'';}).replace(/<\/svg>\s*$/,()=>T.join('')+'</svg>');}return svg;}
 const safe=s=>typeof s==='string'&&s.startsWith('<svg')&&!/<script|<foreignObject|\son\w+=|href=["'](?!#)/i.test(s);
-function figSvg(r){const f=r.figure;if(!f)return '';try{let v=f.tool?halo(window.FIGS[SUBOF[r.t]](f.tool,JSON.parse(JSON.stringify(f.input)))):f;
+// 표·여러 그래프처럼 HTML 로 온 그림(그 안의 $수식$ 은 조판한다)
+function htmlFig(f){if(/<script|<iframe|<img|<foreignObject|\son\w+=|href=/i.test(f)||/NaN|undefined|Infinity/.test(f))throw new Error('그림 불량');return '<div class="htmlfig">'+f.replace(/\$([^$<>]+)\$/g,(m,p)=>'<span class="m">'+tex(p)+'</span>')+'</div>';}
+function figSvg(r){const f=r.figure;if(!f)return '';try{if(typeof f==='string'&&/^<(table|div)\b/.test(f))return htmlFig(f);let v=f.tool?halo(window.FIGS[SUBOF[r.t]](f.tool,JSON.parse(JSON.stringify(f.input)))):f;
  if(!safe(v)||/NaN|undefined|Infinity/.test(v))throw new Error('그림 불량');v=GGD_THEME.paint(v,f.tool);const n=++figN;return v.replace(/(\sid="|url\(#|href="#)/g,'$1f'+n+'-');}catch(e){window.__err++;return '<span class="bad">그림 오류</span>';}}
 // 그림 속 보통 글자(중앙값)가 어느 문항에서나 같은 크기가 되도록
 const FS=15;
-function fitFig(box,maxW,maxH){const s=box.querySelector('svg');if(!s)return 1;
+function fitFig(box,maxW,maxH){const t=box.querySelector('.htmlfig');if(t){t.style.zoom='';t.style.width=maxW+'px';const k=Math.min(1,maxH*1.6/t.offsetHeight);if(k<1)t.style.zoom=k;return 1;}
+ const s=box.querySelector('svg');if(!s)return 1;
  if(!s.dataset.fit){const v=s.viewBox.baseVal;const w=v&&v.width||parseFloat(s.getAttribute('width'))||300,h=v&&v.height||parseFloat(s.getAttribute('height'))||200;
   if(!s.getAttribute('viewBox'))s.setAttribute('viewBox','0 0 '+w+' '+h);
   s.removeAttribute('width');s.removeAttribute('height');s.style.cssText='width:'+w+'px;height:'+h+'px';
@@ -119,7 +130,7 @@ function fixChoices(el){for(const c of el.querySelectorAll('.ch')){const D=[...c
 const wider=d=>[...d.querySelectorAll('.qb,.expr,.ch>div,.stem,.box,.sol')].some(e=>e.scrollWidth>e.clientWidth+2);
 const make1=(t,s)=>{const r=REG[t].make(t,s);r.t=t;r.s=s;return r;};
 // 문항을 만들고 반 칸에 들어가는지 잰다
-function prepare(r){r.lv=UNITOF[r.t].types[r.t];r.L=classify(r);r.svg=figSvg(r);
+function prepare(r){if(TEXTFIX[r.t]&&!r.fixed){r.fixed=1;TEXTFIX[r.t](r);}r.lv=UNITOF[r.t].types[r.t];r.L=classify(r);r.svg=figSvg(r);if(r.svg.startsWith('<div class="htmlfig"'))r.L.cols=1;
  if(r.L.cols===2){const m=$('meas'),keep=showAns,w=colW(2);let ok=true;for(const a of [false,true]){showAns=a;m.style.width=(w+29)+'px';m.innerHTML='';const d=cell(r,88,false);m.appendChild(d);
    if([...d.querySelectorAll('.m .base')].some(b=>b.getBoundingClientRect().right>d.getBoundingClientRect().right+1))ok=false;}
   showAns=keep;m.innerHTML='';if(!ok)r.L.cols=1;}return r;}
@@ -267,6 +278,6 @@ const CART_API={key:'ggdMidCart1',
 // ---- 문제마다 담기·해설보기 (pick.js)
 PickUI.init({key:'ggdPick.mid',max:80,
  info:t=>{const g=UNITOF[t];return g?{g:'m'+g.grade,gl:'중등 '+g.grade+'학년',label:'중'+g.grade+'-'+g.sem+' '+g.big}:null;},
- find:(t,s)=>{if(!REG[t])return null;return prepare(make1(t,parseInt(s,36)>>>0));},
+ find:(t,s)=>{if(!REG[t]||!UNITOF[t])return null;return prepare(make1(t,parseInt(s,36)>>>0));},
  ans:r=>ansHtml(r),
  href:(list,ids)=>'#u='+UNITOF[list[0].t].id+'&p='+ids.join('_')});
