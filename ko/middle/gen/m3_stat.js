@@ -754,7 +754,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -778,7 +778,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -802,7 +802,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -845,7 +845,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -1104,7 +1104,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -1128,7 +1128,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -1152,7 +1152,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -1214,7 +1214,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -1238,7 +1238,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -1262,7 +1262,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -1827,7 +1827,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -1851,7 +1851,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -1875,7 +1875,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -1899,7 +1899,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -1923,7 +1923,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -2200,7 +2200,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -2224,7 +2224,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -2248,7 +2248,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -2272,7 +2272,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -2564,7 +2564,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -2607,7 +2607,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -2869,7 +2869,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -2893,7 +2893,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -2917,7 +2917,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -2941,7 +2941,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -3150,7 +3150,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -3174,7 +3174,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -3198,7 +3198,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -3241,7 +3241,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -3265,7 +3265,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -3289,7 +3289,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -3498,7 +3498,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -3522,7 +3522,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -3839,7 +3839,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -3863,7 +3863,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -3941,7 +3941,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -4165,7 +4165,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -4189,7 +4189,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -4248,7 +4248,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -4272,7 +4272,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -4495,7 +4495,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -4519,7 +4519,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -4653,7 +4653,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -4677,7 +4677,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -4701,7 +4701,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -4779,7 +4779,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -4803,7 +4803,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -4827,7 +4827,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -5051,7 +5051,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -5113,7 +5113,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -5430,7 +5430,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -5454,7 +5454,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -5513,7 +5513,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -5814,7 +5814,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -5838,7 +5838,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -5881,7 +5881,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -6144,7 +6144,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -6187,7 +6187,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -6211,7 +6211,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -6254,7 +6254,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -6427,7 +6427,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -6508,7 +6508,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -6751,7 +6751,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -6813,7 +6813,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -7002,7 +7002,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -7026,7 +7026,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -7069,7 +7069,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -7331,7 +7331,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -7355,7 +7355,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -7732,7 +7732,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -8026,7 +8026,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -8069,7 +8069,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -8093,7 +8093,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -8262,7 +8262,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -8509,7 +8509,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -8533,7 +8533,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -8557,7 +8557,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -8581,7 +8581,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -8605,7 +8605,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -8812,7 +8812,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -9070,7 +9070,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -9094,7 +9094,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -9137,7 +9137,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -9256,7 +9256,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -9280,7 +9280,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -9614,7 +9614,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -9730,7 +9730,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -9828,7 +9828,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -9852,7 +9852,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,
@@ -9876,7 +9876,7 @@ const __F1_F={
   ]);
   const subj = pick(['수학 점수', '줄넘기 횟수', '독서 시간', '턱걸이 횟수']);
   return {
-    stem: `다음 자료 $${vals.join(', ')}$은 학생 $5$명의 ${subj}를 조사한 것이다. 이 자료의 ${askVar ? '분산' : '표준편차'}을 고르시오.`,
+    stem: `다음 자료 $${vals.join(', ')}$${[2,4,5,9].includes(Math.abs(vals[vals.length-1])%10)?'는':'은'} 학생 $5$명의 ${subj}${subj === '독서 시간' ? '을' : '를'} 조사한 것이다. 이 자료의 ${askVar ? '분산을' : '표준편차를'} 고르시오.`,
     choices,
     answer,
     solution: `평균은 $${mean}$이고, 편차는 $${devs.join(', ')}$이다. 편차의 제곱의 평균인 분산은 $\\dfrac{${varNum}}{5}=${variance}$${askVar ? '이다.' : `이므로 표준편차는 $${sdStr}$이다.`}`,

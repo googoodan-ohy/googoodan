@@ -1023,7 +1023,7 @@ REGISTER((function (H) {
           `${gPair[0]}에서 ${sc.item}${H.josa(sc.item, '이가')} $${bounds[3]}$${sc.unit} 미만인 비율은 $${subLowA + 15}$%이다.`
         ];
         const ch = H.choices(R, correct, wrongs);
-        const groupDesc = gPair[0].endsWith('학생') ? `어느 중학교 ${gPair[0]}과 ${gPair[1]}의` : `어느 중학교 ${gPair[0]}과 ${gPair[1]} 학생들의`;
+        const groupDesc = gPair[0].endsWith('학교') ? `${gPair[0]}와 ${gPair[1]} 학생들의` : gPair[0].endsWith('학생') ? `어느 중학교 ${gPair[0]}과 ${gPair[1]}의` : `어느 중학교 ${gPair[0]}과 ${gPair[1]} 학생들의`;
         return {
           scene: sc.id,
           question: `다음은 ${groupDesc} ${sc.title}에 대한 상대도수의 분포를 나타낸 그래프입니다. 다음 설명 중 옳은 것을 고르세요.`,

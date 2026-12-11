@@ -9054,8 +9054,8 @@ return (() => {
       `$${a}x-${b}${comp.sym}${d}x-${c}$`
     ];
     const { choices, answer } = mkMC(ok, wrongs);
-    const solution = `어떤 수 $x$의 $${a}$배에서 $${b}$를 뺀 수는 $${a}x-${b}$이고, $x$에서 $${c}$를 뺀 것의 $${d}$배는 $${d}(x-${c})$이다.\n따라서 부등식으로 나타내면 ${ok}이다.`;
-    return { stem: `「어떤 수 $x$의 $${a}$배에서 $${b}$를 뺀 수는 그 수에서 $${c}$을 뺀 것의 $${d}$배보다 ${comp.word}.」를 부등식으로 나타낸 것은?`, choices, answer, solution, figure: "" };
+    const solution = `어떤 수 $x$의 $${a}$배에서 $${b}$${[0,1,3,6,7,8].includes(b % 10) ? '을' : '를'} 뺀 수는 $${a}x-${b}$이고, $x$에서 $${c}$${[0,1,3,6,7,8].includes(c % 10) ? '을' : '를'} 뺀 것의 $${d}$배는 $${d}(x-${c})$이다.\n따라서 부등식으로 나타내면 ${ok}이다.`;
+    return { stem: `「어떤 수 $x$의 $${a}$배에서 $${b}$${[0,1,3,6,7,8].includes(b % 10) ? '을' : '를'} 뺀 수는 그 수에서 $${c}$${[0,1,3,6,7,8].includes(c % 10) ? '을' : '를'} 뺀 것의 $${d}$배보다 ${comp.word}.」를 부등식으로 나타낸 것은?`, choices, answer, solution, figure: "" };
   })();
 })();
 return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;
@@ -20695,7 +20695,7 @@ const make5 = (correct, wrongs) => {
   const labels = ['①', '②', '③', '④', '⑤'];
   return { choices: all, answer: labels[all.indexOf(correct)] };
 };
-const op1 = pick(['<', '<=', '>', '>=']);
+const op1 = pick(['<=', '>=']);
 const m = pick([-4, -3, -2, 2, 3, 4]);
 const q = randInt(1, 5);
 const ansOp = m > 0 ? op1 : flipOp(op1);
@@ -20703,7 +20703,7 @@ return {
   stem: `$a${texOp(op1)}b$일 때, 다음 $\\square$ 안에 알맞은 부등호는?\n$${m}a+${q} \\square ${m}b+${q}$`,
   choices: ['$<$', '$\\le$', '$>$', '$\\ge$', '$=$'],
   answer: ['①','②','③','④','⑤'][['<','<=','>','>='].indexOf(ansOp)],
-  solution: `양변에 $${m}$을 곱하고 $${q}$를 더하면 ${m < 0 ? '부등호의 방향이 바뀌므로 ' : ''}$${m}a+${q}${texOp(ansOp)}${m}b+${q}$이다.`,
+  solution: `양변에 $${m}$${[0,1,3,6,7,8].includes(Math.abs(m) % 10) ? '을' : '를'} 곱하고 $${q}$${[0,1,3,6,7,8].includes(q % 10) ? '을' : '를'} 더하면 ${m < 0 ? '부등호의 방향이 바뀌므로 ' : ''}$${m}a+${q}${texOp(ansOp)}${m}b+${q}$이다.`,
   figure: ''
 };
 })();
@@ -22011,7 +22011,7 @@ const fig = drawTable(['', '1개의 가격', '배송비'], [
   ['B쇼핑몰', `${pB}원`, `${ship}원`]
 ], [70, 80, 75]);
 return {
-  stem: `${name}는 어떤 상품을 사기 위해 $A$쇼핑몰과 $B$쇼핑몰을 검색한 결과가 아래 표와 같았다. 이 상품을 몇 개 이상 살 경우에 $B$쇼핑몰을 이용하는 것이 유리한지 구하여라.`,
+  stem: `${(name.charCodeAt(name.length - 1) - 44032) % 28 ? name + '이' : name}는 어떤 상품을 사기 위해 $A$쇼핑몰과 $B$쇼핑몰을 검색한 결과가 아래 표와 같았다. 이 상품을 몇 개 이상 살 경우에 $B$쇼핑몰을 이용하는 것이 유리한지 구하여라.`,
   choices: [],
   answer: String(minX),
   solution: `상품을 $x$개 살 때, $${pA}x>${pB}x+${ship}$이므로 $${pA-pB}x>${ship}$이다.\n따라서 최소 $${minX}$개 이상 살 때 $B$쇼핑몰이 유리하다.`,

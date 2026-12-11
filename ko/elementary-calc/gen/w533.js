@@ -1171,7 +1171,7 @@ REGISTER((function (H) {
       const ans = Number((prodInt / scale).toFixed(3));
 
       return {
-        question: `$${a} \\times ${bStr}$의 값이 얼마인지 어림하여 알맞은 수를 쓰세요.`,
+        question: `$${a} \\times ${bStr}$의 값을 어림하여, 보기의 수 중에서 알맞은 것을 골라 쓰세요.`,
         figure: {
           tool: 'drawDecBoxTableE142H',
           input: {
@@ -1181,7 +1181,7 @@ REGISTER((function (H) {
           }
         },
         answer: ans,
-        solution: `$${a}$${H.josa(a, '을를')} $${approxA}$으로, $${bStr}$${H.josa(bStr, '을를')} $${approxBStr}$${H.josa(approxBStr, '으로')} 어림하면 $${approxA} \\times ${approxBStr} = ${approxProd}$이므로 $${a} \\times ${bStr} = ${ans}$이다.`
+        solution: `$${a}$${H.josa(a, '을를')} $${approxA}$으로, $${bStr}$${H.josa(bStr, '을를')} $${approxBStr}$${H.josa(approxBStr, '으로')} 어림하면 $${approxA} \\times ${approxBStr} = ${approxProd}$이다. 보기에서 이 값에 가장 가까운 수를 고르면 $${a} \\times ${bStr} = ${ans}$이다.`
       };
     }
   });

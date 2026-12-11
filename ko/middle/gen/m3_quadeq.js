@@ -1262,7 +1262,7 @@ const sortNums = (arr) => arr.slice().sort((a, b) => a - b);
   const k = randInt(2, 5);
   const b1 = -(2 * p - k), b2 = k;
   const c2 = p * p - randInt(2, 8);
-  const mVal = p * p - c2;
+  const mVal = p * p + c2;
   const corr = `$${mVal}$`;
   const dists = [`$${mVal-4}$`, `$${mVal-2}$`, `$${mVal+2}$`, `$${mVal+4}$`];
   const { choices, answer } = makeChoices(corr, dists);

@@ -16909,7 +16909,7 @@ var window = globalThis, self = globalThis;
           stem: `밭에 여러 가지 채소를 심었습니다. 심은 넓이가 가장 넓은 채소는 무엇인가요?\n[ ${listStr} ]`,
           answer: ans, answerType: 'short',
           solution: `각 채소가 차지한 칸 수를 비교하면 6칸인 ${ans}의 넓이가 가장 넓습니다.`,
-          svg, params: { vegs, areas, ans }
+          svg: '', params: { vegs, areas, ans }
         });
       }
     },

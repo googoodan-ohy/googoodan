@@ -4446,9 +4446,9 @@ REGISTER((function (H) {
       const item = R.pick(['학생', '선수', '사람', '화분', '의자']);
       const unit = ['학생', '선수', '사람'].includes(item) ? '명' : '개';
       return {
-        question: `서로 다른 ${item} $${n}$${unit}을 일렬로 나열하는 경우의 수를 구하세요.`,
+        question: `서로 다른 ${item} $${n}$${unit}${unit === '명' ? '을' : '를'} 일렬로 나열하는 경우의 수를 구하세요.`,
         answer: F[n],
-        solution: `$${n}$${unit}을 일렬로 나열하는 경우의 수는 $${n}!=${F[n]}$이다.`
+        solution: `$${n}$${unit}${unit === '명' ? '을' : '를'} 일렬로 나열하는 경우의 수는 $${n}!=${F[n]}$이다.`
       };
     }
     if (mode === 1) {

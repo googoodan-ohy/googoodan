@@ -1028,7 +1028,7 @@ REGISTER((function (H) {
     id: 'm2quadb7606',
     gen(R) {
       const [A, B, C, D] = R.pick(QNAMES);
-      const E = R.pick(['E', 'H', 'M']);
+      const E = R.pick(['E', 'H', 'M', 'K'].filter((x) => ![A, B, C, D].includes(x)));
       const ad = R.int(3, 15);
       const ab = R.int(3, 15);
       const bc = ad + ab;

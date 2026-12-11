@@ -669,7 +669,7 @@ REGISTER((function (H) {
         shapeName = '정사각형';
         countWord = '넷';
         rightPatterns = R.sample(['cross4', 'diag4', 'vert4', 'vFan4'], 2);
-        wrongPattern = R.pick(['wrongCross4', 'wrongVert4']);
+        wrongPattern = 'wrongVert4';
       }
       const wrongIdx = R.int(0, 2);
       let rIdx = 0;
