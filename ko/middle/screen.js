@@ -211,7 +211,7 @@ function render(msg,pack){const box=$('pages');box.innerHTML='';box.style.zoom=1
   commit(b,p);Q.shift();}
  items=order;for(const [g,v] of heads)for(const h of v.H)h.querySelector('i').textContent=v.a+' ~ '+(v.a+g.n-1);
  const P=[...box.querySelectorAll('.col')],used=p=>[...p.children].reduce((a,c)=>a+c.offsetHeight,0),fill=P.map(p=>Math.round(100*used(p)/p.clientHeight));
- P.forEach((p,i)=>{const left=p.clientHeight-used(p);if(left>0&&p.children.length){const x=Math.min(left/p.children.length,i<P.length-2?260:40);const e=Math.max(0,Math.floor(x)-1);for(const c of p.children)c.style.paddingBottom=((c===p.lastElementChild?0:36)+e)+'px';}});
+ P.forEach((p,i)=>{const left=p.clientHeight-used(p);if(left>0&&p.children.length){const x=Math.min(left/p.children.length,i<P.length-2?260:40);const e=Math.max(0,Math.floor(x)-1);for(const c of p.children)c.style.paddingBottom=((c===p.lastElementChild?28:50)+e)+'px';}});
  // 번호를 채운 뒤 몇 px 넘치는 단은 문항 사이에서 그만큼만 줄인다
  for(const p of P){const d=p.scrollHeight-p.clientHeight,c=[...p.children];if(d>0&&d<=8&&c.length>1){const each=Math.ceil(d/(c.length-1));for(const e of c.slice(0,-1))e.style.paddingBottom=(parseFloat(getComputedStyle(e).paddingBottom)-each)+'px';}}
  let wide=0,tall=0;for(const q of box.querySelectorAll('.q'))if(wider(q))wide++;
@@ -262,7 +262,7 @@ addEventListener('resize',fit);addEventListener('beforeprint',()=>$('pages').sty
 addEventListener('hashchange',()=>load(location.hash.slice(1)));
 // 글꼴을 다 받을 때까지 기다리되, 늦거나 멈추면 6초 뒤에는 먼저 화면을 그린다(빈 화면 방지). 한 번만 실행.
 const onceFonts=(p,fn,ms)=>{let d=false;const g=()=>{if(!d){d=true;fn();}};p.then(g,g);setTimeout(g,ms);};
-onceFonts(Promise.all(['400 16px GGDm','400 16px GGDi','400 16px GGDk','700 16px GGDk'].map(f=>document.fonts.load(f,'1가x−')).concat([...document.fonts].filter(f=>/(KaTeX_(Main|Math|AMS|Size[1-4])|GGDi)/.test(f.family)).map(f=>f.load())).map(p=>p.catch(()=>{}))),()=>{CART.init(CART_API);load(location.hash.slice(1),()=>document.body.dataset.ready=1);},6000);
+onceFonts(Promise.all(['400 16px GGDm','400 16px GGDi','400 16px GGDk','700 16px GGDk'].map(f=>document.fonts.load(f,'1x−')).concat([...document.fonts].filter(f=>/(KaTeX_(Main|Math|AMS|Size[1-4])|GGDi)/.test(f.family)).map(f=>f.load())).map(p=>p.catch(()=>{}))),()=>{CART.init(CART_API);load(location.hash.slice(1),()=>document.body.dataset.ready=1);},6000);
 // 담은 줄을 빼면 만들어 둔 시험지에서도 바로 뺀다(남는 문제의 숫자는 그대로). r.m = 그 문항을 낸 담은 줄
 const mixId=b=>b.u+'.'+b.l;
 function dropEntries(out){if(!MIX||busy)return;const dead=new Set(out.map(mixId)),left=MIX.filter(b=>!dead.has(mixId(b)));if(left.length===MIX.length)return;

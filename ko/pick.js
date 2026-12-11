@@ -13,23 +13,26 @@ const PickUI=(function(){
   '#pk.folded ol,#pk.folded .ft{display:none}#pk.pulse{animation:pkp .5s}@keyframes pkp{40%{transform:scale(1.08)}}'+
   '.pkfly{position:fixed;z-index:50;width:24px;height:30px;border:2px solid #0f5a49;border-radius:3px;background:#fff;box-shadow:0 2px 6px #0004;pointer-events:none}.pkfly:before{content:"";position:absolute;left:4px;right:4px;top:6px;height:2px;background:#0f5a49;box-shadow:0 6px #0f5a49,0 12px #0f5a49}'+
     '@media(max-width:760px){#pk{left:0;right:0;bottom:0;width:auto;border-radius:14px 14px 0 0;border-width:3px 0 0}}'+
-  '.qt button[data-a=add]{background:#0f5a49!important;border-color:#0f5a49;color:#fff!important;font-weight:700;opacity:1}.qt button[data-a=add]:hover{background:#0a4234!important}#pages .q .rp{border-color:#e0524d;color:#c62828;background:#fff;font-weight:700}#pages .q .rp:hover{background:#fdecea}.qt button[data-a=sol]{border-color:#e0524d;color:#c62828!important;border-radius:999px;font-weight:700}.qt button[data-a=sol]:hover{background:#fdecea!important}'+
+  '.qt button{font-size:11px;line-height:15px;padding:1px 8px;border:1px solid #d3ddd9;border-radius:5px;color:#5b7169!important;opacity:1;font-weight:400}.qt button[data-a=add]{color:#0f5a49!important;border-color:#b9d0c8;background:#f2f8f6!important}#pages .q .rp{border-color:#dcdcdc;color:#999;background:#fff;font-weight:400}#pages .q .rp:hover{color:#c62828;border-color:#e0a5a3;background:#fdf3f2}'+
   '.pknote{box-sizing:border-box;position:relative;margin:28px 0 8px;border:2px dashed #e1352b;border-radius:8px;background:#fff;color:#e1352b;font-size:15px;line-height:1.75;padding:8px 36px 8px 12px;overflow-x:auto;animation:pkdown .25s ease-out}'+
   '@keyframes pkdown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.pknote{animation:none}}'+
   '.pknote .pkx{position:absolute;right:5px;top:5px;font:inherit;font-size:12px;line-height:1;padding:4px 7px;border:1px solid #ddd;border-radius:4px;background:#fff!important;color:#777!important;cursor:pointer}'+
   '.pknote .a,.pknote .sol{color:#e1352b}.pknote .a{display:block;font-size:1.13em;margin-bottom:4px}.pknote .sol{font-size:1em;line-height:1.75}.pknote .ans{margin:0;padding:0;border:0;background:none}'+
   // 해설을 편 쪽은 화면에서만 길어져 아래 문제가 밀려 내려간다(인쇄는 그대로 한 장)
   '@media screen{.page.pkopen{height:auto!important;min-height:1122px;overflow:visible}.page.pkopen .body{flex:1 0 auto!important}.page.pkopen .col{overflow:visible!important;min-height:auto!important}}'+
-  '@media screen{#pages .col{overflow:clip;overflow-clip-margin:26px}}.q>.qt{left:0;right:0;bottom:-23px;height:0;display:block}.qt button{position:absolute;bottom:0;white-space:nowrap}.qt button[data-a=add]{right:0}.qt button[data-a=sol]{left:38%;transform:translateX(-50%)}'+
+  '@media screen{#pages .col{overflow:clip;overflow-clip-margin:32px}}.q>.qt{left:0;right:0;bottom:-22px;height:0;display:block}.qt button{position:absolute;bottom:0;white-space:nowrap}.qt button[data-a=add]{right:0}.qt button[data-a=sol]{right:44px}'+
+  // 문제마다 네모 테두리(화면에서만, 자리를 차지하지 않는다)
+  '@media screen{#pages .q::before{content:"";position:absolute;inset:0;border:1px solid transparent;border-image-source:url(\'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22%3E%3Crect x=%22.5%22 y=%22.5%22 width=%2223%22 height=%2223%22 rx=%228%22 fill=%22none%22 stroke=%22%23d5e0dc%22/%3E%3C/svg%3E\');border-image-slice:9;border-image-width:9px;border-image-outset:7px 6px 27px 9px;pointer-events:none}#pages .c2>.q::before{border-image-outset:7px 5px 27px 7px}}'+
+  
   // 번호 밑 단계 표시(화면·인쇄 모두)
   '.q>.lvt{position:absolute;left:-6px;top:24px;width:31px;box-sizing:border-box;text-align:center;font-size:9.5px;font-weight:700;line-height:13px;border:1px solid #9cc3e0;border-radius:999px;background:#eaf4fc;color:#1f5f8f;letter-spacing:-.3px;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
-  '@media print{.qt,#pk,.pknote,.pkfly{display:none!important}}';
+  '@media print{.qt,#pk,.pknote,.pkfly{display:none!important}.q>.lvt{left:0;width:29px}}';
   document.head.appendChild(st);
   const box=document.createElement('aside');box.id='pk';box.hidden=true;box.setAttribute('aria-label','담은 문제');
   box.innerHTML='<div class="hd"><b id="pksum" aria-live="polite"></b><button type="button" id="pkclear">비우기</button><button type="button" id="pkfold">접기 ▼</button></div><ol id="pklist"></ol><div class="ft"><div class="warn" id="pkwarn" role="status"></div><button type="button" class="mk" id="pkmake">문제지 만들기</button></div>';
   document.body.appendChild(box);
   const notes=new Map();
-  function closeNotes(only){for(const [c,n] of notes)if(!only||c===only||!c.isConnected){const p=n.closest('.page');n.remove();notes.delete(c);if(p&&!p.querySelector('.pknote'))p.classList.remove('pkopen');const b=c.querySelector('[data-a=sol]');if(b)b.textContent='📖 해설 보기';}}
+  function closeNotes(only){for(const [c,n] of notes)if(!only||c===only||!c.isConnected){const p=n.closest('.page');n.remove();notes.delete(c);if(p&&!p.querySelector('.pknote'))p.classList.remove('pkopen');const b=c.querySelector('[data-a=sol]');if(b)b.textContent='해설 보기';}}
   function openNote(c,html,no){
    // 문제 바로 밑에 끼워 넣어 아래 문제를 밀어 내린다
    const blk=c.closest('.blk'),page=c.closest('.page'),z=parseFloat(document.getElementById('pages').style.zoom)||1;
@@ -59,7 +62,7 @@ const PickUI=(function(){
    const an=f.animate([{transform:'translate(0,0) scale(1) rotate(0)',opacity:1},{transform:'translate('+dx*.5+'px,'+(dy*.5-60)+'px) scale(1.15) rotate(-8deg)',opacity:1,offset:.45},{transform:'translate('+dx+'px,'+dy+'px) scale(.45) rotate(0)',opacity:.7}],{duration:650,easing:'ease-in'});
    an.onfinish=()=>{f.remove();box.classList.add('pulse');setTimeout(()=>box.classList.remove('pulse'),500);};
   }
-  function decorate(){const P=document.getElementById('pages');if(!P)return;for(const c of P.querySelectorAll('.q')){if(c.querySelector(':scope>.qt')||!c.dataset.t||!c.dataset.s)continue;const d=document.createElement('div');d.className='qt';d.innerHTML='<button type="button" data-a="add">담기</button><button type="button" data-a="sol">📖 해설 보기</button>';c.appendChild(d);}}
+  function decorate(){const P=document.getElementById('pages');if(!P)return;for(const c of P.querySelectorAll('.q')){if(c.querySelector(':scope>.qt')||!c.dataset.t||!c.dataset.s)continue;const d=document.createElement('div');d.className='qt';d.innerHTML='<button type="button" data-a="add">담기</button><button type="button" data-a="sol">해설 보기</button>';c.appendChild(d);}}
   const P=document.getElementById('pages');if(P){new MutationObserver(()=>decorate()).observe(P,{childList:true,subtree:true});decorate();
    P.addEventListener('click',e=>{const b=e.target.closest('.qt button');if(!b)return;e.stopPropagation();const c=b.closest('.q'),t=c.dataset.t,s=c.dataset.s,i=o.info(t);if(!i)return;
     if(b.dataset.a==='add'){
@@ -67,7 +70,7 @@ const PickUI=(function(){
      if(list.length>=MAX){warn='한 벌에 '+MAX+'문항까지 담을 수 있습니다.';folded=false;paint();return;}
      warn='';list.push({id:++nid,t,s});folded=false;change();fly(b);
     }else{
-     if(notes.has(c))return closeNotes(c);const r=o.find(t,s);if(!r)return;openNote(c,o.ans(r),(c.querySelector('.no')?c.querySelector('.no').textContent+'번':''));b.textContent='📖 해설 접기';
+     if(notes.has(c))return closeNotes(c);const r=o.find(t,s);if(!r)return;openNote(c,o.ans(r),(c.querySelector('.no')?c.querySelector('.no').textContent+'번':''));b.textContent='해설 접기';
     }
    },true);}
   new MutationObserver(()=>{for(const c of [...notes.keys()])if(!c.isConnected)closeNotes();}).observe(document.getElementById('pages')||document.body,{childList:true,subtree:true});

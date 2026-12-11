@@ -304,7 +304,7 @@ function render(pack){const box=$('pages');box.innerHTML='';box.style.zoom=1;$('
  items=order;for(const [g,v] of heads)for(const h of v.H)h.querySelector('i').textContent=v.a+' ~ '+(v.a+g.n-1);
  // 남는 높이는 단마다 문항 줄 사이에 고르게(풀이 쓸 자리). 마지막 쪽은 조금만
  const P=[...box.querySelectorAll('.col')],used=p=>[...p.children].reduce((a,c)=>a+c.offsetHeight,0),fill=P.map(p=>Math.round(100*used(p)/p.clientHeight));
- P.forEach((p,i)=>{const left=p.clientHeight-used(p);if(left>0&&p.children.length){const x=Math.min(left/p.children.length,i<P.length-2?260:40);for(const c of p.children)c.style.paddingBottom=(2+Math.max(0,Math.floor(x)-1))+'px';}});
+ P.forEach((p,i)=>{const left=p.clientHeight-used(p);if(left>0&&p.children.length){const x=Math.min(left/p.children.length,i<P.length-2?260:40);for(const c of p.children)c.style.paddingBottom=((c===p.lastElementChild?31:2)+Math.max(0,Math.floor(x)-1))+'px';}});
  let wide=0,tall=0;for(const q of box.querySelectorAll('.q'))if(wider(q))wide++;
  for(const p of P)if(p.scrollHeight>p.clientHeight+1){tall++;document.body.dataset.px=(p.scrollHeight-p.clientHeight)+':'+p.children.length;}
  Object.assign(document.body.dataset,{n:items.length,wide,over:tall,pages:page,err:window.__err,mink:minK.toFixed(2),fill:fill.join(',')});fit();keep();}
@@ -429,7 +429,7 @@ function selftest(only){const out=[];const all=UNITS.filter(u=>has(u)&&(only==='
         const B=T.map(x=>x.getBoundingClientRect());let ov=0;for(let p=0;p<B.length;p++)for(let q=p+1;q<B.length;q++){const A=B[p],C=B[q],w=Math.min(A.right,C.right)-Math.max(A.left,C.left),h=Math.min(A.bottom,C.bottom)-Math.max(A.top,C.top);if(w>0&&h>0&&w*h>.25*Math.min(A.width*A.height,C.width*C.height))ov++;}if(ov)o.ov=ov;}}}}catch(e){o.bad='throw '+e.message;}out.push(o);}}step();});};step();}
 // 글꼴을 다 받을 때까지 기다리되, 늦거나 멈추면 6초 뒤에는 먼저 화면을 그린다(빈 화면 방지). 한 번만 실행.
 const onceFonts=(p,fn,ms)=>{let d=false;const g=()=>{if(!d){d=true;fn();}};p.then(g,g);setTimeout(g,ms);};
-onceFonts(Promise.all([['400 16px GGDk','1가'],['700 16px GGDk','1가'],['400 16px GGDx','−']].map(f=>document.fonts.load(...f))),start,6000);
+onceFonts(Promise.all([['400 16px GGDk','1'],['700 16px GGDk','1'],['400 16px GGDx','−']].map(f=>document.fonts.load(...f))),start,6000);
 
 // ---- 문제마다 담기·해설보기 (pick.js)
 PickUI.init({key:'ggdPick.elem',max:100,
