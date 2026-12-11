@@ -39,7 +39,7 @@ const pair=p=>(p.match(/\\left(?![a-z])/g)||[]).length===(p.match(/\\right(?![a-
 // 수식 안의 길이 단위는 바로 세운다(cm^3 같은 표기)
 const units=p=>p.split(/(\\(?:text|mathrm)\{[^{}]*\})/).map((x,i)=>i%2?x:x.replace(/(^|[^a-zA-Z\\])(cm|mm|km)(?![a-zA-Z])/g,'$1\\mathrm{$2}')).join('');
 const tex=p=>katex.renderToString(units(pair(p)).replace(/(\^\{?)?\\frac(?![a-zA-Z])/g,(m,h)=>h?m:'\\dfrac'),{throwOnError:false,strict:'ignore',output:'html'});
-const rich=t=>String(t).split('$').map((p,i)=>i%2?'<span class="m">'+tex(p)+'</span>':esc(p).replace(/\n/g,'<br>')).join('');
+const rich=t=>bookText(String(t)).split('$').map((p,i)=>i%2?'<span class="m">'+tex(p)+'</span>':esc(p).replace(/\n/g,'<br>')).join('');
 // 수식 한 덩이가 칸보다 넓으면 그 수식만 줄인다
 function shrinkMath(d){for(const m of d.querySelectorAll('.m')){m.style.fontSize='';const P=m.parentElement.closest('div'),c=getComputedStyle(P),room=P.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight);let w=0;m.querySelectorAll('.base').forEach(b=>w=Math.max(w,b.getBoundingClientRect().width/(+($('pages').style.zoom)||1)));
  if(room>0&&w>room){const k=Math.max(.5,room/w*.97);m.style.fontSize=k+'em';m.dataset.k=k.toFixed(2);}}}

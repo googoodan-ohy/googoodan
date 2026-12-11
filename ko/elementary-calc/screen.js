@@ -158,7 +158,7 @@ const N='①②③④⑤';
 const vis=x=>String(x).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,(m,a,b)=>a.length>b.length?a:b).replace(/\\\w+/g,'x').replace(/[$ {}]/g,'').length;
 function choiceHtml(r,w){const L=Math.max(...r.choices.map(vis));const k=L<=(w<250?3:4)?'k5':L<=(w<250?0:8)?'k3':L<=(w<250?7:16)?'k2':'k1';
  return '<div class="ch '+k+'">'+r.choices.map((x,i)=>'<div>'+N[i]+(String(x).trim()===N[i]?'':' '+RD.rich(x))+'</div>').join('')+'</div>';}
-const solHtml=r=>'<div class="sol">'+RD.rich(r.solution)+'</div>';
+const solHtml=r=>'<div class="sol">'+RD.rich(bookText(r.solution))+'</div>';
 const ansHtml=r=>'<div class="ans"><span class="a">정답 '+(r.choices&&N[r.answer-1]||RD.rich(String(r.answer)))+'</span>'+solHtml(r)+'</div>';
 // 문항 하나. grouped 면 지시문은 묶음 머리에만
 function cell(r,no,width,grouped){const d=document.createElement('div'),L=r.L;d.className='q'+(L.kind!=='f'?' calc':'');d.dataset.t=r.t;if(r.s!==undefined)d.dataset.s=(r.s>>>0).toString(36);d.dataset.kind=L.kind;
