@@ -1,0 +1,8 @@
+window.TASK_NATIVE_MODULES["native_2e71236ed070ff165446"]["units/unit5.js"]=window.TASK_NATIVE_SHARED["b0afa577ebe7868b2200b8f5975e95083c29c860715f943892d44d666da154c5"];
+window.TASK_NATIVE_MODULES["native_2e71236ed070ff165446"]["units/unit5.js"]+=window.TASK_NATIVE_SHARED["f7bb1305e5bd512be94df85061b8194de8eb5fbba74939b68618ff2c2f759656"];
+window.TASK_NATIVE_MODULES["native_2e71236ed070ff165446"]["units/unit6.js"]=window.TASK_NATIVE_SHARED["23de28bbeeb888c42c65b8f6ca04868d9557edfba991c33da0233683f4025831"];
+window.TASK_NATIVE_MODULES["native_2e71236ed070ff165446"]["units/unit6.js"]+=window.TASK_NATIVE_SHARED["4db132c6237456cfd342bcc844fbd165ea374c0926fa1162555ab16774aa858a"];
+window.TASK_NATIVE_MODULES["native_2e71236ed070ff165446"]["visual_fixes.js"]=window.TASK_NATIVE_SHARED["cfca49644f0a9528868c395c4b2fb90ff0b471dafe83ee337bff7c727ea20be3"];
+window.TASK_NATIVE_MODULES["native_2e71236ed070ff165446"]["water_tank_repairs.js"]=window.TASK_NATIVE_SHARED["85596aaab68934147936fbe1f7bcbe57ee34cec2d1afe379cc9e2d323e4039f2"];
+
+if(typeof CALLS!=='undefined')CALLS["na_18d11ae0025cb73d"]=1;

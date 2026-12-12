@@ -1,0 +1,54 @@
+(function(R){const normalizeText=function normalizeText(value) {
+  if (typeof value !== 'string' || !value.includes('\\')) return value;
+  function balanced(s, at, open, close) {
+    if (s[at] !== open) return -1;
+    let depth = 0;
+    for (let n = at; n < s.length; n++) {
+      if (s[n] === '\\') { n++; continue; }
+      if (s[n] === open) depth++;
+      if (s[n] === close && --depth === 0) return n + 1;
+    }
+    return -1;
+  }
+  function outside(s) {
+    let out = '', i = 0;
+    const two = new Set(['frac', 'dfrac', 'tfrac', 'binom', 'overset', 'underset', 'stackrel']);
+    const one = new Set(['sqrt', 'overline', 'underline', 'bar', 'vec', 'hat', 'widehat', 'overrightarrow', 'overleftrightarrow', 'mathrm', 'mathbf', 'mathit', 'mathbb', 'mathsf', 'mathtt', 'mathcal', 'boldsymbol', 'boxed', 'text', 'textrm', 'textnormal', 'operatorname']);
+    const zero = new Set(['times', 'div', 'cdot', 'pm', 'mp', 'pi', 'theta', 'alpha', 'beta', 'gamma', 'delta', 'epsilon', 'lambda', 'mu', 'sigma', 'omega', 'infty', 'le', 'leq', 'ge', 'geq', 'ne', 'neq', 'approx', 'equiv', 'parallel', 'perp', 'triangle', 'angle', 'circ', 'degree', 'square', 'colon', 'ldots', 'cdots', 'therefore', 'because', 'to', 'rightarrow', 'longrightarrow', 'Rightarrow', 'Longrightarrow', 'implies', 'impliedby', 'iff', 'leftrightarrow', 'Leftarrow', 'leftarrow', 'mapsto', 'sim', 'simeq', 'cong', 'notin', 'in', 'subset', 'supset', 'subseteq', 'supseteq', 'cup', 'cap', 'emptyset', 'varnothing', 'forall', 'exists', 'neg', 'land', 'lor', 'lnot', 'quad', 'qquad', 'enspace', 'vert', 'Vert', 'lvert', 'rvert', 'lVert', 'rVert']);
+    while (i < s.length) {
+      const match = s.slice(i).match(/^\\([A-Za-z]+)/);
+      if (!match || (i > 0 && s[i - 1] === '\\')) { out += s[i++]; continue; }
+      const command = match[1], groups = two.has(command) ? 2 : one.has(command) ? 1 : zero.has(command) ? 0 : -1;
+      if (groups < 0) { out += s[i++]; continue; }
+      let end = i + match[0].length, valid = true;
+      if (command === 'sqrt' && s[end] === '[') { const next = balanced(s, end, '[', ']'); if (next < 0) valid = false; else end = next; }
+      for (let n = 0; n < groups && valid; n++) {
+        while (/\s/.test(s[end] || '') && end < s.length) end++;
+        const next = balanced(s, end, '{', '}');
+        if (next < 0) valid = false; else end = next;
+      }
+      if (!valid) { out += s[i++]; continue; }
+      out += '$' + s.slice(i, end) + '$'; i = end;
+    }
+    return out;
+  }
+  let result = '', start = 0;
+  const math = /\$\$[\s\S]*?\$\$|\$[^$]*\$/g;
+  for (const match of value.matchAll(math)) { result += outside(value.slice(start, match.index)) + match[0]; start = match.index + match[0].length; }
+  return result + outside(value.slice(start));
+};const normalizeResult=function normalizeResult(value) {
+  if (!value || typeof value !== 'object') return value;
+  const copy = { ...value };
+  for (const key of ['q', 'stem', 'question', 'a', 'answer', 'e', 'solution']) if (typeof copy[key] === 'string') copy[key] = normalizeText(copy[key]);
+  for (const key of ['c', 'choices']) if (Array.isArray(copy[key])) copy[key] = copy[key].map(v => normalizeText(String(v)));
+  return copy;
+};const REGISTER=function(g){const make=g.make;return R(Object.assign({},g,{make:function(){return normalizeResult(make.apply(g,arguments));}}));};
+(()=>{
+'use strict';
+const P="native_07db4159c139f1ee1e87",API=window.TASK_NATIVE_PACKS&&window.TASK_NATIVE_PACKS[P];if(!API)throw Error('native pack not loaded: '+P);
+window.TASK_NATIVE_ROUTES=window.TASK_NATIVE_ROUTES||Object.create(null);const K="attach_na_4d60807238bf";if(typeof CALLS!=='undefined')CALLS[K]=1;if(window.TASK_NATIVE_ROUTES[K])return;window.TASK_NATIVE_ROUTES[K]=1;
+const M={"j01be4698a0038654":"j01be4698a0038654","jd077ac1df1f144af":"jd077ac1df1f144af","jca6fb1884f0ae19b":"jca6fb1884f0ae19b","j8f62eb1d12da92d6":"j8f62eb1d12da92d6","jfd48c53dfa59a0ed":"jfd48c53dfa59a0ed","j516a046de0904c77":"j516a046de0904c77","j03aa2e8f69044520":"j03aa2e8f69044520","j8c3a727d2399e0a3":"j8c3a727d2399e0a3","jdce80444633cc356":"jdce80444633cc356","j5d5545406f8c3351":"j5d5545406f8c3351","jec52e62700e39565":"jec52e62700e39565","j5bf2e70db2918fbf":"j5bf2e70db2918fbf","ja95a00aa279518bc":"ja95a00aa279518bc","j7217e62115a6b422":"j7217e62115a6b422","j9a3f089d1c4ef448":"j9a3f089d1c4ef448","j5c4024b11b15a58c":"j5c4024b11b15a58c","j998f1f6b6e36eacb":"j998f1f6b6e36eacb","j090bda9434f774b5":"j090bda9434f774b5","j8ccce6ec982351d2":"j8ccce6ec982351d2","j3f928bf4dca4d933":"j3f928bf4dca4d933","j12d95420def39498":"j12d95420def39498","j3d0b5b1559d39cd1":"j3d0b5b1559d39cd1","jcac8d1eccc436e13":"jcac8d1eccc436e13","j6990a924eb84a6b0":"j6990a924eb84a6b0","jd3e1fa5a96e1a41d":"jd3e1fa5a96e1a41d","jae4e33a986b475fd":"jae4e33a986b475fd","j2f5645d867d14f32":"j2f5645d867d14f32","jf5d5dea4f7ded352":"jf5d5dea4f7ded352","j56435b584c1570cb":"j56435b584c1570cb","jeb551d2972fe712f":"jeb551d2972fe712f","j854d53c177861cde":"j854d53c177861cde","jffecdbbcb66f65b8":"jffecdbbcb66f65b8","jb0b0b120624430a5":"jb0b0b120624430a5","j48b0c5ce628a6afc":"j48b0c5ce628a6afc","j4995a6d2ec53d0eb":"j4995a6d2ec53d0eb","ja5b6b31986799932":"ja5b6b31986799932","jde8f02bdc664f261":"jde8f02bdc664f261","j2b0057a9c325abdf":"j2b0057a9c325abdf","jc3081374fa264067":"jc3081374fa264067","j228d06a0da0fd983":"j228d06a0da0fd983","je5c153503803d2f4":"je5c153503803d2f4","j9caa81091a2daccd":"j9caa81091a2daccd","jd2ce2ae928f8e893":"jd2ce2ae928f8e893","ja257d2570a83c9b8":"ja257d2570a83c9b8","j185d7e58dd8884f2":"j185d7e58dd8884f2","jf019d496cb845946":"jf019d496cb845946","j3a678b403d0ec3ec":"j3a678b403d0ec3ec","j47a2bd3bfad4764c":"j47a2bd3bfad4764c","j111aec4704d8375c":"j111aec4704d8375c","j218aa52dd0548cc7":"j218aa52dd0548cc7","ja6c4e691c48ba34b":"ja6c4e691c48ba34b","jf42650e9b3a5209c":"jf42650e9b3a5209c","j3231aea3f4fd5658":"j3231aea3f4fd5658","jf76f7b7be6000ab1":"jf76f7b7be6000ab1","jabb8e0377f1c016b":"jabb8e0377f1c016b","j35149a4546e719e4":"j35149a4546e719e4","j69962c3be53b5a83":"j69962c3be53b5a83","j662398b035eb51fb":"j662398b035eb51fb","j395e6c05114c115e":"j395e6c05114c115e","j82be67aeb1ad3607":"j82be67aeb1ad3607","j02fd060b7ec58d40":"j02fd060b7ec58d40","ja8163cc8f18646ce":"ja8163cc8f18646ce","je69fe88ac94aaf0a":"je69fe88ac94aaf0a","jb882dc342502d620":"jb882dc342502d620","j4b386e07b8726be1":"j4b386e07b8726be1","ja18c23b80b029af6":"ja18c23b80b029af6","jae27d704212aff54":"jae27d704212aff54","j0fe78861dc05bea3":"j0fe78861dc05bea3","j90844faa3f35d1ce":"j90844faa3f35d1ce","j5c501bc0f8a7fc1d":"j5c501bc0f8a7fc1d","ja8f0e9a849ac1636":"ja8f0e9a849ac1636","j27ae4d75211a2741":"j27ae4d75211a2741","j26900146beddd095":"j26900146beddd095","j392d66b1f4b1f994":"j392d66b1f4b1f994","jabe299b774bdb4f1":"jabe299b774bdb4f1","je89fcf7aaf4f8e21":"je89fcf7aaf4f8e21","jcbbc2859463ea0fa":"jcbbc2859463ea0fa","j0b09ba402cbbd3e8":"j0b09ba402cbbd3e8","j1f257e2cdacb508c":"j1f257e2cdacb508c","jd0109f333f9b2bc7":"jd0109f333f9b2bc7","jfb3f9fc56218430a":"jfb3f9fc56218430a","j664870c4d6a9f1f3":"j664870c4d6a9f1f3","jb30b0d18b3f84467":"jb30b0d18b3f84467","j1ab590714838f3ac":"j1ab590714838f3ac","ja8596f1a019138fd":"ja8596f1a019138fd","jc737dafd9cce10d6":"jc737dafd9cce10d6","jb813bdcd1193da77":"jb813bdcd1193da77","j999dfac074f0a6db":"j999dfac074f0a6db","j77c0b10c1dbb219c":"j77c0b10c1dbb219c","j09c3c5783a237f1f":"j09c3c5783a237f1f"};const TYPES=[{"id":"j01be4698a0038654","lv":4},{"id":"jd077ac1df1f144af","lv":4},{"id":"jca6fb1884f0ae19b","lv":3},{"id":"j8f62eb1d12da92d6","lv":3},{"id":"jfd48c53dfa59a0ed","lv":4},{"id":"j516a046de0904c77","lv":3},{"id":"j03aa2e8f69044520","lv":3},{"id":"j8c3a727d2399e0a3","lv":3},{"id":"jdce80444633cc356","lv":2},{"id":"j5d5545406f8c3351","lv":3},{"id":"jec52e62700e39565","lv":2},{"id":"j5bf2e70db2918fbf","lv":4},{"id":"ja95a00aa279518bc","lv":4},{"id":"j7217e62115a6b422","lv":4},{"id":"j9a3f089d1c4ef448","lv":4},{"id":"j5c4024b11b15a58c","lv":4},{"id":"j998f1f6b6e36eacb","lv":4},{"id":"j090bda9434f774b5","lv":4},{"id":"j8ccce6ec982351d2","lv":4},{"id":"j3f928bf4dca4d933","lv":1},{"id":"j12d95420def39498","lv":2},{"id":"j3d0b5b1559d39cd1","lv":1},{"id":"jcac8d1eccc436e13","lv":3},{"id":"j6990a924eb84a6b0","lv":4},{"id":"jd3e1fa5a96e1a41d","lv":3},{"id":"jae4e33a986b475fd","lv":2},{"id":"j2f5645d867d14f32","lv":3},{"id":"jf5d5dea4f7ded352","lv":3},{"id":"j56435b584c1570cb","lv":3},{"id":"jeb551d2972fe712f","lv":3},{"id":"j854d53c177861cde","lv":3},{"id":"jffecdbbcb66f65b8","lv":3},{"id":"jb0b0b120624430a5","lv":2},{"id":"j48b0c5ce628a6afc","lv":2},{"id":"j4995a6d2ec53d0eb","lv":3},{"id":"ja5b6b31986799932","lv":2},{"id":"jde8f02bdc664f261","lv":2},{"id":"j2b0057a9c325abdf","lv":2},{"id":"jc3081374fa264067","lv":3},{"id":"j228d06a0da0fd983","lv":2},{"id":"je5c153503803d2f4","lv":2},{"id":"j9caa81091a2daccd","lv":2},{"id":"jd2ce2ae928f8e893","lv":4},{"id":"ja257d2570a83c9b8","lv":4},{"id":"j185d7e58dd8884f2","lv":4},{"id":"jf019d496cb845946","lv":2},{"id":"j3a678b403d0ec3ec","lv":1},{"id":"j47a2bd3bfad4764c","lv":2},{"id":"j111aec4704d8375c","lv":2},{"id":"j218aa52dd0548cc7","lv":3},{"id":"ja6c4e691c48ba34b","lv":3},{"id":"jf42650e9b3a5209c","lv":2},{"id":"j3231aea3f4fd5658","lv":2},{"id":"jf76f7b7be6000ab1","lv":2},{"id":"jabb8e0377f1c016b","lv":3},{"id":"j35149a4546e719e4","lv":1},{"id":"j69962c3be53b5a83","lv":1},{"id":"j662398b035eb51fb","lv":1},{"id":"j395e6c05114c115e","lv":3},{"id":"j82be67aeb1ad3607","lv":3},{"id":"j02fd060b7ec58d40","lv":2},{"id":"ja8163cc8f18646ce","lv":2},{"id":"je69fe88ac94aaf0a","lv":2},{"id":"jb882dc342502d620","lv":2},{"id":"j4b386e07b8726be1","lv":2},{"id":"ja18c23b80b029af6","lv":2},{"id":"jae27d704212aff54","lv":2},{"id":"j0fe78861dc05bea3","lv":2},{"id":"j90844faa3f35d1ce","lv":2},{"id":"j5c501bc0f8a7fc1d","lv":2},{"id":"ja8f0e9a849ac1636","lv":2},{"id":"j27ae4d75211a2741","lv":2},{"id":"j26900146beddd095","lv":2},{"id":"j392d66b1f4b1f994","lv":3},{"id":"jabe299b774bdb4f1","lv":3},{"id":"je89fcf7aaf4f8e21","lv":2},{"id":"jcbbc2859463ea0fa","lv":3},{"id":"j0b09ba402cbbd3e8","lv":3},{"id":"j1f257e2cdacb508c","lv":4},{"id":"jd0109f333f9b2bc7","lv":2},{"id":"jfb3f9fc56218430a","lv":3},{"id":"j664870c4d6a9f1f3","lv":2},{"id":"jb30b0d18b3f84467","lv":2},{"id":"j1ab590714838f3ac","lv":2},{"id":"ja8596f1a019138fd","lv":2},{"id":"jc737dafd9cce10d6","lv":3},{"id":"jb813bdcd1193da77","lv":3},{"id":"j999dfac074f0a6db","lv":4},{"id":"j77c0b10c1dbb219c","lv":3},{"id":"j09c3c5783a237f1f","lv":4}];
+REGISTER({unit:"61-06-02",types:TYPES,make:function(t,seed){const x=API.generateItem(M[String(t)],seed>>>0);if(!x)throw Error('empty generator');return{question:String(x.q??x.stem??x.question??''),choices:Array.isArray(x.c)&&x.c.length?x.c.map(String):Array.isArray(x.choices)&&x.choices.length?x.choices.map(String):undefined,answer:x.a??x.answer,solution:String(x.e??x.solution??''),figure:(typeof TASK_RENDER_FIGURE==='function'?TASK_RENDER_FIGURE(x.figure):x.figure)||undefined};}});
+})();
+
+})(REGISTER);
