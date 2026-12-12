@@ -1502,3 +1502,7 @@ REGISTER((function (H) {
 
 })((function (R) { const ok = new Set(["x27m2pyth05","x27m2pyth07","x27m2pyth08"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
 
+
+/* TASK_F9_ATTACH_BEGIN */
+(()=>{const P="middle_code_97eae7a7fe6b85819b53",A=window.TASK_CODE_PARTS&&window.TASK_CODE_PARTS[P];if(!A)throw Error('middle shared code not loaded: '+P);try{new Function('REGISTER',A.join(''))(REGISTER);}finally{delete window.TASK_CODE_PARTS[P];}})();
+/* TASK_F9_ATTACH_END */

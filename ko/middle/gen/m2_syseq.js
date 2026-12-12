@@ -13733,3 +13733,7 @@ REGISTER({unit:"m2_syseq",types:__F1_TYPES,make:function(t,seed){const type=__F1
 
 })(R,H);
 })(REGISTER,H);
+
+/* TASK_F9_ATTACH_BEGIN */
+(()=>{const P="middle_code_9b19758b981ab43361b2",A=window.TASK_CODE_PARTS&&window.TASK_CODE_PARTS[P];if(!A)throw Error('middle shared code not loaded: '+P);try{new Function('REGISTER',A.join(''))(REGISTER);}finally{delete window.TASK_CODE_PARTS[P];}})();
+/* TASK_F9_ATTACH_END */
