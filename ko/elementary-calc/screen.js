@@ -332,8 +332,6 @@ const EDITS={"i2105024":[["choices","털의 있고 없음","털이 있고 없음
 function applyEdits(r,id){const L=EDITS[id];if(!L||r.edited)return r;r.edited=1;for(const [f,a,b,x] of L){const g=t=>typeof t!=='string'?t:x?t.replace(new RegExp(a,'g'),b):t.split(a).join(b);if(f==='choices'){if(r.choices)r.choices=r.choices.map(g);}else r[f]=g(r[f]);}return r;}
 for(const u of UNITS)u.types=u.types.filter(t=>!HIDE2.has(t.id));
 const BOOK=[];for(const u of UNITS.filter(has)){const k=u.id.slice(0,5);let g=BOOK.find(x=>x.id===k);if(!g)BOOK.push(g={id:k,grade:u.grade,sem:u.sem,big:u.big,title:u.big,types:[],figs:[],calls:[],subs:[]});g.subs.push(u);g.types.push(...u.types);for(const f of u.figs)if(!g.figs.includes(f))g.figs.push(f);for(const c of u.calls)if(!g.calls.includes(c))g.calls.push(c);}
-// 단계 다시 매기기(임시, 유형이 더 늘어날 때까지): 대단원의 유형을 원래 단계 순(같으면 원래 순서)으로 줄 세운 뒤 정확히 4등분해 1~4단계로 다시 정한다. 원래 단계는 lv0 에 남겨 둔다.
-for(const g of BOOK){const ts=g.types.map((t,i)=>({t,i})).sort((a,b)=>(a.t.lv0===undefined?a.t.lv:a.t.lv0)-(b.t.lv0===undefined?b.t.lv:b.t.lv0)||a.i-b.i),n=ts.length;ts.forEach((x,k)=>{if(x.t.lv0===undefined)x.t.lv0=x.t.lv;x.t.lv=Math.min(4,Math.floor(k*4/n)+1);});}
 // 옛 소단원 주소(31-01-02)는 그 대단원으로
 const unitById=id=>id?BOOK.find(g=>g.id===id.slice(0,5)):undefined;
 const TYPE=new Map();for(const u of BOOK)for(const t of u.types)TYPE.set(t.id,{t,u});
