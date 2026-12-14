@@ -64,7 +64,7 @@ function fitFig(box,maxW,maxH){const t=box.querySelector('.htmlfig');if(t){t.sty
   let W=w,H=h;if(b&&b.width>5&&b.height>5){const p=7;W=b.width+2*p;H=b.height+2*p;s.setAttribute('viewBox',[b.x-p,b.y-p,W,H].join(' '));}
   s.dataset.fit=[med,W,H].join(' ');}
  const [med,w,h]=s.dataset.fit.split(' ').map(Number);
- let k=med?FS/med:Math.min(1,300/w);const want=k;k=Math.min(k,maxW/w,maxH/h);
+ let k=med?FS/med:Math.min(1,300/w);const want=k;k=Math.min(k,maxW/w,maxH/h)*.8;
  s.style.width=(w*k)+'px';s.style.height=(h*k)+'px';readable(s,k);box.dataset.need=Math.round(w*want);return med?k/want:1;}
 // 넓은 그림은 줄여도 글자는 10px 아래로 안 가게, 보기 기호가 축 이름 y 와 겹치면 왼쪽으로 비킨다
 function readable(s,k){const T=[...s.querySelectorAll('text')];
@@ -125,7 +125,7 @@ function cell(r,no,grouped){const d=document.createElement('div'),L=r.L;d.classN
  if(showAns)h+=ansHtml(r);else if(L.kind==='h'&&!r.choices)h+='<div class="work"></div>';
  d.innerHTML='<span class="no">'+no+'</span><div class="qb">'+h+'</div><button class="re" hidden aria-hidden="true" tabindex="-1"></button>'+(r.lv?'<span class="lvt">'+r.lv+'단계</span>':'');fixMinus(d);fixFig(d);return d;}
 // 2단 편집: 단 폭 348, 반 칸 2열(사이 14), 번호 자리 29
-const COL=348,colW=c=>(c===2?(COL-14)/2:COL)-29,FIGH=300,WIDEN=.8;
+const COL=348,colW=c=>(c===2?(COL-14)/2:COL)-29,FIGH=300,WIDEN=.64;
 function fixChoices(el){for(const c of el.querySelectorAll('.ch')){const D=[...c.children];for(const d of D)d.style.whiteSpace='nowrap';
  const bad=()=>c.scrollWidth>c.clientWidth+1||D.some(d=>d.scrollWidth>d.clientWidth+1);
  const wrapped=()=>D.some(d=>Math.abs(d.offsetTop-D[0].offsetTop)>14);
