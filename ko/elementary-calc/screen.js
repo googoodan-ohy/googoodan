@@ -352,10 +352,11 @@ function paintPick(){btns($('grades'),[1,2,3,4,5,6].map(g=>({v:g,label:'초'+g,o
  btns($('levels'),[1,2,3,4].map(l=>({v:l,label:l+'단계',off:!U.types.some(t=>t.lv===l)})),l=>LV.has(l),l=>{if(LV.has(l)){if(LV.size>1)LV.delete(l);else return;}else LV.add(l);paintPick();single();});}
 // 고른 단원만으로 바로 보기(담아 만든 문제지에서 나옴). 그사이 다른 것을 고르면 앞 것은 버린다
 let ticket=0;
-function single(cb){const t=++ticket,u=U;MIX=null;loadUnit(u,()=>{if(t!==ticket)return;generate();if(cb)cb();});}
+const later=f=>requestAnimationFrame(()=>setTimeout(f,0));
+function single(cb){const t=++ticket,u=U;MIX=null;later(()=>loadUnit(u,()=>{if(t!==ticket)return;generate();if(cb)cb();}));}
 function setUnit(id,want,cb){U=unitById(id);const have=[...new Set(U.types.map(t=>t.lv))];LV=new Set((want||[]).filter(l=>have.includes(l)));if(!LV.size)LV=new Set(have);items=[];paintPick();single(cb);}
 // 담아 만든 문제지를 보는 중의 문제 수는 담기에만 쓴다
-$('n').onchange=()=>{if(!MIX)single();};$('again').onclick=()=>generate();
+$('n').onchange=()=>{if(!MIX)single();};$('again').onclick=()=>later(generate);
 // ---- 담기 (basket.js, 초·중·고 공통 규격)
 function checkEntry(e){const u=e&&unitById(String(e.u||''));if(!u||u.id!==e.u)return null;const lv=[...new Set(String(e.lv||''))].sort().filter(l=>u.types.some(t=>t.lv===+l)).join(''),n=Math.floor(+e.n);return lv&&n>=1?{u:u.id,lv,n:Math.min(n,100)}:null;}
 const BK=BasketUI.init({key:'ggdBasket.elem',max:100,check:checkEntry,label:e=>unitLabel(unitById(e.u))+' · '+[...e.lv].join('·')+'단계 · '+e.n+'문항',makeText:'문제지 만들기',

@@ -1,3 +1,4 @@
+const later=f=>requestAnimationFrame(()=>setTimeout(f,0));
 const $=id=>document.getElementById(id);
 const H0=new URLSearchParams(location.hash.slice(1));
 let U,LV=new Set(),items=[],showAns=false,counter=(+H0.get('seed')||Date.now()%1000000)>>>0;
@@ -259,7 +260,7 @@ const first=(g,s)=>BOOK.find(u=>has(u)&&u.grade===g&&u.sem===s)||BOOK.find(u=>ha
 function paintPick(){btns($('grades'),[1,2,3].map(g=>({v:g,label:'중'+g,off:!BOOK.some(u=>has(u)&&u.grade===g)})),g=>g===U.grade,g=>setUnit(first(g,U.sem).id));
  btns($('sems'),[1,2].map(s=>({v:s,label:s+'학기',off:!BOOK.some(u=>has(u)&&u.grade===U.grade&&u.sem===s)})),s=>s===U.sem,s=>setUnit(first(U.grade,s).id));
  btns($('units'),BOOK.filter(g=>g.grade===U.grade&&g.sem===U.sem).map(g=>({v:g.id,label:g.big+(has(g)?'':' (준비 중)'),off:!has(g)})),id=>id===U.id,id=>setUnit(id));
- btns($('levels'),[1,2,3,4].map(l=>({v:l,label:l+'단계',off:!U.list.some(t=>t.lv===l)})),l=>LV.has(l),l=>{if(LV.has(l)){if(LV.size>1)LV.delete(l);else return;}else LV.add(l);MIX=null;paintPick();generate();});}
+ btns($('levels'),[1,2,3,4].map(l=>({v:l,label:l+'단계',off:!U.list.some(t=>t.lv===l)})),l=>LV.has(l),l=>{if(LV.has(l)){if(LV.size>1)LV.delete(l);else return;}else LV.add(l);MIX=null;paintPick();later(generate);});}
 // 옛 주소의 단원 이름(m1_factor)은 그 단원이 든 대단원으로
 const unitById=id=>BOOK.find(g=>has(g)&&(g.id===id||g.subs.includes(id)));
 let want=0;
@@ -287,7 +288,7 @@ function replace(i){if(busy)return;const cur=items[i],here=new Set(items.map(r=>
  const done=()=>{render('');saveHash();};
  if(calc(cur))for(const t of [same.find(t=>t.id===cur.t),...shuffle(same)]){const r=draw(t,used);if(r&&group(r)===group(cur)){r.m=cur.m;items[i]=r;return done();}}
  for(const t of cand){const r=draw(t,used);if(!r)continue;r.L.cols=1;r.solo=cur.solo||!(cur.L.cols===1&&group(r)===group(cur));r.m=cur.m;items[i]=r;return done();}}
-$('n').onchange=()=>{MIX=null;generate();};$('again').onclick=()=>generate();
+$('n').onchange=()=>{MIX=null;later(generate);};$('again').onclick=()=>later(generate);
 $('ans').onclick=()=>{showAns=!showAns;$('ans').textContent=showAns?'시험지':'정답지';render('');saveHash();};
 $('print').onclick=()=>window.print();$('go').onclick=()=>{document.body.dataset.screen='sheet';fit();scrollTo(0,0);};$('back').onclick=()=>{document.body.dataset.screen='pick';};
 $('gk').onchange=()=>{const bw=$('gk').value==='bw';document.body.classList.toggle('bw',bw);document.body.dataset.gk=bw?'bw':'color';if(items.length)saveHash();};

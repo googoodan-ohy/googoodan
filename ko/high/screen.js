@@ -1,3 +1,4 @@
+const later=f=>requestAnimationFrame(()=>setTimeout(f,0));
 // 화면: 선택(과목·단원·단계) -> 문항 고르기 -> A4 2단 배치. 초등 연산 문제지(ggd_elem_argon/screen.js)와 같은 모양·흐름, 수식만 KaTeX
 const $=id=>document.getElementById(id);
 const H0=new URLSearchParams(location.hash.slice(1));
@@ -207,7 +208,7 @@ const has=u=>u.types.length>0;
 const first=s=>UNITS.find(u=>u.subject===s&&has(u));
 function paintPick(){btns($('subjects'),SUBJECTS.map(s=>({v:s,label:s,off:!first(s)})),s=>s===U.subject,s=>setUnit(first(s).id));
  btns($('units'),UNITS.filter(u=>u.subject===U.subject).map(u=>({v:u.id,label:u.title+(has(u)?'':' (준비 중)'),off:!has(u)})),id=>id===U.id,id=>setUnit(id));
- btns($('levels'),[1,2,3,4].map(l=>({v:l,label:l+'단계',off:!U.types.some(t=>t.lv===l)})),l=>LV.has(l),l=>{if(LV.has(l)){if(LV.size>1)LV.delete(l);else return;}else LV.add(l);MIX=null;paintPick();generate();});}
+ btns($('levels'),[1,2,3,4].map(l=>({v:l,label:l+'단계',off:!U.types.some(t=>t.lv===l)})),l=>LV.has(l),l=>{if(LV.has(l)){if(LV.size>1)LV.delete(l);else return;}else LV.add(l);MIX=null;paintPick();later(generate);});}
 function setUnit(id,lvs,cb){U=unitById(id)||UNITS.find(has);const have=[...new Set(U.types.map(t=>t.lv))];LV=new Set((lvs||[]).filter(l=>have.includes(l)));if(!LV.size)LV=new Set(have);
  const w=++want;busy=true;MIX=null;items=[];paintPick();$('pages').innerHTML='';delete document.body.dataset.n;$('note').textContent='문제를 불러오는 중입니다.';
  loadFor([U],()=>{if(w!==want)return;busy=false;generate();if(cb)cb();});}
@@ -227,7 +228,7 @@ const CART_API={key:'ggdHighCart1',
  current:()=>({u:U.id,l:[...LV].sort().join('')}),
  info:b=>{const u=unitById(b.u);return u&&b.l.split('').every(l=>u.types.some(t=>t.lv===+l))?{chip:u.subject,name:u.title}:null;},
  make:makeMix,removed:dropEntries};
-$('n').onchange=()=>{MIX=null;generate();};$('again').onclick=()=>generate();
+$('n').onchange=()=>{MIX=null;later(generate);};$('again').onclick=()=>later(generate);
 $('ans').onclick=()=>{showAns=!showAns;$('ans').textContent=showAns?'문제지':'정답지';render();saveHash();};
 $('print').onclick=()=>window.print();$('go').onclick=()=>{document.body.dataset.screen='sheet';fit();};$('back').onclick=()=>{document.body.dataset.screen='pick';};
 $('gk').onchange=()=>{document.body.classList.toggle('bw',$('gk').value==='bw');if(items.length)saveHash();};
