@@ -7,7 +7,8 @@ const rand=n=>{let t=nextSeed();t^=t>>>15;t=Math.imul(t,2246822519)>>>0;t^=t>>>1
 const shuffle=a=>{const c=a.slice();for(let i=c.length-1;i>0;i--){const j=rand(i+1);[c[i],c[j]]=[c[j],c[i]];}return c;};
 const figWait={};
 const VER=window.VER||{};
-function loadScript(src,cb){if(figWait[src]){figWait[src].push(cb);return;}figWait[src]=[cb];const s=document.createElement('script');s.src=src+(VER[src]?'?v='+VER[src]:'');s.onload=()=>{const q=figWait[src];delete figWait[src];q.forEach(f=>f());};s.onerror=()=>{delete figWait[src];s.remove();$('note').textContent='필요한 파일을 불러오지 못했습니다: '+src;};document.body.appendChild(s);}
+function loadScript(src,cb){const dp=(window.NADEPS||{})[src],ld=loadScript.ld||(loadScript.ld={});if(dp&&!ld[src]){const need=dp.filter(k=>!ld['shk/'+k]);let n=need.length;const go=()=>{ld[src]=1;loadScript0(src,cb);};if(!n)return go();need.forEach(k=>loadScript0('shk/'+k+'.js',()=>{ld['shk/'+k]=1;if(--n===0)go();}));return;}loadScript0(src,cb);}
+function loadScript0(src,cb){if(figWait[src]){figWait[src].push(cb);return;}figWait[src]=[cb];const s=document.createElement('script');s.src=src+(VER[src]?'?v='+VER[src]:'');s.onload=()=>{const q=figWait[src];delete figWait[src];q.forEach(f=>f());};s.onerror=()=>{delete figWait[src];s.remove();$('note').textContent='필요한 파일을 불러오지 못했습니다: '+src;};document.body.appendChild(s);}
 // 단원 데이터 지연 읽기: 게시판(window.LAZY)은 생성기 gen/호출.js, 그림 도구 fig/단원.js 를 고른 단원만 읽는다
 function loadUnit(u,cb){const c=window.LAZY&&u.calls.find(c=>!CALLS[c]);if(c)return loadScript('gen/'+c+'.js',()=>loadUnit(u,cb));
  const f=u.figs.find(f=>!(window.FIGS&&window.FIGS[f]));if(f)return loadScript('fig/'+f+'.js',()=>loadUnit(u,cb));cb();}

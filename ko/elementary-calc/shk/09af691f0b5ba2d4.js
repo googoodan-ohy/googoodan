@@ -1,0 +1,1 @@
+window.TASK_NATIVE_SHARED["09af691f0b5ba2d4bf1c81a1bcdb7c15b7012cc508928182a743e6c11deab000"]="const A=require('./초6-1_전체생성기.js');module.exports={generateItem:(id,seed)=>A.generateItem(id,seed)};";
