@@ -44,15 +44,14 @@ REGISTER((function (H) {
     level: 4,
     gen(R) {
       const mode = R.int(0, 1);
-      let d1 = R.int(3, 9), n1 = R.int(1, d1 - 1);
-      while (H.gcd(n1, d1) !== 1) n1 = R.int(1, d1 - 1);
-      let d2 = R.int(3, 9), n2 = R.int(1, d2 - 1);
-      while (d2 === d1 || H.gcd(n2, d2) !== 1 || n2 * d1 === n1 * d2) {
-        d2 = R.int(3, 9);
-        n2 = R.int(1, d2 - 1);
-      }
-      if (n2 * d1 < n1 * d2) {
-        const tn = n1, td = d1; n1 = n2; d1 = d2; n2 = tn; d2 = td;
+      let d1, n1, d2, n2;
+      while (true) {
+        d1 = R.int(3, 9); n1 = R.int(1, d1 - 1);
+        d2 = R.int(3, 9); n2 = R.int(1, d2 - 1);
+        if (d2 === d1 || H.gcd(n1, d1) !== 1 || H.gcd(n2, d2) !== 1 || n2 * d1 === n1 * d2) continue;
+        if (n2 * d1 < n1 * d2) { const tn = n1, td = d1; n1 = n2; d1 = d2; n2 = tn; d2 = td; }
+        if (mode === 0 && n1 * d2 + n2 * d1 > d1 * d2) continue;
+        break;
       }
       const ansN = n2 * d1, ansD = d2 * n1;
       const correct = fmtTex(ansN, ansD) + '배';

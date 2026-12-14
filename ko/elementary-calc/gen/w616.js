@@ -330,6 +330,9 @@ REGISTER((function (H) {
       ];
       const [d1, d2, d3] = R.sample(dimsPool, 3);
       const oddIdx = R.int(0, 2); // 다른 모양의 작은 상자를 넣은 상자
+      const colors = ['파랑', '초록', '노랑', '주황'];
+      const pairColor = R.pick(colors);
+      const oddColor = R.pick(colors.filter(c => c !== pairColor));
       const items = [d1, d2, d3].map((dim, idx) => {
         const label = ['가', '나', '다'][idx];
         const isOdd = idx === oddIdx;
@@ -339,7 +342,7 @@ REGISTER((function (H) {
           ny: isOdd ? 1 : dim[1],
           nz: isOdd ? 2 : dim[2],
           singleBox: true,
-          color: R.pick(['파랑', '초록', '노랑', '주황'])
+          color: isOdd ? oddColor : pairColor
         };
       });
       const pair = ['가', '나', '다'].filter((_, idx) => idx !== oddIdx);
@@ -374,6 +377,7 @@ REGISTER((function (H) {
       const [d1, d2, d3] = R.sample(dimsPool, 3);
       const oddIdx = R.int(0, 2);
       const baseColor = R.pick(['파랑', '초록', '주황', '보라']);
+      const oddColor = baseColor === '\uD30C\uB791' ? '\uC8FC\uD669' : '\uD30C\uB791';
       const items = [d1, d2, d3].map((dim, idx) => {
         const label = ['가', '나', '다'][idx];
         const isOdd = idx === oddIdx;
@@ -383,7 +387,7 @@ REGISTER((function (H) {
           ny: isOdd ? 1 : dim[1],
           nz: isOdd ? 2 : dim[2],
           singleBox: true,
-          color: baseColor
+          color: isOdd ? oddColor : baseColor
         };
       });
       const pair = ['가', '나', '다'].filter((_, idx) => idx !== oddIdx);

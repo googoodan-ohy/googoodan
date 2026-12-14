@@ -157,7 +157,7 @@ REGISTER((function (H) {
         tool: 'drawFracVisualE164H',
         input: {
           mode: 'strips',
-          items: [{ parts: q, shaded: p, color: drink.color, rightFrac: num + '/' + den + ' L', show01: true }]
+          items: [{ parts: q, shaded: p, color: drink.color, rightFrac: num + '/' + den, rightUnit: 'L', show01: true }]
         }
       };
 
@@ -1317,6 +1317,25 @@ REGISTER((function (H) {
       const t = T.find(x => x.id === typeId);
       const r = H.norm(t.gen(H.rng(seed)));
       if (r.figure && r.figure.tool === 'drawFracBoxE166H' && r.figure.input && r.figure.input.lines) r.figure.input.lines = r.figure.input.lines.map(fixEq);
+      if (typeId === 'w51101' && r.figure && r.figure.input && r.figure.input.items && r.figure.input.items[0]) {
+        const item = r.figure.input.items[0];
+        const frac = String(item.rightFrac || '').match(/(\d+)\/(\d+)/);
+        // Show the given fraction at its original resolution instead of the
+        // already-reduced strip, which disclosed the answer visually.
+        if (frac) { item.shaded = Number(frac[1]); item.parts = Number(frac[2]); }
+      }
+      if (r.figure && r.figure.tool === 'drawFracDiagramE164H' && r.figure.input &&
+          ['w51102', 'w51105', 'w51112', 'w51109', 'w51123', 'w51124'].includes(typeId)) {
+        r.figure.input.fontSize = 15;
+      }
+      if (['w51110', 'w51111'].includes(typeId) && r.figure && r.figure.input && r.figure.input.lines) {
+        // Put the two equivalence rows on separate lines so fraction boxes do
+        // not collide with the closing parentheses in the narrow figure.
+        const line = r.figure.input.lines[0];
+        const arrow = line.indexOf('->');
+        const split = line.indexOf(' , ', arrow + 2);
+        if (arrow >= 0 && split >= 0) r.figure.input.lines = [line.slice(0, split), line.slice(split + 3)];
+      }
       return r;
     }
   };

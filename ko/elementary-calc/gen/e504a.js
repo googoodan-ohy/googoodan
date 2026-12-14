@@ -274,8 +274,8 @@ REGISTER((function (H) {
       const wSum = w1 + w2;
       const lines = [
         `M(${w1},${n1},${d1}) + M(${w2},${n2},${d2}) = M(${w1},[㉠],${L}) + M(${w2},[㉡],${L})`,
-        `= (${w1} + ${w2}) + ( F(${a1},${L}) + F(${a2},${L}) )`,
-        `= ${wSum} + F([㉢],${L}) = ${wSum} + M(1,${rem},${L}) = M([㉣],${rem},${L})`
+        `= (${w1} + ${w2}) + ( F([㉠],${L}) + F([㉡],${L}) )`,
+        `= ${wSum} + F([㉢],${L}) = M([㉣],${rem},${L})`
       ];
       const figure = {
         tool: 'drawFracBoxE169H',

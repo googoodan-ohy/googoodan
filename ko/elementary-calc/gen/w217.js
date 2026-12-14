@@ -866,7 +866,7 @@ REGISTER((function (H) {
         for (let i = 0; i < 7; i++) {
           const pos = (startPos + i * dir) % 6;
           const col = i % 2 === 0 ? c1 : c2;
-          items.push({ filled: [pos + 1], color: col });
+          items.push({ filled: [pos], color: col });
         }
         items.push({ filled: [] });
 

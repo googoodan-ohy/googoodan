@@ -3773,11 +3773,11 @@ window.E2S1_DIFF_MAP = {
         ]
       },
       render(p, PT) {
-        const w = 380, h = 170;
+        const w = 440, h = 170;
         let s = '';
         const positions = [
-          [16, 14, 110], [136, 14, 110], [256, 14, 110],
-          [56, 94, 126], [198, 94, 126]
+          [8, 14, 136], [152, 14, 136], [296, 14, 136],
+          [80, 94, 136], [224, 94, 136]
         ];
         p.items.forEach((it, idx) => {
           const [x, y, cw] = positions[idx];
@@ -6722,11 +6722,9 @@ window.E2S1_DIFF_MAP = {
         const sz = params.size || 132;
         const gap = params.gap || 54;
         const pad = 16;
-        const w = pad * 2 + sz * 2 + gap;
+        const w = pad * 2 + sz;
         const h = pad * 2 + sz;
-        let body = '';
-        body += PT.drawTangram(pad, pad, sz, params.labels, params.colorsLeft);
-        body += PT.drawTangram(pad + sz + gap, pad, sz, params.labels, params.colorsRight || params.colorsLeft);
+        const body = PT.drawTangram(pad, pad, sz, params.labels, params.colorsLeft);
         return PT.svgWrap(w, h, body);
 
       })(p, PT);
@@ -11278,7 +11276,7 @@ window.E2S1_DIFF_MAP = {
         stem: `두 수의 크기를 비교하여 ○ 안에 > 또는 < 중 알맞은 기호를 쓰세요.\n${a} ○ ${b}`,
         answerType: 'short',
         answer: ans,
-        solution: `${C.gwaWa(String(a))} ${C.eulReul(String(b))} 비교하면 ${Math.max(a, b)}${C.iGa(String(Math.max(a, b)))} 더 크므로 알맞은 기호는 ${ans}입니다.`,
+        solution: `${C.gwaWa(String(a))} ${C.eulReul(String(b))} 비교하면 ${C.iGa(String(Math.max(a, b)))} 더 크므로 알맞은 기호는 ${ans}입니다.`,
         params: { a, b, ans }
       };
     }),
@@ -11308,7 +11306,7 @@ window.E2S1_DIFF_MAP = {
         stem: `부등식이 참이 되도록 □ 안에 들어갈 수 있는 숫자는 모두 몇 개인가요? (숫자만 쓰세요.)\n${h}${t}${o} < ${h}${t}□`,
         answerType: 'short',
         answer: String(count),
-        solution: `백의 자리와 십의 자리 숫자가 같으므로 일의 자리 숫자가 ${o}보다 커야 합니다. 들어갈 수 있는 숫자는 ${C.euroRo(String(list[list.length - 1]))} 모두 ${count}개입니다.`,
+        solution: `백의 자리와 십의 자리 숫자가 같으므로 일의 자리 숫자가 ${o}보다 커야 합니다. 들어갈 수 있는 숫자는 ${list.join(', ')}로 모두 ${count}개입니다.`,
         params: { h, t, o, count }
       };
     }),
@@ -11630,7 +11628,7 @@ window.E2S1_DIFF_MAP = {
         stem: `${name}네 학교의 남학생은 ${boys}명, 여학생은 ${girls}명입니다. 남학생과 여학생 중에서 수가 더 많은 쪽은 어느 쪽인가요? ('남학생' 또는 '여학생'으로 쓰세요.)`,
         answerType: 'short',
         answer: ans,
-        solution: `${C.gwaWa(String(boys))} ${C.eulReul(String(girls))} 비교하면 ${Math.max(boys, girls)}${C.iGa(String(Math.max(boys, girls)))} 더 크므로 수가 더 많은 쪽은 ${ans}입니다.`,
+        solution: `${C.gwaWa(String(boys))} ${C.eulReul(String(girls))} 비교하면 ${C.iGa(String(Math.max(boys, girls)))} 더 크므로 수가 더 많은 쪽은 ${ans}입니다.`,
         params: { name, boys, girls, ans }
       };
     }),
@@ -13062,7 +13060,7 @@ window.E2S1_DIFF_MAP = {
       const items = C.shuffle(rng, [
         { id: 'IMG_0052', cnt: 5 },
         { id: 'IMG_0053', cnt: 4 },
-        { id: 'IMG_0054', cnt: 4 },
+        { id: 'IMG_0054', cnt: 6 },
         { id: 'IMG_0025', cnt: 4 },
         { id: 'IMG_0026', cnt: 4 }
       ]);
@@ -17247,7 +17245,7 @@ window.E2S1_DIFF_MAP = {
       const perBook = C.pick(rng, [3, 4, 5]);
       const n = C.pick(rng, [3, 4]);
       const ans = perBook * n;
-      const svg = C.renderImg(TPL, 'IMG_0227', { stacks: [1, 2, 3, 4], perBook, unit: '권', color: '#fde047' });
+      const svg = C.renderImg(TPL, 'IMG_0227', { stacks: Array(n).fill(perBook), perBook, unit: '권', color: '#fde047' });
       return {
         stem: `한 묶음에 책이 ${perBook}권씩 쌓여 있습니다. ${n}묶음에 있는 책은 모두 몇 권인가요? (숫자만 쓰세요.)`,
         answerType: 'short',

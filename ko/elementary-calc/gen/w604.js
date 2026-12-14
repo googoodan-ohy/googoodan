@@ -293,7 +293,7 @@ REGISTER((function (H) {
       ].filter(f => f !== givenFace && f !== targetFace);
       const { choices, answer } = H.choices(R, targetFace, allFaces);
       return {
-        question: '각기둥에서 ' + givenFace + H.josa(givenFace, '이가') + ' 밑면일 때 다른 밑면을 고르세요.',
+        question: '밑면을 제외하고, 각기둥에서 ' + givenFace + H.josa(givenFace, '이가') + ' 밑면일 때 다른 밑면을 고르세요.',
         figure: {
           tool: 'drawPrismE198H',
           input: { type: 'cuboid', color, verts: v }
@@ -327,7 +327,7 @@ REGISTER((function (H) {
         const j = (i + 1) % n;
         sideFaces.push('면 ' + v[i] + v[n + i] + v[n + j] + v[j]);
       }
-      const askPerp = R.int(0, 1) === 0;
+      const askPerp = n === 3 || R.int(0, 1) === 0;
       if (askPerp) {
         const correctSide = R.pick(sideFaces);
         const fakeFaces = [
@@ -350,12 +350,9 @@ REGISTER((function (H) {
         };
       } else {
         const pickedSides = R.sample(sideFaces, Math.min(4, sideFaces.length));
-        while (pickedSides.length < 4) {
-          pickedSides.push('면 ' + v[0] + v[n] + v[n + 1] + v[1]);
-        }
-        const { choices, answer } = H.choices(R, otherBase, [baseFace, ...pickedSides]);
+        const { choices, answer } = H.choices(R, otherBase, pickedSides);
         return {
-          question: '각기둥에서 ' + baseFace + H.josa(baseFace, '과와') + ' 수직으로 만나는 면이 아닌 것을 고르세요.',
+          question: '밑면 자체를 제외하고, 각기둥에서 ' + baseFace + H.josa(baseFace, '과와') + ' 수직으로 만나는 면이 아닌 것을 고르세요.',
           figure: {
             tool: 'drawPrismE198H',
             input: { type: 'prism' + n, color, verts: v, lying }

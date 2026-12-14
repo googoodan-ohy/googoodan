@@ -187,13 +187,18 @@ function fixChoices(el){for(const c of el.querySelectorAll('.ch')){const D=[...c
 const wider=d=>[...d.querySelectorAll('.qb,.expr,.ch>div,.stem,.box')].some(e=>e.scrollWidth>e.clientWidth+2);
 // 문항 만들기 + 몇 칸 폭에 들어가는지 재기
 // 이름·사물·숫자 읽기·점 이름 뒤에 받침과 맞지 않게 붙은 조사(은/는, 이/가, 을/를)만 바로잡는다. 맞는 문장은 그대로 둔다.
-const JOSA_NAMES='가영|경민|경준|도윤|도현|민준|민혁|서연|성민|세민|수빈|승민|승현|승환|예솔|은철|인준|재영|정민|준성|지민|지영|지원|지윤|지훈|태경|태민|태현|하영|하윤|하준|한별|효정|희민|하은|다은|예은|지호|민지|수아|서준|시우|지아|리사|도하|유진|채원|지안|하린|서윤|예준|윤서|현우|민서|재현|태호';
+const JOSA_NAMES='가영|경민|경준|도윤|도현|민준|민혁|서연|성민|세민|수빈|승민|승현|승환|예솔|은철|인준|재영|정민|준성|지민|지영|지원|지윤|지훈|태경|태민|태현|하영|하윤|하준|한별|효정|희민|하은|다은|예은|지호|민지|수아|서준|시우|지아|리사|도하|유진|채원|지안|하린|서윤|예준|윤서|현우|민서|재현|태호|지후|민재|소라|선화|민수';
 const JOSA_NOUNS='종이배|딸기|쿠키|사과|젤리|당근|연필|야구공|축구공|클립|공책|공깃돌|귤|사탕|삼촌|크루아상|와플|베이글|필통|수박|양동이|수조|유람선|손가락|뉴욕|지역|꼭짓점|리본|끈|부분|고양이|지우개|토마토|바나나|구슬|초과|이상|이하|미만';
 const JOSA_UNITS='개|명|장|권|자루|가지|곳|마리|송이|판|봉지|상자|묶음|번|대|그루|켤레|병|통|캔|쌍|줄|분|초|시간|일|배|원|점|층|칸|조각';
 const JB=(c)=>(c.charCodeAt(0)-0xAC00)%28;
-const JP={은:['은','는'],는:['은','는'],이:['이','가'],가:['이','가'],을:['을','를'],를:['을','를']};
-const jfix=(w,p)=>{const c=w.charCodeAt(w.length-1);if(c<0xAC00||c>0xD7A3)return p;return JP[p][JB(w[w.length-1])?0:1];};
+const JP={\uC740:['\uC740','\uB294'],\uB294:['\uC740','\uB294'],\uC774:['\uC774','\uAC00'],\uAC00:['\uC774','\uAC00'],\uC744:['\uC744','\uB97C'],\uB97C:['\uC744','\uB97C'],\uACFC:['\uACFC','\uC640'],\uC640:['\uACFC','\uC640']};
+const jfix=(w,p)=>{const c=w.charCodeAt(w.length-1);if(c>=0xAC00&&c<=0xD7A3)return JP[p][JB(w[w.length-1])?0:1];if(/[\u3131-\u314e]/.test(w[w.length-1]))return JP[p][0];if(/[\u314f-\u3163]/.test(w[w.length-1]))return JP[p][1];return p;}
+const NUM_END=['\uC601','\uC77C','\uC774','\uC0BC','\uC0AC','\uC624','\uC721','\uCE60','\uD314','\uAD6C'];
+function numEnd(s){if(s.includes('/'))return NUM_END[+(s.split('/')[0].slice(-1))]||NUM_END[0];if(s.includes('.'))return NUM_END[+(s.split('.')[1].slice(-1))]||NUM_END[0];const n=Math.trunc(Math.abs(Number(s)));if(!Number.isFinite(n)||n===0)return NUM_END[0];const t=String(n),z=(t.match(/0+$/)||[''])[0].length;if(!z)return NUM_END[+t.slice(-1)]||NUM_END[0];if(z<=3)return ['','\uC2ED','\uBC31','\uCC9C'][z];const units=['','\uB9CC','\uC5B5','\uC870','\uACBD','\uD574','\uC790','\uC591'];return units[Math.floor(z/4)]?.slice(-1)||'\uC591';}
+function fixNumericJosa(s){return s.replace(/(?<![\w])([0-9]+(?:\.[0-9]+)?(?:\/[0-9]+)?)(\uC740|\uB294|\uC774|\uAC00|\uC744|\uB97C|\uACFC|\uC640|\uC73C\uB85C|\uB85C|\uC774\uB77C\uACE0|\uB77C\uACE0)(?=[\s,.?)]|$)/g,(all,n,p)=>{const end=numEnd(n),hasBatchim=JB(end)!==0;const map={\uC740:hasBatchim?'\uC740':'\uB294',\uB294:hasBatchim?'\uC740':'\uB294',\uC774:hasBatchim?'\uC774':'\uAC00',\uAC00:hasBatchim?'\uC774':'\uAC00',\uC744:hasBatchim?'\uC744':'\uB97C',\uB97C:hasBatchim?'\uC744':'\uB97C',\uACFC:hasBatchim?'\uACFC':'\uC640',\uC640:hasBatchim?'\uACFC':'\uC640',\uC73C\uB85C:(end==='\uC77C'||!hasBatchim)?'\uB85C':'\uC73C\uB85C',\uB85C:(end==='\uC77C'||!hasBatchim)?'\uB85C':'\uC73C\uB85C'};map['\uC774\uB77C\uACE0']=(end==='\uC77C'||!hasBatchim)?'\uB77C\uACE0':'\uC774\uB77C\uACE0';map['\uB77C\uACE0']=(end==='\uC77C'||!hasBatchim)?'\uB77C\uACE0':'\uC774\uB77C\uACE0';return n+map[p];});}
 const JRE=[
+ [/(?<![\uAC00-\uD7A3])([\uAC00-\uD7A3]{1,16})(\uC740|\uB294|\uC774|\uAC00|\uC744|\uB97C|\uACFC|\uC640)(?=[\s,.?)]|$)/g,1],
+ [/([\u3131-\u314e])(\uC740|\uB294|\uC774|\uAC00|\uC744|\uB97C|\uACFC|\uC640)(?=[\s,.?)]|$)/g,1],
  [new RegExp('(?<![가-힣])((?:'+JOSA_NAMES+'|'+JOSA_NOUNS+'))(은|는|이|가|을|를)(?=[\\s,.?)]|$)','g'),1],
  [new RegExp('(\\$[^$]*\\$)('+JOSA_UNITS+')(은|는|이|가|을|를)(?=[\\s,.?)]|$)','g'),2],
  [new RegExp('(몇 )('+JOSA_UNITS+')(은|는|이|가|을|를)(?=[\\s,.?)]|$)','g'),2],
@@ -203,9 +208,13 @@ const JRE=[
  [/(점 [일이삼사오육칠팔구영]{1,6})(은|는|을|를)(?=[\s,.?)]|$)/g,1],
  [/((?:주일|달|해|년|월|일|시간|분) 전)(는|를)(?=[\s,.?)]|$)/g,1]
 ];
-function fixKo(x){if(typeof x!=='string')return x;let y=x;for(const [re,k] of JRE)y=y.replace(re,(a,p1,p2,p3)=>{const w=k===2?p2:p1,p=k===2?p3:p2;const q=jfix(w,p);return q===p?a:(k===2?p1+p2+q:p1+q);});return y;}
-function fixKoR(r){r.question=fixKo(r.question);r.solution=fixKo(r.solution);if(r.choices)r.choices=r.choices.map(fixKo);return r;}
-function prepare(r,t){applyEdits(r,t.id);fixKoR(r);r.t=t.id;r.lv=t.lv;r.wb=t.wb;r.L=r.raw===undefined?classify(r):{kind:'f'};const base=rfFor(t.f,t.wb),rf=t.nw?(n,i)=>WS.__colors(n,base(n,i)):base;r.svg=r.raw!==undefined?r.raw:r.figure&&r.L.kind!=='h'?RD.figSvg(r,rf):'';RD.label(r,r.svg);
+function fixNameDuplicateI(s){const re=new RegExp('(?<![\\uAC00-\\uD7A3])('+JOSA_NAMES+')\\uC774(\\uB294|\\uAC00|\\uC640)(?=[\\s,.?)]|$)','g');return s.replace(re,(a,w,p)=>JB(w.slice(-1))===0?w+p:a);}
+function fixHangulNumericJosa(s){return s.replace(/(?<![\uAC00-\uD7A3])([일이삼사오육칠팔구영십백천만억조]+?(?:\s*점\s*[일이삼사오육칠팔구영]+?)?)(은|는|이|가|을|를|과|와|으로|로|이라고|라고)(?=[\s,.?)]|$)/g,(a,n,p)=>{if(n==='\uC0AC'&&p==='\uC774')return a;const end=n.trim().slice(-1),has=JB(end)!==0,map={은:has?'은':'는',는:has?'은':'는',이:has?'이':'가',가:has?'이':'가',을:has?'을':'를',를:has?'을':'를',과:has?'과':'와',와:has?'과':'와',으로:end==='일'||!has?'로':'으로',로:end==='일'||!has?'로':'으로',이라고:has?'이라고':'라고',라고:has?'이라고':'라고'};return n+map[p];});}
+function fixNativeAge(s){return s.replace(/열(하나|둘|셋|넷|다섯|여섯|일곱|여덟|아홉)\s*살/g,(_,n)=>'열'+({하나:'한',둘:'두',셋:'세',넷:'네',다섯:'다섯',여섯:'여섯',일곱:'일곱',여덟:'여덟',아홉:'아홉'}[n])+' 살');}
+function fixQuotedNumericJosa(s){return s.replace(/(['\"\u2018\u201C])([^'\"\u2019\u201D]*?)([0-9]+(?:\.[0-9]+)?(?:\/[0-9]+)?)(['\"\u2019\u201D])(\uC740|\uB294|\uC774|\uAC00|\uC744|\uB97C|\uACFC|\uC640)(?=[\s,.?)]|$)/g,(a,q,b,n,e,p)=>q+b+n+e+fixNumericJosa(n+p).slice(n.length));}
+function fixKo(x){if(typeof x!=='string')return x;let y=x;for(const [re,k] of JRE)y=y.replace(re,(a,p1,p2,p3)=>{const w=k===2?p2:p1,p=k===2?p3:p2;if(w==='\uC0AC'&&p==='\uC774')return a;if((p==='\uC740'||p==='\uB294')&&/(\uC788|\uC5C6)$/.test(w))return a;const q=jfix(w,p);return q===p?a:(k===2?p1+p2+q:p1+q);});y=fixNameDuplicateI(y);y=fixQuotedNumericJosa(y);y=fixNumericJosa(y);y=fixHangulNumericJosa(y);y=fixNativeAge(y);y=y.replace(/(\x27[^\x27]*[\uC77C\uC774\uC0BC\uC0AC\uC624\uC721\uCE60\uD314\uAD6C\uC601])(\x27)(\uC774\uB77C\uACE0|\uB77C\uACE0)/g,(a,q,n,p)=>{const end=q.slice(-1),has=JB(end)!==0;return q+n+(has?'\uC774\uB77C\uACE0':'\uB77C\uACE0');});y=y.replace(/(?<![\d])([0-9]+)\uBBC0\uB85C(?=[\s,.?)]|$)/g,'$1\uC774\uBBC0\uB85C');return y;}
+function fixKoR(r){r.question=fixKo(r.question);r.solution=fixKo(r.solution);if(typeof r.raw==='string')r.raw=fixKo(r.raw);if(r.choices)r.choices=r.choices.map(fixKo);return r;}
+function prepare(r,t){applyEdits(r,t.id);fixKoR(r);r.t=t.id;r.lv=t.lv;r.wb=t.wb;r.L=r.raw===undefined?classify(r):{kind:'f'};const base=rfFor(t.f,t.wb),rf=t.nw?(n,i)=>WS.__colors(n,base(n,i)):base;r.svg=r.raw!==undefined?r.raw:r.figure&&r.L.kind!=='h'?fixKo(RD.figSvg(r,rf)):'';RD.label(r,r.svg);
  const m=$('meas'),keep=showAns;showAns=false;
  const test=cols=>{const w=colW(cols);m.style.width=(w+29)+'px';m.innerHTML='';const d=cell(r,88,w,false);m.appendChild(d);fixChoices(d);const fg=d.querySelector('.fig');let ok=true;
   if(fg){fitFig(fg,w,figMax(r.L,w)[1]);ok=+fg.dataset.need<=w*1.05;}if(wider(d))ok=false;return ok;};

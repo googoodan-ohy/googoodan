@@ -94540,7 +94540,7 @@ const NEW_TOOLS = {
       const cols = input.cols || 1, align = input.align || 'center';
       const drawOneBox = (lines, y0, title, rounded, bCol) => {
         let s = '', y = y0 + 16;
-        if (title) { s += FIGSTYLE.text(title, 34, y + 8, { fontSize: 16 }); y += 26; }
+        if (title) { s += FIGSTYLE.text(title, 48, y + 8, { fontSize: 16 }); y += 26; }
         const rows = Math.ceil(lines.length / cols), rowHs = [];
         for (let r = 0; r < rows; r++) {
           let mh = fs * 1.6;
@@ -95028,15 +95028,15 @@ const NEW_TOOLS = {
     if (m === 'pairTable') {
       const pal = PAL[input.color || '초록'] || PAL['초록'];
       const w = 360, h = 134;
-      let s = `<rect x="40" y="14" width="280" height="50" rx="8" fill="${pal[0]}" stroke="${pal[1]}" stroke-width="2.2"/>`;
-      s += `<rect x="40" y="64" width="280" height="54" rx="8" fill="#fff" stroke="${pal[1]}" stroke-width="2.2"/>`;
-      s += `<rect x="40" y="56" width="280" height="16" fill="#fff"/>`;
-      s += `<rect x="40" y="14" width="280" height="50" fill="${pal[0]}" opacity="0.7"/>`;
-      s += `<rect x="40" y="14" width="280" height="104" rx="8" fill="none" stroke="${pal[1]}" stroke-width="2.4"/>`;
-      s += `<line x1="40" y1="64" x2="320" y2="64" stroke="${pal[1]}" stroke-width="2"/>`;
+      let s = `<rect x="20" y="14" width="320" height="50" rx="8" fill="${pal[0]}" stroke="${pal[1]}" stroke-width="2.2"/>`;
+      s += `<rect x="20" y="64" width="320" height="54" rx="8" fill="#fff" stroke="${pal[1]}" stroke-width="2.2"/>`;
+      s += `<rect x="20" y="56" width="320" height="16" fill="#fff"/>`;
+      s += `<rect x="20" y="14" width="320" height="50" fill="${pal[0]}" opacity="0.7"/>`;
+      s += `<rect x="20" y="14" width="320" height="104" rx="8" fill="none" stroke="${pal[1]}" stroke-width="2.4"/>`;
+      s += `<line x1="20" y1="64" x2="340" y2="64" stroke="${pal[1]}" stroke-width="2"/>`;
       s += `<line x1="180" y1="14" x2="180" y2="64" stroke="${pal[1]}" stroke-width="2"/>`;
-      s += fText(input.left, 110, 39, 20);
-      s += fText(input.right, 250, 39, 20);
+      s += fText(input.left, 100, 39, 16);
+      s += fText(input.right, 260, 39, 16);
       return wrapSvg(w, h, s);
     }
     throw new Error('Unknown mode: ' + m);
@@ -95504,7 +95504,7 @@ const NEW_TOOLS = {
       const n = input.views.length, bw = n === 1 ? 140 : 120, cols = Math.min(n, 3), gap = (W - cols * bw) / (cols + 1);
       input.views.forEach((v, i) => {
         const vx = gap + (i % cols) * (bw + gap), vy = 176 + Math.floor(i / cols) * 96;
-        if (v.label) body += _txt(v.label, vx - 14, vy + 40, 16);
+        if (v.label) body += _txt(v.label, vx + bw / 2, vy + 100, 16);
         body += `<rect x="${vx}" y="${vy}" width="${bw}" height="82" rx="8" fill="#f7f9fc" stroke="${INK}" stroke-width="1.6"/>`;
         const px = vx + bw / 2, py = vy + 46;
         if (input.kind === 'snowman') {
@@ -95533,7 +95533,7 @@ const NEW_TOOLS = {
           if (v.dir === 'right') body += _drawMiniObj('tree', px + 36, py + 8, 0.75);
         }
       });
-      H = 272 + Math.floor((n - 1) / cols) * 96;
+      H = 296 + Math.floor((n - 1) / cols) * 96;
     } else if (input.mode === 'cameras') {
       body += `<rect x="15" y="10" width="410" height="160" rx="12" fill="#e8f3ff" stroke="${INK}" stroke-width="1.6"/>`;
       body += `<rect x="275" y="22" width="90" height="28" rx="4" fill="#fff" stroke="${INK}" stroke-width="1.4"/>` + _txt(input.sign || '발레', 320, 36, 15);
@@ -98914,7 +98914,7 @@ function drawCylBase(cx, cy, rx, ry, h, color, opts = {}) {
         s += dashArc(xR, cy, xR, cy - rx, 14, opts.rLabel, 15);
       } else {
         s += `<circle cx="${xL}" cy="${cy}" r="3.5" fill="${INK}"/><line x1="${xL}" y1="${cy}" x2="${xL}" y2="${cy + rx}" stroke="${INK}" stroke-width="1.8"/>`;
-        s += dashArc(xL, cy, xL, cy + rx, -14, opts.rLabel, 15);
+        s += dashArc(xL, cy, xL, cy + rx, 14, opts.rLabel, 15);
       }
     }
     if (opts.hLabel) s += dashArc(xL, cy - rx, xR, cy - rx, -14, opts.hLabel, 15);
@@ -99108,16 +99108,16 @@ const NEW_TOOLS = {
         if (input.axisLabels) s += tx(input.axisLabels[0], axX, 14, 15) + tx(input.axisLabels[1], axX, 188, 15);
         const rx0 = axX - (input.gapLabel ? 14 : 0) - rw;
         s += `<rect x="${rx0}" y="${cy - rh / 2}" width="${rw}" height="${rh}" fill="${lt}" stroke="${INK}" stroke-width="${SW}"/>`;
-        s += dashArc(rx0, cy - rh / 2, rx0 + rw, cy - rh / 2, -12, input.wLabel, 15);
-        s += dashArc(rx0, cy - rh / 2, rx0, cy + rh / 2, -16, input.hLabel, 15);
-        if (input.gapLabel) s += dashArc(rx0 + rw, cy + rh / 2, axX, cy + rh / 2, 14, input.gapLabel, 15);
+        s += dashArc(rx0, cy - rh / 2, rx0 + rw, cy - rh / 2, -12, input.wLabel, 28);
+        s += dashArc(rx0, cy - rh / 2, rx0, cy + rh / 2, -16, input.hLabel, 30);
+        if (input.gapLabel) s += dashArc(rx0 + rw, cy + rh / 2, axX, cy + rh / 2, 14, input.gapLabel, 28);
       } else {
         const rw = 88, rh = 54, ay = 64;
         s += `<line x1="${cx - 82}" y1="${ay}" x2="${cx + 82}" y2="${ay}" stroke="${INK}" stroke-width="1.8"/>`;
         s += `<path d="M${cx - 64},${ay - 10} A5,12 0 1 0 ${cx - 64},${ay + 10}" fill="none" stroke="#d63384" stroke-width="1.8"/>`;
         s += `<rect x="${cx - rw / 2}" y="${ay}" width="${rw}" height="${rh}" fill="${lt}" stroke="${INK}" stroke-width="${SW}"/>`;
-        s += dashArc(cx - rw / 2, ay + rh, cx + rw / 2, ay + rh, 14, input.wLabel, 15);
-        s += dashArc(cx + rw / 2, ay, cx + rw / 2, ay + rh, 16, input.hLabel, 15);
+        s += dashArc(cx - rw / 2, ay + rh, cx + rw / 2, ay + rh, 14, input.wLabel, 28);
+        s += dashArc(cx + rw / 2, ay, cx + rw / 2, ay + rh, 28, input.hLabel, 30);
       }
       if (hasRes) {
         s += `<path d="M195,96 L210,96 L210,90 L224,100 L210,110 L210,104 L195,104 Z" fill="none" stroke="#d63384" stroke-width="1.6"/>`;
@@ -99195,7 +99195,7 @@ const NEW_TOOLS = {
         }
         if (cfg.wLabel) s += dashArc(ox, oy, ox + rw, oy, 18, cfg.wLabel, 15);
         if (cfg.blankW) s += dashArc(ox, oy, ox + rw, oy, 18, '', 15) + blankBox(ox + rw / 2 - 12, oy + rh / 2, cfg.blankW, 30, 24) + tx('cm', ox + rw / 2 + 18, oy + rh / 2, 15);
-        if (cfg.hLabel) s += dashArc(ox + rw, oy, ox + rw, oy + rh, 16, cfg.hLabel, 15);
+        if (cfg.hLabel) s += dashArc(ox + rw, oy, ox + rw, oy + rh, -16, cfg.hLabel, 15);
         if (cfg.diagPerp) {
           s += `<line x1="${ox}" y1="${oy}" x2="${ox + rw}" y2="${oy + rh}" stroke="#e03131" stroke-width="2.2"/>`;
           s += `<line x1="${ox}" y1="${oy + rh}" x2="${ox + 28}" y2="${oy + 11}" stroke="${INK}" stroke-width="1.4" stroke-dasharray="3 2"/>`;
@@ -99808,7 +99808,7 @@ const NEW_TOOLS = {
       let s = '';
       if (outerSq) {
         s += `<rect x="${cx - r}" y="${cy - r}" width="${2 * r}" height="${2 * r}" fill="#fff" stroke="${INK}" stroke-width="${SW}"/>`;
-        s += dashedArc(cx + r, cy - r, cx + r, cy + r, 32, inp.sideLabel, 17);
+        s += dashedArc(cx + r, cy - r, cx + r, cy + r, -110, inp.sideLabel, 17);
       }
       if (semi) {
         s += `<path d="M${cx - r},${cy} A${r},${r} 0 0,1 ${cx + r},${cy} Z" fill="${lt}" fill-opacity="0.55" stroke="${INK}" stroke-width="${SW}"/>`;
@@ -100398,7 +100398,7 @@ function coneShape(cx, by, rx, ry, h, color, o) {
   }
   if (o.rightAngle) s += rightMark(cx, by, -1, -1, 10);
   if (o.slantLabel) s += dimArc(cx - rx, by, cx, ay, -18, o.slantLabel, cx - rx * 0.65 - 26, (by + ay) / 2 - 14);
-  if (o.heightLabel) s += dimArc(cx, ay, cx, by, 14, o.heightLabel, cx + 32, (ay + by) / 2 - 6);
+  if (o.heightLabel) s += dimArc(cx, ay, cx, by, 14, o.heightLabel, cx + rx + 32, (ay + by) / 2 - 6);
   if (o.rLabel) s += dimArc(cx - rx, by, cx, by, 18, o.rLabel, cx - rx / 2 - 10, by + 28);
   if (o.dLabel) s += dimArc(cx - rx, by, cx + rx, by, 22, o.dLabel, cx, by + 32);
   return s;
@@ -100566,25 +100566,49 @@ const NEW_TOOLS = {
   drawConeMeasureE227H: function (input) {
     const col = input.color || '파랑';
     let s = '', W = 440, H = 200;
-    function drawMeasure(cx, by, type, val) {
+    function drawMeasure(cx, by, type, val, calibrated = false) {
       let g = coneShape(cx, by, 48, 13, 92, col, { rightAngle: type === 'height', inner: type === 'height' });
       const ay = by - 92;
       if (type === 'height') {
         g += `<polygon points="${cx - 10},${ay} ${cx + 55},${ay} ${cx + 55},${ay - 28}" fill="#cce5ff" stroke="${INK}" stroke-width="1.6"/>`;
-        g += `<rect x="${cx + 55}" y="${ay - 35}" width="16" height="${by - ay + 40}" fill="#fff3c4" stroke="${INK}" stroke-width="1.6"/>`;
-        for (let y = ay - 28; y < by; y += 8) g += `<line x1="${cx + 55}" y1="${y}" x2="${cx + 62}" y2="${y}" stroke="${INK}" stroke-width="1"/>`;
-        if (val) g += txt(val + ' cm', cx + 88, (ay + by) / 2, { fontSize: 15 });
+        if (calibrated && Number(val) > 0) {
+          g += `<rect x="${cx + 55}" y="${ay}" width="16" height="${by - ay}" fill="#fff3c4" stroke="${INK}" stroke-width="1.6"/>`;
+          for (let n = 0; n <= Number(val); n++) {
+            const y = by - (by - ay) * n / Number(val);
+            g += `<line x1="${cx + 55}" y1="${y}" x2="${cx + (n === 0 || n === Number(val) ? 66 : 62)}" y2="${y}" stroke="${INK}" stroke-width="1"/>`;
+            g += txt(n, cx + 82, y, { fontSize: 11 });
+          }
+          g += txt('cm', cx + 82, ay - 10, { fontSize: 11 });
+        } else {
+          g += `<rect x="${cx + 55}" y="${ay - 35}" width="16" height="${by - ay + 40}" fill="#fff3c4" stroke="${INK}" stroke-width="1.6"/>`;
+          for (let y = ay - 28; y < by; y += 8) g += `<line x1="${cx + 55}" y1="${y}" x2="${cx + 62}" y2="${y}" stroke="${INK}" stroke-width="1"/>`;
+          if (val) g += txt(val + ' cm', cx + 88, (ay + by) / 2, { fontSize: 15 });
+        }
       } else {
         const ang = Math.atan2(92, 48) * 180 / Math.PI;
-        g += `<g transform="translate(${cx + 48},${by}) rotate(${-(90 - ang)})"><rect x="0" y="-115" width="16" height="120" fill="#fff3c4" stroke="${INK}" stroke-width="1.6"/>`;
-        for (let y = -110; y <= 0; y += 8) g += `<line x1="0" y1="${y}" x2="7" y2="${y}" stroke="${INK}" stroke-width="1"/>`;
-        g += `</g>`;
-        if (val) g += txt(val + ' cm', cx + 56, (ay + by) / 2 - 10, { fontSize: 15 });
+        if (calibrated && Number(val) > 0) {
+          const length = Math.hypot(92, 48);
+          g += `<g transform="translate(${cx + 48},${by}) rotate(${-(90 - ang)})"><rect x="0" y="-${length}" width="16" height="${length}" fill="#fff3c4" stroke="${INK}" stroke-width="1.6"/>`;
+          for (let n = 0; n <= Number(val); n++) {
+            const y = -length * n / Number(val);
+            g += `<line x1="0" y1="${y}" x2="${n === 0 || n === Number(val) ? 11 : 7}" y2="${y}" stroke="${INK}" stroke-width="1"/>`;
+            g += txt(n, 46, y, { fontSize: 11 });
+          }
+          g += txt('cm', 46, -length - 10, { fontSize: 11 });
+          g += `</g>`;
+        } else {
+          g += `<g transform="translate(${cx + 48},${by}) rotate(${-(90 - ang)})"><rect x="0" y="-115" width="16" height="120" fill="#fff3c4" stroke="${INK}" stroke-width="1.6"/>`;
+          for (let y = -110; y <= 0; y += 8) g += `<line x1="0" y1="${y}" x2="7" y2="${y}" stroke="${INK}" stroke-width="1"/>`;
+          g += `</g>`;
+          if (val) g += txt(val + ' cm', cx + 56, (ay + by) / 2 - 10, { fontSize: 15 });
+        }
       }
       return g;
     }
     if (input.mode === 'single') {
-      s += drawMeasure(210, 155, input.type || 'slant', input.val);
+      const type = input.type || 'slant';
+      const val = type === 'height' ? (input.hVal ?? input.val) : (input.sVal ?? input.val);
+      s += drawMeasure(210, 155, type, val, true);
       return wrapSvg(W, 185, s);
     }
     if (input.mode === 'pair') {
@@ -100602,7 +100626,7 @@ const NEW_TOOLS = {
       s += `<polygon points="${cx0 - 48},${by0} ${cx0 - 78},${by0} ${cx0 - 48},${by0 - 52}" fill="#cce5ff" stroke="${INK}" stroke-width="1.6"/>`;
       s += `<polygon points="${cx0 + 48},${by0} ${cx0 + 78},${by0} ${cx0 + 48},${by0 - 52}" fill="#cce5ff" stroke="${INK}" stroke-width="1.6"/>`;
       s += `<rect x="${cx0 - 58}" y="${by0}" width="116" height="16" fill="#fff3c4" stroke="${INK}" stroke-width="1.6"/>`;
-      if (input.dVal) s += txt(input.dVal + ' cm', cx0, by0 + 28, { fontSize: 15 });
+      if (input.dVal) s += txt(input.dVal + ' cm', cx0 - 30, by0 + 28, { fontSize: 15 });
       s += txt('나', 38, 175, { fontSize: 18 });
       s += drawMeasure(110, 290, 'height', input.hVal);
       s += txt('다', 240, 175, { fontSize: 18 });
@@ -153183,7 +153207,7 @@ const NEW_TOOLS = {
       }
       s += `<rect x="${x0}" y="${y0}" width="${bw}" height="${bh}" fill="none" stroke="${INK_197}" stroke-width="2.2"/>`;
       s += FIGSTYLE.text('0', x0, y0 + bh + 18, { fontSize: 17 });
-      s += FIGSTYLE.text('1', x0 + bw, y0 + bh + 18, { fontSize: 17 });
+       s += FIGSTYLE.text(String(input.endLabel || '1'), x0 + bw, y0 + bh + 18, { fontSize: 17 });
       s += drawExpr197(input.eq || `1 ÷ ${den} = F([㉠],[㉡])`, W / 2, 128, 19);
       return svg197(W, H, s);
     }
@@ -153276,7 +153300,7 @@ const NEW_TOOLS = {
       }
       s += FIGSTYLE.text('0', x0, y + 26, { fontSize: 17 });
       s += FIGSTYLE.text('1', x1, y + 26, { fontSize: 17 });
-      s += drawExpr197(`F(${step},${den})`, x0 + step * dx, y + 36, 16);
+      if (input.showQuotient !== false) s += drawExpr197(`F(${step},${den})`, x0 + step * dx, y + 36, 16);
       s += drawExpr197(`F(${num},${den})`, xEnd, y + 36, 16);
       s += drawExpr197(input.eq || `F(${num},${den}) ÷ ${div} = [㉠]`, W / 2, 160, 19);
       return svg197(W, H, s);
@@ -153861,14 +153885,35 @@ const NEW_TOOLS = {
 
     if (input.verts && res.topPts.length) {
       const n = res.topPts.length;
-      const placeV = (pt, label, isTop) => {
-        const dx = pt[0] - cx, dy = pt[1] - (isTop ? cy - 55 : cy + 55);
-        const len = Math.hypot(dx, dy) || 1;
-        body += FIGSTYLE.text(label, pt[0] + (dx / len) * 18, pt[1] + (dy / len) * 16 + (isTop ? -4 : 6), { fontSize: 17 });
+      const top = res.topPts, bot = res.botPts, all = [...top, ...bot], edges = [], placed = [];
+      const distToSegment = (p, a, b) => {
+        const dx = b[0] - a[0], dy = b[1] - a[1];
+        const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+        return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
       };
       for (let i = 0; i < n; i++) {
-        if (input.verts[i]) placeV(res.topPts[i], input.verts[i], true);
-        if (input.verts[n + i]) placeV(res.botPts[i], input.verts[n + i], false);
+        const j = (i + 1) % n;
+        edges.push([top[i], top[j]], [bot[i], bot[j]], [top[i], bot[i]]);
+      }
+      const placeV = (pt, label) => {
+        let best = null, bestGap = -Infinity;
+        for (const radius of [26, 34, 42, 50, 58]) {
+          for (let k = 0; k < 48; k++) {
+            const angle = 2 * Math.PI * k / 48;
+            const p = [pt[0] + radius * Math.cos(angle), pt[1] + radius * Math.sin(angle)];
+            const edgeGap = Math.min(...edges.map(([a, b]) => distToSegment(p, a, b))) - 20;
+            const boundsGap = Math.min(p[0] - 16, 384 - p[0], p[1] - 22, 228 - p[1]);
+            const labelGap = placed.length ? Math.min(...placed.map(q => Math.hypot(p[0] - q[0], p[1] - q[1]) - 24)) : 99;
+            const gap = Math.min(edgeGap, boundsGap, labelGap);
+            if (gap > bestGap) { bestGap = gap; best = p; }
+          }
+        }
+        placed.push(best);
+        body += FIGSTYLE.text(label, best[0], best[1], { fontSize: 17 });
+      };
+      for (let i = 0; i < n; i++) {
+        if (input.verts[i]) placeV(res.topPts[i], input.verts[i]);
+        if (input.verts[n + i]) placeV(res.botPts[i], input.verts[n + i]);
       }
     }
 
@@ -153881,7 +153926,7 @@ const NEW_TOOLS = {
           p1 = all[d.edge[0]]; p2 = all[d.edge[1]];
         } else if (d.edge === 'w') { p1 = bp[1]; p2 = bp[2]; bg = d.bulge || 22; }
         else if (d.edge === 'd') { p1 = bp[2]; p2 = bp[3]; bg = d.bulge || 20; }
-        else if (d.edge === 'h') { p1 = tp[2]; p2 = bp[2]; bg = d.bulge || -22; }
+        else if (d.edge === 'h') { p1 = tp[2]; p2 = bp[2]; bg = d.bulge || -80; }
         if (p1 && p2) body += dimArc(p1[0], p1[1], p2[0], p2[1], d.label, bg, 16);
       }
     }
@@ -154656,27 +154701,27 @@ const NEW_TOOLS = {
     const mode = input.mode;
     let s = '', W = 440, H = 180;
     if (mode === 'scaleCurved') {
-      H = 240;
+      W = 680; H = 240;
       const ys = [40, 126, 208];
       input.rows.forEach((r, i) => {
-        s += _renderLine199(r.lhs, 178, ys[i], 20, 'right');
-        s += FIGSTYLE.text('=', 192, ys[i], { fontSize: 20 });
-        s += _renderLine199(r.rhs, 236, ys[i], 20, 'center');
+        s += _renderLine199(r.lhs, 298, ys[i], 20, 'right');
+        s += FIGSTYLE.text('=', 312, ys[i], { fontSize: 20 });
+        s += _renderLine199(r.rhs, 356, ys[i], 20, 'center');
       });
       // left curved arrows
       s += `<path d="M114,44 Q72,82 108,122" fill="none" stroke="#9aa0b0" stroke-width="3.5"/>`;
       s += `<polygon points="112,126 102,122 108,114" fill="#9aa0b0"/>`;
-      s += _renderLine199(input.leftScales[0], 78, 84, 15, 'center');
+      s += _renderLine199(input.leftScales[0], 28, 84, 15, 'center');
       s += `<path d="M108,38 Q32,122 104,204" fill="none" stroke="#9aa0b0" stroke-width="3.5"/>`;
       s += `<polygon points="108,208 98,204 104,196" fill="#9aa0b0"/>`;
-      s += _renderLine199(input.leftScales[1], 42, 148, 15, 'center');
+      s += _renderLine199(input.leftScales[1], 30, 148, 15, 'center');
       // right curved arrows
-      s += `<path d="M276,44 Q326,82 282,122" fill="none" stroke="#9aa0b0" stroke-width="3.5"/>`;
-      s += `<polygon points="278,126 288,122 282,114" fill="#9aa0b0"/>`;
-      s += _renderLine199(input.rightScales[0], 332, 84, 15, 'center');
-      s += `<path d="M282,38 Q384,122 286,204" fill="none" stroke="#9aa0b0" stroke-width="3.5"/>`;
-      s += `<polygon points="282,208 292,204 286,196" fill="#9aa0b0"/>`;
-      s += _renderLine199(input.rightScales[1], 392, 148, 15, 'center');
+      s += `<path d="M476,44 Q526,82 482,122" fill="none" stroke="#9aa0b0" stroke-width="3.5"/>`;
+      s += `<polygon points="478,126 488,122 482,114" fill="#9aa0b0"/>`;
+      s += _renderLine199(input.rightScales[0], 560, 84, 15, 'center');
+      s += `<path d="M482,38 Q584,122 486,204" fill="none" stroke="#9aa0b0" stroke-width="3.5"/>`;
+      s += `<polygon points="482,208 492,204 486,196" fill="#9aa0b0"/>`;
+      s += _renderLine199(input.rightScales[1], 645, 148, 15, 'center');
       return _svg199(W, H, s);
     }
     if (mode === 'scaleDown') {
@@ -154803,7 +154848,11 @@ const NEW_TOOLS = {
       for (let r = 1; r < rows; r++) s += `<line x1="${gx}" y1="${gy + r * ch}" x2="${gx + gw}" y2="${gy + r * ch}" stroke="${INK_E199H}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
       s += `<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="none" stroke="${INK_E199H}" stroke-width="2.2"/>`;
       let cy = gy + gh + 28;
-      (input.lines || []).forEach(ln => {
+      const methodLines = input.lines || [
+        ...(input.m1Lines || []),
+        ...(input.m2Lines || [])
+      ];
+      methodLines.forEach(ln => {
         const m = _measureLine199(ln, 17);
         s += _renderLine199(ln, 20, cy, 17, 'left');
         cy += Math.max(32, m.h + 8);
@@ -155444,12 +155493,42 @@ function renderSolid(spec, cx, cy, sc) {
   }
 
   if (spec.verts && V.length) {
-    spec.verts.forEach((lbl, i) => {
-      if (!lbl || !V[i]) return;
-      const p = V[i], ang = Math.atan2(p[1] - cy, p[0] - cx);
-      const ox = p[0] + Math.cos(ang) * 16, oy = p[1] + Math.sin(ang) * 15;
-      out += fTxt(lbl, ox, oy, 16);
-    });
+    if (type === 'prism' || type === 'cutPrism') {
+      const edges = [];
+      for (let i = 0; i < n; i++) {
+        edges.push([V[i], V[(i + 1) % n]], [V[n + i], V[n + ((i + 1) % n)]], [V[i], V[n + i]]);
+      }
+      const placed = [];
+      const distanceToSegment = (p, a, b) => {
+        const dx = b[0] - a[0], dy = b[1] - a[1];
+        const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+        return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+      };
+      spec.verts.forEach((lbl, i) => {
+        if (!lbl || !V[i]) return;
+        const p = V[i];
+        let best = null, bestScore = -Infinity;
+        for (const radius of [22, 28, 34]) {
+          for (let k = 0; k < 32; k++) {
+            const a = 2 * Math.PI * k / 32;
+            const candidate = [p[0] + radius * Math.cos(a), p[1] + radius * Math.sin(a)];
+            const edgeGap = Math.min(...edges.map(([a1, b1]) => distanceToSegment(candidate, a1, b1)));
+            const boundsGap = Math.min(candidate[0] - 12, 388 - candidate[0], candidate[1] - 14, 196 - candidate[1]);
+            const labelGap = placed.length ? Math.min(...placed.map(q => Math.hypot(candidate[0] - q[0], candidate[1] - q[1]) - 20)) : 99;
+            const score = Math.min(edgeGap, boundsGap, labelGap);
+            if (score > bestScore) { bestScore = score; best = candidate; }
+          }
+        }
+        placed.push(best);
+        out += fTxt(lbl, best[0], best[1], 16);
+      });
+    } else {
+      spec.verts.forEach((lbl, i) => {
+        if (!lbl || !V[i]) return;
+        const p = V[i], ang = Math.atan2(p[1] - cy, p[0] - cx);
+        out += fTxt(lbl, p[0] + Math.cos(ang) * 16, p[1] + Math.sin(ang) * 15, 16);
+      });
+    }
   }
   if (spec.dims && V.length) {
     for (const d of spec.dims) out += dimArc(V[d.a], V[d.b], d.label, d.bulge || 18, 15);
@@ -155954,7 +156033,7 @@ function drawRichLineE202H(str, x, cy, fs, align) {
 }
 
 function buildLongDivE202H(ox, oy, cfg) {
-  const fs = 20, cw = 22, dw = 10, rh = 30;
+  const fs = cfg.fontSize || 20, cw = cfg.cellWidth || 22, dw = cfg.dotWidth || 10, rh = cfg.rowHeight || 30;
   const dStr = String(cfg.d), divStr = String(cfg.dividend);
   const dW = strWE202H(dStr, fs);
   const dX = ox + dW / 2;
@@ -156170,7 +156249,7 @@ const NEW_TOOLS = {
       for (let i = 0; i < 3; i++) {
         const x = x0 + i * (cw + gap);
         s += `<rect x="${x}" y="12" width="${cw}" height="104" rx="12" fill="#f7fbf4" stroke="#9ec488" stroke-width="2.2"/>`;
-        s += buildLongDivE202H(x + 12, 62, { d: items[i].d, dividend: items[i].dividend }).svg;
+        s += buildLongDivE202H(x + 12, 62, { d: items[i].d, dividend: items[i].dividend, fontSize: 15, cellWidth: 14, dotWidth: 7, rowHeight: 24 }).svg;
         s += FIGSTYLE.text(items[i].label, x + cw / 2, 134, { fontSize: 18 });
       }
     } else {
@@ -156883,10 +156962,32 @@ function renderPyr204(g, opts = {}) {
     const cy = base.reduce((a, p) => a + p[1], 0) / n;
     const adx = orient === 'left' ? -18 : 0, ady = orient === 'left' ? 0 : (orient === 'down' ? 18 : -16);
     s += FIGSTYLE.text(opts.verts[0], apex[0] + adx, apex[1] + ady, { fontSize: 17 });
+    const edges = [];
+    for (let i = 0; i < n; i++) {
+      edges.push([apex, base[i]], [base[i], base[(i + 1) % n]]);
+    }
+    const distToSegment = (p, a, b) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+    };
+    const placed = [];
     for (let i = 0; i < n && i + 1 < opts.verts.length; i++) {
       const p = base[i], dx = p[0] - cx, dy = p[1] - cy, d = Math.hypot(dx, dy) || 1;
-      const dist = i >= fc ? 15 : 18;
-      s += FIGSTYLE.text(opts.verts[i + 1], p[0] + dx / d * dist, p[1] + dy / d * dist, { fontSize: 17 });
+      let best = null, bestGap = -Infinity;
+      for (const radius of [22, 28, 34, 40]) {
+        for (let k = 0; k < 48; k++) {
+          const angle = 2 * Math.PI * k / 48;
+          const q = [p[0] + radius * Math.cos(angle), p[1] + radius * Math.sin(angle)];
+          const edgeGap = Math.min(...edges.map(([a, b]) => distToSegment(q, a, b))) - 11;
+          const boundsGap = Math.min(q[0] - 12, 408 - q[0], q[1] - 14, 210 - q[1]);
+          const labelGap = placed.length ? Math.min(...placed.map(v => Math.hypot(q[0] - v[0], q[1] - v[1]) - 20)) : 99;
+          const gap = Math.min(edgeGap, boundsGap, labelGap);
+          if (gap > bestGap) { bestGap = gap; best = q; }
+        }
+      }
+      placed.push(best);
+      s += FIGSTYLE.text(opts.verts[i + 1], best[0], best[1], { fontSize: 17 });
     }
   }
   return s;
@@ -158135,7 +158236,7 @@ function _renderBand(cfg, y0, W) {
     const [l1, l2] = _segLines(seg);
     const need = Math.max(_tw(l1, fs), _tw(l2, fs)) + 10;
     let call = seg.callout;
-    if (call === undefined && !seg.empty && (l1 || l2) && sw < need) call = 'bot';
+    if (call !== 'top' && call !== 'bot' && call !== 'right' && call !== true && !seg.empty && (l1 || l2) && sw < need) call = 'bot';
     const info = { seg, i, x1, x2, sw, mid, l1, l2, call };
     if (call === 'top') topCalls.push(info);
     else if (call === 'bot') botCalls.push(info);
@@ -158358,7 +158459,7 @@ function _renderEqs(eqs, y0, W) {
   for (const eq of eqs) {
     const cy = y + 20;
     s += `<text x="34" y="${cy}" font-size="${fs}" font-family="${FIGSTYLE.FONT}" fill="${INK}" dominant-baseline="central">• ${eq.label} :</text>`;
-    const fx = 144;
+    const fx = 160;
     s += _drawTok(String(eq.num), fx, cy - 11, fs);
     s += `<line x1="${fx - 16}" y1="${cy}" x2="${fx + 16}" y2="${cy}" stroke="${INK}" stroke-width="1.4"/>`;
     s += FIGSTYLE.text(String(eq.den), fx, cy + 12, { fontSize: fs });
@@ -159595,13 +159696,13 @@ function _poly211(pts, fill, sw, dash, op) {
 function _line211(a, b, sw, dash, col) {
   return `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${col || INK_E211}" stroke-width="${sw || 1.6}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
 }
-function _dim211(p1, p2, label, bulge, fs) {
+function _dim211(p1, p2, label, bulge, fs, shiftX = 0) {
   fs = fs || 15;
   const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
   const dx = p2[0] - p1[0], dy = p2[1] - p1[1], L = Math.hypot(dx, dy) || 1;
   const nx = -dy / L, ny = dx / L;
   const cx = mx + nx * bulge, cy = my + ny * bulge;
-  const tx = mx + nx * bulge * 0.56, ty = my + ny * bulge * 0.56;
+  const tx = mx + nx * bulge * 0.56 + shiftX, ty = my + ny * bulge * 0.56;
   const tw = label.length * fs * 0.62 + 8, th = fs + 4;
   return `<path d="M${p1[0].toFixed(1)},${p1[1].toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}" fill="none" stroke="${INK_E211}" stroke-width="1.3" stroke-dasharray="4 3"/>` +
     `<rect x="${(tx - tw / 2).toFixed(1)}" y="${(ty - th / 2).toFixed(1)}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" rx="3" fill="#fff"/>` +
@@ -159742,10 +159843,10 @@ const NEW_TOOLS = {
         body += `<circle cx="${tc[0].toFixed(1)}" cy="${tc[1].toFixed(1)}" r="2.8" fill="#d94848"/>`;
         body += FIGSTYLE.text(it.topArea, lx, ly, { fontSize: 16 });
       }
-      const dm = it.dims || {}, fs = n === 3 ? 13 : 15;
-      if (dm.front) body += _dim211(P(0, 0, 0), P(w, 0, 0), dm.front, 26, fs);
-      if (dm.right) body += _dim211(P(w, 0, 0), P(w, d, 0), dm.right, 26, fs);
-      if (dm.height) body += _dim211(P(w, d, 0), P(w, d, h), dm.height, 26, fs);
+      const dm = it.dims || {}, fs = n === 3 ? 13 : 15, dimOffset = n === 2 ? 38 : 26;
+      if (dm.front) body += _dim211(P(0, 0, 0), P(w, 0, 0), dm.front, dimOffset, fs);
+      if (dm.right) body += _dim211(P(w, 0, 0), P(w, d, 0), dm.right, n === 2 ? -28 : dimOffset, fs, n === 2 ? 25 : 0);
+      if (dm.height) body += _dim211(P(w, d, 0), P(w, d, h), dm.height, dimOffset, fs);
       if (dm.leftHeight) body += _dim211(P(0, 0, 0), P(0, 0, h), dm.leftHeight, -28, fs);
     });
     return _svg211(W, H, body);

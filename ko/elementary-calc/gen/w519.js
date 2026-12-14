@@ -203,12 +203,11 @@ REGISTER((function (H) {
             ]
           };
         }
-        // 마주 보는 꼭짓점이 아닌 변 중간에서 수선을 그음
+        // Draw a non-perpendicular segment along a side rather than an altitude.
         return {
           w: 170, h: 145,
           polys: [{ pts: [[65, 25], [40, 115], [135, 95]], fill: '흰색' }],
-          lines: [{ a: [52, 72], b: [135, 95], dashed: true }],
-          rightAngles: [{ v: [52, 72], p: [65, 25], q: [135, 95] }],
+          lines: [{ a: [65, 25], b: [135, 95], dashed: true }],
           dims: [
             { a: [40, 115], b: [65, 25], label: '밑변', bulge: -18 },
             { a: [52, 72], b: [135, 95], label: '높이', bulge: -16 }

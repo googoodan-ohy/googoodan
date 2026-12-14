@@ -166,7 +166,8 @@ REGISTER((function (H) {
             kind: kind,
             color: color,
             rows: 2,
-            cols: a / 2,
+            cols: Math.ceil(a / 2),
+            total: a,
             boxed: true,
             eq: a + ' ÷ ' + d + ' = [□]'
           }

@@ -323,7 +323,7 @@ REGISTER((function (H) {
             botLines: [
               `식: [㉠] ÷ [㉡] = [㉢]`,
               `이유: ${a100}${H.josa(String(a100), '과와')} ${b100}${H.josa(String(b100), '을를')} 각각`,
-              `F(1,[㉣])배 하면 [㉠]과 [㉡]이 됩니다.`
+              `F(1,[㉣]) 배 하면 [㉠]과 [㉡]이 됩니다.`
             ]
           }
         },
@@ -365,9 +365,9 @@ REGISTER((function (H) {
           tool: 'drawDecLongDivE218H',
           input: {
             mode: 'steps',
-            d: dStr,
-            dividend: aStr,
-            shift: 2,
+            d: String(d),
+            dividend: String(a),
+            shift: 0,
             q: '[㉠]',
             rows: [
               { val: String(d), line: true },
@@ -413,9 +413,9 @@ REGISTER((function (H) {
           tool: 'drawDecLongDivE218H',
           input: {
             mode: 'steps',
-            d: dStr,
-            dividend: aStr,
-            shift: 2,
+            d: String(d),
+            dividend: String(a),
+            shift: 0,
             q: '[㉠]',
             rows: [
               { val: '[㉡]', box: true, line: true },
@@ -514,9 +514,9 @@ REGISTER((function (H) {
           tool: 'drawDecLongDivE218H',
           input: {
             mode: 'steps',
-            d: dStr,
-            dividend: aStr,
-            shift: 2,
+            d: String(d),
+            dividend: String(a),
+            shift: 0,
             q: '[㉠]',
             rows: [
               { val: '[㉡]', box: true, line: true },

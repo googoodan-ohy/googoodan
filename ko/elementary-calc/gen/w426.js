@@ -319,8 +319,10 @@ REGISTER((function (H) {
       for (let i = 0; i < 4; i++) {
         const s = chosen[i];
         const pts = s.pts(curX);
-        const cx = curX + s.w / 2;
-        items.push({ label: labels[i], pts, labelPos: [cx, 2.2] });
+        const left = Math.min(...pts.map(p => p[0]));
+        const top = Math.min(...pts.map(p => p[1]));
+        const bottom = Math.max(...pts.map(p => p[1]));
+        items.push({ label: labels[i], pts, labelPos: [left - 0.45, (top + bottom) / 2] });
         curX += s.w + 1;
       }
       const propMode = R.pick(['perp', 'eq', 'both']);

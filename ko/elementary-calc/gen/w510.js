@@ -1314,7 +1314,9 @@ const fixEq = (x) => x.replace(/(\[[^\]]+\]|\d+)\/(\[[^\]]+\]|\d+)/g, (m, a, b) 
     types: T,
     make(typeId, seed) {
       const t = T.find(x => x.id === typeId);
-      return H.norm(t.gen(H.rng(seed)));
+      const r = H.norm(t.gen(H.rng(seed)));
+      if (typeId === 'w51022' && r.figure && r.figure.tool === 'drawFracDiagramE164H' && r.figure.input) r.figure.input.fontSize = 15;
+      return r;
     }
   };
 })(H));

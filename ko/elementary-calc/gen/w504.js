@@ -672,7 +672,9 @@ REGISTER((function (H) {
       const d = R.int(3, 7);
       const prod = b * (c + d);
       const a = R.int(prod + 12, 98);
-      const e = R.int(5, 19);
+      // Keep the trailing operand single digit so the expression and its
+      // order arrows stay clear inside the fixed-width comparison card.
+      const e = R.int(5, 9);
       const opLast = R.pick(['−', '+']);
       const tokens = [String(a), '−', String(b), '×', '(', String(c), '+', String(d), ')', opLast, String(e)];
 

@@ -135,7 +135,7 @@ REGISTER((function (H) {
         },
         choices,
         answer,
-        solution: '절대 일어날 수 없는 일은 $0$, 반반인 일은 $\\frac{1}{2}$, 반드시 일어나는 일은 $1$이므로 ' + correct + '이다.'
+        solution: '\uc808\ub300 \uc77c\uc5b4\ub0a0 \uc218 \uc5c6\ub294 \uc77c\uc740 $0$, \ubc18\ubc18\uc778 \uc77c\uc740 $\\frac{1}{2}$, \ubc18\ub4dc\uc2dc \uc77c\uc5b4\ub098\ub294 \uc77c\uc740 $1$\uc774\ubbc0\ub85c ' + correct + '\uc774\ub2e4.'
       };
     }
   });
@@ -717,7 +717,7 @@ REGISTER((function (H) {
         },
         choices,
         answer,
-        solution: '일어날 수 없는 일은 \'' + wZero + '\', 반반인 일은 \'' + wHalf + '\', 반드시 일어나는 일은 \'' + wOne + '\'이므로 ' + correct + '이다.'
+        solution: '\uc138 \uc0ac\uac74\uc758 \uac00\ub2a5\uc131\uc744 \ucc28\ub840\ub85c \uc54c\ub9de\uac8c \uc9dd \uc9c0\uc73c\uba74 ' + correct + '.'
       };
     }
   });
@@ -1539,7 +1539,7 @@ REGISTER((function (H) {
         if (fi.bogiBlanks && !fi.lines && Array.isArray(fi.boxes) && fi.boxes[0]) { fi.lines = fi.boxes[0].lines; delete fi.boxes; }
       }
       if (fi && /^drawTableBoxE177H$|^drawProbBoxTableE196H$/.test(q.figure.tool)) {
-        const wrap = (ls) => { const out = []; for (const l of ls) { if (l.length <= 34) { out.push(l); continue; } const w = l.split(' '); let cur = ''; let first = true; for (const t of w) { if ((cur + ' ' + t).trim().length > 32 && cur) { out.push((first ? '' : '   ') + cur); first = false; cur = t; } else cur = (cur + ' ' + t).trim(); } if (cur) out.push((first ? '' : '   ') + cur); } return out; };
+        const wrap = (ls) => { const out = []; for (const l of ls) { if (l.length <= 21) { out.push(l); continue; } const w = l.split(' '); let cur = ''; let first = true; for (const t of w) { if ((cur + ' ' + t).trim().length > 21 && cur) { out.push((first ? '' : '   ') + cur); first = false; cur = t; } else cur = (cur + ' ' + t).trim(); } if (cur) out.push((first ? '' : '   ') + cur); } return out; };
         if (Array.isArray(fi.lines)) fi.lines = wrap(fi.lines);
         if (Array.isArray(fi.boxes)) fi.boxes.forEach(b => { if (Array.isArray(b.lines)) b.lines = wrap(b.lines); });
       }

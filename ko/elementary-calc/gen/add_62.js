@@ -38157,7 +38157,10 @@ var window = globalThis, self = globalThis;
         const tF = U.frac(rng.int(2, 5), rng.pick([3, 4, 5, 6]));
         const rateF = U.frac(rng.int(2, 9), rng.pick([2, 3, 4, 5]));
         const amtF = U.fracMul(tF, rateF);
-        base.question = rt.obj + " " + U.fmtFracShort(tF) + " " + rt.u1 + "에 해당하는 양이 " + U.fmtFracShort(amtF) + " " + rt.u2 + "입니다. " + rt.q + " (기약분수 또는 자연수)";
+        const rateQuestion = rt.obj === "자전거"
+          ? rt.obj + "로 " + U.fmtFracShort(tF) + rt.u1 + " 동안 달린 거리는 " + U.fmtFracShort(amtF) + " " + rt.u2 + "입니다. " + rt.q
+          : rt.obj + " " + U.fmtFracShort(tF) + " " + rt.u1 + "에 해당하는 양이 " + U.fmtFracShort(amtF) + " " + rt.u2 + "입니다. " + rt.q;
+        base.question = rateQuestion + " (기약분수 또는 자연수)";
         base.solution = U.fmtFracShort(amtF) + " ÷ " + U.fmtFracShort(tF) + " = " + U.fmtFracShort(rateF) + " (" + rt.u2 + ")입니다.";
         return U.finalizeItem(rng, base, U.fmtFracShort(rateF), fracDistractors(rng, rateF), k => U.fmtFracShort(U.frac(rateF.n + k, rateF.d)));
       }
@@ -39476,7 +39479,7 @@ var window = globalThis, self = globalThis;
       s += `<circle cx="${cx}" cy="${cy}" r="${radIn}" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>`;
       s += `<circle cx="${cx}" cy="${cy}" r="3" fill="#1e293b"/>`;
       s += `<line x1="${cx}" y1="${cy}" x2="${cx + radIn}" y2="${cy}" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="3,2"/>`;
-      s += `<text x="${cx + radIn / 2}" y="${cy - 6}" text-anchor="middle" font-family="Noto Sans KR, sans-serif" font-size="11" font-weight="700" fill="#2563eb">${rIn} cm</text>`;
+       s += `<text x="${cx + radIn / 2}" y="${cy + radIn + 12}" text-anchor="middle" font-family="Noto Sans KR, sans-serif" font-size="11" font-weight="700" fill="#2563eb">${rIn} cm</text>`;
       s += `<line x1="${cx}" y1="${cy}" x2="${cx - radOut}" y2="${cy}" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="3,2"/>`;
       s += `<text x="${cx - (radOut + radIn) / 2}" y="${cy - radOut - 6}" text-anchor="middle" font-family="Noto Sans KR, sans-serif" font-size="11" font-weight="700" fill="#dc2626">${rOut} cm</text>`;
       base.svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${s}</svg>`;
@@ -39700,7 +39703,7 @@ var window = globalThis, self = globalThis;
       if (hLabel) {
         s += `<line x1="${cx}" y1="${yApex}" x2="${cx}" y2="${yBase}" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3"/>`;
         s += `<rect x="${cx}" y="${yBase - 9}" width="9" height="9" fill="none" stroke="#dc2626" stroke-width="1.1"/>`;
-        s += `<text x="${cx + 6}" y="${(yApex + yBase) / 2 + 14}" text-anchor="start" font-family="Noto Sans KR, sans-serif" font-size="12" font-weight="700" fill="#dc2626">${hLabel}</text>`;
+         s += `<text x="${cx - rx - 10}" y="${(yApex + yBase) / 2 + 14}" text-anchor="end" font-family="Noto Sans KR, sans-serif" font-size="12" font-weight="700" fill="#dc2626">${hLabel}</text>`;
       }
       if (rLabel) {
         s += `<line x1="${cx}" y1="${yBase}" x2="${cx + rx}" y2="${yBase}" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="3,2"/>`;
@@ -39720,7 +39723,7 @@ var window = globalThis, self = globalThis;
       s += `<circle cx="${cx}" cy="${cy}" r="3" fill="#1e293b"/>`;
       if (rLabel) {
         s += `<line x1="${cx}" y1="${cy}" x2="${cx + rad}" y2="${cy}" stroke="#2563eb" stroke-width="2" stroke-dasharray="3,2"/>`;
-        s += `<text x="${cx + rad / 2}" y="${cy - 8}" text-anchor="middle" font-family="Noto Sans KR, sans-serif" font-size="13" font-weight="700" fill="#2563eb">${rLabel}</text>`;
+         s += `<text x="${cx + rad / 2}" y="${cy - 28}" text-anchor="middle" font-family="Noto Sans KR, sans-serif" font-size="13" font-weight="700" fill="#2563eb">${rLabel}</text>`;
       }
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${s}</svg>`;
     }

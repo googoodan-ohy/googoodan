@@ -9,6 +9,8 @@ function drawTreeCircw630(input) {
   const circLabel = (input && input.circLabel) || '62.8 cm';
   const startTick = (input && input.startTick) || 61;
   const boxLabel = (input && input.boxLabel) || '□';
+  const circValue = Number.parseFloat(circLabel);
+  const markerX = 205 + (circValue - startTick) * 30;
   const W = 320, H = 190;
   let ticks = '';
   for (let i = 0; i <= 40; i++) {
@@ -44,7 +46,7 @@ function drawTreeCircw630(input) {
     <circle cx="235" cy="75" r="62" fill="#FFFFFF" stroke="#E2553A" stroke-width="2.5"/>
     <rect x="175" y="88" width="118" height="28" fill="#FFF3C4" stroke="#1B3A5B" stroke-width="1.2"/>
     ${ticks}
-    <line x1="259" y1="70" x2="259" y2="98" stroke="#E2553A" stroke-width="2"/>
+    <line x1="${markerX}" y1="70" x2="${markerX}" y2="98" stroke="#E2553A" stroke-width="2"/>
     <text x="235" y="55" font-size="18" font-weight="bold" fill="#1B3A5B" text-anchor="middle" font-family="sans-serif">${circLabel}</text>
     <text x="195" y="166" font-size="17" fill="#1B3A5B" text-anchor="end" font-family="sans-serif">지름</text>
     <rect x="203" y="144" width="48" height="30" rx="4" fill="#D9F0E9" stroke="#176E5C" stroke-width="1.8"/>

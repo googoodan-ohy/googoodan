@@ -230,23 +230,25 @@ REGISTER((function (H) {
       const lines = [
         { p1: [50, 110 - slope], p2: [290, 110 + slope], label: baseName, lpos: 'left' }
       ];
+      const labelPts = [];
       const step = 200 / totalCross;
       for (let i = 0; i < totalCross; i++) {
         const cx = 80 + i * step;
         const isPerp = shuffledRoles[i] === 1;
         const vName = baseNames[i + 1];
+        labelPts.push({ x: cx, y: 30, label: vName });
         if (isPerp) {
           // perp to (240, 2*slope): vector (2*slope, -240) -> scale by 120/240 = 0.5 -> (slope, -120)
           const dx = Math.round(slope * 0.5);
-          lines.push({ p1: [cx + dx, 45], p2: [cx - dx, 165], label: vName, lpos: 'top' });
+          lines.push({ p1: [cx + dx, 45], p2: [cx - dx, 165] });
         } else {
           const tilt = R.pick([-28, 28]);
-          lines.push({ p1: [cx + tilt, 45], p2: [cx - tilt, 165], label: vName, lpos: 'top' });
+          lines.push({ p1: [cx + tilt, 45], p2: [cx - tilt, 165] });
         }
       }
       return {
         question: `직선 ${baseName}에 대한 수선은 모두 몇 개인지 수를 쓰세요.`,
-        figure: { tool: 'drawLineGeoE136H', input: { lines } },
+        figure: { tool: 'drawLineGeoE136H', input: { lines, pts: labelPts } },
         answer: perpCount,
         solution: `직선 ${baseName}${H.josa(baseName, '과와')} 만나서 이루는 각이 직각인 직선은 모두 $${perpCount}$개이다.`
       };
@@ -359,7 +361,7 @@ REGISTER((function (H) {
         { p1: r1, p2: r2, label: paraLabel, lpos: 'left' },
         { p1: t1, p2: t2, label: tiltLabel, lpos: 'bot' }
       ];
-      const pts = [{ x: px, y: py, label: ptName, dot: true, dx: -18, dy: 2 }];
+      const pts = [{ x: px, y: py, label: ptName, dot: true, dx: 0, dy: 35 }];
       const rightAngles = [{ v: [fx, fy], p: p2, q: q2, size: 9 }];
 
       const correct = `직선 ${perpLabel}`;

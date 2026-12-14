@@ -747,9 +747,7 @@ REGISTER((function (H) {
       const r = R.int(2, 18);
       const d = r * 2;
       const pi = R.pick([3.14, 3.1]);
-      const sqArea = d * d;
       const cArea = Number((r * r * pi).toFixed(2));
-      const diff = Number((sqArea - cArea).toFixed(2));
       const figMode = 'fourCorners';
 
       const fig = figMode === 'squareInCircle'
@@ -759,8 +757,8 @@ REGISTER((function (H) {
       return {
         question: `그림에서 색칠한 부분의 넓이는 몇 $\\text{cm}^2$인지 구하세요. (원주율: $${pi}$)`,
         figure: fig,
-        answer: diff,
-        solution: `색칠한 부분의 넓이는 한 변이 $${d}\\text{ cm}$인 정사각형의 넓이에서 반지름이 $${r}\\text{ cm}$인 원의 넓이를 뺀 것과 같다. 따라서 $${d}\\times ${d}-${r}\\times ${r}\\times ${pi}=${sqArea}-${cArea}=${diff}(\\text{cm}^2)$이다.`
+        answer: cArea,
+        solution: `색칠한 네 부분은 반지름이 $${r}\\text{ cm}$인 사분원 네 개이므로 원 하나와 넓이가 같습니다. 따라서 $${r}\\times ${r}\\times ${pi}=${cArea}(\\text{cm}^2)$이다.`
       };
     }
   });

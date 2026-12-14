@@ -39,18 +39,18 @@ REGISTER((function (H) {
 
       const targetNum = askFirst ? a : b;
       const targetRes = askFirst ? resA : resB;
-      const correct = `$${a}$, $${b}$, $\\frac{${targetNum}}{${s}}$, $${targetRes}$`;
+      const correct = `$${a}$, $${b}$, $${targetNum}$, $${targetRes}$`;
       const wrongs = [
-        `$${a}$, $${b}$, $\\frac{${targetNum}}{${s}}$, $${askFirst ? resB : resA}$`,
-        `$${b}$, $${a}$, $\\frac{${askFirst ? b : a}}{${s}}$, $${targetRes}$`,
-        `$${a}$, $${b}$, $\\frac{${s}}{${targetNum}}$, $${targetRes}$`,
-        `$${a}$, $${b}$, $\\frac{${targetNum}}{${s}}$, $${targetRes + m}$`,
-        `$${a}$, $${b}$, $\\frac{${targetNum}}{${a * b}}$, $${targetRes}$`
+        `$${a}$, $${b}$, $${targetNum}$, $${askFirst ? resB : resA}$`,
+        `$${b}$, $${a}$, $${askFirst ? b : a}$, $${targetRes}$`,
+        `$${a}$, $${b}$, $${s}$, $${targetRes}$`,
+        `$${a}$, $${b}$, $${targetNum}$, $${targetRes + m}$`,
+        `$${a}$, $${b}$, $${targetNum + 1}$, $${targetRes}$`
       ];
       const { choices, answer } = H.choices(R, correct, wrongs);
 
       return {
-        question: `${H.m(total, '을를')} $${a} : ${b}$${H.josa(b, '으로')} 비례배분하려고 합니다. ㉠, ㉡, ㉢(분수), ㉣에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
+        question: `${H.m(total, '을를')} $${a} : ${b}$${H.josa(b, '으로')} 비례배분하려고 합니다. ㉠, ㉡, ㉢(분수의 분자), ㉣에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
         figure: {
           tool: 'drawPropDiagramE228H',
           input: {
@@ -62,7 +62,7 @@ REGISTER((function (H) {
         },
         choices,
         answer,
-        solution: `$${total} \\times \\frac{${targetNum}}{${a}+${b}} = ${total} \\times \\frac{${targetNum}}{${s}} = ${targetRes}$이므로 차례로 $${a}$, $${b}$, $\\frac{${targetNum}}{${s}}$, $${targetRes}$이다.`
+        solution: `$${total} \\times \\frac{${targetNum}}{${a}+${b}} = ${total} \\times \\frac{${targetNum}}{${s}} = ${targetRes}$이므로 ㉠은 $${a}$, ㉡은 $${b}$, 분자 ㉢은 $${targetNum}$, ㉣은 $${targetRes}$이다.`
       };
     }
   });
@@ -421,7 +421,7 @@ REGISTER((function (H) {
       const peri = halfPeri * 2;
 
       return {
-        question: `가로와 세로의 비가 $${a} : ${b}$이고, 둘레가 $${peri}\\text{ cm}$인 직사각형이 있습니다. 둘레의 길이를 이용하여 직사각형의 가로와 세로의 합을 구할 때, □ 안에 알맞은 수를 쓰세요.\n$$${peri} \\div 2 = \\text{□}(\\text{cm})$$`,
+        question: `가로와 세로의 비가 $${a} : ${b}$이고, 둘레가 $${peri}\\text{ cm}$인 직사각형이 있습니다. 둘레의 길이를 이용하여 직사각형의 가로와 세로의 합을 구할 때, □ 안에 알맞은 수를 쓰세요.\r\n$$${peri} \\div 2 = \\text{□}(\\text{cm})$$`,
         figure: {
           tool: 'drawGeoAreaE174H',
           input: {

@@ -472,7 +472,7 @@ REGISTER((function (H) {
         const d1 = R.int(4, 9), n1 = R.int(2, d1 - 1), k1 = R.int(2, 4);
         const d2 = R.int(3, 7), q2 = R.int(2, d2 - 1), k2 = R.int(3, 7), n2 = q2 * k2;
         const d3 = R.int(4, 8), q3 = R.int(3, d3 - 1), k3 = R.int(3, 7), tot3 = q3 * k3;
-        if (tot3 <= d3 || n2 <= d2) continue;
+        if (tot3 <= d3 || n2 <= d2 || tot3 % d3 === 0) continue;
         if (H.gcd(n1, d1) !== 1 || H.gcd(q2, d2) !== 1 || H.gcd(q3, d3) !== 1) continue;
         vGa = n1 / (d1 * k1);
         vNa = q2 / d2;
@@ -782,11 +782,14 @@ REGISTER((function (H) {
       const type = R.int(0, 1);
       if (type === 0) {
         // 번호 33 꼴: 가분수 분자가 자연수의 배수인 경우
-        const d = R.int(3, 9);
-        const k = R.int(2, 6);
-        const qList = [];
-        for (let q = 1; q < d; q++) if (H.gcd(q, d) === 1 && q * k > d) qList.push(q);
-        const q = R.pick(qList.length ? qList : [2]);
+        let d, k, qList;
+        do {
+          d = R.int(3, 9);
+          k = R.int(2, 6);
+          qList = [];
+          for (let q = 1; q < d; q++) if (H.gcd(q, d) === 1 && q * k > d && (q * k) % d !== 0) qList.push(q);
+        } while (!qList.length);
+        const q = R.pick(qList);
         const imp = q * k;
         const w = Math.floor(imp / d);
         const rem = imp % d;

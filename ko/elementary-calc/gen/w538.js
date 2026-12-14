@@ -764,7 +764,9 @@ REGISTER((function (H) {
       const who = R.pick(NAMES);
       const avg = R.int(6, 12);
       const d1 = R.int(1, 2);
-      const d2 = R.int(1, 2);
+      // One transfer arrow is drawn, so make the second row already equal to
+      // the mean; then the single transfer completes the balancing.
+      const d2 = 0;
       const c1 = avg - d1;
       const c2 = avg - d2;
       const c3 = avg + d1 + d2;
@@ -779,7 +781,7 @@ REGISTER((function (H) {
               { label: '', count: c2, color: '분홍' },
               { label: '', count: c3, color: '주황' }
             ],
-            move: { fromRow: 2, toRow: 1, count: d2 },
+            move: { fromRow: 2, toRow: 0, count: d1 },
             footerBox: [
               '모형을 옮겨 연결된 모형의 수를 고르게 하면',
               '모형은 모두 같은 수로 연결되므로 평균은 □개입니다.'
@@ -934,7 +936,7 @@ REGISTER((function (H) {
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: `다음 표는 일주일 동안 ${who}이의 ${subj.title}을 나타낸 것입니다. 평균을 구하는 식에서 ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요.\n(평균)$=$㉠$\\div$㉡$=$㉢(${subj.unit})`,
+        question: `다음 표는 일주일 동안 ${who}의 ${subj.title}을 나타낸 것입니다. 평균을 구하는 식에서 ㉠, ㉡, ㉢에 알맞은 수를 차례로 짝 지은 것을 고르세요.\n(평균)$=$㉠$\\div$㉡$=$㉢(${subj.unit})`,
         figure: {
           tool: 'drawRangeTableE176H',
           input: {
@@ -1058,7 +1060,7 @@ REGISTER((function (H) {
           `횟수가 달라 비교할 수 없습니다`
         ]);
         return {
-          question: `${p1}${H.josa(p1, '과와')} ${p2}가 고리 던지기 게임을 한 결과입니다. ${p1}${H.josa(p1, '과와')} ${p2} 중 누구의 평균이 더 높은지 고르세요.`,
+          question: `${p1}${H.josa(p1, '과와')} ${p2}${H.josa(p2, '이가')} 고리 던지기 게임을 한 결과입니다. ${p1}${H.josa(p1, '과와')} ${p2} 중 누구의 평균이 더 높은지 고르세요.`,
           figure: {
             tool: 'drawTableBoxE177H',
             input: {

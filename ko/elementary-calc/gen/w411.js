@@ -104,7 +104,8 @@ REGISTER((function (H) {
       pages,
       level,
       gen(R) {
-        const segNames = R.pick([['ㄱ', 'ㄴ'], ['ㄴ', 'ㄷ'], ['ㄱ', 'ㄷ']]);
+        // 점 보기에도 ㄷ이 쓰이므로 선분 이름을 ㄱㄴ으로 고정해 중복 표기를 막는다.
+        const segNames = ['ㄱ', 'ㄴ'];
         const variant = R.int(0, 3);
         const target = R.pick(['둔각삼각형', '직각삼각형', '예각삼각형']);
 

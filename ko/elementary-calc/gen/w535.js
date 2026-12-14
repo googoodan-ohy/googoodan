@@ -288,9 +288,9 @@ REGISTER((function (H) {
       const correct = `(1) ${ans1}, (2) ${ans2}`;
       const wrongs = [
         `(1) ${ans2}, (2) ${ans1}`,
-        `(1) 가, (2) 가`,
-        `(1) 나, (2) 나`,
-        `(1) ${ans1}, (2) ${ans1}`
+        `(1) ${ans1}, (2) ${ans1}`,
+        `(1) ${ans2}, (2) ${ans2}`,
+        '바르게 짝 지은 것이 없습니다.'
       ];
       const { choices, answer } = H.choices(R, correct, wrongs);
 
@@ -313,7 +313,7 @@ REGISTER((function (H) {
         },
         choices,
         answer,
-        solution: `(1) $${l1.replace('×', '\\times')}$은 ${ans1}와 같고, (2) $${l2.replace('×', '\\times')}$은 ${ans2}와 같다.`
+        solution: `(1) $${l1.replace('×', '\\times')}$${H.josa(l1, '은는')} ${ans1}와 같고, (2) $${l2.replace('×', '\\times')}$${H.josa(l2, '은는')} ${ans2}와 같다.`
       };
     }
   });
@@ -1198,7 +1198,7 @@ REGISTER((function (H) {
 
       const formatItem = (a, b, idx) => {
         if (!useWordStyle || idx === 2) return `${a} × ${b}`;
-        if (idx === 0) return `${a}의 ${b}`;
+        if (idx === 0) return `${a}의 ${b}배`;
         return `${a}의 ${b}배`;
       };
 

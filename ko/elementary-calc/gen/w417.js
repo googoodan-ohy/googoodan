@@ -503,6 +503,7 @@ REGISTER((function (H) {
           min: 0,
           max,
           divs,
+          tickLabelBg: true,
           arcs: [
             { from: 0, to: total1, label: `F(${total1},${divs})`, pos: 'top' },
             { from: 0, to: rem, label: `F([㉠],${divs})`, pos: 'bot' },

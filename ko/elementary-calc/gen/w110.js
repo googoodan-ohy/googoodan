@@ -134,9 +134,11 @@ function drawSceneCalcW110(input) {
     body += '<polygon points="180,60 189,54 189,66" fill="' + ACC + '"/>';
     const r2 = Math.ceil(b / 2);
     for (let i = 0; i < b; i++) {
-      const col = i < r2 ? i : i - r2;
       const row = i < r2 ? 0 : 1;
-      body += drawIcon(kind, 224 + col * 20, 42 + row * 38, 9);
+      const count = row === 0 ? r2 : b - r2;
+      const col = row === 0 ? i : i - r2;
+      const cx = 246 - (count - 1) * 11 + col * 22;
+      body += drawIcon(kind, cx, 42 + row * 38, 9);
     }
     body += '<text x="102" y="148" text-anchor="middle" font-size="18" font-weight="bold" fill="' + TXT + '">' + a + ' +</text>';
     body += blankBox(146, 142, 36, 32, input.l1 || '㉠');
@@ -146,7 +148,7 @@ function drawSceneCalcW110(input) {
   }
 
   if (mode === 'beadsStick') {
-    const W = 280, H = 148;
+    const W = 320, H = 148;
     const a = input.a, b = input.b, hex = input.hex || '#E85D4A';
     let body = '<rect x="20" y="46" width="240" height="88" rx="8" fill="' + FILL + '" stroke="' + BDR + '" stroke-width="1.8"/>';
     const r1 = Math.ceil(a / 2);
@@ -155,10 +157,10 @@ function drawSceneCalcW110(input) {
       const row = i < r1 ? 0 : 1;
       body += drawIcon('구슬', 48 + col * 28, 74 + row * 32, 10, hex);
     }
-    body += '<rect x="196" y="118" width="36" height="6" rx="2" fill="' + BDR + '"/>';
-    body += '<line x1="214" y1="14" x2="214" y2="118" stroke="' + BDR + '" stroke-width="3"/>';
+    body += '<rect x="276" y="118" width="36" height="6" rx="2" fill="' + BDR + '"/>';
+    body += '<line x1="294" y1="14" x2="294" y2="118" stroke="' + BDR + '" stroke-width="3"/>';
     for (let i = 0; i < b; i++) {
-      body += drawIcon('구슬', 214, 110 - i * 11, 7.2, hex);
+      body += drawIcon('구슬', 294, 110 - i * 11, 7.2, hex);
     }
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
   }
@@ -1279,7 +1281,7 @@ T.push({
       const correct = '$' + c + ' - ' + d + '$';
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: '그림에 나타난 뺄셈식과 차가 같은 뺄셈식을 고르세요.',
+        question: '다음 뺄셈식과 차가 같은 뺄셈식을 고르세요.',
         figure: { tool: 'drawSplitCalcW110', input: { mode: 'textBox', lines: [a + ' − ' + b] } },
         choices: ch.choices,
         answer: ch.answer,

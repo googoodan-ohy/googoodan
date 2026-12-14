@@ -60,12 +60,14 @@ function drawThreePathsW512(input) {
   svg += `<circle cx="65" cy="65" r="3.5" fill="#1B3A5B"/>`;
   svg += `<circle cx="265" cy="65" r="3.5" fill="#1B3A5B"/>`;
 
-  const ys = [22, 54, 118];
+  const ys = [18, 54, 118];
   for (let i = 0; i < Math.min(3, paths.length); i++) {
     const p = paths[i];
     const y = ys[i];
-    svg += `<text x="128" y="${y + 5}" font-size="14" fill="#E2553A" text-anchor="end" font-family="sans-serif" font-weight="700">${escW512(p.label)}</text>`;
-    svg += drawFracTextW512(172, y, p.dist, 14);
+    const labelX = i === 0 ? 86 : 128;
+    const distX = i === 0 ? 106 : 172;
+    svg += `<text x="${labelX}" y="${y + 5}" font-size="14" fill="#E2553A" text-anchor="end" font-family="sans-serif" font-weight="700">${escW512(p.label)}</text>`;
+    svg += drawFracTextW512(distX, y, p.dist, 14);
   }
 
   svg += `</svg>`;

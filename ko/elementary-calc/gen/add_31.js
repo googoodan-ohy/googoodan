@@ -14381,11 +14381,11 @@ function makeFigureGenerator(item, pt) {
       // Standard IMG_023 cut layout
       const cuts = [0.18, 0.35, 0.52, 0.7, 0.87];
       const svg = pt.renderImg('IMG_023', { cuts, labels: ['가', '나', '다', '라', '마', '바', '사'] });
-      const mc = makeMC(rng, '3개', ['1개', '2개', '4개', '5개']);
+      const mc = makeMC(rng, '6개', ['1개', '2개', '3개', '4개']);
       return {
         id, unit, difficulty: diff, ...mc,
         question: '직사각형 모양의 종이를 점선을 따라 잘랐을 때 만들어지는 직각삼각형은 모두 몇 개인가요?',
-        solution: '직각이 있는 삼각형 조각을 세어 보면 모두 3개입니다. 정답은 ' + mc.answer + '입니다.',
+        solution: '그림에서 직각을 가진 삼각형 조각은 모두 6개입니다. 정답은 ' + mc.answer + '입니다.',
         svg,
       };
     },
@@ -17157,7 +17157,7 @@ function makeFigureGenerator(item, pt) {
         c4: [0], tri9: [0, 2, 4, 6, 8], hex6: [0, 1, 2], c8: [0, 1, 2, 3, 4],
         rect6: [[0, 0], [0, 1], [1, 1], [2, 0]], fill: pick(rng, FILL_COLORS),
       });
-      const mc = makeMC(rng, '③', ['①', '②', '④', '⑤']);
+      const mc = { type: 'mc', choices: ['①', '②', '③', '④', '⑤'], answer: '③', answerValue: '③' };
       return {
         id, unit, difficulty: diff, ...mc,
         question: '그림의 ①~⑤ 중 전체의 절반(3/6)만큼 색칠한 도형을 고르세요.',
@@ -17697,7 +17697,7 @@ function makeFigureGenerator(item, pt) {
       };
     },
     '3-1_수학_기말평가B_2회_Q06': (rng) => {
-      const svg = pt.renderImg('IMG_244', { showMarks: true, flipRight: randInt(rng, 0, 1) === 1 });
+      const svg = pt.renderImg('IMG_244', { showMarks: false, flipRight: randInt(rng, 0, 1) === 1 });
       const mc = makeMC(rng, '4개', ['1개', '2개', '3개', '5개']);
       return {
         id, unit, difficulty: diff, ...mc,
@@ -17814,11 +17814,12 @@ function makeFigureGenerator(item, pt) {
       const hCm = randInt(rng, 5, 9);
       const wCm = hCm + randInt(rng, 4, 10);
       const svg = pt.renderImg('IMG_260', { wCm, hCm, fill: '#c8f0b4', foldFill: '#9ad87e' });
-      const mc = makeMC(rng, `${hCm} cm`, [`${wCm} cm`, `${hCm + 1} cm`, `${hCm - 1} cm`, `${wCm - hCm} cm`]);
+      const remainingCm = wCm - hCm;
+      const mc = makeMC(rng, `${remainingCm} cm`, [`${wCm} cm`, `${hCm + 1} cm`, `${hCm - 1} cm`, `${hCm + 2} cm`]);
       return {
         id, unit, difficulty: diff, ...mc,
         question: '직사각형 종이를 그림과 같이 접어 정사각형 부분을 만들었을 때, 선분 ㄱㅁ의 길이는 몇 cm인가요?',
-        solution: `접어 만든 정사각형의 한 변의 길이는 직사각형의 세로 길이와 같으므로 ${hCm} cm입니다. 정답은 ${mc.answer}입니다.`,
+        solution: `직사각형의 가로 길이 ${wCm} cm에서 접어 만든 정사각형 한 변의 길이 ${hCm} cm를 빼면 선분 ㄱㅁ은 ${remainingCm} cm입니다. 정답은 ${mc.answer}입니다.`,
         svg,
       };
     },

@@ -882,6 +882,8 @@ REGISTER((function (H) {
             mode: 'barDiv',
             den: parts,
             shaded: 1,
+            eq: `${area} ÷ ${parts} = □`,
+            endLabel: String(area),
             color: R.pick(['초록', '보라', '파랑', '주황', '분홍'])
           }
         },

@@ -159,12 +159,12 @@ REGISTER((function (H) {
       // 직각인 쌍: (0,1), (1,2), (2,3), (3,0)
       // 직각이 아닌 쌍: (4,5) [110도], (0,4) [45도], (1,5) [65도], (3,5) [115도]
       const rightPairs = [
-        [0, 1], [1, 0], [1, 2], [2, 1], [2, 3], [3, 2], [3, 0], [0, 3]
+        [0, 1], [1, 2], [2, 3], [3, 0]
       ];
       const nonRightPairs = [
         [4, 5], [5, 4], [0, 5], [1, 4], [2, 5], [3, 4]
       ];
-      const pickedRight = R.sample(rightPairs, 4);
+      const pickedRight = R.sample(rightPairs, 4).map(([a, b]) => R.pick([[a, b], [b, a]]));
       const pickedWrong = R.pick(nonRightPairs);
 
       const makeName = (pair) => `각 ${rNames[pair[0]]}${center}${rNames[pair[1]]}`;

@@ -743,7 +743,7 @@ REGISTER((function (H) {
     const { choices, answer } = H.choices(R, correctLabel, wrongs);
 
     return {
-      question: '층별 그림을 보고 위에서 본 모양에 맞는 기호를 고르세요.',
+      question: '층별 그림을 보고 쌓은 모양에 맞는 기호를 고르세요.',
       figure: {
         tool: 'drawCube3DE219H',
         input: {
@@ -798,7 +798,9 @@ REGISTER((function (H) {
       const korLabels = ['가', '나', '다', '라', '마'];
       const figChoices = order.map((idx, i) => ({
         label: korLabels[i],
-        grid: picked[idx]
+        // drawLayerGrid's shared renderer suppresses numeric 1 cells; use text values for display.
+        grid: picked[idx].map(row => row.map(v => v === 1 ? '1' : v)),
+        showOne: true
       }));
       const correctLabel = korLabels[order.indexOf(0)];
       const wrongs = korLabels.filter(l => l !== correctLabel);
@@ -1021,14 +1023,14 @@ REGISTER((function (H) {
     gen(R) {
       // 쌓기나무 총 개수와 위, 앞에서 본 모양으로 옆에서 본 모양이 하나로 결정되는 배치들
       const pool = [
-        [[2, 1, 0], [2, 1, 0], [1, 1, 0]], // 8개, 열최대 [2,1,0], 행최대 [2,2,1]
-        [[2, 1, 0], [1, 1, 0], [1, 1, 0]], // 7개, 열최대 [2,1,0], 행최대 [2,1,1]
-        [[3, 1, 0], [1, 1, 0], [1, 1, 0]], // 8개, 열최대 [3,1,0], 행최대 [3,1,1]
-        [[1, 2, 0], [1, 2, 0], [1, 1, 0]], // 8개, 열최대 [1,2,0], 행최대 [2,2,1]
-        [[1, 2, 1], [1, 1, 0], [1, 1, 0]], // 8개, 열최대 [1,2,1], 행최대 [2,1,1]
-        [[2, 1, 1], [2, 1, 0], [1, 1, 0]], // 9개, 열최대 [2,1,1], 행최대 [2,2,1]
-        [[3, 2, 0], [1, 1, 0], [1, 1, 0]], // 9개, 열최대 [3,2,0], 행최대 [3,1,1]
-        [[2, 2, 1], [1, 1, 0], [1, 1, 0]]  // 9개, 열최대 [2,2,1], 행최대 [2,1,1]
+        [[0, 0, 1], [0, 0, 1], [1, 1, 1]],
+        [[1, 1, 1], [0, 0, 1], [0, 0, 1]],
+        [[0, 0, 1], [0, 0, 1], [1, 2, 1]],
+        [[1, 2, 1], [0, 0, 1], [0, 0, 1]],
+        [[0, 0, 1], [0, 0, 1], [1, 3, 1]],
+        [[1, 3, 1], [0, 0, 1], [0, 0, 1]],
+        [[0, 0, 1], [0, 0, 1], [2, 2, 1]],
+        [[2, 2, 1], [0, 0, 1], [0, 0, 1]]
       ];
       const grid = R.pick(pool);
       const count = sumGrid(grid);

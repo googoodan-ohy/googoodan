@@ -804,9 +804,8 @@ REGISTER((function (H) {
             align: 'left',
             lines: [
               `          ${decA} × ${decB} = ${digitsSpaced}`,
-              `이유 : ${decA} × ${decB}을 ${approxA}의 ㉠(${b1}, ${b1 + 1})배 정도로 어림하`,
-              `       면 ㉡(${approxProd}, ${fakeProd})보다 조금 더 큰 값이기 때문입`,
-              `       니다.`
+              `이유: ${decA} × ${decB}은 ${approxA}의 ㉠(${b1}, ${b1 + 1})배 정도`,
+              `입니다. ㉡(${approxProd}, ${fakeProd})보다 조금 큰 값입니다.`
             ]
           }
         },

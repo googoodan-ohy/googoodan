@@ -275,9 +275,9 @@ function drawMixedAddLinew416(input) {
   const mid1 = (xp0 + xp1) / 2;
   const mid2 = (xp1 + xp2) / 2;
   s += `<path d="M ${xp0} ${yLine} Q ${mid1.toFixed(1)} ${yLine - 28} ${xp1.toFixed(1)} ${yLine}" fill="none" stroke="#176E5C" stroke-width="1.5" stroke-dasharray="3,2"/>`;
-  drawMixed(mid1, yLine - 26, w1, n1, den, false, false);
+  drawMixed(mid1, yLine - 35, w1, n1, den, false, false);
   s += `<path d="M ${xp1.toFixed(1)} ${yLine} Q ${mid2.toFixed(1)} ${yLine - 28} ${xp2.toFixed(1)} ${yLine}" fill="none" stroke="#ED764B" stroke-width="1.5" stroke-dasharray="3,2"/>`;
-  drawFrac(mid2, yLine - 26, n2, den, false);
+  drawFrac(mid2, yLine - 35, n2, den, false);
 
   // Number line
   s += `<line x1="${x0}" y1="${yLine}" x2="${x1}" y2="${yLine}" stroke="#1B3A5B" stroke-width="1.8"/>`;

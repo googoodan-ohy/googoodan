@@ -672,6 +672,7 @@ REGISTER((function (H) {
               { text: `${m1} m ${c1} cm`, color: '하늘' },
               { text: `${m2} m ${c2} cm`, color: '민트' }
             ],
+            lengths: [m1 * 100 + c1, m2 * 100 + c2],
             eq: `${m1} m ${c1} cm + ${m2} m ${c2} cm = ㉠ m ㉡ cm`
           }
         },

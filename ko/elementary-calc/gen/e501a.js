@@ -786,8 +786,10 @@ REGISTER((function (H) {
         stepSol = '$괄호$ 안을 먼저 계산하면 $' + b + '-' + c + '=' + s1 + '$이므로 ㉠은 $' + s1 + '$이고, 곱셈을 계산하면 $' + a + '\\times ' + s1 + '=' + s2 + '$이므로 ㉡은 $' + s2 + '$, 마지막으로 $' + s2 + '+' + d + '=' + ans + '$이므로 ㉢은 $' + ans + '$이다.';
       } else {
         // a + b × (c - d)  (pattern: rightPar4)
-        d = R.int(6, 14);
-        c = R.int(d + 5, 25);
+        // This diagram spaces seven tokens evenly. Single-digit parenthesis
+        // operands keep the order arrows anchored to the intended operation.
+        d = R.int(2, 7);
+        c = R.int(d + 1, 9);
         s1 = c - d;
         b = R.int(3, 7);
         s2 = b * s1;

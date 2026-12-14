@@ -2281,10 +2281,10 @@ var window = globalThis, self = globalThis;
 
     // Bottom dashed arc: aTicks -> resTicks
     const midBotX = (ax + rx) / 2;
-    body += PT.path(`M ${PT.n(ax)} ${PT.n(yLine + 6)} Q ${PT.n(midBotX)} ${PT.n(yLine + 80)} ${PT.n(rx)} ${PT.n(yLine + 6)}`, {
+    body += PT.path(`M ${PT.n(ax)} ${PT.n(yLine + 6)} Q ${PT.n(midBotX)} ${PT.n(yLine + 138)} ${PT.n(rx)} ${PT.n(yLine + 6)}`, {
       stroke: p.stroke, width: 1.3, dash: '4,3'
     });
-    body += PT.arrowHead(rx, yLine + 5, Math.atan2(-74, rx - midBotX), 6.5, p.stroke);
+    body += PT.arrowHead(rx, yLine + 5, Math.atan2(-132, rx - midBotX), 6.5, p.stroke);
     body += PT.fraction(midBotX, yLine + 52, p.bWhole, p.bNum, p.den, { size: 12, wholeSize: 15, halo: true, fill: p.stroke });
 
     return PT.svg(W, H, body);
@@ -3646,7 +3646,10 @@ var window = globalThis, self = globalThis;
     render: function (params, PT) {
     const p = Object.assign({}, this.defaultParams, params || {});
     const W = 280, H = 185;
-    const TL = [34, 52], TR = [228, 60], B = [178, 156];
+    const scale = 8.5;
+    const halfBase = (p.base * scale) / 2;
+    const h = Math.sqrt(Math.max(0, p.leg * p.leg - (p.base / 2) ** 2)) * scale;
+    const TL = [140 - halfBase, 28 + h], TR = [140 + halfBase, 28 + h], B = [140, 28];
     let body = PT.polygon([TL, TR, B], { stroke: p.stroke, width: 1.8 });
     body += PT.dimArc(TL[0], TL[1], TR[0], TR[1], -32, `${p.leg} cm`, { stroke: p.stroke, size: 14, labelDy: -3, haloWidth: 6 });
     body += PT.dimArc(TR[0], TR[1], B[0], B[1], -36, `${p.base} cm`, { stroke: p.stroke, size: 14, labelDx: 10, haloWidth: 6 });
@@ -3687,7 +3690,9 @@ var window = globalThis, self = globalThis;
     render: function (params, PT) {
     const p = Object.assign({}, this.defaultParams, params || {});
     const W = 280, H = 180;
-    const TL = [64, 36], BL = [64, 144], R = [232, 90];
+    const scale = 12, halfBase = (p.base * scale) / 2;
+    const legHeight = Math.sqrt(Math.max(0, p.leg * p.leg - (p.base / 2) ** 2)) * scale;
+    const TL = [64, 90 - halfBase], BL = [64, 90 + halfBase], R = [64 + legHeight, 90];
     let body = PT.polygon([TL, BL, R], { stroke: p.stroke, width: 2.0 });
     body += PT.dimArc(BL[0], BL[1], TL[0], TL[1], -36, `${p.base} cm`, { stroke: p.stroke, size: 14, labelDx: -10, haloWidth: 6 });
     body += PT.dimArc(R[0], R[1], BL[0], BL[1], -34, `${p.leg} cm`, { stroke: p.stroke, size: 14, labelDy: 6, haloWidth: 6 });
@@ -5153,7 +5158,10 @@ var window = globalThis, self = globalThis;
     render: function (params, PT) {
     const p = Object.assign({}, this.defaultParams, params || {});
     const W = 280, H = 175;
-    const A = [140, 44], B = [38, 128], C = [242, 128];
+    const scale = 8;
+    const halfBase = (p.base * scale) / 2;
+    const h = Math.sqrt(Math.max(0, p.leg * p.leg - (p.base / 2) ** 2)) * scale;
+    const A = [140, 28], B = [140 - halfBase, 28 + h], C = [140 + halfBase, 28 + h];
     let body = PT.polygon([A, B, C], { stroke: p.stroke, width: 1.8 });
     body += PT.dimArc(B[0], B[1], A[0], A[1], -36, `${p.leg} cm`, { stroke: p.stroke, size: 14, labelDx: -10, haloWidth: 6 });
     body += PT.dimArc(C[0], C[1], B[0], B[1], -32, `${p.base} cm`, { stroke: p.stroke, size: 14, labelDy: 6, haloWidth: 6 });
@@ -7636,7 +7644,11 @@ var window = globalThis, self = globalThis;
     render: function (params, PT) {
     const p = Object.assign({}, this.defaultParams, params || {});
     const W = 290, H = 165;
-    const A = [242, 48], B = [42, 134], C = [174, 134];
+    const base = Number.isFinite(p.base) ? p.base : p.side;
+    const scale = 7.5;
+    const halfBase = (base * scale) / 2;
+    const h = Math.sqrt(Math.max(0, p.side * p.side - (base / 2) ** 2)) * scale;
+    const A = [145, 30], B = [145 - halfBase, 30 + h], C = [145 + halfBase, 30 + h];
     let body = PT.polygon([A, B, C], { stroke: p.stroke, width: 1.8 });
     body += PT.dimArc(B[0], B[1], A[0], A[1], -30, `${p.side} cm`, { stroke: p.stroke, size: 14, labelDy: -4 });
     body += PT.text(A[0] + 12, A[1] - 4, p.vLabels[0], { size: 14, fill: p.stroke });
@@ -7680,7 +7692,11 @@ var window = globalThis, self = globalThis;
     render: function (params, PT) {
     const p = Object.assign({}, this.defaultParams, params || {});
     const W = 280, H = 190;
-    const A = [140, 26], B = [72, 164], C = [208, 164];
+    const angleRad = (p.topAngle * Math.PI) / 360;
+    const scale = 14;
+    const halfBase = p.leg * Math.sin(angleRad) * scale;
+    const h = p.leg * Math.cos(angleRad) * scale;
+    const A = [140, 164 - h], B = [140 - halfBase, 164], C = [140 + halfBase, 164];
     let body = PT.polygon([A, B, C], { stroke: p.stroke, width: 1.9 });
     body += PT.dimArc(B[0], B[1], A[0], A[1], -40, `${p.leg} cm`, { stroke: p.stroke, size: 14, labelDx: -10, haloWidth: 6 });
     body += PT.dimArc(A[0], A[1], C[0], C[1], -40, `${p.leg} cm`, { stroke: p.stroke, size: 14, labelDx: 10, haloWidth: 6 });
@@ -7988,7 +8004,7 @@ var window = globalThis, self = globalThis;
     const p = Object.assign({}, this.defaultParams, params || {});
     const W = 290, H = 175;
     const rad = p.baseAngle * Math.PI / 180;
-    const halfBase = 104;
+    const halfBase = Math.min(104, 100 / Math.tan(rad));
     const h = Math.round(halfBase * Math.tan(rad));
     const A = [145, 130 - h], B = [145 - halfBase, 130], C = [145 + halfBase, 130];
     let body = PT.polygon([A, B, C], { stroke: p.stroke, width: 1.8 });
@@ -10868,7 +10884,7 @@ var window = globalThis, self = globalThis;
     // Wavy break line (물결선) if enabled
     if (g.breakAxis && g.wave !== false) {
       const waveY = yForSub(breakSlots * 0.48);
-      out += PT.waveBreak(ox + 7, plotX + plotW - 1, waveY, { amp: 2.1, gap: 3.4, cycles: 7 });
+      out += PT.waveBreak(plotX + 3, plotX + plotW - 1, waveY, { amp: 2.1, gap: 3.4, cycles: 7 });
     }
 
     // Plot polyline & dots
@@ -10990,7 +11006,7 @@ var window = globalThis, self = globalThis;
         graph: {
           title: '연도별 재원이의 키', yName: '키', xName: '연도', yUnit: 'cm', xUnit: '년',
           yMin: 110, yMax: 150, yMajorStep: 10, subPerMajor: 5, topExtraSubs: 1,
-          breakAxis: true, wave: false, breakSlots: 2.5,
+          breakAxis: true, wave: true, breakSlots: 2.5,
           xLabels: ['2013', '2014', '2015', '2016', '2017'],
           values: [114, 120, 126, 130, 138]
         }
@@ -18612,8 +18628,8 @@ var window = globalThis, self = globalThis;
 },
     render: function (params, PT) {
       const p = Object.assign({}, this.defaultParams, params || {});
-      const W = 310, H = 110;
       const s = 84, gap = 14, xStart = 15, y0 = 13;
+      const W = Math.max(310, xStart + p.wholes * (s + gap) + s + 15), H = 110;
       let body = '';
       // Whole squares
       for (let i = 0; i < p.wholes; i++) {
@@ -19478,14 +19494,15 @@ var window = globalThis, self = globalThis;
       const W = 310, H = 196;
       const x = 32, y = 24, rw = 178, rh = 104;
       let s = PT.rect(x, y, rw, rh, { fill: '#ffffff', stroke: '#111111', 'stroke-width': 1.8 });
-      // Bottom dashed arc
-      s += PT.path(`M ${x} ${y + rh} Q ${x + rw / 2} ${y + rh + 58} ${x + rw} ${y + rh}`, { stroke: '#475569', 'stroke-width': 1.2, 'stroke-dasharray': '4,3' });
-      s += PT.mixedFraction(x + rw / 2 - 14, y + rh + 32, p.wW, p.wN, p.wD, { fontSize: 15, fracSize: 12 });
-      s += PT.haloText(x + rw / 2 + 24, y + rh + 32, 'cm', { 'font-size': 14, 'font-weight': '500' });
-      // Right dashed arc
-      s += PT.path(`M ${x + rw} ${y} Q ${x + rw + 54} ${y + rh / 2} ${x + rw} ${y + rh}`, { stroke: '#475569', 'stroke-width': 1.2, 'stroke-dasharray': '4,3' });
-      s += PT.mixedFraction(x + rw + 36, y + rh / 2, p.hW, p.hN, p.hD, { fontSize: 15, fracSize: 12 });
-      s += PT.haloText(x + rw + 74, y + rh / 2, 'cm', { 'font-size': 14, 'font-weight': '500' });
+      // Keep the dimension marks away from the mixed-number labels.
+      const bottomDimY = y + rh + 16;
+      s += PT.line(x, bottomDimY, x + rw, bottomDimY, { stroke: '#475569', 'stroke-width': 1.2, 'stroke-dasharray': '4,3' });
+      s += PT.mixedFraction(x + rw / 2 - 14, y + rh + 42, p.wW, p.wN, p.wD, { fontSize: 15, fracSize: 12 });
+      s += PT.haloText(x + rw / 2 + 24, y + rh + 42, 'cm', { 'font-size': 14, 'font-weight': '500' });
+      const rightDimX = x + rw + 16;
+      s += PT.line(rightDimX, y, rightDimX, y + rh, { stroke: '#475569', 'stroke-width': 1.2, 'stroke-dasharray': '4,3' });
+      s += PT.mixedFraction(x + rw + 44, y + rh / 2, p.hW, p.hN, p.hD, { fontSize: 15, fracSize: 12 });
+      s += PT.haloText(x + rw + 78, y + rh / 2, 'cm', { 'font-size': 14, 'font-weight': '500' });
       return PT.svg(W, H, s, { bg: '#ffffff' });
     }
   };
@@ -19805,8 +19822,8 @@ var window = globalThis, self = globalThis;
     render(p, PT) {
       const W = 310, H = 160;
       const rad = (p.leftDeg * Math.PI) / 180;
-      const halfBase = 122;
-      const h = Math.min(96, halfBase * Math.tan(rad));
+      const h = Math.min(96, 122 * Math.tan(rad));
+      const halfBase = h / Math.tan(rad);
       const A = [155, 134 - h], B = [155 - halfBase, 134], C = [155 + halfBase, 134];
       let s = PT.polygon([A, B, C], { fill: '#ffffff', stroke: '#111111', 'stroke-width': 1.8 });
       s += PT.angleArc(A[0], A[1], B, C, 22, p.topDeg + '°', { labelR: 35, fontSize: 13 });
@@ -26515,12 +26532,12 @@ var window = globalThis, self = globalThis;
 
   const DENOMS = [4, 5, 6, 7, 8, 9, 10, 12];
   const UNITS_WORD = [
-    { item: '리본', unit: 'm', verb: '사용했습니다' },
-    { item: '색테이프', unit: 'm', verb: '잘라 썼습니다' },
-    { item: '주스', unit: 'L', verb: '마셨습니다' },
-    { item: '우유', unit: 'L', verb: '마셨습니다' },
-    { item: '밀가루', unit: 'kg', verb: '사용했습니다' },
-    { item: '끈', unit: 'm', verb: '잘랐습니다' }
+    { item: '리본', unit: 'm', verb: '사용했습니다', usedPart: '사용한' },
+    { item: '색테이프', unit: 'm', verb: '잘라 썼습니다', usedPart: '잘라 쓴' },
+    { item: '주스', unit: 'L', verb: '마셨습니다', usedPart: '마신' },
+    { item: '우유', unit: 'L', verb: '마셨습니다', usedPart: '마신' },
+    { item: '밀가루', unit: 'kg', verb: '사용했습니다', usedPart: '사용한' },
+    { item: '끈', unit: 'm', verb: '잘랐습니다', usedPart: '자른' }
   ];
 
   function fracDistractors(totalNum, den) {
@@ -27019,7 +27036,7 @@ var window = globalThis, self = globalThis;
       }
       const mc = C.makeMC(rng, ansStr, fracDistractors(sum, den));
       const q = (style === 2 || meta.is_word)
-        ? `${C.josa(name, '은/는')} 어제 ${ctx.item} ${a}/${den} ${ctx.unit}를, 오늘 ${b}/${den} ${ctx.unit}를 ${ctx.verb}. 이틀 동안 사용한 ${ctx.item}은 모두 얼마인가요?`
+        ? `${C.josa(name, '은/는')} 어제 ${ctx.item} ${a}/${den} ${ctx.unit}를, 오늘 ${b}/${den} ${ctx.unit}를 ${ctx.verb}. 이틀 동안 ${ctx.usedPart} ${C.josa(ctx.item, '은/는')} 모두 얼마인가요?`
         : `${a}/${den} + ${b}/${den}을 계산한 값으로 알맞은 것은 어느 것인가요?`;
       return {
         ...mc, svg: null, question: q,
@@ -28524,7 +28541,7 @@ var window = globalThis, self = globalThis;
       const leg = C.randInt(rng, 7, 15);
       const base = C.randInt(rng, 4, leg - 1);
       const perim = leg * 2 + base;
-      const svg = PT.render(imgId, { side: leg, vLabels: ['ㄱ', 'ㄴ', 'ㄷ'], stroke });
+      const svg = PT.render(imgId, { side: leg, base, vLabels: ['ㄱ', 'ㄴ', 'ㄷ'], stroke });
       return {
         type: 'short', choices: null, answer: String(base), svg,
         question: `삼각형 ㄱㄴㄷ은 변 ㄱㄴ과 변 ㄱㄷ의 길이가 ${leg} cm로 같은 이등변삼각형입니다. 세 변의 길이의 합이 ${perim} cm일 때, 변 ㄴㄷ의 길이는 몇 cm인가요? (숫자만 쓰세요)`,
@@ -32214,11 +32231,12 @@ var window = globalThis, self = globalThis;
     // 3. TPL_B4_06_ParallelDistance (rightTrapezoid / threeParallels / multiSeg)
     if (tid === 'TPL_B4_06_ParallelDistance') {
       if (defP.mode === 'rightTrapezoid') {
-        const height = C.randInt(rng, 4, 8);
-        const top = C.randInt(rng, 3, 6);
-        const bottom = top + C.randInt(rng, 2, 5);
-        const slant = height + C.randInt(rng, 1, 3);
-        const svg = PT.render(imgId, { mode: 'rightTrapezoid', w: 280, h: 192, rightSide: rng() > 0.5 ? 'left' : 'right', top, height, slant, bottom });
+        const rightSide = rng() > 0.5 ? 'left' : 'right';
+        const [height, baseDiff, slant] = C.pick(rng, [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10]]);
+        const shortBase = C.randInt(rng, 3, 6);
+        const top = rightSide === 'left' ? shortBase : shortBase + baseDiff;
+        const bottom = rightSide === 'left' ? shortBase + baseDiff : shortBase;
+        const svg = PT.render(imgId, { mode: 'rightTrapezoid', w: 280, h: 192, rightSide, top, height, slant, bottom });
         return {
           type: 'short', choices: null, answer: String(height), svg,
           question: `그림에서 평행한 두 변 사이의 거리는 몇 cm인가요? (숫자만 쓰세요)`,
@@ -33817,12 +33835,9 @@ var window = globalThis, self = globalThis;
         if (Math.abs(vals[i + 1] - vals[i]) === bestD) tieCount++;
       }
       if (tieCount > 1) {
-        vals[bestI + 1] = vals[bestI + 1] >= vals[bestI] ? vals[bestI + 1] + 2 : Math.max(0, vals[bestI + 1] - 2);
-        bestD = 0; bestI = 0;
-        for (let i = 0; i < vals.length - 1; i++) {
-          const d2 = Math.abs(vals[i + 1] - vals[i]);
-          if (d2 > bestD) { bestD = d2; bestI = i; }
-        }
+        bestI = vals.length - 2;
+        bestD = Math.max(...vals.slice(1).map((v, i) => Math.abs(v - vals[i]))) + 1;
+        vals[vals.length - 1] = vals[vals.length - 2] + bestD;
       }
       const dataLineFixed = th.xLabels.map((xl, i) => `${xl}${th.xUnit}: ${vals[i]}${th.yUnit}`).join(', ');
       const correct = `${th.xLabels[bestI]}${th.xUnit}과 ${th.xLabels[bestI + 1]}${th.xUnit} 사이`;
@@ -35514,7 +35529,19 @@ var window = globalThis, self = globalThis;
           : typeof api.generateById === 'function' ? api.generateById(id, seed)
           : api.get ? api.get(id, seed) : null;
     if (!q) return null;
-    var svg = String(q.svg || ''), at = svg.indexOf('<svg');
+    var svg = String(q.svg || '');
+    if (id === '23y_4-2_3단원_기초3_Q03' && /<circle\b/.test(svg)) {
+      var decimals = String(q.question || q.stem || '').match(/\d+\.\d+/g) || [];
+      if (decimals.length >= 2) {
+        svg = '<svg xmlns="http://www.w3.org/2000/svg" width="210" height="80" viewBox="0 0 210 80" style="font-family:\'Noto Sans CJK KR\', \'Noto Sans KR\', \'Malgun Gothic\', sans-serif;">'
+          + '<rect x="0" y="0" width="210" height="80" fill="#ffffff"/>'
+          + '<text x="34" y="44" text-anchor="middle" dominant-baseline="central" font-size="16" fill="#111827">' + decimals[0] + '</text>'
+          + '<circle cx="105" cy="40" r="28" fill="#ffffff" stroke="#111827" stroke-width="2.2"/>'
+          + '<text x="176" y="44" text-anchor="middle" dominant-baseline="central" font-size="16" fill="#111827">' + decimals[1] + '</text>'
+          + '</svg>';
+      }
+    }
+    var at = svg.indexOf('<svg');
     return { stem: String(q.question || q.stem || '').replace(/^\s*\[\d단계\]\s*/, ''), choices: q.choices || [], answer: String(q.answer), solution: String(q.solution || ''), figure: at >= 0 ? svg.replace(/^\s*<\?xml[^>]*>/, '').trim() : '' };
   };
 })();

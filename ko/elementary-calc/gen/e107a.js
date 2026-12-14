@@ -243,12 +243,18 @@ function drawSubMake10Stepse107a(input) {
         const cy = 72 + row * 17;
         s += icon(cx, cy, false);
       }
-      const boxCols = Math.ceil(rem2 / 2);
-      const bx = 46 + (5 - boxCols) * 18 + 2;
-      const bw = boxCols * 18 + 6;
-      s += `<rect x="${bx}" y="65" width="${bw}" height="32" rx="4" fill="none" stroke="#E2553A" stroke-width="1.4"/>`;
-      s += `<path d="M ${bx + bw / 2} 65 Q ${bx + bw / 2 + 10} 54, ${bx + bw / 2 + 22} 57" fill="none" stroke="#1B3A5B" stroke-width="1.4"/>`;
-      s += `<path d="M ${bx + bw / 2 + 18} 54 L ${bx + bw / 2 + 23} 57 L ${bx + bw / 2 + 18} 60" fill="none" stroke="#1B3A5B" stroke-width="1.4"/>`;
+      if (rem2 > 0) {
+        const selected = [];
+        for (let i = 10 - rem2; i < 10; i++) {
+          const cx = 57 + Math.floor(i / 2) * 18;
+          const cy = 72 + (i % 2) * 17;
+          selected.push(cx);
+          s += `<rect x="${cx - 8}" y="${cy - 8}" width="16" height="16" rx="4" fill="none" stroke="#E2553A" stroke-width="1.4"/>`;
+        }
+        const groupCx = selected.reduce((sum, x) => sum + x, 0) / selected.length;
+        s += `<path d="M ${groupCx} 65 Q ${groupCx + 10} 54, ${groupCx + 22} 57" fill="none" stroke="#1B3A5B" stroke-width="1.4"/>`;
+        s += `<path d="M ${groupCx + 18} 54 L ${groupCx + 23} 57 L ${groupCx + 18} 60" fill="none" stroke="#1B3A5B" stroke-width="1.4"/>`;
+      }
     } else {
       const remFrom10 = 10 - b;
       s += `<rect x="46" y="14" width="96" height="38" rx="5" fill="#D9F0E9" stroke="#176E5C" stroke-width="1.2"/>`;

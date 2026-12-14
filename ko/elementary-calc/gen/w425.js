@@ -682,7 +682,7 @@ REGISTER((function (H) {
           input: {
             mode: 'polygon',
             sides: sides,
-            sideLabels: [{ i: 1, label: len + ' cm' }]
+            sideLabels: [{ i: sides - 2, label: len + ' cm' }]
           }
         },
         answer: ans,

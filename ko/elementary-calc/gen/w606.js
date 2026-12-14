@@ -396,11 +396,13 @@ REGISTER((function (H) {
       });
 
       const extraQStr = (qInts[3] / 100).toFixed(2);
+      const extraD = R.int(3, 8);
+      const extraExpr = `${Number((Number(extraQStr) * extraD).toFixed(2))} ÷ ${extraD}`;
       const tableCols = R.shuffle([
-        { q: eqs[0].qStr, ch: eqs[0].char },
-        { q: eqs[1].qStr, ch: eqs[1].char },
-        { q: eqs[2].qStr, ch: eqs[2].char },
-        { q: extraQStr, ch: item.extra }
+        { expr: eqs[0].expr, q: eqs[0].qStr, ch: eqs[0].char },
+        { expr: eqs[1].expr, q: eqs[1].qStr, ch: eqs[1].char },
+        { expr: eqs[2].expr, q: eqs[2].qStr, ch: eqs[2].char },
+        { expr: extraExpr, q: extraQStr, ch: item.extra }
       ]);
 
       const { choices, answer } = H.choices(R, item.word, item.wrongs);
@@ -410,8 +412,8 @@ REGISTER((function (H) {
         figure: {
           tool: 'drawRoundTableE179H',
           input: {
-            headers: ['몫', '글자'],
-            rows: tableCols.map(col => [col.q, col.ch]),
+            headers: ['나눗셈식', '몫', '글자'],
+            rows: tableCols.map(col => [col.expr, col.q, col.ch]),
             headerColor: R.pick(['분홍', '초록', '파랑', '노랑', '보라'])
           }
         },
@@ -642,7 +644,7 @@ REGISTER((function (H) {
           tool: 'drawDecDivVisualE202H',
           input: {
             mode: 'tapeDiv',
-            parts: 7,
+            parts: days,
             totalLabel: `${totalStr} L`,
             color: R.pick(['파랑', '초록', '주황', '분홍'])
           }

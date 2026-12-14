@@ -750,7 +750,7 @@ REGISTER((function (H) {
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: `${boy}와 ${girl}가 비례식 $${a} : ${b} = ${c} : ${d}$${H.josa(d, '을를')} 보고 나눈 대화입니다. 잘못 말한 친구의 이름과 바르게 고친 내용을 짝 지은 것을 고르세요.`,
+        question: `${boy}${H.josa(boy, '과와')} ${girl}${H.josa(girl, '이가')} 비례식 $${a} : ${b} = ${c} : ${d}$${H.josa(d, '을를')} 보고 나눈 대화입니다. 잘못 말한 친구의 이름과 바르게 고친 내용을 짝 지은 것을 고르세요.`,
         figure: {
           tool: 'drawPropSceneE225H',
           input: {
@@ -1180,7 +1180,7 @@ REGISTER((function (H) {
       ];
       const ch = H.choices(R, correct, wrongs);
       return {
-        question: `직사각형 모양의 널빤지가 있습니다. 널빤지의 가로와 세로의 비는 $${a} : ${b}$입니다. 널빤지의 가로가 $${W}\\text{ cm}$일 때 세로를 ■$\\text{ cm}$라 하고 비례식의 성질을 이용하여 구하려고 합니다. ㉠, ㉡, ㉢, ㉣에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
+        question: `직사각형 모양의 널빤지가 있습니다. 널빤지의 가로와 세로의 비는 $${a} : ${b}$입니다. 널빤지의 가로가 $${W}\\text{ cm}$일 때 세로를 ■$\\text{ cm}$라 하고 비례식의 성질을 이용하여 구하려고 합니다. $${a} : ${b} = ㉠ : \\square$, $${a} \\times \\square = ${b} \\times ㉡$, $${a} \\times \\square = ㉢$, $\\square = ㉣$.㉠, ㉡, ㉢, ㉣에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
         figure: {
           tool: 'drawPropSceneE225H',
           input: {

@@ -777,6 +777,7 @@ REGISTER((function (H) {
             input: {
               mode: 'polyCompare',
               sideLabel: `${r} cm`,
+              dLabel: `${d} cm`,
               color: R.pick(['파랑', '초록', '주황'])
             }
           },

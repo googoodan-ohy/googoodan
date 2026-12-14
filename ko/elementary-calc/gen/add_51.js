@@ -642,6 +642,7 @@ var window = globalThis, self = globalThis;
         // Inside: op + blank box
         body += PT.haloText(134, 58, p.op || '-', { size: 22, weight: '700', haloWidth: 0 });
         body += PT.blankBox(172, 58, 42, 42, { rx: 2 });
+        body += PT.haloText(172, 58, '?', { size: 20, weight: '600', haloWidth: 0 });
 
         // Right arrow out of machine
         body += PT.line(216, 58, 242, 58, { stroke: '#111827', strokeWidth: 2.2 });
@@ -1948,7 +1949,7 @@ var window = globalThis, self = globalThis;
           s += PT.rightAngleMark(x + cfg.wPx, y + cfg.hPx, 180, 90, 9, { stroke: '#db2777' });
         }
         if (cfg.top) s += PT.dimArc(x, y, x + cfg.wPx, y, 18, cfg.top, { size: 13 });
-        if (cfg.bottom) s += PT.dimArc(x, y + cfg.hPx, x + cfg.wPx, y + cfg.hPx, -20, cfg.bottom, { size: 13 });
+        if (cfg.bottom) s += PT.dimArc(x, y + cfg.hPx, x + cfg.wPx, y + cfg.hPx, -20, cfg.bottom, { size: 13, labelDy: cfg.bottomLabelDy || 0 });
         if (cfg.right) s += PT.dimArc(x + cfg.wPx, y, x + cfg.wPx, y + cfg.hPx, 20, cfg.right, { size: 13, labelDx: 8 });
         return s;
       }
@@ -3241,7 +3242,7 @@ var window = globalThis, self = globalThis;
     if (rn < rd) return `${rn}/${rd}`;
     const w = Math.floor(rn / rd);
     const rem = rn % rd;
-    return rem === 0 ? String(w) : `${w}와 ${rem}/${rd}`;
+    return rem === 0 ? String(w) : `${w} ${rem}/${rd}`;
   }
 
   function hasBatchim(word) {
@@ -9038,6 +9039,7 @@ var window = globalThis, self = globalThis;
         hPx: 92,
         bottom: `${w1}와 ${n1}/${d1} cm`,
         right: `${w2}와 ${n2}/${d2} cm`,
+        bottomLabelDy: 10,
         fill: '#e0f2fe'
       });
       const mc = U.makeMc(rng, ansStr, fracDistractors(rn, rd, 'cm'));
@@ -9139,7 +9141,8 @@ var window = globalThis, self = globalThis;
 
     // 45. 기본3__Q06
     def('5-1__5-1_수학_5단원_기본3__Q06', '기본3', '중', '추론', (rng) => {
-      const [n1, d1, n2, d2] = pickCarryProper(rng);
+      // Keep this adjacent word problem from repeating the calculation used by Q05.
+      const [n1, d1, n2, d2] = pickNoCarryProper(rng);
       const [rn, rd] = addFrac(n1, d1, n2, d2);
       const ansStr = `${fracStr(rn, rd)} m`;
       const mc = U.makeMc(rng, ansStr, fracDistractors(rn, rd, 'm'));
@@ -11142,7 +11145,8 @@ var window = globalThis, self = globalThis;
           : typeof api.generateById === 'function' ? api.generateById(id, seed)
           : api.get ? api.get(id, seed) : null;
     if (!q) return null;
-    var svg = String(q.svg || ''), at = svg.indexOf('<svg');
+    var svg = String(q.svg || ''), at;
+    at = svg.indexOf('<svg');
     return { stem: String(q.question || q.stem || '').replace(/^\s*\[\d단계\]\s*/, ''), choices: q.choices || [], answer: String(q.answer), solution: String(q.solution || ''), figure: at >= 0 ? svg.replace(/^\s*<\?xml[^>]*>/, '').trim() : '' };
   };
 })();

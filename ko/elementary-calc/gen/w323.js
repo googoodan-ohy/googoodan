@@ -648,13 +648,7 @@ REGISTER((function (H) {
     level: 2,
     gen(R) {
       const r = R.int(2, 4);
-      const allPairs = [
-        [0, r],
-        [0, r === 2 ? 3 : 2],
-        [0, r === 4 ? 3 : 4],
-        [1, r],
-        [1, r + 1]
-      ];
+      const allPairs = [[0, r], ...[1, 2, 3, 4, 5].filter(d => d !== r).map(d => [0, d])];
       const shuffled = R.shuffle(allPairs);
       const ansIdx = shuffled.findIndex(p => p[0] === 0 && p[1] === r);
       const circled = ['①', '②', '③', '④', '⑤'];

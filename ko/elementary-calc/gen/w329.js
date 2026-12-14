@@ -217,10 +217,12 @@ function drawTwoDialScalesVertw329(input) {
       }
     }
     // 바늘
-    const pAng = (gramVal / (maxKg * 1000)) * 2 * Math.PI - Math.PI / 2;
-    const px = cx + (r - 10) * Math.cos(pAng);
-    const py = cy + (r - 10) * Math.sin(pAng);
-    s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + px.toFixed(1) + '" y2="' + py.toFixed(1) + '" stroke="#E2553A" stroke-width="2.4" stroke-linecap="round"/>';
+    if (gramVal != null) {
+      const pAng = (gramVal / (maxKg * 1000)) * 2 * Math.PI - Math.PI / 2;
+      const px = cx + (r - 10) * Math.cos(pAng);
+      const py = cy + (r - 10) * Math.sin(pAng);
+      s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + px.toFixed(1) + '" y2="' + py.toFixed(1) + '" stroke="#E2553A" stroke-width="2.4" stroke-linecap="round"/>';
+    }
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#1B3A5B"/>';
     return s;
   }
@@ -234,7 +236,7 @@ function drawTwoDialScalesVertw329(input) {
   s += drawScale(82, 92, total1);
   // 화살표
   s += '<path d="M 146 88 L 164 88 L 164 83 L 174 92 L 164 101 L 164 96 L 146 96 Z" fill="#D9F0E9" stroke="#ED764B" stroke-width="1.4"/>';
-  s += drawScale(238, 92, total2);
+  s += drawScale(238, 92, null);
 
   // 세로셈
   s += '<text x="122" y="176" font-size="17" font-family="sans-serif" fill="#1B3A5B" text-anchor="middle">' + aKg + '</text>';

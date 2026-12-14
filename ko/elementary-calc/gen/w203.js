@@ -1237,7 +1237,7 @@ REGISTER((function (H) {
         },
         {
           rowCnt: 2, dir: '앞',
-          cubes: (c) => [{ x: 0, y: 1, z: 0 }, { x: 1, y: 1, z: 0, color: c }, { x: 1, y: 0, z: 0 }]
+          cubes: (c) => [{ x: 0, y: 1, z: 0 }, { x: 1, y: 1, z: 0 }, { x: 1, y: 0, z: 0, color: c }]
         },
         {
           rowCnt: 3, dir: '위',
@@ -1249,7 +1249,7 @@ REGISTER((function (H) {
         },
         {
           rowCnt: 3, dir: '앞',
-          cubes: (c) => [{ x: 0, y: 1, z: 0 }, { x: 1, y: 1, z: 0 }, { x: 2, y: 1, z: 0, color: c }, { x: 2, y: 0, z: 0 }]
+          cubes: (c) => [{ x: 0, y: 1, z: 0 }, { x: 1, y: 1, z: 0 }, { x: 2, y: 1, z: 0 }, { x: 2, y: 0, z: 0, color: c }]
         }
       ];
       const cs = R.pick(cases);
@@ -1528,7 +1528,7 @@ REGISTER((function (H) {
           tool: 'drawCubeStackE34H',
           input: {
             topBox: { lines: target.desc },
-            cols: 3,
+            cols: 2,
             stacks: stacks
           }
         },

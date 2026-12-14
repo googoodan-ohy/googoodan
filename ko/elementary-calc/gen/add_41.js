@@ -3395,50 +3395,35 @@ return module.exports; })(),
     render(params, PT) {
       const w = 280, h = 200;
       const topLeftDeg = params.topLeftDeg || 30;
-      // Right vertical set square (30-60-90)
-      const tri2 = [[166, 178], [250, 178], [166, 36]];
-      // Left horizontal set square with exact topLeftDeg slope
-      const tri1H = 80;
-      const leftLen = tri1H / Math.tan(PT.deg2rad(topLeftDeg));
-      const leftX = Math.max(20, 166 - leftLen);
-      const actualSlopeDeg = (Math.atan2(tri1H, 166 - leftX) * 180) / Math.PI;
-      const tri1 = [[leftX, 54], [166, 54], [166, 54 + tri1H]];
+      const pivot = [60, 112];
+      const aRad = PT.deg2rad(topLeftDeg);
+      const bRad = PT.deg2rad(params.topRightDeg);
+      const leftHyp = 112;
+      const rightBase = 56;
+      const rightHyp = rightBase / Math.cos(bRad);
+      const tri1 = [pivot, [pivot[0] + leftHyp, pivot[1]], [pivot[0] + leftHyp * Math.cos(aRad), pivot[1] + leftHyp * Math.sin(aRad)]];
+      const tri2 = [pivot, [pivot[0] + rightBase, pivot[1]], [pivot[0] + rightHyp * Math.cos(bRad), pivot[1] - rightHyp * Math.sin(bRad)]];
 
       let body = '';
       // Left set square
       body += PT.polygon(tri1, { fill: '#e0f2fe', stroke: '#334155', strokeWidth: 1.5 });
-      body += PT.circle(138, 78, 11, { fill: '#ffffff', stroke: '#475569', strokeWidth: 1.1 });
-      for (let x = leftX + 10; x < 162; x += 8) {
-        body += PT.line(x, 54, x, 59, { stroke: '#475569', strokeWidth: 0.7 });
-      }
-
       // Right set square
       body += PT.polygon(tri2, { fill: '#f1f5f9', stroke: '#334155', strokeWidth: 1.5 });
-      body += PT.circle(192, 146, 11, { fill: '#ffffff', stroke: '#475569', strokeWidth: 1.1 });
-      for (let x = 172; x < 244; x += 8) {
-        body += PT.line(x, 178, x, 173, { stroke: '#475569', strokeWidth: 0.7 });
-      }
 
-      // Top-left angle arc & label
-      body += PT.angleArc(leftX, 54, 22, -actualSlopeDeg, 0, { stroke: '#111827', strokeWidth: 1.4 });
-      body += PT.haloText(leftX + 26, 36, `${topLeftDeg}°`, { size: 13.5, weight: '600' });
+      // Both marked angles share the same vertex and the same baseline ray.
+      body += PT.angleArc(pivot[0], pivot[1], 22, -topLeftDeg, 0, { stroke: '#111827', strokeWidth: 1.4 });
+      body += PT.haloText(pivot[0] + 39 * Math.cos(aRad / 2), pivot[1] + 39 * Math.sin(aRad / 2), `${topLeftDeg}°`, { size: 13.5, weight: '600' });
 
-      // Top-right 30°
-      body += PT.angleArc(166, 36, 20, -90, -60, { stroke: '#111827', strokeWidth: 1.4 });
-      body += PT.haloText(198, 44, `${params.topRightDeg}°`, { size: 13.5, weight: '600' });
-
-      // Bottom-right 60°
-      body += PT.angleArc(250, 178, 22, 120, 180, { stroke: '#111827', strokeWidth: 1.4 });
-      body += PT.haloText(218, 165, `${params.bottomRightDeg}°`, { size: 13.5, weight: '600' });
+      body += PT.angleArc(pivot[0], pivot[1], 22, 0, params.topRightDeg, { stroke: '#111827', strokeWidth: 1.4 });
+      body += PT.haloText(pivot[0] + 34 * Math.cos(bRad / 2), pivot[1] - 34 * Math.sin(bRad / 2), `${params.topRightDeg}°`, { size: 13.5, weight: '600' });
 
       if (params.askSum) {
-        body += PT.angleArc(leftX, 54, 24, -actualSlopeDeg, 0, { stroke: '#d91b8a', strokeWidth: 2.0 });
-        body += PT.angleArc(166, 36, 22, -90, -60, { stroke: '#d91b8a', strokeWidth: 2.0 });
+        body += PT.angleArc(pivot[0], pivot[1], 25, -topLeftDeg, 0, { stroke: '#d91b8a', strokeWidth: 2.0 });
+        body += PT.angleArc(pivot[0], pivot[1], 25, 0, params.topRightDeg, { stroke: '#d91b8a', strokeWidth: 2.0 });
       } else {
-        const cornerY = 54 + tri1H;
-        body += PT.angleArc(166, cornerY, 20, 90, 180 - actualSlopeDeg, { stroke: '#d91b8a', strokeWidth: 1.9 });
-        body += PT.rect(104, 148, 42, 26, { fill: '#ffffff', stroke: '#111827', strokeWidth: 1.3, rx: 3 });
-        body += PT.curvedArrow(155, cornerY - 10, 134, cornerY + 2, 132, 146, { strokeWidth: 1.3, headSize: 6 });
+        body += PT.angleArc(pivot[0], pivot[1], 25, -topLeftDeg, params.topRightDeg, { stroke: '#d91b8a', strokeWidth: 1.9 });
+        body += PT.rect(110, 154, 42, 26, { fill: '#ffffff', stroke: '#111827', strokeWidth: 1.3, rx: 3 });
+        body += PT.curvedArrow(160, 148, 142, 156, 138, 168, { strokeWidth: 1.3, headSize: 6 });
       }
 
       return PT.svgWrap(w, h, body);
@@ -4126,10 +4111,10 @@ return module.exports; })(),
       variationParams: {
         cols: 4, cellSize: 56, gapX: 18, gapY: 16, showFrame: false, fill: '#f8fafc',
         items: [
-          { pts: QUAD_121, rot: 90 },
           { pts: QUAD_121, rot: 0 },
-          { pts: QUAD_121, rot: 180 },
-          { pts: QUAD_121, rot: 270 }
+          { pts: QUAD_121, rot: 0, flipH: true },
+          { pts: QUAD_121, rot: 90 },
+          { pts: QUAD_121, rot: 270, flipV: true }
         ]
       }
     }
@@ -13005,12 +12990,12 @@ return module.exports; })(),
         let curX = gx + labelW + 20;
         for (let t = 0; t < tens; t++) {
           s += drawBig(curX, cy);
-          curX += 30;
+          curX += 27;
         }
         if (ones > 0) curX -= 4;
         for (let o = 0; o < ones; o++) {
           s += drawSmall(curX, cy + 3);
-          curX += 15;
+          curX += 12.5;
         }
         if (ri < nRows - 1) {
           s += PT.line(gx, ry + rowH, gx + labelW + plotW, ry + rowH, { stroke: '#222222', 'stroke-width': 1.2 });
@@ -18861,6 +18846,28 @@ return module.exports; })(),
       ans = U.CIRCLED[newIdx10];
       q = '주어진 도형을 각각의 방향으로 돌렸을 때 서로 같은 모양이 되는 것끼리 짝지은 것을 고르세요.';
       sol = eqPick10.desc + '는 결과 모양이 서로 같으므로 정답은 ' + ans + '입니다.';
+    } else if (arch === 'img_multi_choice_svgs' &&
+        (meta.id === '1sem_4-1_4단원_기본3_Q13' || meta.id === '1sem_4-1_4단원_기본3_Q14') &&
+        (meta.imgs[0] === 'IMG_163' || meta.imgs[0] === 'IMG_162')) {
+      // These source rows accidentally register operation glyphs and an empty
+      // grid as answer choices. Build every choice from the actual prompt shape.
+      var sourceSvg = PT.renderByImgId(meta.imgs[0], null, rng.int(0, 1) === 1);
+      var transformKinds = ['rotCW90', 'rot180', 'rot270', 'flipX', 'flipY'];
+      var transformChoices = transformKinds.map(function (kind) {
+        return { kind: kind, isAns: kind === 'rotCW90' };
+      });
+      var shuffledTransforms = rng.shuffle(transformChoices);
+      var transformAnswerIndex = shuffledTransforms.findIndex(function (x) { return x.isAns; });
+      var transformSvgs = shuffledTransforms.map(function (x) {
+        return svgTransform(sourceSvg, x.kind);
+      });
+      svg = '<div style="text-align:center;margin-bottom:8px;"><div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">&lt;주어진 도형&gt;</div>' + sourceSvg + '</div>'
+          + wrapChoiceRow(transformSvgs, U.CIRCLED);
+      type = 'mc';
+      choices = ['그림 ①', '그림 ②', '그림 ③', '그림 ④', '그림 ⑤'];
+      ans = U.CIRCLED[transformAnswerIndex];
+      q = '주어진 도형을 시계 방향으로 90° 돌린 모양을 고르세요.';
+      sol = '시계 방향으로 90° 돌린 모양은 ' + ans + '입니다.';
     } else if (arch === 'img_multi_choice_svgs') {
       // 4~6 separate image_ids: shuffle choice images while keeping prompt if n===6
       var imgs = meta.imgs.slice();
@@ -19678,7 +19685,8 @@ return module.exports; })(),
   function makeBarChart(rng, step) {
     var th = rng.pick(THEMES);
     var st = step || rng.pick([1, 2, 5]);
-    var vals = rng.distinctInts(5, 2, 9).map(function (k) { return k * st; });
+    var maxCount = th.title === '월별 비가 내린 날 수' ? Math.floor(30 / st) : 9;
+    var vals = rng.distinctInts(5, 2, maxCount).map(function (k) { return k * st; });
     var maxV = Math.ceil((Math.max.apply(null, vals) + st * 2) / (st * 5)) * (st * 5);
     var svg = PT.renderByImgId('IMG_224', {
       title: th.title,

@@ -536,6 +536,9 @@ REGISTER((function (H) {
           solution: `$x$년 후라 하면 $${adultNow}+x=${k}\\left(${childNow}+x\\right)$에서 $x=${y}$이다. $${y}$년 후 두 사람의 나이는 각각 $${adultThen}$세, $${childThen}$세이므로 합은 $${adultThen}+${childThen}=${sumThen}$(세)이다.`
         };
       } else {
+        // "k배보다 k세 더" 갈래는 해가 정수 y가 되도록 현재 나이를 만든다.
+        const adultNow = k * childNow + k + (k - 1) * (y - 1);
+        const scene = p1 + '_' + p2 + '_' + adultNow + '_' + childNow;
         return {
           scene,
           question: `현재 ${p1}의 나이는 $${adultNow}$세, ${p2}의 나이는 $${childNow}$세입니다. ${p1}의 나이가 ${p2}의 나이의 $${k}$배보다 $${k}$세 더 많아지는 것은 몇 년 후인지 구하세요.`,

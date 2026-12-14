@@ -166,7 +166,7 @@ REGISTER((function (H) {
         };
       } else {
         const count = R.int(5, 10);
-        const item = R.pick(['인형', '장난감', '축구공', '동화책', '필통']);
+        const item = '곰 인형';
         const ans = count * 1000;
         return {
           question: '물건의 가격이 얼마인지 □ 안에 알맞은 수를 쓰세요.',

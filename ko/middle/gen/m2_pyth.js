@@ -1103,6 +1103,7 @@ const REG = (g) => { const orig = g.make; const gd = H0.guard({ make(t, s) { con
 (function (REGISTER, H) {
 REGISTER((function (H) {
   const T = [];
+  const XY = (x, y) => ({ type: 'xy', x: +x.toFixed(3), y: +y.toFixed(3) });
 
   ;
 
@@ -1487,6 +1488,120 @@ REGISTER((function (H) {
     }
   });
 
+  T.push({
+    id: 'f1_82_03_01_m2_f2i_u6_1_3_020',
+    gen(R) {
+      const [diff, ab, dc] = R.pick([[5, 12, 13], [6, 8, 10], [8, 15, 17], [9, 12, 15]]);
+      const ad = R.int(4, 9), bc = ad + diff;
+      const points = { A: XY(0, ab), B: XY(0, 0), C: XY(bc, 0), D: XY(ad, ab), H: XY(ad, 0) };
+      const figure = {
+        tool: 'drawGeometryP38A',
+        input: {
+          points,
+          segments: [['A','B'],['B','C'],['C','D'],['D','A'],['D','H']],
+          rightAngles: [{vertex:'A',p1:'B',p2:'D',size:7},{vertex:'B',p1:'A',p2:'C',size:7},{vertex:'H',p1:'D',p2:'C',size:7}],
+          dims: [{from:'A',to:'B',label:`${ab} cm`,side:'left',bulge:12},{from:'A',to:'D',label:`${ad} cm`,side:'top',bulge:12},{from:'B',to:'C',label:`${bc} cm`,side:'bottom',bulge:12}],
+          pointLabels: ['A','B','C','D','H'], shade: false
+        }
+      };
+      return {
+        question: `\uB2E4\uC74C \uADF8\uB9BC\uACFC \uAC19\uC740 \uC9C1\uAC01\uC0AC\uB2E4\uB9AC\uAF34 $ABCD$\uC5D0\uC11C $\\overline{DC}$\uC758 \uAE38\uC774\uB97C \uAD6C\uD558\uC2DC\uC624.`,
+        figure, answer: String(dc),
+        solution: `\uC810 $D$\uC5D0\uC11C $\\overline{BC}$\uC5D0 \uB0B4\uB9B0 \uC218\uC120\uC758 \uBC1C\uC744 $H$\uB77C \uD558\uBA74 $\\overline{DH}=${ab}$, $\\overline{HC}=${bc}-${ad}=${diff}$\uC774\uB2E4.\n\uB530\uB77C\uC11C $\\overline{DC}=\\sqrt{${ab}^{2}+${diff}^{2}}=${dc}$\uC774\uB2E4.`
+      };
+    }
+  });
+
+  T.push({
+    id: 'f1_82_03_01_m2_f2h_u5_1_3_018',
+    gen(R) {
+      const a = R.int(4, 8), b = a + R.int(3, 6), ans = 2 * b * b;
+      return {
+        question: `\uC138 \uBCC0\uC758 \uAE38\uC774\uAC00 $${a}\\text{ cm}$, $${b}\\text{ cm}$, $x\\text{ cm}$\uC778 \uC0BC\uAC01\uD615\uC774 \uC9C1\uAC01\uC0BC\uAC01\uD615\uC774 \uB418\uB3C4\uB85D \uD558\uB294 $x$\uC5D0 \uB300\uD558\uC5EC $x^{2}$\uC758 \uAC12\uC744 \uBAA8\uB450 \uB354\uD55C \uAC12\uC744 \uAD6C\uD558\uC2DC\uC624.`,
+        answer: String(ans),
+        solution: `\uAC00\uC7A5 \uAE34 \uBCC0\uC774 $x$\uC77C \uB54C $x^{2}=${a}^{2}+${b}^{2}=${a*a+b*b}$\uC774\uACE0, \uAC00\uC7A5 \uAE34 \uBCC0\uC774 $${b}$\uC77C \uB54C $x^{2}=${b}^{2}-${a}^{2}=${b*b-a*a}$\uC774\uB2E4.\n\uB530\uB77C\uC11C \uB450 \uAC12\uC758 \uD569\uC740 $${a*a+b*b}+${b*b-a*a}=${ans}$\uC774\uB2E4.`
+      };
+    }
+  });
+
+  T.push({
+    id: 'f1_82_03_01_m2_f2j_u5_1_2_018',
+    gen(R) {
+      const rights = R.shuffle([[3,4,5],[5,12,13],[6,8,10],[7,24,25],[8,15,17],[9,12,15]]).slice(0,4);
+      const bad = R.pick([[9,12,16],[5,10,12],[6,9,12],[7,10,13]]);
+      const fmt = ([a,b,c]) => `$${a}$, $${b}$, $${c}$`;
+      const correct = fmt(bad), ch = H.choices(R, correct, rights.map(fmt));
+      return {
+        question: `\uC138 \uBCC0\uC758 \uAE38\uC774\uAC00 \uB2E4\uC74C\uACFC \uAC19\uC740 \uC0BC\uAC01\uD615 \uC911\uC5D0\uC11C \uC9C1\uAC01\uC0BC\uAC01\uD615\uC774 \uC544\uB2CC \uAC83\uC744 \uCC3E\uC73C\uC2DC\uC624.`,
+        choices: ch.choices, answer: ch.answer,
+        solution: `$${bad[0]}^{2}+${bad[1]}^{2}=${bad[0]*bad[0]+bad[1]*bad[1]}\\ne ${bad[2]}^{2}=${bad[2]*bad[2]}$\uC774\uBBC0\uB85C \uC774 \uC0BC\uAC01\uD615\uC740 \uC9C1\uAC01\uC0BC\uAC01\uD615\uC774 \uC544\uB2C8\uB2E4.`
+      };
+    }
+  });
+
+  T.push({
+    id: 'f1_82_03_01_m2_f2j_u5_1_2_019',
+    gen(R) {
+      const [diff, ab, cd] = R.pick([[5,12,13],[6,8,10],[8,15,17],[9,12,15]]);
+      const ad = R.int(8, 14), bc = ad + diff;
+      const points = { A: XY(0, ab), B: XY(0, 0), C: XY(bc, 0), D: XY(ad, ab), H: XY(ad, 0) };
+      const figure = {
+        tool: 'drawGeometryP38A',
+        input: {
+          points,
+          segments: [['A','B'],['B','C'],['C','D'],['D','A'],['D','H']],
+          rightAngles: [{vertex:'A',p1:'B',p2:'D',size:7},{vertex:'B',p1:'A',p2:'C',size:7},{vertex:'H',p1:'D',p2:'C',size:7}],
+          dims: [{from:'A',to:'B',label:`${ab} cm`,side:'left',bulge:12},{from:'A',to:'D',label:`${ad} cm`,side:'top',bulge:12},{from:'B',to:'C',label:`${bc} cm`,side:'bottom',bulge:12}],
+          pointLabels: ['A','B','C','D','H'], shade: false
+        }
+      };
+      return {
+        question: `\uB2E4\uC74C \uADF8\uB9BC\uACFC \uAC19\uC740 \uC9C1\uAC01\uC0AC\uB2E4\uB9AC\uAF34 $ABCD$\uC5D0\uC11C $\\overline{CD}$\uC758 \uAE38\uC774\uB97C \uAD6C\uD558\uC2DC\uC624.`,
+        figure, answer: String(cd),
+        solution: `\uC810 $D$\uC5D0\uC11C $\\overline{BC}$\uC5D0 \uB0B4\uB9B0 \uC218\uC120\uC758 \uBC1C\uC744 $H$\uB77C \uD558\uBA74 $\\overline{DH}=${ab}$, $\\overline{HC}=${bc}-${ad}=${diff}$\uC774\uB2E4.\n\uB530\uB77C\uC11C $\\overline{CD}=\\sqrt{${ab}^{2}+${diff}^{2}}=${cd}$\uC774\uB2E4.`
+      };
+    }
+  });
+
+  T.push({
+    id: 'f1_82_03_02_m2_f2a_u5_1_3_020',
+    gen(R) {
+      const [dx, dy, hyp] = R.pick([[3,4,5],[4,3,5],[6,8,10],[5,12,13]]);
+      const ax = R.int(1, 4), cx = ax + dx, cy = R.int(1, 4), ay = cy + dy;
+      return {
+        question: `\uC88C\uD45C\uD3C9\uBA74 \uC704\uC758 \uB450 \uC810 $A(${ax}, ${ay})$, $C(${cx}, ${cy})$ \uC0AC\uC774\uC758 \uAC70\uB9AC\uB97C \uAD6C\uD558\uC2DC\uC624.`,
+        answer: String(hyp),
+        solution: `$|${cx}-${ax}|=${dx}$, $|${ay}-${cy}|=${dy}$\uC774\uBBC0\uB85C \uD53C\uD0C0\uACE0\uB77C\uC2A4 \uC815\uB9AC\uC5D0 \uC758\uD558\uC5EC $\\overline{AC}=\\sqrt{${dx}^{2}+${dy}^{2}}=${hyp}$\uC774\uB2E4.`
+      };
+    }
+  });
+
+  T.push({
+    id: 'f1_82_03_02_m2_f2h_u5_1_1_019',
+    gen(R) {
+      const [ab, bc, ac] = R.pick([[9,12,15],[6,8,10],[5,12,13],[8,15,17]]);
+      const cd = R.int(5, 11), x2 = bc * bc, y2 = ac * ac + cd * cd, ans = x2 + y2;
+      const wrongs = [-20,-10,10,20,30].map(d => ans + d).filter((v,i,a) => v >= 10 && v !== ans && a.indexOf(v) === i).map(v => `$${v}$`);
+      const ch = H.choices(R, `$${ans}$`, wrongs);
+      const D = XY(bc + ab * cd / ac, bc * cd / ac);
+      const figure = {
+        tool: 'drawGeometryP38A',
+        input: {
+          points: { A: XY(0, ab), B: XY(0, 0), C: XY(bc, 0), D },
+          segments: [['A','B'],['B','C'],['C','D'],['D','A'],['A','C']],
+          rightAngles: [{vertex:'B',p1:'A',p2:'C',size:7},{vertex:'C',p1:'A',p2:'D',size:7}],
+          dims: [{from:'A',to:'B',label:`${ab} cm`,side:'left',bulge:12},{from:'B',to:'C',label:'x cm',side:'bottom',bulge:12},{from:'A',to:'C',label:`${ac} cm`,side:'left',bulge:12},{from:'C',to:'D',label:`${cd} cm`,side:'right',bulge:12},{from:'A',to:'D',label:'y cm',side:'top',bulge:12}],
+          pointLabels: ['A','B','C','D'], shade: false
+        }
+      };
+      return {
+        question: `\uB2E4\uC74C \uADF8\uB9BC\uC5D0\uC11C $\\triangle ABC$\uC640 $\\triangle ACD$\uAC00 \uBAA8\uB450 \uC9C1\uAC01\uC0BC\uAC01\uD615\uC774\uACE0, $\\overline{AB}=${ab}\\text{ cm}$, $\\overline{AC}=${ac}\\text{ cm}$, $\\overline{CD}=${cd}\\text{ cm}$\uC77C \uB54C $x^{2}+y^{2}$\uC758 \uAC12\uC744 \uAD6C\uD558\uC2DC\uC624.`,
+        figure, choices: ch.choices, answer: ch.answer,
+        solution: `$\\triangle ABC$\uC5D0\uC11C $x^{2}=${ac}^{2}-${ab}^{2}=${x2}$\uC774\uACE0, $\\triangle ACD$\uC5D0\uC11C $y^{2}=${ac}^{2}+${cd}^{2}=${y2}$\uC774\uB2E4.\n\uB530\uB77C\uC11C $x^{2}+y^{2}=${x2}+${y2}=${ans}$\uC774\uB2E4.`
+      };
+    }
+  });
+
   return {
     unit: 'm2_pyth',
     types: T,
@@ -1500,7 +1615,7 @@ REGISTER((function (H) {
 })(REG, H);
 })(REGISTER, H);
 
-})((function (R) { const ok = new Set(["x27m2pyth05","x27m2pyth07","x27m2pyth08"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
+})((function (R) { const ok = new Set(["x27m2pyth05","x27m2pyth07","x27m2pyth08","f1_82_03_01_m2_f2i_u6_1_3_020","f1_82_03_01_m2_f2h_u5_1_3_018","f1_82_03_01_m2_f2j_u5_1_2_018","f1_82_03_01_m2_f2j_u5_1_2_019","f1_82_03_02_m2_f2a_u5_1_3_020","f1_82_03_02_m2_f2h_u5_1_1_019"]); return (g) => { g.types = g.types.filter((t) => ok.has(t.id)); if (g.types.length) R(g); }; })(REGISTER), H);
 
 
 /* TASK_F9_ATTACH_BEGIN */

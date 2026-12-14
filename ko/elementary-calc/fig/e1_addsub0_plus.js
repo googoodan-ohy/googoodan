@@ -56091,10 +56091,12 @@ function drawProtractorBody(cx, cy, r, color = '파랑', opt = {}) {
         s += `<line x1="${(cx + r * 0.25 * Math.cos(a)).toFixed(1)}" y1="${(cy - r * 0.25 * Math.sin(a)).toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#4d94f0" stroke-opacity="0.4" stroke-width="0.8"/>`;
       }
       if (!opt.compact || d % 20 === 0 || d === 90) {
-        const tx1 = cx + (r - 19) * Math.cos(a), ty1 = cy - (r - 19) * Math.sin(a);
+        const crowded = opt.compact && d >= 70 && d <= 110;
+        const mainR = r - (opt.compact ? (d === 90 ? 43 : (crowded ? 4 : 12)) : 19);
+        const tx1 = cx + mainR * Math.cos(a), ty1 = cy - mainR * Math.sin(a);
         const fs = opt.compact ? 8 : 10;
         s += txt(d, tx1, ty1, fs);
-        if (d !== 90) {
+        if (d !== 90 && !crowded) {
           const tx2 = cx + (r - 33) * Math.cos(a), ty2 = cy - (r - 33) * Math.sin(a);
           s += txt(180 - d, tx2, ty2, fs - 1);
         }
@@ -60848,19 +60850,22 @@ const NEW_TOOLS = {
     if (input.mode === 'readTable') {
       const headers = input.headers || ['수', '읽기'];
       const rows = input.rows || [];
-      const x0 = 20, w1 = 110, w2 = 300, rh = 44, y0 = 14;
+      const maxDigits = Math.max(...rows.map(r => String(r[0] ?? '').replace(/\D/g, '').length), String(headers[0] || '').length);
+      const w1 = Math.max(110, maxDigits * 10 + 24), w2 = 300, tableW = w1 + w2;
+      const outW = Math.max(W, tableW + 40), x0 = (outW - tableW) / 2, rh = 44, y0 = 14;
       const H = y0 + (rows.length + 1) * rh + 14;
-      s += `<rect x="${x0}" y="${y0}" width="${w1 + w2}" height="${(rows.length + 1) * rh}" fill="#fff" stroke="${INK}" stroke-width="2"/>`;
+      s += `<rect x="${x0}" y="${y0}" width="${tableW}" height="${(rows.length + 1) * rh}" fill="#fff" stroke="${INK}" stroke-width="2"/>`;
       s += `<line x1="${x0 + w1}" y1="${y0}" x2="${x0 + w1}" y2="${y0 + (rows.length + 1) * rh}" stroke="${INK}" stroke-width="1.6"/>`;
       s += FIGSTYLE.text(headers[0], x0 + w1 / 2, y0 + rh / 2, { fontSize: 17 });
       s += FIGSTYLE.text(headers[1], x0 + w1 + w2 / 2, y0 + rh / 2, { fontSize: 17 });
       for (let r = 0; r < rows.length; r++) {
         const y = y0 + (r + 1) * rh;
-        s += `<line x1="${x0}" y1="${y}" x2="${x0 + w1 + w2}" y2="${y}" stroke="${INK}" stroke-width="1.6"/>`;
-        s += FIGSTYLE.text(rows[r][0], x0 + w1 / 2, y + rh / 2, { fontSize: 17 });
+        s += `<line x1="${x0}" y1="${y}" x2="${x0 + tableW}" y2="${y}" stroke="${INK}" stroke-width="1.6"/>`;
+        const leftText = String(rows[r][0] ?? ''), leftFs = Math.min(17, Math.floor((w1 - 16) / Math.max(1, leftText.length * 0.58)));
+        s += FIGSTYLE.text(leftText, x0 + w1 / 2, y + rh / 2, { fontSize: leftFs });
         s += FIGSTYLE.text(rows[r][1], x0 + w1 + w2 / 2, y + rh / 2, { fontSize: 17 });
       }
-      return svgWrap(W, H, s);
+      return svgWrap(outW, H, s);
     }
     if (input.mode === 'cardStacks') {
       const colors = ['#c6f4fb', '#dcd6ff', '#d8f7b8', '#ffd6e7', '#fff0b3'];
@@ -67137,7 +67142,8 @@ function drawSingleBarGraph125(g, gx, gy, gw) {
       }
       if (isMajor && (!g.hideYLabels || val === 0)) {
         const tx = gx + lw - Math.max(16, String(val).length * 4.5 + 8);
-        s += FIGSTYLE.text(String(val), tx, yy, { fontSize: 14 });
+        const labelY = i === 0 ? yy - 9 : (i === steps ? yy + 9 : yy);
+        s += FIGSTYLE.text(String(val), tx, labelY, { fontSize: 14 });
       }
     }
 
@@ -67501,7 +67507,6 @@ function _renderTable(t, x, y, w) {
   if (!t || !t.headers) throw new Error('Invalid table');
   const cols = t.headers.length;
   const cw = w / cols;
-  const rh = 34;
   let s = '';
   let cy = y;
   if (t.title) {
@@ -67510,22 +67515,28 @@ function _renderTable(t, x, y, w) {
   }
   const hc = t.headerColor || '#dce8f5';
   const allRows = [t.headers, ...(t.rows || [])];
+  const rowHeights = allRows.map(row => row.some(cell => {
+    const text = String(cell ?? '');
+    return text.length > Math.floor(cw / 14) && text.includes(' ');
+  }) ? 44 : 34);
   allRows.forEach((row, r) => {
+    const rh = rowHeights[r];
     row.forEach((cell, c) => {
-      const cx = x + c * cw, cellY = cy + r * rh;
+      const cx = x + c * cw, cellY = cy;
       const fill = (r === 0 || c === 0) ? hc : '#ffffff';
       s += `<rect x="${cx}" y="${cellY}" width="${cw}" height="${rh}" fill="${fill}" stroke="${INK}" stroke-width="1.5"/>`;
       const txt = String(cell ?? '');
       if (txt.length > Math.floor(cw / 14) && txt.includes(' ')) {
         const parts = txt.split(' ');
-        s += FIGSTYLE.text(parts[0], cx + cw / 2, cellY + rh * 0.3, { fontSize: 14 });
-        s += FIGSTYLE.text(parts.slice(1).join(' '), cx + cw / 2, cellY + rh * 0.72, { fontSize: 14 });
+        s += FIGSTYLE.text(parts[0], cx + cw / 2, cellY + rh * 0.29, { fontSize: 13 });
+        s += FIGSTYLE.text(parts.slice(1).join(' '), cx + cw / 2, cellY + rh * 0.73, { fontSize: 13 });
       } else {
         s += FIGSTYLE.text(txt, cx + cw / 2, cellY + rh / 2, { fontSize: 15 });
       }
     });
+    cy += rh;
   });
-  return { svg: s, h: (cy - y) + allRows.length * rh };
+  return { svg: s, h: cy - y };
 }
 
 function _renderBarGraph(g, x, y, w) {
@@ -67553,12 +67564,14 @@ function _renderBarGraph(g, x, y, w) {
       const isMaj = g.majorStep && (val % g.majorStep === 0);
       s += `<line x1="${px}" y1="${ty.toFixed(1)}" x2="${px + pw}" y2="${ty.toFixed(1)}" stroke="${isMaj ? '#4a90c2' : '#c7d0dc'}" stroke-width="${isMaj ? 1.4 : 0.9}"/>`;
       if (!g.hideAxisNums && isMaj) {
-        s += FIGSTYLE.text(String(val), x + lw - 22, ty, { fontSize: 14 });
+        const labelY = i === 0 ? ty - 9 : (i === nTicks ? ty + 9 : ty);
+        s += FIGSTYLE.text(String(val), x + lw - 22, labelY, { fontSize: 14 });
       } else if (g.axisLabels && g.axisLabels[i] !== undefined) {
-        s += FIGSTYLE.text(g.axisLabels[i], x + lw - 22, ty, { fontSize: 14 });
+        const labelY = i === 0 ? ty - 9 : (i === nTicks ? ty + 9 : ty);
+        s += FIGSTYLE.text(g.axisLabels[i], x + lw - 22, labelY, { fontSize: 14 });
       }
     }
-    if (g.hideAxisNums) s += FIGSTYLE.text('0', x + lw - 16, cy + ph - 6, { fontSize: 14 });
+    if (g.hideAxisNums) s += FIGSTYLE.text('0', x + lw - 16, cy + ph - 11, { fontSize: 14 });
     if (g.unit) s += FIGSTYLE.text(g.unit, x + 22, cy + 14, { fontSize: 14 });
     const cw = pw / cats.length;
     cats.forEach((cat, i) => {
@@ -69593,8 +69606,8 @@ function drawItemE13(kind, cx, cy, color, sc) {
 
 function drawItemsInBoxE13(x, y, w, h, kind, color, count) {
   let s = '';
-  const cols = count <= 4 ? 2 : (count <= 6 ? 3 : 4);
-  const rows = count <= 2 ? 1 : 2;
+  const cols = count === 9 ? 5 : (count <= 4 ? 2 : (count <= 6 ? 3 : 4));
+  const rows = Math.ceil(count / cols);
   const sc = count >= 7 ? 0.85 : 1;
   const dx = w / (cols + 1);
   const dy = h / (rows + 1);
@@ -70525,6 +70538,13 @@ const NEW_TOOLS = {
         s += `<path d="M${xa},${ly} Q${xm},${top ? ly - 76 : ly + 86} ${xb},${ly}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
         s += `<rect x="${xm - 24}" y="${cy - 18}" width="48" height="36" fill="#fff"/>`;
         s += drawRichLine(a.label, xm, cy, 16, 'center');
+      }
+      if (inp.tickLabelBg) {
+        for (let i = 0; i <= tot; i += divs) {
+          const x = x0 + (lw * i) / tot;
+          s += `<rect x="${x - 13}" y="${ly + 13}" width="26" height="22" fill="#fff"/>`;
+          s += FIGSTYLE.text(String(min + i / divs), x, ly + 24, { fontSize: 16 });
+        }
       }
       let y = 148;
       for (const eq of eqs) { s += drawRichLine(eq, W / 2, y, 18, 'center'); y += 46; }
@@ -72072,13 +72092,16 @@ const NEW_TOOLS = {
     if (input.mode === 'flow') {
       if (input.sub === 'twoToTwo') {
         const w = 380, h = 150;
+        const opMeasure = measureRich_E133H(input.op, 16).w;
+        const opFs = opMeasure > 108 ? 16 * 108 / opMeasure : 16;
+        const opRx = Math.min(66, Math.max(44, measureRich_E133H(input.op, opFs).w / 2 + 10));
         s += `<rect x="30" y="34" width="90" height="44" fill="#d8f5d0" stroke="${INK_E133H}" stroke-width="2"/>`;
         s += `<rect x="30" y="78" width="90" height="44" fill="#d8f5d0" stroke="${INK_E133H}" stroke-width="2"/>`;
         s += renderRich_E133H(input.inputs[0], 75, 56, 17, 'center');
         s += renderRich_E133H(input.inputs[1], 75, 100, 17, 'center');
         s += `<path d="M75,34 Q190,10 295,30" fill="none" stroke="#ff9933" stroke-width="2.5"/>`;
-        s += `<ellipse cx="190" cy="34" rx="44" ry="24" fill="#fff3c4" stroke="${INK_E133H}" stroke-width="2"/>`;
-        s += renderRich_E133H(input.op, 190, 34, 16, 'center');
+        s += `<ellipse cx="190" cy="34" rx="${opRx}" ry="24" fill="#fff3c4" stroke="${INK_E133H}" stroke-width="2"/>`;
+        s += renderRich_E133H(input.op, 190, 34, opFs, 'center');
         s += `<rect x="260" y="34" width="90" height="44" fill="#ffffff" stroke="${INK_E133H}" stroke-width="2"/>`;
         s += `<rect x="260" y="78" width="90" height="44" fill="#ffffff" stroke="${INK_E133H}" stroke-width="2"/>`;
         s += FIGSTYLE.text('㉠', 305, 56, { fontSize: 18 });
@@ -72100,18 +72123,26 @@ const NEW_TOOLS = {
       }
       const steps = input.steps;
       const n = steps.length;
-      const w = 420, h = 135, bw = 80, bh = 54;
+      const opMeasures = (input.ops || []).map(op => measureRich_E133H(op, 15));
+      const opRy = Math.max(20, ...opMeasures.map(m => m.h / 2 + 5));
+      const flowShift = Math.max(0, opRy - 20);
+      const boxY = 62 + flowShift, opCy = 30 + flowShift / 2;
+      const w = 420, h = 135 + flowShift, bw = 80, bh = 54;
       const gap = (w - 40 - n * bw) / Math.max(1, n - 1);
       steps.forEach((st, i) => {
         const bx = 20 + i * (bw + gap);
-        s += `<rect x="${bx}" y="62" width="${bw}" height="${bh}" rx="6" fill="${i === 0 ? '#e6edf5' : '#ffffff'}" stroke="${INK_E133H}" stroke-width="2"/>`;
-        s += renderRich_E133H(st, bx + bw / 2, 62 + bh / 2, 17, 'center');
+        s += `<rect x="${bx}" y="${boxY}" width="${bw}" height="${bh}" rx="6" fill="${i === 0 ? '#e6edf5' : '#ffffff'}" stroke="${INK_E133H}" stroke-width="2"/>`;
+        s += renderRich_E133H(st, bx + bw / 2, boxY + bh / 2, 17, 'center');
         if (i < n - 1) {
           const ax0 = bx + bw / 2, ax1 = bx + bw + gap + bw / 2;
           const mx = (ax0 + ax1) / 2;
-          s += `<path d="M${ax0 + 10},60 Q${mx},18 ${ax1 - 10},58" fill="none" stroke="#4d94f0" stroke-width="2.2"/>`;
-          s += `<ellipse cx="${mx}" cy="30" rx="38" ry="20" fill="#d9ecff" stroke="${INK_E133H}" stroke-width="1.8"/>`;
-          s += renderRich_E133H(input.ops[i], mx, 30, 15, 'center');
+          const maxRx = Math.max(18, gap / 2 - 12);
+          const opMeasure = opMeasures[i] || measureRich_E133H(input.ops[i], 15);
+          const opFs = opMeasure.w > maxRx * 2 - 12 ? 15 * (maxRx * 2 - 12) / opMeasure.w : 15;
+          const opRx = Math.min(maxRx, Math.max(18, measureRich_E133H(input.ops[i], opFs).w / 2 + 8));
+          s += `<path d="M${ax0 + 10},${boxY - 2} Q${mx},${18 + flowShift / 2} ${ax1 - 10},${boxY - 4}" fill="none" stroke="#4d94f0" stroke-width="2.2"/>`;
+          s += `<ellipse cx="${mx}" cy="${opCy}" rx="${opRx}" ry="${opRy}" fill="#d9ecff" stroke="${INK_E133H}" stroke-width="1.8"/>`;
+          s += renderRich_E133H(input.ops[i], mx, opCy, opFs, 'center');
         }
       });
       return svgWrap_E133H(w, h, s);
@@ -75139,13 +75170,13 @@ const NEW_TOOLS = {
       const total = input.totalLines || 6;
       const items = input.items || [];
       H = 210;
-      const stepW = W / items.length;
+      const stepW = (W - 28) / items.length;
       const bw = 96, bh = 132, by = 180;
       items.forEach((it, idx) => {
-        const cx = (idx + 0.5) * stepW + 14;
+        const cx = 14 + (idx + 0.5) * stepW;
         const x0 = cx - bw / 2;
         const y0 = by - bh;
-        body += FIGSTYLE.text(it.label, x0 - 20, y0 + 16, { fontSize: 18 });
+        body += FIGSTYLE.text(it.label, cx, y0 - 8, { fontSize: 18 });
         const wh = (bh / total) * it.waterLine;
         body += `<rect x="${x0}" y="${by - wh}" width="${bw}" height="${wh}" fill="#6ec6ff" opacity="0.8"/>`;
         for (let l = 1; l < total; l++) {
@@ -78298,12 +78329,12 @@ const regPts = (cx, cy, r, n, rot = -90) => Array.from({ length: n }, (_, i) => 
   const a = (rot + 360 * i / n) * Math.PI / 180;
   return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
 });
-const dimArc = (p1, p2, bulge, label, fs = 16) => {
+const dimArc = (p1, p2, bulge, label, fs = 16, labelScale = 0.65) => {
   const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
   const dx = p2[0] - p1[0], dy = p2[1] - p1[1], len = Math.hypot(dx, dy) || 1;
   const nx = -dy / len, ny = dx / len;
   const cx = mx + nx * bulge, cy = my + ny * bulge;
-  const tx = mx + nx * (bulge * 0.65), ty = my + ny * (bulge * 0.65);
+  const tx = mx + nx * (bulge * labelScale), ty = my + ny * (bulge * labelScale);
   let s = `<path d="M${p1[0].toFixed(1)},${p1[1].toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}" fill="none" stroke="${INK}" stroke-width="1.3" stroke-dasharray="4 3"/>`;
   if (label) s += `<rect x="${tx - label.length * 5.2}" y="${ty - 10}" width="${label.length * 10.4}" height="20" fill="#fff" opacity="0.85"/>` + T(label, tx, ty, fs);
   return s;
@@ -78403,7 +78434,9 @@ const NEW_TOOLS = {
         body += `<polygon points="${polyPts(pts)}" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`;
         const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
         const cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
-        body += T(it.label, cx, cy, 17);
+        const lx = Array.isArray(it.labelPos) ? 16 + it.labelPos[0] * cell : cx;
+        const ly = Array.isArray(it.labelPos) ? 16 + it.labelPos[1] * cell : cy;
+        body += T(it.label, lx, ly, 13);
       });
       return svgWrap(w, h, body);
     }
@@ -78463,7 +78496,7 @@ const NEW_TOOLS = {
         });
         (opts.sideLabels || []).forEach(sl => {
           const p = pts[sl.i], q = pts[(sl.i + 1) % pts.length];
-          body += dimArc(p, q, -20, sl.label);
+          body += dimArc(p, q, -32, sl.label, 16, 1.15);
         });
         (opts.angleLabels || []).forEach(al => {
           const n = pts.length, p = pts[(al.i - 1 + n) % n], v = pts[al.i], q = pts[(al.i + 1) % n];
@@ -79901,16 +79934,15 @@ function _e150RenderGraph(g, ox, oy, totalW, compact) {
     const wy = plotY + gridH + waveH / 2;
     s += `<line x1="${plotX}" y1="${(plotY + plotH).toFixed(1)}" x2="${plotX + plotW}" y2="${(plotY + plotH).toFixed(1)}" stroke="${_E150_INK}" stroke-width="1.4"/>`;
     const wSegs = 6;
-    const sw = (totalW - 6) / wSegs;
-    let dTop = `M${ox},${wy - 4}`, dBot = `M${ox},${wy + 4}`;
+    const sw = plotW / wSegs;
+    let dTop = `M${plotX},${wy - 4}`, dBot = `M${plotX},${wy + 4}`;
     for (let i = 0; i < wSegs; i++) {
-      const x1 = ox + i * sw, xm = x1 + sw / 2, x2 = x1 + sw;
+      const x1 = plotX + i * sw, xm = x1 + sw / 2, x2 = x1 + sw;
       const dy = i % 2 === 0 ? -4 : 4;
       dTop += ` Q${xm.toFixed(1)},${(wy - 4 + dy).toFixed(1)} ${x2.toFixed(1)},${wy - 4}`;
       dBot += ` Q${xm.toFixed(1)},${(wy + 4 + dy).toFixed(1)} ${x2.toFixed(1)},${wy + 4}`;
     }
-    const fillD = `${dTop} L${ox + totalW - 6},${wy + 4}` + dBot.replace(/^M[^ ]+/, '') + ' Z';
-    s += `<path d="${dTop} L${ox + totalW - 6},${wy + 4} L${ox},${wy + 4} Z" fill="#ffffff"/>`;
+    s += `<path d="${dTop} L${plotX + plotW},${wy + 4} L${plotX},${wy + 4} Z" fill="#ffffff"/>`;
     s += `<path d="${dTop}" fill="none" stroke="${_E150_INK}" stroke-width="1.4"/>`;
     s += `<path d="${dBot}" fill="none" stroke="${_E150_INK}" stroke-width="1.4"/>`;
     s += FIGSTYLE.text('0', plotX - 10, plotY + plotH - 6, { fontSize: fs - 1 });
@@ -79965,7 +79997,7 @@ function _e150RenderGraph(g, ox, oy, totalW, compact) {
 
   // 대각선 코너 칸
   s += `<line x1="${ox}" y1="${plotY + plotH + botH}" x2="${plotX}" y2="${plotY + plotH}" stroke="${_E150_INK}" stroke-width="1.2"/>`;
-  s += FIGSTYLE.text(g.yLabel || '', ox + leftW * 0.34, plotY + plotH + botH * 0.32, { fontSize: compact ? 11 : 13 });
+  s += FIGSTYLE.text(g.yLabel || '', ox + leftW * 0.32, plotY + plotH + botH * 0.18, { fontSize: compact ? 9 : 10 });
   s += FIGSTYLE.text(g.xLabel || '', ox + leftW * 0.68, plotY + plotH + botH * 0.72, { fontSize: compact ? 11 : 13 });
 
   // 외곽 테두리
@@ -80330,12 +80362,12 @@ function plotGraph(g, gx, gy, gw, gh, mini) {
   s += `<line x1="${gx}" y1="${py + ph + axH}" x2="${px}" y2="${py + ph}" stroke="${INK}" stroke-width="1.2"/>`;
 
   if (!mini) {
-    s += FIGSTYLE.text(g.yLabel || '', gx + axW * 0.3, py + ph + axH * 0.3, { fontSize: fs - 1 });
+    s += FIGSTYLE.text(g.yLabel || '', gx + axW * 0.3, py + ph + axH * 0.2, { fontSize: 10 });
     s += FIGSTYLE.text(g.xLabel || '', gx + axW * 0.7, py + ph + axH * 0.72, { fontSize: fs - 1 });
     if (g.yUnit) s += FIGSTYLE.text(g.yUnit, gx + 20, py + 14, { fontSize: fs - 1 });
     if (g.xUnit) s += FIGSTYLE.text(g.xUnit, px + pw - 18, py + ph + axH - 12, { fontSize: fs - 1 });
   } else {
-    s += FIGSTYLE.text(g.yLabel || '', gx + axW * 0.32, py + ph + axH * 0.32, { fontSize: 10 });
+    s += FIGSTYLE.text(g.yLabel || '', gx + axW * 0.32, py + ph + axH * 0.2, { fontSize: 9 });
     s += FIGSTYLE.text(g.xLabel || '', gx + axW * 0.7, py + ph + axH * 0.72, { fontSize: 10 });
   }
 
@@ -80353,6 +80385,7 @@ function plotGraph(g, gx, gy, gw, gh, mini) {
   for (let k = 0; k <= totalSteps; k++) {
     const val = +(g.yMin + k * g.yStep).toFixed(4);
     const yy = yOf(val);
+    const labelY = g.wavy && Math.abs(val - g.yMin) < 1e-6 ? yy - 7 : yy;
     if (yy < py + 1) continue;
     const isMaj = Math.abs((val - g.yMin) % g.yMajor) < 1e-6 || Math.abs((val - g.yMin) % g.yMajor - g.yMajor) < 1e-6;
     s += `<line x1="${px}" y1="${yy}" x2="${px + pw}" y2="${yy}" stroke="${isMaj ? '#4d94f0' : '#b8d4ee'}" stroke-width="${isMaj ? 1.4 : 0.8}"/>`;
@@ -80362,13 +80395,13 @@ function plotGraph(g, gx, gy, gw, gh, mini) {
         const bi = Math.round((val - g.yMin) / g.yMajor) - 1;
         if (bi < g.yBlanks.length) {
           s += `<rect x="${px - 32}" y="${yy - 11}" width="24" height="22" rx="3" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`;
-          if (g.yBlanks[bi]) s += FIGSTYLE.text(g.yBlanks[bi], px - 20, yy, { fontSize: 12 });
+          if (g.yBlanks[bi]) s += FIGSTYLE.text(g.yBlanks[bi], px - 20, labelY, { fontSize: 12 });
         }
       } else if (custom) {
-        s += FIGSTYLE.text(custom, px - 16, yy, { fontSize: fs });
+        s += FIGSTYLE.text(custom, px - 16, labelY, { fontSize: fs });
       } else if (!g.hideYNums) {
         const lbl = Number.isInteger(g.yMajor) ? String(Math.round(val)) : val.toFixed(1);
-        s += FIGSTYLE.text(lbl, px - 6 - txtW(lbl, fs - 1) / 2, yy, { fontSize: fs - 1 });
+        s += FIGSTYLE.text(lbl, px - 6 - txtW(lbl, fs - 1) / 2, labelY, { fontSize: fs - 1 });
       }
     }
   }
@@ -80387,15 +80420,14 @@ function plotGraph(g, gx, gy, gw, gh, mini) {
 
   if (g.wavy) {
     const wy = py + ph - 16;
-    let d1 = `M ${gx},${wy}`, d2 = `M ${gx},${wy + 6}`;
-    const segs = 6, sw = (axW + pw) / segs;
+    let d1 = `M ${px},${wy}`, d2 = `M ${px},${wy + 6}`;
+    const segs = 6, sw = pw / segs;
     for (let i = 0; i < segs; i++) {
-      const x0 = gx + i * sw, xm = x0 + sw / 2, x1 = x0 + sw;
+      const x0 = px + i * sw, xm = x0 + sw / 2, x1 = x0 + sw;
       d1 += ` Q ${x0 + sw * 0.25},${wy - 5} ${xm},${wy} T ${x1},${wy}`;
       d2 += ` Q ${x0 + sw * 0.25},${wy + 1} ${xm},${wy + 6} T ${x1},${wy + 6}`;
     }
-    const fillPath = d1 + ` L ${gx + axW + pw},${wy + 6} ` + d2.replace(`M ${gx},${wy + 6}`, '').split(' ').reverse().join(' ');
-    s += `<rect x="${gx + 1}" y="${wy - 2}" width="${axW + pw - 2}" height="9" fill="#ffffff"/>`;
+    s += `<rect x="${px + 1}" y="${wy - 2}" width="${pw - 2}" height="9" fill="#ffffff"/>`;
     s += `<path d="${d1}" fill="none" stroke="${INK}" stroke-width="1.3"/>`;
     s += `<path d="${d2}" fill="none" stroke="${INK}" stroke-width="1.3"/>`;
   }
@@ -80670,7 +80702,7 @@ function _drawOneChart152(g, ox, oy, cw, ch) {
   s += `<rect x="${ox}" y="${py0 + ph}" width="${cw - 6}" height="${xRowH}" fill="${hdrBg}" stroke="#2e2f3e" stroke-width="1.4"/>`;
   s += `<rect x="${px0}" y="${py0}" width="${pw}" height="${ph}" fill="#fff" stroke="#2e2f3e" stroke-width="1.4"/>`;
   s += `<line x1="${ox}" y1="${py0 + ph + xRowH}" x2="${px0}" y2="${py0 + ph}" stroke="#2e2f3e" stroke-width="1.4"/>`;
-  s += _txt152(g.yLabel || '', ox + lw * 0.34, py0 + ph + xRowH * 0.3, { fontSize: 14 });
+  s += _txt152(g.yLabel || '', ox + lw * 0.32, py0 + ph + xRowH * 0.18, { fontSize: 10 });
   s += _txt152(g.xLabel || '', ox + lw * 0.68, py0 + ph + xRowH * 0.72, { fontSize: 14 });
   if (g.yUnit) s += _txt152(g.yUnit, ox + 24, py0 + 13, { fontSize: 14 });
 
@@ -80682,14 +80714,14 @@ function _drawOneChart152(g, ox, oy, cw, ch) {
     const rem = Math.abs((val - g.yMin) % g.yMajor);
     const isMaj = rem < 1e-5 || Math.abs(g.yMajor - rem) < 1e-5;
     s += `<line x1="${px0}" y1="${yy.toFixed(1)}" x2="${px0 + pw}" y2="${yy.toFixed(1)}" stroke="${isMaj ? '#4d94f0' : '#bfd6ea'}" stroke-width="${isMaj ? 1.4 : 0.8}"/>`;
-    if (!g.hideYNums && isMaj) {
-      const lbl = (g.yTicks || []).find(t => Math.abs(t.val - val) < 1e-5);
-      if (!lbl) s += _txt152(val, px0 - 6, yy, { fontSize: 14, anchor: 'end' });
-    }
+      if (!g.hideYNums && isMaj) {
+        const lbl = (g.yTicks || []).find(t => Math.abs(t.val - val) < 1e-5);
+      if (!lbl) s += _txt152(val, px0 - 6, Math.abs(val - g.yMax) < 1e-5 ? yy + 7 : yy, { fontSize: 14, anchor: 'end' });
+      }
   }
   for (const t of (g.yTicks || [])) {
     const yy = pyMainBot - ((t.val - g.yMin) / (g.yMax - g.yMin)) * mainH;
-    s += _txt152(t.label, px0 - 16, yy, { fontSize: 14 });
+    s += _txt152(t.label, px0 - 16, Math.abs(t.val - g.yMax) < 1e-5 ? yy + 7 : yy, { fontSize: 14 });
   }
   if (g.wave) {
     s += `<line x1="${px0}" y1="${py0 + ph - 7}" x2="${px0 + pw}" y2="${py0 + ph - 7}" stroke="#bfd6ea" stroke-width="0.8"/>`;
@@ -80716,12 +80748,12 @@ function _drawOneChart152(g, ox, oy, cw, ch) {
 
   if (g.wave) {
     const wy = pyMainBot + 9;
-    let d1 = `M${ox - 2},${wy}`, d2 = `M${ox - 2},${wy + 6}`;
-    for (let x = ox - 2; x < px0 + pw; x += 28) {
+    let d1 = `M${px0},${wy}`, d2 = `M${px0},${wy + 6}`;
+    for (let x = px0; x < px0 + pw; x += 28) {
       d1 += ` q7,-4 14,0 t14,0`;
       d2 += ` q7,-4 14,0 t14,0`;
     }
-    s += `<path d="${d1} L${px0 + pw + 2},${wy + 6} L${ox - 2},${wy + 6} Z" fill="#fff"/>`;
+    s += `<path d="${d1} L${px0 + pw + 2},${wy + 6} L${px0},${wy + 6} Z" fill="#fff"/>`;
     s += `<path d="${d1}" fill="none" stroke="#2e2f3e" stroke-width="1.4"/>`;
     s += `<path d="${d2}" fill="none" stroke="#2e2f3e" stroke-width="1.4"/>`;
   }
@@ -95413,7 +95445,7 @@ function _drawGrid2D(grid, ox, oy, cell, opts = {}) {
           body += _txt('★', x + cell / 2, y + cell / 2, cell * 0.6);
         } else if (opts.splat && opts.splat[0] === r && opts.splat[1] === c) {
           body += `<circle cx="${x + cell / 2}" cy="${y + cell / 2}" r="${cell * 0.34}" fill="#e673d0" opacity="0.85"/>`;
-        } else if (v !== 1 && v !== true && v !== 'fill') {
+        } else if (v !== true && v !== 'fill' && (v !== 1 || opts.showOne)) {
           body += _txt(v, x + cell / 2, y + cell / 2, cell * 0.56);
         }
       }
@@ -95622,7 +95654,7 @@ const NEW_TOOLS = {
         const gx = cw * col + cw / 2 - 26;
         body += _txt(ch.label, cw * col + 20, yCur + 22, 16);
         if (ch.grid) {
-          const gRes = _drawGrid2D(ch.grid, gx, yCur + 14, 18, { rot45: ch.rot45, arrow: ch.arrow });
+          const gRes = _drawGrid2D(ch.grid, gx, yCur + 14, 18, { rot45: ch.rot45, arrow: ch.arrow, showOne: ch.showOne });
           body += gRes.svg;
           maxY = Math.max(maxY, yCur + 14 + gRes.h + 10);
         } else if (ch.cubes) {
@@ -95652,7 +95684,7 @@ const NEW_TOOLS = {
       const gx = bw * i + bw / 2 - (it.grid[0].length * cell) / 2;
       if (it.badge) body += _badge(it.label || it.badge, bw * i + bw / 2, yCur + 12, it.badge);
       else if (it.label) body += _txt(it.label, bw * i + bw / 2, yCur + 12, 16);
-      const gRes = _drawGrid2D(it.grid, gx, yCur + 34, cell, { arrow: it.arrow, arrowPos: it.arrowPos, star: it.star, splat: it.splat });
+      const gRes = _drawGrid2D(it.grid, gx, yCur + 34, cell, { arrow: it.arrow, arrowPos: it.arrowPos, star: it.star, splat: it.splat, showOne: it.showOne });
       body += gRes.svg;
       maxH = Math.max(maxH, gRes.h);
     });
@@ -96334,7 +96366,7 @@ const NEW_TOOLS = {
         }
       });
       // shift arrows
-      const sh = input.shift || 1;
+      const sh = input.shift === undefined ? 1 : input.shift;
       for (let k = 0; k < sh; k++) {
         const ax = x0 - 20 - (sh - 1 - k) * 14;
         s += `<path d="M${ax},${y0 + 28} Q${ax + 7},${y0 + 36} ${ax + 14},${y0 + 28}" fill="none" stroke="#e64980" stroke-width="1.5"/>`;
@@ -98914,7 +98946,8 @@ function drawCylBase(cx, cy, rx, ry, h, color, opts = {}) {
         s += dashArc(xR, cy, xR, cy - rx, 14, opts.rLabel, 15);
       } else {
         s += `<circle cx="${xL}" cy="${cy}" r="3.5" fill="${INK}"/><line x1="${xL}" y1="${cy}" x2="${xL}" y2="${cy + rx}" stroke="${INK}" stroke-width="1.8"/>`;
-        s += dashArc(xL, cy, xL, cy + rx, -14, opts.rLabel, 15);
+        s += dashArc(xL, cy, xL, cy + rx, -14, '', 15);
+        s += tx(opts.rLabel, xL - 28, cy + rx / 2, 15);
       }
     }
     if (opts.hLabel) s += dashArc(xL, cy - rx, xR, cy - rx, -14, opts.hLabel, 15);
@@ -99109,7 +99142,8 @@ const NEW_TOOLS = {
         const rx0 = axX - (input.gapLabel ? 14 : 0) - rw;
         s += `<rect x="${rx0}" y="${cy - rh / 2}" width="${rw}" height="${rh}" fill="${lt}" stroke="${INK}" stroke-width="${SW}"/>`;
         s += dashArc(rx0, cy - rh / 2, rx0 + rw, cy - rh / 2, -12, input.wLabel, 15);
-        s += dashArc(rx0, cy - rh / 2, rx0, cy + rh / 2, -16, input.hLabel, 15);
+        s += dashArc(rx0, cy - rh / 2, rx0, cy + rh / 2, -16, '', 15);
+        if (input.hLabel) s += tx(input.hLabel, rx0 - 34, cy, 15);
         if (input.gapLabel) s += dashArc(rx0 + rw, cy + rh / 2, axX, cy + rh / 2, 14, input.gapLabel, 15);
       } else {
         const rw = 88, rh = 54, ay = 64;
@@ -99117,7 +99151,8 @@ const NEW_TOOLS = {
         s += `<path d="M${cx - 64},${ay - 10} A5,12 0 1 0 ${cx - 64},${ay + 10}" fill="none" stroke="#d63384" stroke-width="1.8"/>`;
         s += `<rect x="${cx - rw / 2}" y="${ay}" width="${rw}" height="${rh}" fill="${lt}" stroke="${INK}" stroke-width="${SW}"/>`;
         s += dashArc(cx - rw / 2, ay + rh, cx + rw / 2, ay + rh, 14, input.wLabel, 15);
-        s += dashArc(cx + rw / 2, ay, cx + rw / 2, ay + rh, 16, input.hLabel, 15);
+        s += dashArc(cx + rw / 2, ay, cx + rw / 2, ay + rh, 16, '', 15);
+        if (input.hLabel) s += tx(input.hLabel, cx + rw / 2 + 34, ay + rh / 2, 15);
       }
       if (hasRes) {
         s += `<path d="M195,96 L210,96 L210,90 L224,100 L210,110 L210,104 L195,104 Z" fill="none" stroke="#d63384" stroke-width="1.6"/>`;
@@ -99195,7 +99230,7 @@ const NEW_TOOLS = {
         }
         if (cfg.wLabel) s += dashArc(ox, oy, ox + rw, oy, 18, cfg.wLabel, 15);
         if (cfg.blankW) s += dashArc(ox, oy, ox + rw, oy, 18, '', 15) + blankBox(ox + rw / 2 - 12, oy + rh / 2, cfg.blankW, 30, 24) + tx('cm', ox + rw / 2 + 18, oy + rh / 2, 15);
-        if (cfg.hLabel) s += dashArc(ox + rw, oy, ox + rw, oy + rh, 16, cfg.hLabel, 15);
+        if (cfg.hLabel) s += dashArc(ox + rw, oy, ox + rw, oy + rh, 16, '', 15) + tx(cfg.hLabel, ox + rw + 28, oy + rh / 2, 15);
         if (cfg.diagPerp) {
           s += `<line x1="${ox}" y1="${oy}" x2="${ox + rw}" y2="${oy + rh}" stroke="#e03131" stroke-width="2.2"/>`;
           s += `<line x1="${ox}" y1="${oy + rh}" x2="${ox + 28}" y2="${oy + 11}" stroke="${INK}" stroke-width="1.4" stroke-dasharray="3 2"/>`;
@@ -100398,7 +100433,7 @@ function coneShape(cx, by, rx, ry, h, color, o) {
   }
   if (o.rightAngle) s += rightMark(cx, by, -1, -1, 10);
   if (o.slantLabel) s += dimArc(cx - rx, by, cx, ay, -18, o.slantLabel, cx - rx * 0.65 - 26, (by + ay) / 2 - 14);
-  if (o.heightLabel) s += dimArc(cx, ay, cx, by, 14, o.heightLabel, cx + 32, (ay + by) / 2 - 6);
+  if (o.heightLabel) s += dimArc(cx, ay, cx, by, 14, o.heightLabel, cx + rx + 32, (ay + by) / 2 - 6);
   if (o.rLabel) s += dimArc(cx - rx, by, cx, by, 18, o.rLabel, cx - rx / 2 - 10, by + 28);
   if (o.dLabel) s += dimArc(cx - rx, by, cx + rx, by, 22, o.dLabel, cx, by + 32);
   return s;
@@ -100605,7 +100640,7 @@ const NEW_TOOLS = {
       if (input.dVal) s += txt(input.dVal + ' cm', cx0, by0 + 28, { fontSize: 15 });
       s += txt('나', 38, 175, { fontSize: 18 });
       s += drawMeasure(110, 290, 'height', input.hVal);
-      s += txt('다', 240, 175, { fontSize: 18 });
+      s += txt('다', 390, 175, { fontSize: 18 });
       s += drawMeasure(320, 290, 'slant', input.sVal);
       H = 315;
     }
@@ -102378,7 +102413,7 @@ const NEW_TOOLS = {
       s += `<circle cx="${sx}" cy="${cy}" r="3.5" fill="${INK_E230}"/>`;
       if (input.dimType === 'r') {
         s += `<line x1="${sx}" y1="${cy}" x2="${sx + r - 2}" y2="${cy}" stroke="${INK_E230}" stroke-width="1.8" stroke-dasharray="4 3"/>`;
-        s += _t230(input.label, sx + 34, cy - 18, 17);
+        s += _t230(input.label, sx + r + 42, cy - 18, 17);
       } else {
         s += `<line x1="${sx - r + 2}" y1="${cy}" x2="${sx + r - 2}" y2="${cy}" stroke="${INK_E230}" stroke-width="1.8" stroke-dasharray="4 3"/>`;
         s += _t230(input.label, sx, cy - 34, 17);
@@ -155766,12 +155801,13 @@ const NEW_TOOLS = {
     const mode = input.mode;
     let s = '', W = 440, H = 180;
     if (mode === 'scaleCurved') {
+      W = 560;
       H = 240;
       const ys = [40, 126, 208];
       input.rows.forEach((r, i) => {
-        s += _renderLine199(r.lhs, 178, ys[i], 20, 'right');
-        s += FIGSTYLE.text('=', 192, ys[i], { fontSize: 20 });
-        s += _renderLine199(r.rhs, 236, ys[i], 20, 'center');
+        s += _renderLine199(r.lhs, 298, ys[i], 20, 'right');
+        s += FIGSTYLE.text('=', 312, ys[i], { fontSize: 20 });
+        s += _renderLine199(r.rhs, 356, ys[i], 20, 'center');
       });
       // left curved arrows
       s += `<path d="M114,44 Q72,82 108,122" fill="none" stroke="#9aa0b0" stroke-width="3.5"/>`;
@@ -155781,12 +155817,12 @@ const NEW_TOOLS = {
       s += `<polygon points="108,208 98,204 104,196" fill="#9aa0b0"/>`;
       s += _renderLine199(input.leftScales[1], 42, 148, 15, 'center');
       // right curved arrows
-      s += `<path d="M276,44 Q326,82 282,122" fill="none" stroke="#9aa0b0" stroke-width="3.5"/>`;
-      s += `<polygon points="278,126 288,122 282,114" fill="#9aa0b0"/>`;
-      s += _renderLine199(input.rightScales[0], 332, 84, 15, 'center');
-      s += `<path d="M282,38 Q384,122 286,204" fill="none" stroke="#9aa0b0" stroke-width="3.5"/>`;
-      s += `<polygon points="282,208 292,204 286,196" fill="#9aa0b0"/>`;
-      s += _renderLine199(input.rightScales[1], 392, 148, 15, 'center');
+      s += `<path d="M396,44 Q446,82 402,122" fill="none" stroke="#9aa0b0" stroke-width="3.5"/>`;
+      s += `<polygon points="398,126 408,122 402,114" fill="#9aa0b0"/>`;
+      s += _renderLine199(input.rightScales[0], 462, 84, 15, 'center');
+      s += `<path d="M402,38 Q504,122 406,204" fill="none" stroke="#9aa0b0" stroke-width="3.5"/>`;
+      s += `<polygon points="402,208 412,204 406,196" fill="#9aa0b0"/>`;
+      s += _renderLine199(input.rightScales[1], 522, 148, 15, 'center');
       return _svg199(W, H, s);
     }
     if (mode === 'scaleDown') {
@@ -157064,7 +157100,7 @@ function drawRichLineE202H(str, x, cy, fs, align) {
 }
 
 function buildLongDivE202H(ox, oy, cfg) {
-  const fs = 20, cw = 22, dw = 10, rh = 30;
+  const fs = cfg.fontSize || 20, cw = cfg.cellWidth || 22, dw = cfg.dotWidth || 10, rh = cfg.rowHeight || 30;
   const dStr = String(cfg.d), divStr = String(cfg.dividend);
   const dW = strWE202H(dStr, fs);
   const dX = ox + dW / 2;
@@ -157280,7 +157316,7 @@ const NEW_TOOLS = {
       for (let i = 0; i < 3; i++) {
         const x = x0 + i * (cw + gap);
         s += `<rect x="${x}" y="12" width="${cw}" height="104" rx="12" fill="#f7fbf4" stroke="#9ec488" stroke-width="2.2"/>`;
-        s += buildLongDivE202H(x + 12, 62, { d: items[i].d, dividend: items[i].dividend }).svg;
+        s += buildLongDivE202H(x + 12, 62, { d: items[i].d, dividend: items[i].dividend, fontSize: 15, cellWidth: 14, dotWidth: 7 }).svg;
         s += FIGSTYLE.text(items[i].label, x + cw / 2, 134, { fontSize: 18 });
       }
     } else {
@@ -201759,7 +201795,7 @@ const AX = (function () {
       if (h.color !== '') s += `<path d="M${f1(a[0])},${f1(a[1])} A${f1(r)},${f1(r)} 0 ${-d > 180 ? 1 : 0} 0 ${f1(b[0])},${f1(b[1])}" fill="none" stroke="${h.color || MARK}" stroke-width="3"/>`;
       if (h.text) { const w = tw(h.text), th = a1 + d / 2, p = add(c, dirv(th), r + 13 + Math.abs(Math.cos(th * D)) * w / 2); boxes.push([p[0], p[1], w]); s += txt(h.text, p[0], p[1], 15); }
     }
-    const marks = (g.marks || []).slice().sort((a, b) => a.v - b.v);
+    const marks = (g.marks || []).slice().sort((a, b) => b.v - a.v);
     for (const m of marks) {
       const v = q(m.at), a = q(m.a), b = q(m.b), real = angAt(v, a, b), val = m.reflex ? 360 - real : real;
       if (m.v !== undefined && Math.abs(val - m.v) > 0.5) err(`각 ${m.at}(${m.a}-${m.b}) 지정 ${m.v}° 와 조건으로 계산한 ${f1(val)}° 가 다름`);

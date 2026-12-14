@@ -597,7 +597,7 @@ REGISTER((function (H) {
       const nameSets = [
         ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ'],
         ['가', '나', '다', '라'],
-        ['ㅁ', 'ㅂ', 'ㅅ', 'ㅇ'],
+        ['ㅁ', 'ㅂ', 'ㅅ', 'ㅈ'],
         ['ㄱ', 'ㅁ', 'ㅂ', 'ㅅ']
       ];
       const [A, B, C, D] = R.pick(nameSets);
@@ -914,7 +914,7 @@ REGISTER((function (H) {
               arcs: [
                 { at: [70, 95], from: [75, 175], to: [155, 35], r: 18, label: `${angB}°`, lab: [104, 102] },
                 { at: [235, 35], from: [155, 35], to: [240, 115], r: 18, label: `${angF}°`, lab: [205, 56] },
-                { at: [155, 175], from: [240, 115], to: [155, 35], r: 22, label: `${angDRM}°`, lab: [190, 150] }
+                { at: [155, 175], from: [240, 115], to: [155, 35], r: 22, label: `${angDRM}°`, lab: [180, 138] }
               ]
             }
           },
@@ -1307,8 +1307,8 @@ REGISTER((function (H) {
             ],
             arcs: [
               { at: [140, 140], from: [140, 40], to: [75, 175], r: 18, label: `${angR_left}°`, lab: [110, 128] },
-              { at: [205, 95], from: [140, 40], to: [205, 175], r: 18, label: `${angB}°`, lab: [178, 100] },
-              { at: [205, 175], from: [205, 95], to: [140, 140], r: 22, label: `${angM}°`, lab: [194, 150] }
+              { at: [205, 95], from: [140, 40], to: [205, 175], r: 18, label: `${angB}°`, lab: [165, 105] },
+              { at: [205, 175], from: [205, 95], to: [140, 140], r: 22, label: `${angM}°`, lab: [178, 151] }
             ],
             dims: [
               { p1: [75, 175], p2: [205, 175], label: `${fullBase} cm`, side: 'right', offset: 18 }

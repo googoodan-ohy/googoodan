@@ -513,8 +513,8 @@ REGISTER((function (H) {
       const { choices, answer } = H.choices(R, correct, R.shuffle(wrongs));
       const spLine1 = sp.item + H.josa(sp.item, '은는') + ' ' + sp.short;
       return {
-        question: kidName + H.josa(kidName, '이가') + ' 이야기한 것을 보고 진열대에 있는 ' +
-          '말풍선에서 설명한 모양을 참고하여 ' + itemA.item + H.josa(itemA.item, '과와') + ' ' + itemB.item + '의 모양을 차례로 바르게 짝 지은 것을 고르세요.',
+        question: kidName + H.josa(kidName, '이가') + ' 이야기한 것을 보고, 말풍선에서 설명한 모양을 참고하여 진열대에 있는 ' +
+          '' + itemA.item + H.josa(itemA.item, '과와') + ' ' + itemB.item + '의 모양을 차례로 바르게 짝 지은 것을 고르세요.',
         figure: {
           tool: 'drawShelfScenew107',
           input: {

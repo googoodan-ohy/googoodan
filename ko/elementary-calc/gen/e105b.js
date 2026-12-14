@@ -276,7 +276,7 @@ REGISTER((function (H) {
         ansArr.concat([c]).join(', ')
       ]);
       return {
-        question: H.m(a, '과와') + ' $' + c + '$ 사이의 수를 모두 바르게 나타낸 것을 고르세요.',
+        question: H.m(a, '과와') + ' $' + c + '$ 사이의 수를 작은 수부터 차례로 모두 바르게 나타낸 것을 고르세요.',
         choices: ch.choices,
         answer: ch.answer,
         solution: '$' + a + '$' + H.josa(a, '과와') + ' $' + c + '$ 사이의 수는 $' + a + '$' + H.josa(a, '과와') + ' $' + c + '$' + H.josa(c, '이가') + ' 들어가지 않으므로 $' + correct + '$이다.'
@@ -377,7 +377,7 @@ REGISTER((function (H) {
         w5.join(', ')
       ]);
       return {
-        question: '빈칸에 들어갈 두 수 사이의 수를 모두 바르게 짝 지은 것을 고르세요.',
+        question: '빈칸에 들어갈 두 수 사이의 수를 작은 수부터 차례로 모두 바르게 짝 지은 것을 고르세요.',
         figure: {
           tool: 'drawBetweenBoxArrowe103b',
           input: {

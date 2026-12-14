@@ -747,7 +747,7 @@ REGISTER((function (H) {
         230 + base,
         320 + base,
         50 + base,
-        32 + base
+        140 + base
       ];
       const L = ls.r;
       const C = ls.c;
@@ -755,24 +755,18 @@ REGISTER((function (H) {
       const rightPairs = [
         [L[0], L[1]],
         [L[2], L[3]],
-        [L[3], L[4]]
+        [L[3], L[4]],
+        [L[4], L[5]]
       ];
       const rightAngles = [];
       for (const [a, b] of rightPairs) {
         rightAngles.push(R.pick([`각 ${a}${C}${b}`, `각 ${b}${C}${a}`]));
       }
-      // add one more orientation of one of the right pairs to make 4 right angles
-      const extraPair = R.pick(rightPairs);
-      const extraCand1 = `각 ${extraPair[0]}${C}${extraPair[1]}`;
-      const extraCand2 = `각 ${extraPair[1]}${C}${extraPair[0]}`;
-      if (!rightAngles.includes(extraCand1)) rightAngles.push(extraCand1);
-      else rightAngles.push(extraCand2);
-
       const nonRightPairs = [
         [L[3], L[5]],
         [L[1], L[2]],
         [L[0], L[3]],
-        [L[4], L[5]],
+        [L[0], L[4]],
         [L[1], L[3]]
       ];
       const wp = R.pick(nonRightPairs);
@@ -793,7 +787,7 @@ REGISTER((function (H) {
         },
         choices,
         answer,
-        solution: `${rightAngles.slice(0, 3).join(', ')}은 직각이지만 ${wrongAngle}${H.josa(wrongAngle, '은는')} 직각이 아니다.`
+        solution: `${rightAngles.join(', ')}은 모두 직각이지만 ${wrongAngle}${H.josa(wrongAngle, '은는')} 직각이 아니다.`
       };
     }
   });

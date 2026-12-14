@@ -449,7 +449,7 @@ REGISTER((function (H) {
             role: name === '서연' || name === '하은' ? 'girl' : 'boy',
             steps: [
               'F(3,20) × 16 =',
-              { type: 'frac', n: '3 × 16', d: '20', nSlash: true, nTop: '4', dSlash: true, dBot: '5' },
+              { type: 'frac', n: '3 × 16', d: '20', nSlash: true, nSlashDx: 10, nTop: '4', nTopDx: 10, dSlash: true, dBot: '5' },
               '= F(12,5) = M(2,2,5) 로 계산했어.'
             ],
             prob: `F(${num},${den}) × ${mult}`

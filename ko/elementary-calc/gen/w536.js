@@ -355,7 +355,7 @@ REGISTER((function (H) {
         { face: 'front', dir: '앞에서' }
       ]);
       const color = R.pick(COLORS);
-      const wrongTypes = ['rect', 'rightTrap', 'parallelogram', 'isoTrap', 'rhombus'];
+      const wrongTypes = ['rect', 'vRect', 'trap', 'rhombus', 'para', 'quad'];
       const pickedWrongs = R.sample(wrongTypes, 4);
       const ansIdx = R.int(0, 4);
       const faceItems = [];

@@ -842,7 +842,7 @@ T.push({
           cols: 4,
           items: all.map(k => ({
             kind: k,
-            bottomLabel: k === cfg.ref ? k + ' (기준)' : (pickedH.includes(k) ? '무거운 ' : '가벼운 ') + k
+            bottomLabel: k === cfg.ref ? k + ' (기준)' : k
           }))
         }
       };

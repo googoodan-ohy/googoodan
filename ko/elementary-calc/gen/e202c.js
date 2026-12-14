@@ -90,7 +90,7 @@ function drawStarSolveFlowe202c(input) {
   s += token(62, 68, L, isBoxL);
   s += '<text x="90" y="74" font-family="sans-serif" font-size="19" font-weight="bold" fill="#1B3A5B" text-anchor="middle">−</text>';
   s += token(118, 68, R, isBoxR);
-  s += '<text x="162" y="74" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1B3A5B" text-anchor="middle">= ★,  ★ =</text>';
+  s += '<text x="187" y="74" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1B3A5B" text-anchor="middle">= ★,  ★ =</text>';
   s += token(258, 68, V, true);
   s += '</svg>';
   return s;

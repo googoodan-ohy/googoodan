@@ -243,7 +243,7 @@ REGISTER((function (H) {
       ];
       const { choices, answer } = H.choices(R, correct, wrongs);
       return {
-        question: `길이가 $${len}\\text{ cm}$인 색 테이프 $${cnt}$개를 겹치지 않게 이었습니다. 색 테이프의 전체 길이는 몇 $\\text{cm}$인지 곱셈식으로 나타낼 때, ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
+        question: `길이가 $${len}\\text{ cm}$인 색 테이프 $${cnt}$개를 겹치지 않게 이었습니다. 전체 길이를 ${len} × ㉠ = ㉡으로 나타낼 때, ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.`,
         choices,
         answer,
         solution: `$${len}\\text{ cm}$인 색 테이프가 $${cnt}$개이므로 $${len} \\times ${cnt} = ${total}(\\text{cm})$이다.`

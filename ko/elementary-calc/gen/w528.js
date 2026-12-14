@@ -740,7 +740,16 @@ REGISTER((function (H) {
         const ox = offsets[i];
         const oy = 1;
         const pts = poly.map(([x, y]) => [ox + x, oy + y]);
-        items.push({ pts, label: labels[i], lx: ox + 1.5, ly: oy + 1.8 });
+        const minX = Math.min(...pts.map(p => p[0])), maxX = Math.max(...pts.map(p => p[0]));
+        const minY = Math.min(...pts.map(p => p[1])), maxY = Math.max(...pts.map(p => p[1]));
+        const centerX = (minX + maxX) / 2, centerY = (minY + maxY) / 2;
+        items.push({
+          pts,
+          label: labels[i],
+          // Even side lengths put the midpoint on a grid line; move the mark into a cell.
+          lx: Number.isInteger(centerX) ? centerX - 0.5 : centerX,
+          ly: Number.isInteger(centerY) ? centerY - 0.5 : centerY
+        });
       }
 
       const correct = labels[ansIdx];

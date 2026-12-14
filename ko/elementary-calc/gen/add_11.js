@@ -7483,7 +7483,7 @@ var window = globalThis, self = globalThis;
           els.push(`<rect x="${bx + k * 4}" y="18" width="4.5" height="72" rx="2" fill="${p.color}" stroke="#7f1d1d" stroke-width="0.9" />`);
         }
         els.push(`<ellipse cx="${bx + 10}" cy="54" rx="14" ry="7" fill="#fef08a" stroke="#ca8a04" stroke-width="1.3" />`);
-        els.push(C.haloText(bx + 10, 54, '10', { fontSize: 10, fill: '#0f172a' }));
+        if (p.showBundleLabel !== false) els.push(C.haloText(bx + 10, 54, '10', { fontSize: 10, fill: '#0f172a' }));
       }
       return C.wrapSvg(w, h, els.join('\n'), '#ffffff');
     }
@@ -7706,8 +7706,9 @@ var window = globalThis, self = globalThis;
         els.push(C.flatIcon(p.kindA, 24 + c * 30, 28 + r * 34, 26, { c1: p.cA }));
       }
       for (let i = 0; i < nB; i++) {
-        const r = Math.floor(i / 4), c = i % 4;
-        els.push(C.flatIcon(p.kindB, 196 + c * 32, 28 + r * 34, 26, { c1: p.cB }));
+        const colsB = p.colsB || 4;
+        const r = Math.floor(i / colsB), c = i % colsB;
+        els.push(C.flatIcon(p.kindB, (p.xB == null ? 196 : p.xB) + c * (p.gapXB || 32), (p.yB == null ? 28 : p.yB) + r * (p.gapYB || 34), 26, { c1: p.cB }));
       }
       return C.wrapSvg(w, h, els.join('\n'), '#ffffff');
     }
@@ -9066,6 +9067,7 @@ var window = globalThis, self = globalThis;
       }
       s += `<path d="M ${x - 3},${y} L ${x},${y + 4} L ${x},${y + bh - 4} Q ${x},${y + bh} ${x + 6},${y + bh} L ${x + bw - 6},${y + bh} Q ${x + bw},${y + bh} ${x + bw},${y + bh - 4} L ${x + bw},${y + 4} L ${x + bw + 3},${y}" fill="none" stroke="#475569" stroke-width="1.6"/>`;
       s += `<ellipse cx="${x + bw / 2}" cy="${y}" rx="${bw / 2 + 2}" ry="4.5" fill="none" stroke="#475569" stroke-width="1.3"/>`;
+      if (b.label) s += textHalo(x + bw / 2, y + bh + 13, b.label, { fontSize: 13, fontWeight: '700' });
     });
     s += `</svg>`;
     return s;
@@ -12113,7 +12115,7 @@ var window = globalThis, self = globalThis;
       if (o.labels && o.labels[i] != null) {
         const lx = gx + cw / 2;
         const ly = gy + 14;
-        body += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="700" fill="#1e293b">' + escXml(o.labels[i]) + '</text>';
+        body += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="' + (o.labelFontSize || 13) + '" font-weight="700" fill="#1e293b">' + escXml(o.labels[i]) + '</text>';
       }
       // Namespace clipPath/gradient ids per cell to avoid collisions
       const uid = 'c' + i + '_';
@@ -12326,7 +12328,7 @@ var window = globalThis, self = globalThis;
         const topDown = order.slice().reverse();
         const svgs = topDown.map(s => render(s.tpl, s.params));
         const labels = topDown.map((s, i) => `${7 - i}층 ${s.name}`);
-        const svg = compose(svgs, { cols: 7, gap: 6, pad: 8, targetH: 58, box: true, labels });
+        const svg = compose(svgs, { cols: 7, gap: 6, pad: 8, targetH: 58, box: true, labels, labelFontSize: 8 });
         const distractors = order.filter(s => s.name !== ansShop.name).map(s => s.name);
         const mcq = U.makeMCQ(rng, ansShop.name, distractors);
         return makeItem('1-1_1단원_기본1_Q06', 2, {
@@ -12362,7 +12364,7 @@ var window = globalThis, self = globalThis;
         const targetShop = topDown[fromTop - 1];
         const svgs = topDown.map(s => render(s.tpl, s.params));
         const labels = topDown.map((s, i) => `${7 - i}층 ${s.name}`);
-        const svg = compose(svgs, { cols: 7, gap: 6, pad: 8, targetH: 58, box: true, labels });
+        const svg = compose(svgs, { cols: 7, gap: 6, pad: 8, targetH: 58, box: true, labels, labelFontSize: 8 });
         const ansWord = U.KOR_ORDINAL[fromTop];
         const distractors = [1, 2, 3, 4, 5, 6, 7].filter(k => k !== fromTop).map(k => U.KOR_ORDINAL[k]);
         const mcq = U.makeMCQ(rng, ansWord, rng.shuffle(distractors));
@@ -13994,7 +13996,7 @@ var window = globalThis, self = globalThis;
         const rng = U.makeRng(seed);
         const s1 = renderShape('box', rng.int(0, 2));
         const s2 = renderShape('cyl', rng.int(0, 2));
-        const svg = compose([s1, s2], { cols: 2, gap: 18, pad: 10, targetH: 80, box: true, labels: ['(가) 상자 모양', '(나) 둥근 기둥 모양'] });
+        const svg = compose([s1, s2], { cols: 2, gap: 18, pad: 10, targetH: 80, box: true, labels: ['(가) 상자 모양', '(나) 둥근 기둥 모양'], labelFontSize: 8 });
         const correct = rng.pick([
           '(가)는 굴러가지 않지만 (나)는 눕히면 굴러갑니다.',
           '(가)에는 뾰족한 부분이 있지만 (나)에는 뾰족한 부분이 없습니다.'
@@ -16355,7 +16357,9 @@ var window = globalThis, self = globalThis;
       sourceId: '1-1_4단원_기본1_Q06', unit: '4단원', difficulty: 7,
       generate(seed) {
         const rng = U.makeRng(seed);
-        const [m1, m2, m3] = rng.sample(['지리산', '태백산', '금강산', '설악산', '한라산', '북한산'], 3);
+        const mountainHeight = { '한라산': 1950, '지리산': 1915, '설악산': 1708, '금강산': 1638, '태백산': 1567, '북한산': 836 };
+        const [m1, m2, m3] = rng.sample(Object.keys(mountainHeight), 3)
+          .sort((a, b) => mountainHeight[b] - mountainHeight[a]);
         // order: m1 > m2 > m3
         const askRank = rng.pick(['가장 높은', '둘째로 높은', '가장 낮은']);
         const ans = askRank === '가장 높은' ? m1 : (askRank === '둘째로 높은' ? m2 : m3);
@@ -18315,7 +18319,7 @@ var window = globalThis, self = globalThis;
         const rng = U.makeRng(seed);
         const g1 = rng.int(5, 9);
         const g2 = 10 - g1;
-        const svg = render('TPL_IMG_0173', { g1, g2, bundles: 1, color: '#ef4444' });
+        const svg = render('TPL_IMG_0173', { g1, g2, bundles: 1, color: '#ef4444', showBundleLabel: false });
         return makeItem('1-1_5단원_기본3_Q01', 4, {
           stem: `그림을 보고 □ 안에 알맞은 수를 쓰세요. (숫자만 쓰세요)\n[ ${g1}보다 ${g2} 큰 수는 □입니다. ]`,
           answer: '10', answerType: 'short',
@@ -18583,7 +18587,7 @@ var window = globalThis, self = globalThis;
         const a = rng.int(7, 10);
         const b = rng.int(4, 19 - a);
         const ans = a + b;
-        const svg = render('TPL_IMG_0177', { kindA: 'kite', countA: a, kindB: 'flag', countB: b, cA: '#fbbf24', cB: '#38bdf8' });
+        const svg = render('TPL_IMG_0177', { kindA: 'kite', countA: a, kindB: 'flag', countB: b, cA: '#fbbf24', cB: '#38bdf8', colsB: 5, xB: 184, yB: 10, gapXB: 30, gapYB: 32 });
         const d = U.numDistractors(rng, ans, 11, 19, 4).map(String);
         const mcq = U.makeMCQ(rng, String(ans), d);
         return makeItem('1-1_5단원_기본4_Q04', 3, {

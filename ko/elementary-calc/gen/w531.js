@@ -534,7 +534,7 @@ REGISTER((function (H) {
             { x: 222, y: 150, text: 'ㄹ' },
             { x: 284, y: 55, text: 'ㅁ' },
             { x: 220, y: 67, text: 'ㅂ' },
-            { x: 173, y: 116, text: centerName }
+            { x: 170, y: 84, text: centerName }
           ]
         }
       };

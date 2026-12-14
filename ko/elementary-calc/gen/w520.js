@@ -739,7 +739,7 @@ REGISTER((function (H) {
             table: {
               headers: ['삼각형', '가', '나', '다'],
               rows: [
-                ['밑변의 길이(cm)', bEven, bEven, '㉠'],
+                ['밑변(cm)', bEven, bEven, '㉠'],
                 ['높이(cm)', h, '㉡', h],
                 ['넓이(cm²)', area, '㉢', area]
               ]

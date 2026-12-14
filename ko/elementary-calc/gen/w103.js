@@ -323,7 +323,7 @@ REGISTER((function (H) {
     level: 2,
     gen(R) {
       const a = R.int(1, 5);
-      const b = R.int(1, 9 - a);
+      const b = R.int(1, Math.min(6, 9 - a));
       const sum = a + b;
       const mode = R.pick(['tray', 'animals']);
       let figure;

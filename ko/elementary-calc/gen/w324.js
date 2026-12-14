@@ -83,7 +83,8 @@ function drawColorGroupCirclew324(input) {
   for (let i = 0; i < talks.length; i++) {
     const t = talks[i];
     const y0 = 95 + i * 58;
-    const josa1 = /[013678]$/.test(String(t.myG)) ? '이니까' : '니까';
+    // The particle attaches to 묶음, which always has a final consonant.
+    const josa1 = '이니까';
     s += `<text x="22" y="${y0}" font-size="15" font-family="sans-serif" fill="#1B3A5B">${t.name}: ${t.colorName} ${t.itemName}은 ${t.totG}묶음 중에서 ${t.myG}묶음${josa1}</text>`;
     s += `<text x="58" y="${y0 + 25}" font-size="15" font-family="sans-serif" fill="#1B3A5B">전체의</text>`;
     const fx = 115;

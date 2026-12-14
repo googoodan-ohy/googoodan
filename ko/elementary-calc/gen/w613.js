@@ -1070,8 +1070,8 @@ REGISTER((function (H) {
           input: {
             title: pr.title,
             pies: [
-              { caption: pr.c1, ticks: 'none', segments: pr.s1.map(s => ({ name: s.name, pct: s.pct, callout: s.pct <= 15 })) },
-              { caption: pr.c2, ticks: 'none', segments: pr.s2.map(s => ({ name: s.name, pct: s.pct, callout: s.pct <= 15 })) }
+              { caption: pr.c1, ticks: 'none', segments: pr.s1.map(s => ({ name: s.name, pct: s.pct, callout: s.pct <= 20 })) },
+              { caption: pr.c2, ticks: 'none', segments: pr.s2.map(s => ({ name: s.name, pct: s.pct, callout: s.pct <= 20 })) }
             ]
           }
         },
@@ -1091,7 +1091,7 @@ REGISTER((function (H) {
     gen(R) {
       const th = R.pick(THEMES.filter(x => x.items.length >= 4));
       const picked = R.sample(th.items.filter(x => x !== '기타'), 4);
-      const total = R.pick([20, 40, 50, 80, 100, 200]);
+      const total = R.pick([20, 40, 80, 100, 200]);
       const pctSets = [
         [25, 30, 15, 30],
         [20, 35, 15, 30],

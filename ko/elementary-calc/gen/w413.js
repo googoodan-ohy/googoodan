@@ -361,7 +361,7 @@ REGISTER((function (H) {
           input: {
             title: `${home}네 가족의 몸무게`,
             headers: ['가족', ...cats],
-            rows: [['몸무게(kg)', ...vals]],
+            rows: [['몸무게', ...vals]],
             rowHeader: true,
             graph: {
               title: `${home}네 가족의 몸무게`,

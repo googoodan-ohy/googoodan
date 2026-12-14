@@ -135,7 +135,39 @@ function fixChoices(el){for(const c of el.querySelectorAll('.ch')){const D=[...c
 const wider=d=>[...d.querySelectorAll('.qb,.expr,.ch>div,.stem,.box,.sol')].some(e=>e.scrollWidth>e.clientWidth+2);
 const make1=(t,s)=>{const r=REG[t].make(t,s);r.t=t;r.s=s;return r;};
 // 문항을 만들고 반 칸에 들어가는지 잰다
-function prepare(r){applyEdits(r,r.t);if(TEXTFIX[r.t]&&!r.fixed){r.fixed=1;TEXTFIX[r.t](r);}r.lv=UNITOF[r.t].types[r.t];r.L=classify(r);r.svg=figSvg(r);if(r.svg.startsWith('<div class="htmlfig"'))r.L.cols=1;
+function fixReportedText(r){
+ const fix=t=>{
+  if(typeof t!=='string')return t;
+  const hasBatchim=name=>{const c=name.charCodeAt(name.length-1)-0xAC00;return c>=0&&c<=11171&&c%28!==0;};
+  return t.replace(/다음과 같이 주어진 문제에서\s*/g,'')
+   .replace(/\s*\(정답을 구하여라\.\)/g,'')
+   .replace(/\[;\]/g,'[]')
+   .replace(/(?<![0-9])1([a-z])(?=\^?\{?2?\}?|\b)/g,'$1')
+   .replace(/표준편차을/g,'표준편차를').replace(/표준편차은/g,'표준편차는')
+   .replace(/편차을/g,'편차를')
+   .replace(/이다\.이다\./g,'이다.')
+   .replace(/찬솔와/g,'찬솔과').replace(/태현가/g,'태현이가')
+   .replace(/태현는/g,'태현은').replace(/현진는/g,'현진이는')
+   .replace(/동현는/g,'동현은').replace(/동현가/g,'동현이가')
+   .replace(/(\$?)(\d+)(\$?)(을|를)(?=\s*(?:만족시키는|더한|곱한|뺀|나눈|근호|과|의))/g,(_,open,n,close,particle)=>{
+    const last=Number(n)%10,hasBatchim=Number(n)%10===0||[1,3,6,7,8].includes(last);
+    return open+n+close+(hasBatchim?'을':'를');
+   })
+   .replace(/([가-힣]{2,3})(?:은|는)(?= 청소년 문화 센터)/g,(_,n)=>n+(hasBatchim(n)?'은':'는'))
+   .replace(/([가-힣]{2,3})(?:은|는)(?= \$\d+\$살이다)/g,(_,n)=>n+(hasBatchim(n)?'은':'는'))
+   .replace(/([가-힣]{2,3})(?:은|는)(?= 슈퍼에서)/g,(_,n)=>n+(hasBatchim(n)?'은':'는'))
+   .replace(/([가-힣]{2,3})(?:이|가)(?= 산 \$)/g,(_,n)=>n+(hasBatchim(n)?'이':'가'))
+   .replace(/([가-힣]{2,3})(과|와) ([가-힣]{2,3})(이|가)(?= 다음과 같이 대화하였다)/g,(_,a,p,b,q)=>a+(hasBatchim(a)?'과':'와')+' '+b+(hasBatchim(b)?'이':'가')
+   )
+   .replace(/(표준편차|분산|편차)(은|는|이|가|을|를|과|와)/g,(_,n,p)=>{
+    const b=hasBatchim(n),pair={은:b?'은':'는',는:b?'은':'는',이:b?'이':'가',가:b?'이':'가',을:b?'을':'를',를:b?'을':'를',과:b?'과':'와',와:b?'과':'와'};
+    return n+pair[p];
+   });
+ };
+ for(const k of ['question','solution','explanation'])r[k]=fix(r[k]);
+ if(Array.isArray(r.choices))r.choices=r.choices.map(fix);
+}
+function prepare(r){applyEdits(r,r.t);if(TEXTFIX[r.t]&&!r.fixed){r.fixed=1;TEXTFIX[r.t](r);}fixReportedText(r);r.lv=UNITOF[r.t].types[r.t];r.L=classify(r);r.svg=figSvg(r);if(r.svg.startsWith('<div class="htmlfig"'))r.L.cols=1;
  if(r.L.cols===2){const m=$('meas'),keep=showAns,w=colW(2);let ok=true;for(const a of [false,true]){showAns=a;m.style.width=(w+29)+'px';m.innerHTML='';const d=cell(r,88,false);m.appendChild(d);
    if([...d.querySelectorAll('.m .base')].some(b=>b.getBoundingClientRect().right>d.getBoundingClientRect().right+1))ok=false;}
   showAns=keep;m.innerHTML='';if(!ok)r.L.cols=1;}return r;}
@@ -147,16 +179,18 @@ const calc=r=>r.L.kind==='h'&&r.L.cols===2;
 // 고른 단계를 돌아가며, 단계 안 유형은 직전 시험지에 없던 것부터. 유형을 모두 쓴 뒤에만 되풀이한다
 // 한 단원에서 n 문항
 function pick(unit,lvs,n,used,here,prev){
- const levels=shuffle(lvs).map(lv=>({order:shuffle(unit.list.filter(t=>t.lv===lv)).sort((a,b)=>prev.has(a.id)-prev.has(b.id)),i:0})).filter(l=>l.order.length);
- const out=[];let miss=0,li=0,round=1;
- const take=r=>{here.add(key(r));used.add(key(r));out.push(r);};
- while(out.length<n&&levels.length&&miss<200){if(levels.every(l=>l.i>=round*l.order.length))round++;
-  const l=levels[li++%levels.length];if(l.i>=round*l.order.length)continue;const t=l.order[l.i++%l.order.length];
+  const levels=shuffle(lvs).map(lv=>({order:shuffle(unit.list.filter(t=>t.lv===lv)).sort((a,b)=>prev.has(a.id)-prev.has(b.id)),i:0})).filter(l=>l.order.length);
+  const out=[],familyCount=new Map();let miss=0,li=0,round=1;
+  const family=id=>String(id).replace(/_\d{3}$/,'');
+  const take=r=>{here.add(key(r));used.add(key(r));out.push(r);const f=family(r.t);familyCount.set(f,(familyCount.get(f)||0)+1);};
+  while(out.length<n&&levels.length&&miss<200){if(levels.every(l=>l.i>=round*l.order.length))round++;
+   const l=levels[li++%levels.length];if(l.i>=round*l.order.length)continue;const t=l.order[l.i++%l.order.length];
+   if((familyCount.get(family(t.id))||0)>=2&&unit.list.some(x=>lvs.includes(x.lv)&&(familyCount.get(family(x.id))||0)<2))continue;
   const r=draw(t,used)||draw(t,here);if(!r){miss++;continue;}
   const have=out.some(x=>group(x)===group(r));take(r);
   // 작은 계산 문항은 한 묶음(2열 4개)을 한 번에
   if(calc(r)&&!have&&n-out.length>=3){let k=1;const pool=shuffle(unit.list.filter(x=>x.lv===t.lv));
-   for(let m=0;k<4&&m<pool.length*2;m++){const p=pool[m%pool.length],q=draw(p,used);if(q&&group(q)===group(r)){take(q);k++;}else if(q)used.delete(key(q));}}}
+   for(let m=0;k<4&&m<pool.length*2;m++){const p=pool[m%pool.length],q=draw(p,used);if(q&&group(q)===group(r)&&(familyCount.get(family(q.t))||0)<2){take(q);k++;}else if(q)used.delete(key(q));}}}
  return arrange(out);}
 const wanted=()=>MIX?MIX.reduce((a,b)=>a+b.n,0):+$('n').value;
 let busy=false;

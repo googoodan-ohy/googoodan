@@ -369,6 +369,7 @@ REGISTER((function (H) {
           num,
           den,
           div,
+          showQuotient: false,
           eq: `F(${num},${den}) ÷ ${div} = [㉠]`
         }
       };

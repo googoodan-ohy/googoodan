@@ -51,7 +51,7 @@ function drawIconCountTablew330(input) {
   out += '<text x="' + (W / 2) + '" y="22" font-size="15" font-weight="bold" fill="#1B3A5B" text-anchor="middle">' + esc(input.topTitle) + '</text>';
   const tCols = input.topHeaders.length;
   const tx0 = 10, tw = W - 20, ty0 = 30, trh = 28;
-  const firstW = 86, restW = (tw - firstW) / (tCols - 1);
+  const firstW = 104, restW = (tw - firstW) / (tCols - 1);
   out += '<rect x="' + tx0 + '" y="' + ty0 + '" width="' + tw + '" height="' + trh + '" fill="#D9F0E9" stroke="#176E5C" stroke-width="1.4"/>';
   out += '<rect x="' + tx0 + '" y="' + (ty0 + trh) + '" width="' + tw + '" height="' + trh + '" fill="#FFFFFF" stroke="#176E5C" stroke-width="1.4"/>';
   out += '<rect x="' + tx0 + '" y="' + (ty0 + trh) + '" width="' + firstW + '" height="' + trh + '" fill="#D9F0E9" stroke="#176E5C" stroke-width="1.4"/>';
@@ -64,7 +64,7 @@ function drawIconCountTablew330(input) {
     }
     out += '<text x="' + cx + '" y="' + (ty0 + 19) + '" font-size="15" font-weight="bold" fill="#1B3A5B" text-anchor="middle">' + esc(input.topHeaders[i]) + '</text>';
     const rv = input.topRows[0][i];
-    out += '<text x="' + cx + '" y="' + (ty0 + trh + 19) + '" font-size="' + (i === 0 && String(rv).length > 5 ? 13 : 15) + '" fill="#1B3A5B" text-anchor="middle">' + esc(rv) + '</text>';
+    out += '<text x="' + cx + '" y="' + (ty0 + trh + 19) + '" font-size="' + (i === 0 && String(rv).length > 5 ? 11 : 15) + '" fill="#1B3A5B" text-anchor="middle">' + esc(rv) + '</text>';
   }
 
   // Bottom table
@@ -83,11 +83,11 @@ function drawIconCountTablew330(input) {
   out += '<line x1="' + bx0 + '" y1="' + (by0 + brh0 + brh1) + '" x2="' + (bx0 + bw) + '" y2="' + (by0 + brh0 + brh1) + '" stroke="#176E5C" stroke-width="1.2"/>';
 
   out += '<text x="' + (bx0 + bFirstW / 2) + '" y="' + (by0 + 20) + '" font-size="15" font-weight="bold" fill="#1B3A5B" text-anchor="middle">' + esc(input.catLabel) + '</text>';
-  out += drawIcon(input.icon, bx0 + 24, by0 + brh0 + 16, 11);
+  out += drawIcon(input.icon, bx0 + 16, by0 + brh0 + 16, 11);
   out += '<text x="' + (bx0 + 48) + '" y="' + (by0 + brh0 + 20) + '" font-size="15" fill="#1B3A5B" text-anchor="middle">의</text>';
   out += '<text x="' + (bx0 + bFirstW / 2) + '" y="' + (by0 + brh0 + 39) + '" font-size="14" fill="#1B3A5B" text-anchor="middle">수(개)</text>';
 
-  out += drawIcon(input.icon, bx0 + 26, by0 + brh0 + brh1 + 16, 7);
+  out += drawIcon(input.icon, bx0 + 16, by0 + brh0 + brh1 + 16, 7);
   out += '<text x="' + (bx0 + 46) + '" y="' + (by0 + brh0 + brh1 + 20) + '" font-size="15" fill="#1B3A5B" text-anchor="middle">의</text>';
   out += '<text x="' + (bx0 + bFirstW / 2) + '" y="' + (by0 + brh0 + brh1 + 39) + '" font-size="14" fill="#1B3A5B" text-anchor="middle">수(개)</text>';
 
@@ -1454,7 +1454,7 @@ REGISTER((function (H) {
       ];
       const ch = H.choices(R, ans, wrongs);
       return {
-        question: th.name + '네 반 학생들이 ' + th.title + H.josa(th.title, '을를') + ' 조사했습니다. 학생마다 원하는 항목 옆에 빨간 붙임딱지를 한 장씩 붙였습니다. 이처럼 자료를 조사한 방법을 고르세요.',
+        question: th.name + '네 반 학생들이 ' + th.title + H.josa(th.title, '을를') + ' 조사했습니다. 학생마다 원하는 항목 옆에 붙임딱지를 한 장씩 붙였습니다. 이처럼 자료를 조사한 방법을 고르세요.',
         figure: fig,
         choices: ch.choices,
         answer: ch.answer,

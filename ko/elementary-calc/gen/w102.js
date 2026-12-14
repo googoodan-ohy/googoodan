@@ -248,9 +248,26 @@ function drawSplitDotTablew102(input) {
   return out.join('');
 }
 
+function drawBeadsAndMergeW102(input) {
+  const W = 420, H = 175;
+  const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">`;
+  s += '<rect x="20" y="34" width="205" height="106" rx="10" fill="#fff" stroke="#b0b4be" stroke-width="2"/>';
+  const maxC = Math.max(input.count1, input.count2);
+  const step = Math.min(42, 170 / Math.max(1, maxC - 1));
+  for (let i = 0; i < input.count1; i++) s += `<circle cx="${44 + i * step}" cy="64" r="13" fill="#56a7df" stroke="#245d88" stroke-width="1.5"/>`;
+  for (let i = 0; i < input.count2; i++) s += `<circle cx="${44 + i * step}" cy="110" r="13" fill="#ef8fa5" stroke="#91495b" stroke-width="1.5"/>`;
+  const box = (x, y, v) => `<rect x="${x}" y="${y}" width="50" height="50" rx="5" fill="#f4b5c4" stroke="#1b3a5b" stroke-width="1.5"/><text x="${x + 25}" y="${y + 33}" text-anchor="middle" font-size="23" font-weight="bold" fill="#1b3a5b">${esc(v)}</text>`;
+  s += box(300, 18, input.top) + box(260, 108, input.left) + box(340, 108, input.right);
+  s += '<defs><marker id="mergeArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1b3a5b"/></marker></defs>';
+  s += '<line x1="285" y1="105" x2="315" y2="73" stroke="#1b3a5b" stroke-width="2" marker-end="url(#mergeArrow)"/><line x1="365" y1="105" x2="335" y2="73" stroke="#1b3a5b" stroke-width="2" marker-end="url(#mergeArrow)"/>';
+  return s + '</svg>';
+}
+
 const NEW_TOOLS = {
   drawStoryItemsw102: function (input) { return drawStoryItemsw102(input); },
-  drawSplitDotTablew102: function (input) { return drawSplitDotTablew102(input); }
+  drawSplitDotTablew102: function (input) { return drawSplitDotTablew102(input); },
+  drawBeadsAndMergeW102: function (input) { return drawBeadsAndMergeW102(input); }
 };
 
 REGISTER((function (H) {
@@ -581,7 +598,7 @@ REGISTER((function (H) {
       return {
         question: '그림을 보고 모으기를 하려고 합니다. ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
         figure: {
-          tool: 'drawSplitMergeE05H',
+          tool: 'drawBeadsAndMergeW102',
           input: {
             mode: 'beadsAndSplit',
             color1: c1,
@@ -630,7 +647,7 @@ REGISTER((function (H) {
       return {
         question: '그림을 보고 모으기를 해 보세요. ㉠, ㉡에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
         figure: {
-          tool: 'drawSplitMergeE05H',
+          tool: 'drawBeadsAndMergeW102',
           input: {
             mode: 'beadsAndSplit',
             color1: c1,

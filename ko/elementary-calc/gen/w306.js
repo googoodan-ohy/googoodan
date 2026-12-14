@@ -141,14 +141,12 @@ REGISTER((function (H) {
         figure: {
           tool: 'drawDivItemsE68H',
           input: {
-            mode: 'itemsAndTrays',
+            mode: 'itemsAndBins',
             kind: item.kind,
             color: item.color,
             total: total,
-            rows: 2,
             cols: total / 2,
-            groups: groups,
-            trays: Array.from({ length: groups }, () => ({ label: item.container, rows: 1, cols: total / groups }))
+            bins: groups
           }
         },
         answer: perGroup,

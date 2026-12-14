@@ -15589,7 +15589,13 @@ function figRaysO(rays, arcs, rightPairs = [], opts = {}) {
 }
 
 function figPaperFold(foldDeg, labels, opts = {}) {
-  return PT.drawFoldedTapeP44N({ foldAngleDeg: Math.max(20, Math.min(75, foldDeg || 60)), labels: labels || {} });
+  const L = labels || {};
+  return PT.drawFoldedTapeP44N({
+    foldAngleDeg: Math.max(20, Math.min(75, foldDeg || 60)),
+    xLabel: L.botRight ?? L.foldBot ?? 'x',
+    givenLabel: L.foldTop ?? L.topLeft ?? '',
+    yLabel: L.botOpen ?? 'y'
+  });
 }
 
 function drawTriInBox(spec, bx, by, bw, bh) {

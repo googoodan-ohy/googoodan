@@ -757,7 +757,7 @@ var window = globalThis, self = globalThis;
       const bw = 156;
       const bh = Math.max(l0.length, l1.length) * 19 + 24;
       const w = 360;
-      const h = bh + 76;
+       const h = bh + 100;
       let body = '';
       // Left bubble
       body += `<rect x="14" y="10" width="${bw}" height="${bh}" rx="12" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>`;
@@ -775,10 +775,10 @@ var window = globalThis, self = globalThis;
         body += haloText(rx + bw / 2, 26 + i * 19, ln, { fontSize: 12, fontWeight: '600', fontFamily: FONT_SANS });
       });
       // Kids
-      body += drawKid(48, h - 54, sp0.role || 'girl', sp0.shirt || '#ec4899');
-      body += haloText(48, h - 6, sp0.name || '', { fontSize: 12, fontFamily: FONT_SANS });
-      body += drawKid(w - 48, h - 54, sp1.role || 'boy', sp1.shirt || '#3b82f6');
-      body += haloText(w - 48, h - 6, sp1.name || '', { fontSize: 12, fontFamily: FONT_SANS });
+       body += drawKid(48, h - 78, sp0.role || 'girl', sp0.shirt || '#ec4899');
+       body += haloText(48, h - 10, sp0.name || '', { fontSize: 12, fontFamily: FONT_SANS });
+       body += drawKid(w - 48, h - 78, sp1.role || 'boy', sp1.shirt || '#3b82f6');
+       body += haloText(w - 48, h - 10, sp1.name || '', { fontSize: 12, fontFamily: FONT_SANS });
       return svgWrap(w, h, body);
     },
 
@@ -810,8 +810,8 @@ var window = globalThis, self = globalThis;
         }
         const lx0 = 34 + row.rings * ringStep - 8;
         for (let j = 0; j < (row.loose || 0); j++) {
-          const col = row.loose > 5 ? j : Math.floor(j / 2);
-          const rr = row.loose > 5 ? 0 : j % 2;
+           const col = Math.floor(j / 2);
+           const rr = j % 2;
           const bx = lx0 + col * 14;
           const by = row.loose > 5 ? cy : cy - 8 + rr * 16;
           body += `<circle cx="${fmt(bx)}" cy="${fmt(by)}" r="4.5" fill="${palette[j % palette.length]}" stroke="#1e293b" stroke-width="0.8"/>`;
@@ -831,9 +831,11 @@ var window = globalThis, self = globalThis;
         const boxColor = p.boxColor || '#e0f2fe';
         const perRow = 3;
         const tw = 96, th = 42, gap = 12;
-        const rows = Math.ceil((trays + (loose > 0 ? 1 : 0)) / perRow);
-        const w = 24 + perRow * tw + (perRow - 1) * gap;
-        const h = 24 + rows * th + (rows - 1) * gap;
+         const rows = Math.ceil(trays / perRow);
+         const looseRows = Math.ceil(loose / 4);
+         const w = 24 + perRow * tw + (perRow - 1) * gap;
+         const trayBottom = 12 + rows * th + (rows - 1) * gap;
+         const h = 12 + trayBottom + (looseRows ? 14 + looseRows * 18 : 0);
         let body = '';
         for (let t = 0; t < trays; t++) {
           const rr = Math.floor(t / perRow);
@@ -847,14 +849,15 @@ var window = globalThis, self = globalThis;
             body += drawIcon(item, tx + 13 + kc * 17.5, ty + 12 + kr * 18, 6.5, p.color);
           }
         }
-        if (loose > 0) {
-          const rr = Math.floor(trays / perRow);
-          const cc = trays % perRow;
-          const lx = 12 + cc * (tw + gap);
-          const ly = 12 + rr * (th + gap) + th / 2;
-          for (let j = 0; j < loose; j++) {
-            body += drawIcon(item, lx + 12 + j * 18, ly, 7, p.color);
-          }
+         if (loose > 0) {
+           for (let j = 0; j < loose; j++) {
+             const row = Math.floor(j / 4);
+             const count = Math.min(4, loose - row * 4);
+             const col = j % 4;
+             const lx = w / 2 - (count - 1) * 9 + col * 18;
+             const ly = trayBottom + 14 + row * 18;
+             body += drawIcon(item, lx, ly, 7, p.color);
+           }
         }
         return svgWrap(w, h, body);
       }
@@ -5482,13 +5485,24 @@ module.exports = { PT, templates };
       body += PT.drawTenFrame(18, 22, cs, Array(10).fill('G'));
       body += PT.drawTenFrame(162, 22, cs, Array(rightCount).fill('G'));
       // 왼쪽 아래줄에서 leftSub개 빨간 박스
-      if (leftSub > 0) {
-        const bx = 18 + (5 - leftSub) * cs + 2;
-        body += PT.drawTakeAwayBox(bx, 22 + cs + 2, leftSub * cs - 4, cs - 4, 'down');
-      }
+       if (leftSub > 0) {
+         const bottomCount = Math.min(5, leftSub);
+         const bx = 18 + (5 - bottomCount) * cs + 2;
+         body += PT.drawTakeAwayBox(bx, 22 + cs + 2, bottomCount * cs - 4, cs - 4, 'down');
+         const topCount = leftSub - 5;
+         if (topCount > 0) {
+           const tx = 18 + (5 - topCount) * cs + 2;
+           body += PT.drawTakeAwayBox(tx, 22 + 2, topCount * cs - 4, cs - 4, 'down');
+         }
+       }
       // 오른쪽 윗줄 rightCount개 빨간 박스
-      if (rightCount > 0) {
-        body += PT.drawTakeAwayBox(162 + 2, 22 + 2, rightCount * cs - 4, cs - 4, 'up');
+       if (rightCount > 0) {
+         const topCount = Math.min(5, rightCount);
+         body += PT.drawTakeAwayBox(162 + 2, 22 + 2, topCount * cs - 4, cs - 4, 'up');
+         const bottomCount = rightCount - 5;
+         if (bottomCount > 0) {
+           body += PT.drawTakeAwayBox(162 + 2, 22 + cs + 2, bottomCount * cs - 4, cs - 4, 'up');
+         }
       }
       return PT.svgWrap(w, h, body);
     }
@@ -5766,12 +5780,23 @@ module.exports = { PT, templates };
       let body = '';
       body += PT.drawTenFrame(18, 22, cs, Array(10).fill('block'));
       body += PT.drawTenFrame(162, 22, cs, Array(rightCount).fill('block'));
-      if (leftSub > 0) {
-        const bx = 18 + (5 - leftSub) * cs + 2;
-        body += PT.drawTakeAwayBox(bx, 22 + cs + 2, leftSub * cs - 4, cs - 4, 'down');
-      }
-      if (rightCount > 0) {
-        body += PT.drawTakeAwayBox(162 + 2, 22 + 2, rightCount * cs - 4, cs - 4, 'up');
+       if (leftSub > 0) {
+         const bottomCount = Math.min(5, leftSub);
+         const bx = 18 + (5 - bottomCount) * cs + 2;
+         body += PT.drawTakeAwayBox(bx, 22 + cs + 2, bottomCount * cs - 4, cs - 4, 'down');
+         const topCount = leftSub - 5;
+         if (topCount > 0) {
+           const tx = 18 + (5 - topCount) * cs + 2;
+           body += PT.drawTakeAwayBox(tx, 22 + 2, topCount * cs - 4, cs - 4, 'down');
+         }
+       }
+       if (rightCount > 0) {
+         const topCount = Math.min(5, rightCount);
+         body += PT.drawTakeAwayBox(162 + 2, 22 + 2, topCount * cs - 4, cs - 4, 'up');
+         const bottomCount = rightCount - 5;
+         if (bottomCount > 0) {
+           body += PT.drawTakeAwayBox(162 + 2, 22 + cs + 2, bottomCount * cs - 4, cs - 4, 'up');
+         }
       }
       return PT.svgWrap(w, h, body);
     }
@@ -8716,7 +8741,7 @@ module.exports = { PT, templates };
       const askNot = rng.bool();
       const ans = askNot ? '○ 모양' : '□ 모양, △ 모양';
       const c = askNot
-        ? U.buildChoices('○ 모양', ['□ 모양', '△ 모양', '네모 모양', '세모 모양'], rng)
+        ? U.buildChoices('○ 모양', ['□ 모양', '△ 모양', '별 모양', '하트 모양'], rng)
         : U.buildChoices('□ 모양, △ 모양', ['□ 모양, ○ 모양', '△ 모양, ○ 모양', '○ 모양만', '△ 모양만'], rng);
       return {
         stem: askNot
@@ -8872,7 +8897,7 @@ module.exports = { PT, templates };
         endDeg: startDeg + 250,
         stroke: rng.pick(['#1f2937', '#1d4ed8', '#0f766e']),
       });
-      const c = U.buildChoices('○ 모양', ['□ 모양', '△ 모양', '별 모양', '네모 모양'], rng);
+      const c = U.buildChoices('○ 모양', ['□ 모양', '△ 모양', '별 모양', '하트 모양'], rng);
       return {
         stem: `그림은 어떤 모양의 일부분을 나타낸 것입니다. 원래의 알맞은 모양은 어느 것인가요?`,
         answerType: 'choice',
@@ -9060,7 +9085,7 @@ module.exports = { PT, templates };
     def('1-2_3단원_기본2_Q05', 1, (rng) => {
       const slices = rng.pick([4, 6, 8]);
       const svg = render('TPL_IMG_0239', { slices, crust: '#b45309', cream: '#fef9c3', accent1: '#f43f5e', accent2: '#10b981' });
-      const c = U.buildChoices('○ 모양', ['□ 모양', '△ 모양', '네모 모양', '세모 모양'], rng);
+      const c = U.buildChoices('○ 모양', ['□ 모양', '△ 모양', '별 모양', '하트 모양'], rng);
       return {
         stem: `그림의 피자와 같은 모양은 어느 것인가요?`,
         answerType: 'choice',
@@ -9159,7 +9184,7 @@ module.exports = { PT, templates };
       const pal = rng.pick(PALETTES);
       const petals = rng.pick([5, 6]);
       const svg = render('TPL_IMG_0251', { fill: pal.fill, stroke: pal.stroke, petals });
-      const c = U.buildChoices('○ 모양', ['□ 모양', '△ 모양', '네모 모양', '세모 모양'], rng);
+      const c = U.buildChoices('○ 모양', ['□ 모양', '△ 모양', '별 모양', '하트 모양'], rng);
       return {
         stem: `그림의 꽃 모양을 만드는 데 사용한 모양은 어느 것인가요?`,
         answerType: 'choice',
@@ -9241,7 +9266,7 @@ module.exports = { PT, templates };
         cupColor: rng.pick(['#fbcfe8', '#bfdbfe', '#fde68a']),
         pencilColor: rng.pick(['#ef4444', '#2563eb', '#16a34a']),
       });
-      const c = U.buildChoices('○ 모양', ['□ 모양', '△ 모양', '네모 모양', '세모 모양'], rng);
+      const c = U.buildChoices('○ 모양', ['□ 모양', '△ 모양', '별 모양', '하트 모양'], rng);
       return {
         stem: `그림과 같이 컵의 바닥을 연필로 본뜨면 어떤 모양이 나올까요?`,
         answerType: 'choice',
@@ -9338,7 +9363,7 @@ module.exports = { PT, templates };
         bagColor: rng.pick(['#fda4af', '#bae6fd', '#fde68a']),
         shapeFill: rng.pick(['#ffffff', '#fef9c3']),
       });
-      const c = U.buildChoices('□ 모양', ['△ 모양', '○ 모양', '동그라미', '세모'], rng);
+      const c = U.buildChoices('□ 모양', ['△ 모양', '○ 모양', '별 모양', '하트 모양'], rng);
       return {
         stem: `주어진 종이 가방을 꾸밀 때 사용하지 않은 모양은 어느 것인가요?`,
         answerType: 'choice',
@@ -9439,7 +9464,7 @@ module.exports = { PT, templates };
         cuff: rng.pick(['#60a5fa', '#34d399', '#f472b6']),
         circleGuide: true,
       });
-      const c = U.buildChoices('○ 모양', ['□ 모양', '△ 모양', '네모 모양', '세모 모양'], rng);
+      const c = U.buildChoices('○ 모양', ['□ 모양', '△ 모양', '별 모양', '하트 모양'], rng);
       return {
         stem: `${U.josa(name, '이/가')} 그림과 같이 손으로 만든 모양은 어떤 모양인가요?`,
         answerType: 'choice',
@@ -9555,7 +9580,7 @@ module.exports = { PT, templates };
         minute: rng.pick([10, 20, 30]),
         coinVal: rng.pick(['100', '500']),
       });
-      const c = U.buildChoices('○ 모양', ['□ 모양', '△ 모양', '네모 모양', '세모 모양'], rng);
+      const c = U.buildChoices('○ 모양', ['□ 모양', '△ 모양', '별 모양', '하트 모양'], rng);
       return {
         stem: `그림의 세 물건(단추, 시계, 동전)에서 모두 찾을 수 있는 모양은 어느 것인가요?`,
         answerType: 'choice',
@@ -9619,14 +9644,14 @@ module.exports = { PT, templates };
         stickColor: rng.pick(['#d97706', '#0284c7', '#16a34a']),
         tipColor: rng.pick(['#dc2626', '#f59e0b']),
       });
-      const cnt = 3;
+      const cnt = 4;
       const c = U.buildChoices(`${cnt}개`, [1, 2, 3, 4, 5].filter(v => v !== cnt).map(v => `${v}개`), rng);
       return {
         stem: `성냥개비로 만든 그림에서 찾을 수 있는 △ 모양은 모두 몇 개일까요?`,
         answerType: 'choice',
         choices: c.choices,
         answer: c.answer,
-        solution: `위쪽에 있는 작은 △ 모양 3개를 찾을 수 있습니다. 정답은 ${c.answer}입니다.`,
+        solution: `위쪽의 작은 △ 모양 3개와 전체를 이루는 큰 △ 모양 1개를 찾을 수 있습니다. 따라서 모두 ${cnt}개입니다. 정답은 ${c.answer}입니다.`,
         svg,
         params: { cnt },
       };
@@ -9641,7 +9666,7 @@ module.exports = { PT, templates };
         motifColor: '#7c3aed',
         label,
       });
-      const c = U.buildChoices('○ 모양', ['□ 모양', '△ 모양', '네모 모양', '세모 모양'], rng);
+      const c = U.buildChoices('○ 모양', ['□ 모양', '△ 모양', '별 모양', '하트 모양'], rng);
       return {
         stem: `그림의 둥근 도장에 물감을 묻혀 찍기를 할 때 나올 수 있는 모양은 어느 것인가요?`,
         answerType: 'choice',
@@ -12856,7 +12881,8 @@ module.exports = { PT, templates };
       const [t0, s0] = randBorrowSub(rng);
       const target = t0 - s0;
       const labels = ['㉠', '㉡', '㉢'];
-      const goodSub = rng.pick([4, 5, 6, 7, 8, 9].filter(s => s !== s0 && target + s >= 11 && target + s <= 18));
+      const goodSubs = [4, 5, 6, 7, 8, 9].filter(s => s !== s0 && target + s >= 11 && target + s <= 18);
+      const goodSub = rng.pick(goodSubs.length ? goodSubs : [s0]);
       const b1 = target < 8 ? target + 2 : target - 2;
       const b2 = target < 8 ? target + 1 : target - 1;
       const bs1 = rng.int(Math.max(4, 11 - b1), 9);

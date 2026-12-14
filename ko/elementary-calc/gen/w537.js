@@ -498,8 +498,8 @@ REGISTER((function (H) {
           cuboid: {
             w, d, h, color, scale: 12,
             dims: [
-              { edge: '5-6', label: `${w} cm` },
-              { edge: '6-7', label: `${d} cm` },
+              { edge: '5-6', label: `${w} cm`, dx: -12 },
+              { edge: '6-7', label: `${d} cm`, dx: 12 },
               { edge: '2-6', label: `${h} cm` }
             ]
           },

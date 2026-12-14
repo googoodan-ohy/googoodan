@@ -298,6 +298,9 @@ REGISTER((function (H) {
         }
       ];
       const sc = R.pick(scenarios);
+      if (sc.h1.endsWith('(cm)')) {
+        sc.sum = Math.max(sc.start + 4, Math.min(sc.sum, 2 * sc.start - 1));
+      }
       const r1 = [sc.h1];
       const r2 = [sc.h2];
       for (let i = 0; i < 5; i++) {

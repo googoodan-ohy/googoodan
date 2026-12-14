@@ -232,8 +232,7 @@ REGISTER((function (H) {
             mode: 'single',
             hour,
             min: 30,
-            color,
-            exactHourHand: true
+            color
           }
         },
         answer: kind,

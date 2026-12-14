@@ -338,7 +338,7 @@ REGISTER((function (H) {
     pages: [1, 2, 3, 4],
     level: 3,
     gen(R) {
-      const mode = R.pick(['twoCups', 'pour', 'overflow']);
+      const mode = R.pick(['pour', 'overflow']);
       const askMore = R.pick([true, false]);
       const word = askMore ? '많은' : '적은';
 

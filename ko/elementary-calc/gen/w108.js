@@ -1128,7 +1128,7 @@ REGISTER((function (H) {
         [a, b + 1, a, b + 1]
       ]);
       return {
-        question: '그림을 보고 덧셈식을 만들 때, ㉠, ㉡, ㉢, ㉣에 알맞은 수를 차례로 짝 지은 것을 고르세요.',
+        question: '그림을 보고 덧셈식을 만들 때, ㉠, ㉡, ㉢, ㉣에 알맞은 수를 차례로 짝 지은 것을 고르세요. ㉢에는 첫째 모양의 수, ㉣에는 둘째 모양의 수를 넣습니다.',
         figure: {
           tool: 'drawTenMakew108',
           input: { mode: 'speechAdd', a, shape1: sp.s1, color1: sp.c1, shape2: sp.s2, color2: sp.c2, b1: '㉠', b2: '㉡', b3: '㉢', b4: '㉣', girl }

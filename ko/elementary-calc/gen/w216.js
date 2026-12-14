@@ -131,6 +131,7 @@ function drawCustomw216(input) {
       const by = gy + rH * maxV;
       s += `<line x1="${gx}" y1="${by}" x2="${gx + totalW}" y2="${by}" stroke="${C_BORDER}" stroke-width="1"/>`;
       s += `<line x1="${gx}" y1="${by + 36}" x2="${gx + c0}" y2="${by}" stroke="${C_BORDER}" stroke-width="1"/>`;
+      s += `<rect x="${gx + 2}" y="${by + 6}" width="${c0 - 4}" height="18" fill="${C_FILL}"/>`;
       s += `<text x="${gx + 34}" y="${by + 15}" font-size="13" fill="${C_TXT}" text-anchor="middle">학생 수(명)</text>`;
       s += `<text x="${gx + c0 - 20}" y="${by + 31}" font-size="13" fill="${C_TXT}" text-anchor="middle">${catLabel}</text>`;
 
@@ -241,6 +242,7 @@ function drawCustomw216(input) {
     const by = y + maxV * rh;
     body += `<line x1="${gx}" y1="${by}" x2="${gx + gw}" y2="${by}" stroke="${C_BORDER}" stroke-width="1"/>`;
     body += `<line x1="${gx}" y1="${by + 34}" x2="${gx + c0}" y2="${by}" stroke="${C_BORDER}" stroke-width="1"/>`;
+    body += `<rect x="${gx + 2}" y="${by + 2}" width="${c0 - 4}" height="17" fill="${C_FILL}"/>`;
     body += `<text x="${gx + 26}" y="${by + 14}" font-size="12" fill="${C_TXT}" text-anchor="middle">날수(일)</text>`;
     body += `<text x="${gx + c0 - 16}" y="${by + 30}" font-size="12" fill="${C_TXT}" text-anchor="middle">날씨</text>`;
     for (let i = 0; i < 4; i++) {

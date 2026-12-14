@@ -194,7 +194,9 @@ REGISTER((function (H) {
         { kind: '원탁', item1: '탁자', unit1: '개', item2: '의자', unit2: '개', color: '초록' }
       ];
       const sc = R.pick(scenes);
-      const k = sc.kind === '꽃' ? R.int(4, 7) : R.int(2, 6);
+      // The shared flower renderer always draws six petals. Keep the stated
+      // per-flower count aligned with that picture.
+      const k = sc.kind === '꽃' ? 6 : R.int(2, 6);
       const count = R.int(2, 5);
       const symPairs = [['△', '☆'], ['◎', '☆'], ['○', '☆'], ['◎', '▽'], ['△', '○']];
       const [s1, s2] = R.pick(symPairs);
@@ -1000,7 +1002,8 @@ REGISTER((function (H) {
       const all5 = R.sample([...good, ...R.sample(bad, 3)], 5);
       const marks5 = ['㉠', '㉡', '㉢', '㉣', '㉤'];
       const lab = all5.map((t, i) => `${marks5[i]} ${t}`);
-      const boxLines = [`${lab[0]}        ${lab[1]}`, `${lab[2]}        ${lab[3]}`, lab[4]];
+      // Keep each relation on its own row so the first choice label stays clear of the frame.
+      const boxLines = lab;
       const okI = all5.map((t, i) => good.includes(t) ? i : -1).filter(i => i >= 0);
       const correct = okI.map(i => marks5[i]).join(', ');
       const wrongs = [];

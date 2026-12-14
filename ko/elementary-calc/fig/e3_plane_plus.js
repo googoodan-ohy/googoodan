@@ -55298,7 +55298,7 @@ const NEW_TOOLS = {
           s += `<line x1="${tx}" y1="32" x2="${tx}" y2="42" stroke="${INK}" stroke-width="1.4"/>`;
           s += FIGSTYLE.text(String(i), tx, 18, { fontSize: 14 });
         }
-        s += FIGSTYLE.text('(cm)', x0 + sw + 24, 18, { fontSize: 14 });
+        s += FIGSTYLE.text('(cm)', x0 + sw + 40, 18, { fontSize: 14 });
       } else {
         for (let i = 0; i <= parts; i++) {
           const tx = x0 + (i / parts) * sw;
@@ -55314,9 +55314,9 @@ const NEW_TOOLS = {
       }
       if (input.text) {
         s += drawRich(input.text, W / 2, 118, 17, 'center');
-        return svgWrap(W, 152, s);
+        return svgWrap(isCm ? W + 18 : W, 152, s);
       }
-      return svgWrap(W, 96, s);
+      return svgWrap(isCm ? W + 18 : W, 96, s);
     }
     if (input.mode === 'tapeArc') {
       const { total, arcParts, arcLabel, color } = input;
@@ -57049,7 +57049,7 @@ const NEW_TOOLS = {
       const hy = idx === 0 ? 54 : 168;
       const hx = isLeft ? 54 : W - 54;
       s += PEOPLE.head(hx, hy, { size: 36, name: k.name, role: k.role, seed: 'capTalk-' + k.name });
-      s += FIGSTYLE.text(k.name, hx, hy + 40, { fontSize: 15 });
+      s += FIGSTYLE.text(k.name, hx, hy + 52, { fontSize: 15 });
       const bx = isLeft ? 108 : 24;
       const bw = 308;
       const by = idx === 0 ? 12 : 118;
@@ -57364,7 +57364,7 @@ const NEW_TOOLS = {
       let s = `<rect x="70" y="90" width="160" height="58" rx="8" fill="#5cc46a" stroke="${INK}" stroke-width="${SW}"/>`;
       s += `<rect x="85" y="40" width="130" height="50" rx="6" fill="#f2f4f8" stroke="${INK}" stroke-width="${SW}"/>`;
       s += _panItems(kind, count, 150, 56);
-      s += `<rect x="108" y="106" width="54" height="24" rx="3" fill="#fff" stroke="${INK}" stroke-width="1.6"/>` + _t(weightText, 135, 118, 14);
+      s += `<rect x="102" y="106" width="66" height="24" rx="3" fill="#fff" stroke="${INK}" stroke-width="1.6"/>` + _t(weightText, 135, 118, 14);
       s += `<circle cx="335" cy="82" r="46" fill="#fff" stroke="#a070e8" stroke-width="3"/>`;
       s += `<line x1="162" y1="114" x2="285" y2="85" stroke="#a070e8" stroke-width="2.5"/>`;
       s += _t(weightText, 335, 82, 22);
@@ -57806,7 +57806,10 @@ const NEW_TOOLS = {
         if (st.label) s += T(st.label, cx, 192, 16, { bold: true });
         if (st.zoom) {
           const zx = i === 0 ? 54 : 416;
-          s += `<line x1="${cx + (i === 0 ? -36 : 36)}" y1="${cy - 18}" x2="${zx + (i === 0 ? 40 : -40)}" y2="${cy - 8}" stroke="#d95f92" stroke-width="2.2"/>`;
+          const needleAngle = (st.valueG / (st.maxKg * 1000)) * 2 * Math.PI - Math.PI / 2;
+          const tipX = cx + 42 * 0.68 * Math.cos(needleAngle), tipY = cy + 42 * 0.68 * Math.sin(needleAngle);
+          const zoomY = cy - 4, vx = tipX - zx, vy = tipY - zoomY, dist = Math.hypot(vx, vy) || 1;
+          s += `<line x1="${tipX.toFixed(1)}" y1="${tipY.toFixed(1)}" x2="${(zx + 42 * vx / dist).toFixed(1)}" y2="${(zoomY + 42 * vy / dist).toFixed(1)}" stroke="#d95f92" stroke-width="2.2"/>`;
           s += drawZoom(zx, cy - 4, 42, st.maxKg, st.valueG);
         }
       });
@@ -57878,7 +57881,7 @@ const NEW_TOOLS = {
     if (input.mode === 'box') {
       const lines = input.lines || [], cols = input.cols || 1, sz = 16;
       const maxTW = Math.max(...lines.map(l => txtW(l, sz)), 180);
-      const W = Math.max(360, Math.min(470, cols === 2 ? 450 : maxTW + 56));
+      const W = Math.max(360, cols === 2 ? 450 : maxTW + 56);
       const rows = Math.ceil(lines.length / cols), rowH = 38;
       const topPad = input.title ? 44 : 22, H = topPad + rows * rowH + 18;
       let s = `<rect x="12" y="10" width="${W - 24}" height="${H - 20}" fill="#fff" stroke="${INK}" stroke-width="1.8"/>`;
@@ -58144,7 +58147,7 @@ const NEW_TOOLS = (function () {
       s += `<rect x="${x}" y="${cy}" width="${w}" height="${rh}" fill="#fff" stroke="${INK}" stroke-width="1.8"/>`;
       r.forEach((v, i) => {
         if (i > 0) s += `<line x1="${x + i * cw}" y1="${cy}" x2="${x + i * cw}" y2="${cy + rh}" stroke="${INK}" stroke-width="1.4"/>`;
-        s += T(v, x + (i + 0.5) * cw, cy + rh / 2, 15);
+        s += T(v, x + (i + 0.5) * cw, cy + rh / 2, i === 0 && String(v).length >= 6 ? 10 : 15);
       });
       cy += rh;
     });
@@ -120710,12 +120713,43 @@ const NEW_TOOLS = {
     const mode = input.mode;
     if (mode === 'textBox') {
       const { lines, bullets } = input;
-      const W = 440, lineH = 44, H = lines.length * lineH + 28;
+      const W = 440, maxLineW = W - 56, fs = 17, rowH = 40;
+      const richWidth = (line) => {
+        const re = /F\(([^,]+),([^)]+)\)|\[([^\]]+)\]|\(([^)]+)\)/g;
+        let last = 0, width = 0, m;
+        while ((m = re.exec(line)) !== null) {
+          if (m.index > last) {
+            for (const ch of line.slice(last, m.index)) width += /[가-힣]/.test(ch) ? fs : (ch === ' ' ? fs * 0.35 : fs * 0.55);
+          }
+          if (m[1] !== undefined) width += Math.max(m[1].length, m[2].length) * fs * 0.75 + 16;
+          else if (m[3] !== undefined) width += 30;
+          else width += 26;
+          last = re.lastIndex;
+        }
+        if (last < line.length) {
+          for (const ch of line.slice(last)) width += /[가-힣]/.test(ch) ? fs : (ch === ' ' ? fs * 0.35 : fs * 0.55);
+        }
+        return width;
+      };
+      const wrapped = [];
+      (lines || []).forEach((line) => {
+        const text = bullets ? `• ${line}` : String(line);
+        const words = text.split(/\s+/).filter(Boolean);
+        let current = '';
+        words.forEach((word) => {
+          const next = current ? `${current} ${word}` : word;
+          if (current && richWidth(next) > maxLineW) {
+            wrapped.push(current);
+            current = word;
+          } else current = next;
+        });
+        if (current) wrapped.push(current);
+      });
+      const H = wrapped.length * rowH + 48;
       let s = `<rect x="16" y="10" width="${W - 32}" height="${H - 20}" fill="#fff" stroke="${INK}" stroke-width="1.8"/>`;
-      lines.forEach((ln, i) => {
-        const cy = 22 + i * lineH + lineH / 2;
-        const txt = bullets ? `• ${ln}` : ln;
-        s += renderRichLine(txt, W / 2, cy, 17);
+      wrapped.forEach((ln, i) => {
+        const cy = 34 + i * rowH;
+        s += renderRichLine(ln, W / 2, cy, fs);
       });
       return svgDoc(W, H, s);
     }
@@ -144647,7 +144681,7 @@ const NEW_TOOLS = {
         const maj = v10 % 10 === 0, mid = v10 % 5 === 0;
         const tl = maj ? 22 : (mid ? 15 : 9);
         s += `<line x1="${zx + 36 - tl}" y1="${ty.toFixed(1)}" x2="${zx + 36}" y2="${ty.toFixed(1)}" stroke="${INK}" stroke-width="${maj ? 2 : 1.3}"/>`;
-        if (maj) s += txt(v10 / 10 + ' L', zx - 4, ty, 17);
+        if (maj) s += txt(v10 / 10 + ' L', zx - 4, Math.min(ty, zy + zr - 18), 17);
       }
       s += `</g><circle cx="${zx}" cy="${zy}" r="${zr}" fill="none" stroke="#d946a8" stroke-width="2.4"/>`;
       if (input.footer) s += drawInline(input.footer, W / 2, H - 22, 18, 'center');
@@ -165760,7 +165794,7 @@ const NEW_TOOLS = {
       return wrapSvg(W, H, s);
     }
     if (mode === 'rayFan') {
-      const W = 400, H = 200, cx = W / 2, cy = input.angles.some(a => a > 180) ? 105 : 155, R = 82;
+      const W = 400, H = 230, cx = W / 2, cy = input.angles.some(a => a > 180) ? 115 : 155, R = 82;
       let s = '';
       input.angles.forEach((deg, idx) => {
         const rad = deg * Math.PI / 180;
@@ -165771,7 +165805,7 @@ const NEW_TOOLS = {
           s += FIGSTYLE.text(input.rayLabels[idx], lx, ly, { fontSize: 17 });
         }
       });
-      if (input.centerLabel) s += FIGSTYLE.text(input.centerLabel, cx - 14, cy - 14, { fontSize: 17 });
+      if (input.centerLabel) s += FIGSTYLE.text(input.centerLabel, cx - 14, cy - 14, { fontSize: 17 }).replace('<text ', '<text paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round" ');
       return wrapSvg(W, H, s);
     }
     throw new Error('Unknown drawLineAndAngleE65H mode: ' + mode);
@@ -165889,7 +165923,7 @@ const NEW_TOOLS = {
           s += `<line x1="${cx}" y1="${cy}" x2="${(rx + dx / d * 14).toFixed(1)}" y2="${(ry + dy / d * 14).toFixed(1)}" stroke="${INK}" stroke-width="${SW}" stroke-linecap="round"/>`;
           s += `<circle cx="${rx}" cy="${ry}" r="4" fill="${INK}"/>`;
           const oxL = dx === 0 ? 16 : (dy === 0 ? 0 : 15), oyL = dy === 0 ? 18 : (dx === 0 ? 0 : -14);
-          s += FIGSTYLE.text(lbl, rx + oxL, ry + oyL, { fontSize: 17 });
+          s += FIGSTYLE.text(lbl, rx + oxL, ry + oyL, { fontSize: 17 }).replace('<text ', '<text paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round" ');
         });
         s += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${INK}"/>`;
         s += FIGSTYLE.text(input.center[2], cx + 14, cy - 14, { fontSize: 17 });
@@ -165985,7 +166019,7 @@ function drawDimArc(x1, y1, x2, y2, text, side, blank) {
   if (side === 'right' && nx < 0) { nx = -nx; ny = -ny; }
   const bulge = Math.min(26, Math.max(15, len * 0.16));
   const cx = mx + nx * bulge, cy = my + ny * bulge;
-  const lx = mx + nx * (bulge + (blank ? 14 : 10)), ly = my + ny * (bulge + (blank ? 10 : 8));
+  const lx = mx + nx * (bulge + (blank ? 14 : 20)), ly = my + ny * (bulge + (blank ? 10 : 8));
   let s = `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="#5b8a8a" stroke-width="1.4" stroke-dasharray="4 3"/>`;
   if (blank) {
     const bx = lx - 14, by = ly - 15;
@@ -166577,7 +166611,7 @@ const NEW_TOOLS = {
       s += `<line x1="${ox + sg.a[0] * cell}" y1="${oy + sg.a[1] * cell}" x2="${ox + sg.b[0] * cell}" y2="${oy + sg.b[1] * cell}" stroke="${sg.color ? colE67(sg.color, 1) : INK_E67}" stroke-width="${sg.width || 2.8}" stroke-linecap="round"/>`;
     });
     const offMap = {
-      top: [0, -18], bot: [0, 19], left: [-18, 0], right: [18, 0],
+      top: [0, -40], bot: [0, 19], left: [-18, 0], right: [18, 0],
       tl: [-15, -15], tr: [15, -15], bl: [-15, 16], br: [15, 16]
     };
     (input.pts || []).forEach(pt => {
@@ -166998,7 +167032,7 @@ const NEW_TOOLS = {
         s += `<polygon points="${polyStr(pts)}" fill="${fill}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
         const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
         const cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
-        s += txt(it.label, it.lx != null ? ox + it.lx : cx, it.ly != null ? oy + it.ly : cy, 18);
+        s += txt(it.label, it.lx != null ? ox + it.lx : cx, it.ly != null ? oy + it.ly : cy, 18).replace('<text ', '<text paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round" ');
       });
       return wrapSvg(W, H, s);
     }
@@ -167899,7 +167933,7 @@ const NEW_TOOLS = {
       return wrapSvg(W, Math.ceil(y), s);
     }
     if (mode === 'grid') {
-      const { kind, color, colorsByRow, colorsByCol, rows, cols, boxed, trayBg, groupDir, subRows, subCols, groupCols, groups, arrows, eq, eqs, bullets } = input;
+        const { kind, color, colorsByRow, colorsByCol, rows, cols, total, boxed, trayBg, groupDir, subRows, subCols, groupCols, groups, arrows, eq, eqs, bullets } = input;
       if (groupDir === 'subbox') {
         const gCols = groupCols || groups, gRows = Math.ceil(groups / gCols);
         const gap = 10, gW = (W - 36 - gap * (gCols - 1)) / gCols;
@@ -167949,9 +167983,11 @@ const NEW_TOOLS = {
           }
         }
         for (let rr = 0; rr < rows; rr++) {
-          for (let cc = 0; cc < cols; cc++) {
+          const rowCount = total == null ? cols : Math.min(cols, total - rr * cols);
+          const rowOx = total == null ? ox : (W - rowCount * dx) / 2 + dx / 2;
+          for (let cc = 0; cc < rowCount; cc++) {
             const colr = colorsByRow ? colorsByRow[rr % colorsByRow.length] : (colorsByCol ? colorsByCol[cc % colorsByCol.length] : color);
-            s += drawObj(kind, ox + cc * dx, oy + rr * dy, r, colr);
+            s += drawObj(kind, rowOx + cc * dx, oy + rr * dy, r, colr);
           }
         }
         y = by + bh + 24;
@@ -180204,9 +180240,10 @@ const NEW_TOOLS = {
       } else {
         const outerH = 112, gy0 = 154;
         out += `<rect x="20" y="${gy0}" width="400" height="${outerH}" rx="12" fill="#fff" stroke="#888" stroke-width="1.8"/>`;
-        const bw = groups === 2 ? 176 : 112;
-        const gap = groups === 2 ? 16 : 10;
-        const startX = rem > 0 ? 32 : 220 - (groups * bw + (groups - 1) * gap) / 2;
+        const gap = 6;
+        const startX = 36;
+        const usableW = rem > 0 ? 348 : 368;
+        const bw = (usableW - (groups - 1) * gap) / groups;
         for (let g = 0; g < groups; g++) {
           const bx = startX + g * (bw + gap);
           out += `<rect x="${bx}" y="${gy0 + 8}" width="${bw}" height="${outerH - 16}" rx="10" fill="#fff" stroke="#d44d7a" stroke-width="1.8"/>`;

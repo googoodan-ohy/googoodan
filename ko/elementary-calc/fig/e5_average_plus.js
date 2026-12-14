@@ -85439,7 +85439,7 @@ function wrapStr(str, maxW, fs) {
 }
 function drawBox(lines, x, y, w, fs, cols) {
   fs = fs || 17; cols = cols || 1;
-  const padX = 16, padY = 14, lh = 28;
+  const padX = 22, padY = 14, lh = 28;
   let all = [], h = padY * 2;
   if (cols === 2) {
     const rows = Math.ceil(lines.length / 2);
@@ -86480,7 +86480,10 @@ const NEW_TOOLS = {
         }
         s += `<rect x="${x0}" y="${y}" width="${barW}" height="${barH}" fill="none" stroke="${INK_E164}" stroke-width="2"/>`;
         if (it.leftFrac) s += drawRichToken164(it.leftFrac, x0 - 38, y + barH / 2, 18);
-        if (it.rightFrac) s += drawRichToken164(it.rightFrac, x0 + barW + 66, y + barH / 2, 18);
+        if (it.rightFrac) {
+          s += drawRichToken164(it.rightFrac, x0 + barW + 50, y + barH / 2, 18);
+          if (it.rightUnit) s += FIGSTYLE.text(it.rightUnit, x0 + barW + 82, y + barH / 2 + 5, { fontSize: 16 });
+        }
         if (it.show01) {
           s += FIGSTYLE.text('0', x0, y + barH + 14, { fontSize: 15 });
           s += FIGSTYLE.text('1', x0 + barW, y + barH + 14, { fontSize: 15 });
@@ -87678,8 +87681,8 @@ const NEW_TOOLS = {
       const W = 380, H = 104, rx = input.rounded ? 16 : 2;
       let s = `<rect x="20" y="14" width="340" height="76" rx="${rx}" fill="#fff" stroke="${INK_167}" stroke-width="2.2"/>`;
       s += `<line x1="190" y1="14" x2="190" y2="90" stroke="${INK_167}" stroke-width="2"/>`;
-      s += _drawLineTokens167(input.items[0], 105, 52, 19, false, 0).svg;
-      s += _drawLineTokens167(input.items[1], 275, 52, 19, false, 0).svg;
+      s += _drawLineTokens167(input.items[0], 96, 52, 17, false, 0).svg;
+      s += _drawLineTokens167(input.items[1], 284, 52, 17, false, 0).svg;
       return _svg167(W, H, s);
     }
 
@@ -137754,8 +137757,8 @@ const NEW_TOOLS = {
       if (style === 'machineV') {
         const W = 360, H = 228;
         let s = '';
-        s += `<rect x="136" y="14" width="88" height="40" rx="10" fill="#f7f9fc" stroke="${INK_E180}" stroke-width="1.8"/>`;
-        s += drawInlineE180(left, 180, 34, 19, 'center').svg;
+        s += `<rect x="112" y="14" width="136" height="40" rx="10" fill="#f7f9fc" stroke="${INK_E180}" stroke-width="1.8"/>`;
+        s += drawInlineE180(left, 180, 34, 15, 'center').svg;
         s += `<polygon points="174,60 186,60 186,70 192,70 180,82 168,70 174,70" fill="#e080c0"/>`;
         s += `<rect x="86" y="86" width="188" height="62" rx="14" fill="${lt}" stroke="${dk}" stroke-width="2.4"/>`;
         s += drawInlineE180(op, 180, 117, 19, 'center').svg;
@@ -138246,9 +138249,9 @@ const NEW_TOOLS = {
           out += FIGSTYLE.text(st.n, mid, cy - 12, { fontSize: fs - 1 });
           out += `<line x1="${fx + 2}" y1="${cy}" x2="${fx + fw - 2}" y2="${cy}" stroke="${INK_181}" stroke-width="1.6"/>`;
           out += FIGSTYLE.text(st.d, mid, cy + 13, { fontSize: fs - 1 });
-          if (st.nSlash) out += `<line x1="${mid - 10}" y1="${cy - 5}" x2="${mid + 10}" y2="${cy - 19}" stroke="#d95f92" stroke-width="1.8"/>`;
+          if (st.nSlash) { const sx = mid + (st.nSlashDx || 0); out += `<line x1="${sx - 10}" y1="${cy - 5}" x2="${sx + 10}" y2="${cy - 19}" stroke="#d95f92" stroke-width="1.8"/>`; }
           if (st.dSlash) out += `<line x1="${mid - 10}" y1="${cy + 20}" x2="${mid + 10}" y2="${cy + 6}" stroke="#d95f92" stroke-width="1.8"/>`;
-          if (st.nTop) out += FIGSTYLE.text(st.nTop, mid, cy - 29, { fontSize: 13 });
+          if (st.nTop) out += FIGSTYLE.text(st.nTop, mid + (st.nTopDx || 0), cy - 29, { fontSize: 13 });
           if (st.dBot) out += FIGSTYLE.text(st.dBot, mid, cy + 30, { fontSize: 13 });
           if (st.nTopBox) out += drawRich181(`[${st.nTopBox}]`, mid, cy - 35, 14, 'center');
           if (st.dBotBox) out += drawRich181(`[${st.dBotBox}]`, mid, cy + 36, 14, 'center');

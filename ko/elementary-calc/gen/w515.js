@@ -1622,6 +1622,10 @@ REGISTER((function (H) {
       const NO = new RegExp('(주아|정수|지호|윤아|태호|서준|수아|민서|현우|지아|건우|민규)이(?=는|가|의|와|도|에게|네)', 'g');
       const fx = (x) => typeof x === 'string' ? x.replace(NO, '$1') : x;
       r.question = fx(r.question); r.solution = fx(r.solution); if (r.choices) r.choices = r.choices.map(fx);
+      if (typeId === 'w51526' && r.figure && r.figure.input && r.figure.input.mode === 'arcFlow') {
+        const ops = r.figure.input.ops || [];
+        r.figure.input.ops = ops.map((op, i) => `${op} = [㉠㉡]`.replace('㉠㉡', i === 0 ? '㉠' : '㉡'));
+      }
       return r;
     }
   };

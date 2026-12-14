@@ -823,7 +823,7 @@ REGISTER((function (H) {
       const headerColor = R.pick(['초록', '노랑', '파랑', '주황', '분홍']);
       if (mode === 0) {
         // p.13 무효표 있는 선거 빈칸
-        const total = R.pick([200, 250, 400, 500]);
+        const total = R.pick([200, 400, 500]);
         const pctA = R.pick([35, 38, 39, 42, 44, 46, 52, 54]);
         const pctInv = R.pick([2, 4, 6, 8, 10].filter(v => 100 - pctA - v !== pctA));
         const pctB = 100 - pctA - pctInv;
@@ -857,7 +857,7 @@ REGISTER((function (H) {
         return { question, figure, choices, answer, solution };
       } else if (mode === 1) {
         // p.14 (1)~(2) 특정 후보의 득표율 단답
-        const total = R.pick([100, 200, 250, 300, 400, 500]);
+        const total = R.pick([100, 200, 300, 400, 500]);
         const pctA = R.pick([35, 40, 42, 45, 48, 55, 60, 65]);
         const pctB = 100 - pctA;
         const vA = (total * pctA) / 100;

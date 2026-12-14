@@ -359,7 +359,7 @@ REGISTER((function (H) {
         question: feat.q,
         figure: {
           tool: 'drawObjectCollectionE04H',
-          input: { mode: 'countTarget', targetShape: feat.targetShape, items: all.map(x => x.item) }
+          input: { mode: 'countTarget', targetShape: '모두', items: all.map(x => x.item) }
         },
         choices: all.map(x => x.item.kind),
         answer: ansIdx + 1,

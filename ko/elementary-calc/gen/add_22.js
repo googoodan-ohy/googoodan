@@ -8469,7 +8469,7 @@ var window = globalThis, self = globalThis;
         { start: 10, end: 12, label: ['운동'], fill: '#7dd3fc' },
         { start: 12, end: 13, label: ['점심'], fill: '#fda4af' },
         { start: 13, end: 18, label: ['미술관', '관람'], fill: '#fcd34d' },
-        { start: 18, end: 20, label: ['저녁 및', '휴식'], fill: '#fca5a5' },
+        { start: 18, end: 20, label: ['저녁', '및', '휴식'], fill: '#fca5a5' },
         { start: 20, end: 22, label: ['독서'], fill: '#bef264' }
       ];
       const svg = PT.renderTemplate('IMG_0291', { slices });
@@ -9865,10 +9865,21 @@ var window = globalThis, self = globalThis;
     makeGen('2-2_수학_6단원_기본2_Q05', 3, (rng) => {
       const dan = U.randInt(rng, 3, 9);
       const seq = [1, 2, 3, 4, 5].map(k => dan * k);
+      const cellW = 56, rowH = 36, x0 = 18, y0 = 14;
+      let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 354 98" width="354" height="98"><rect width="354" height="98" fill="#fff"/>`;
+      const cells = [['단', '×1', '×2', '×3', '×4', '×5'], [`${dan}단`, ...seq]];
+      cells.forEach((row, r) => row.forEach((value, c) => {
+        const x = x0 + c * cellW, y = y0 + r * rowH;
+        const fill = r === 0 ? '#e8eef5' : (c === 0 ? '#f3f4f6' : '#fff2b2');
+        svg += `<rect x="${x}" y="${y}" width="${cellW}" height="${rowH}" fill="${fill}" stroke="#64748b" stroke-width="1.2"/>`;
+        svg += `<text x="${x + cellW / 2}" y="${y + 23}" text-anchor="middle" font-size="15" font-family="sans-serif" fill="#172033">${value}</text>`;
+      }));
+      svg += '</svg>';
       return {
-        stem: `곱셈표에서 색칠한 수들은 차례대로 몇씩 커지는 규칙이 있나요? (숫자만 쓰세요)\n[ ${seq.join(' ,  ')} ]`,
+        stem: `곱셈표에서 색칠한 수들은 차례대로 몇씩 커지는 규칙이 있나요? (숫자만 쓰세요)`,
         ...U.makeShort(dan),
         solution: `${dan}단 곱셈구구의 수들이므로 ${dan}씩 커지는 규칙이 있습니다.`,
+        svg,
         params: { dan, seq }
       };
     }),

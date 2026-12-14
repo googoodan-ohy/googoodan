@@ -950,7 +950,7 @@ REGISTER((function (H) {
         figure: {
           tool: 'drawLayerGridE216H',
           input: {
-            top: [{ label: '위', badge: '위', grid: numGrid, arrow: '앞' }],
+            top: [{ label: '위', badge: '위', grid: numGrid.map(row => row.map(v => v === 1 ? '1' : v)), arrow: '앞', showOne: true }],
             choices: { cols: 3, items: figChoices }
           }
         },

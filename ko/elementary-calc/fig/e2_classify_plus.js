@@ -108129,7 +108129,7 @@ function drawVertCalc(cx, topY, aStr, bStr, sumStr, carryStr) {
     s += FIGSTYLE.text(carryStr, xH, topY - 22, { fontSize: 16 });
   }
   const drawRow = (arr, y) => {
-    const xs = arr.length === 3 ? [xH, xT, xO] : [xT, xO];
+    const xs = arr.length === 3 ? [xH, xT, xO] : arr.length === 2 ? [xT, xO] : [xO];
     arr.forEach((ch, idx) => {
       if (ch === '') return;
       const xx = xs[idx];
@@ -112324,7 +112324,10 @@ const NEW_TOOLS = {
       }
       b += `<line x1="${x0}" y1="${y0+114}" x2="${x0+cw*4}" y2="${y0+114}" stroke="#9aa0ac" stroke-width="1.5"/>`;
       for (let i = 0; i < thousands; i++) b += cube1000(x0 + 8 + (i % 3) * 32, y0 + 54 + Math.floor(i / 3) * 32, 22);
-      for (let i = 0; i < hundreds; i++) b += plate100(x0 + cw + 8 + (i % 3) * 31, y0 + 44 + Math.floor(i / 3) * 31, 26);
+      for (let i = 0; i < hundreds; i++) {
+        const compact = hundreds > 6;
+        b += plate100(x0 + cw + 8 + (i % 3) * 31, y0 + (compact ? 43 : 44) + Math.floor(i / 3) * (compact ? 24 : 31), compact ? 22 : 26);
+      }
       for (let i = 0; i < tens; i++) b += rod10(x0 + cw * 2 + 12 + i * 10, y0 + 54, 42);
       for (let i = 0; i < ones; i++) b += unit1(x0 + cw * 3 + 22 + Math.floor(i / 5) * 14, y0 + 44 + (i % 5) * 12);
       return svgWrap(W, H, b);
@@ -115253,9 +115256,14 @@ const NEW_TOOLS = {
     if (input.mode === 'addBar') {
       const [p0, p1] = input.parts;
       const [l0, b0] = pal(p0.color || '하늘'), [l1, b1] = pal(p1.color || '민트');
-      s += `<rect x="40" y="55" width="220" height="28" fill="${l0}" stroke="${INK}" stroke-width="1.8"/>`;
-      s += `<rect x="260" y="55" width="140" height="28" fill="${l1}" stroke="${INK}" stroke-width="1.8"/>`;
-      s += arcLabel(40, 260, 55, p0.text, true) + arcLabel(260, 400, 55, p1.text, true);
+      const x0 = 40, x2 = 400;
+      const firstWidth = Array.isArray(input.lengths) && input.lengths.length === 2
+        ? (x2 - x0) * input.lengths[0] / (input.lengths[0] + input.lengths[1])
+        : 220;
+      const x1 = x0 + firstWidth;
+      s += `<rect x="${x0}" y="55" width="${firstWidth}" height="28" fill="${l0}" stroke="${INK}" stroke-width="1.8"/>`;
+      s += `<rect x="${x1}" y="55" width="${x2 - x1}" height="28" fill="${l1}" stroke="${INK}" stroke-width="1.8"/>`;
+      s += arcLabel(x0, x1, 55, p0.text, true) + arcLabel(x1, x2, 55, p1.text, true);
       if (input.eq) s += txt(input.eq, 220, 118, 17);
       return svgWrap(440, input.eq ? 148 : 105, s);
     }
@@ -160849,7 +160857,7 @@ if (input.legend) {
 const lw = (W - pad * 2) / input.legend.length;
 input.legend.forEach((lg, i) => {
 const lx = pad + i * lw + lw * 0.32;
-s += _icon(lg.kind, lx, y + 14, 0.65, lg) + _txt(lg.label, lx + 34, y + 15, 15);
+s += _icon(lg.kind, lx, y + 14, 0.65, lg) + _txt(lg.label, lx + 46, y + 15, 15);
 });
 y += 36;
 }
@@ -160895,7 +160903,10 @@ s += `<line x1="${lx}" y1="${y}" x2="${lx}" y2="${y + gH}" stroke="${INK}" strok
 if (g.counts2) s += `<line x1="${lx + cw / 2}" y1="${y}" x2="${lx + cw / 2}" y2="${y + maxV * rh}" stroke="#b8c0d0" stroke-width="1"/>`;
 }
 s += `<line x1="${pad}" y1="${y + gH}" x2="${pad + yW}" y2="${y + maxV * rh}" stroke="${INK}" stroke-width="1.4"/>`;
-s += _txt(g.yLabel, pad + yW * 0.42, y + maxV * rh + 13, 12) + _txt(g.xLabel, pad + yW * 0.68, y + maxV * rh + 32, 13);
+// Keep the diagonal header rule behind readable labels in the split corner cell.
+s += `<rect x="${pad + 2}" y="${y + maxV * rh + 3}" width="${yW * 0.78}" height="16" fill="${bg}"/>` +
+`<rect x="${pad + 2}" y="${y + maxV * rh + 22}" width="${yW * 0.9}" height="17" fill="${bg}"/>` +
+_txt(g.yLabel, pad + yW * 0.42, y + maxV * rh + 13, 12) + _txt(g.xLabel, pad + yW * 0.68, y + maxV * rh + 32, 13);
 for (let r = 0; r < maxV; r++) {
 const val = maxV - r, lb = g.yLabels ? (g.yLabels[String(val)] || '') : String(val);
 if (lb) s += _txt(lb, pad + yW / 2, y + (r + 0.5) * rh, 15);
@@ -160931,7 +160942,9 @@ s += `<rect x="${pad}" y="${y}" width="${yW}" height="${gH}" fill="${bg}"/>` +
 for (let r = 1; r <= rows; r++) s += `<line x1="${pad}" y1="${y + r * rh}" x2="${W - pad}" y2="${y + r * rh}" stroke="${INK}" stroke-width="1.2"/>`;
 for (let c = 0; c < maxV; c++) s += `<line x1="${pad + yW + c * cw}" y1="${y}" x2="${pad + yW + c * cw}" y2="${y + gH}" stroke="${INK}" stroke-width="1.2"/>`;
 s += `<line x1="${pad}" y1="${y + gH}" x2="${pad + yW}" y2="${y + rows * rh}" stroke="${INK}" stroke-width="1.4"/>`;
-s += _txt(g.yLabel, pad + yW * 0.3, y + rows * rh + 13, 13) + _txt(g.xLabel, pad + yW * 0.62, y + rows * rh + 30, 12);
+s += `<rect x="${pad + 2}" y="${y + rows * rh + 2}" width="${yW * 0.9}" height="17" fill="${bg}"/>` +
+`<rect x="${pad + 2}" y="${y + rows * rh + 22}" width="${yW * 0.9}" height="17" fill="${bg}"/>` +
+_txt(g.yLabel, pad + yW * 0.3, y + rows * rh + 13, 13) + _txt(g.xLabel, pad + yW * 0.62, y + rows * rh + 30, 12);
 for (let c = 1; c <= maxV; c++) s += _txt(c, pad + yW + (c - 0.5) * cw, y + rows * rh + bH / 2, 15);
 cats.forEach((cat, r) => {
 const cy = y + (r + 0.5) * rh;
@@ -161296,6 +161309,7 @@ ry += rh;
 }
 s += `<rect x="${x0}" y="${ry}" width="${w0}" height="${botH}" fill="${hFill}" stroke="#888" stroke-width="1.2"/>`;
 s += `<line x1="${x0}" y1="${ry + botH}" x2="${x0 + w0}" y2="${ry}" stroke="#888" stroke-width="1.2"/>`;
+s += `<rect x="${x0 + 2}" y="${ry + 4}" width="${w0 - 4}" height="18" fill="${hFill}"/><rect x="${x0 + 2}" y="${ry + 27}" width="${w0 - 4}" height="18" fill="${hFill}"/>`;
 s += FIGSTYLE.text(g.valLabel || '수', x0 + w0 * 0.36, ry + 14, { fontSize: 14 });
 s += FIGSTYLE.text(g.catLabel || '종류', x0 + w0 * 0.72, ry + botH - 13, { fontSize: 14 });
 for (let i = 0; i < nCat; i++) {
@@ -161326,6 +161340,7 @@ ry += rh;
 }
 s += `<rect x="${x0}" y="${ry}" width="${w0}" height="${botH}" fill="${hFill}" stroke="#888" stroke-width="1.2"/>`;
 s += `<line x1="${x0}" y1="${ry + botH}" x2="${x0 + w0}" y2="${ry}" stroke="#888" stroke-width="1.2"/>`;
+s += `<rect x="${x0 + 2}" y="${ry + 4}" width="${w0 - 4}" height="18" fill="${hFill}"/><rect x="${x0 + 2}" y="${ry + 27}" width="${w0 - 4}" height="18" fill="${hFill}"/>`;
 s += FIGSTYLE.text(g.catLabel || '종류', x0 + w0 * 0.30, ry + 14, { fontSize: 14 });
 s += FIGSTYLE.text(g.valLabel || '수', x0 + w0 * 0.66, ry + botH - 13, { fontSize: 14 });
 for (let v = 1; v <= g.maxVal; v++) {
@@ -163649,8 +163664,19 @@ const NEW_TOOLS = {
         s += drawCube(ox2 + col * 10, hy + (4 - row) * 8.5, 6);
       }
       if (bo > 0) {
-        const colsNeed = Math.ceil(bo / 5);
-        s += takeOutBox(ox2 + (Math.ceil(ro / 5) - colsNeed) * 10 - 3, hy - 3, colsNeed * 10 + 3, 46);
+        const byColumn = new Map();
+        for (let i = ro - bo; i < ro; i++) {
+          const col = Math.floor(i / 5), row = i % 5;
+          const range = byColumn.get(col) || { min: row, max: row };
+          range.min = Math.min(range.min, row);
+          range.max = Math.max(range.max, row);
+          byColumn.set(col, range);
+        }
+        for (const [col, range] of byColumn) {
+          const y = hy + (4 - range.max) * 8.5 - 3;
+          const h = (range.max - range.min) * 8.5 + 12;
+          s += takeOutBox(ox2 + col * 10 - 3, y, 12, h);
+        }
       }
       s += txt(`${a} - ${b} =`, 175, 276, 22);
       s += `<rect x="245" y="256" width="76" height="40" fill="#fff" stroke="${INK}" stroke-width="2"/>`;

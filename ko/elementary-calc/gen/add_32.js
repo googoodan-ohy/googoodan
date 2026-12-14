@@ -10267,7 +10267,7 @@ return PT.drawCompassRuler(params);
       return (function (params, PT) {
 
       const cups = params.cups || 7, cols = params.cols || 4;
-      const w = 312, h = 118;
+      const w = 312, h = Math.max(118, 72 + 46 * Math.max(1, Math.ceil(cups / cols) - 1));
       let body = '';
       body += PT.pot(54, 62, 82, 64, { fill: '#c7d2fe', lidFill: '#e0e7ff' });
       body += PT.blockArrow(116, 59, 24, { dir: 'right', fill: '#3b82f6' });
@@ -12278,9 +12278,9 @@ return PT.drawCompassRuler(params);
           const askRem = (idx % 4 === 1);
           return {
             type: 'short',
-            question: `${d.a} ÷ ${d.b}을 계산했을 때, ${askRem ? '나머지' : '몫'}는 얼마인가요?`,
+            question: `(${d.a} ÷ ${d.b})를 계산했을 때, ${askRem ? '나머지는' : '몫은'} 얼마인가요?`,
             answer: String(askRem ? d.r : d.q),
-            solution: `${d.a} ÷ ${d.b} = ${d.q}…${d.r}이므로 ${askRem ? '나머지' : '몫'}는 ${askRem ? d.r : d.q}입니다.`
+            solution: `${d.a} ÷ ${d.b} = ${d.q}…${d.r}이므로 ${askRem ? '나머지는' : '몫은'} ${askRem ? d.r : d.q}입니다.`
           };
         }
       }
@@ -13614,10 +13614,10 @@ return PT.drawCompassRuler(params);
           };
         } else if (idx % 3 === 1) {
           const mc = C.makeMC(rng, `${den}/${den}`, [
-            `1/${den}`,
-            `2/${den}`,
             `${den - 1}/${den}`,
-            `${Math.max(1, den - 2)}/${den}`
+            `${den - 2}/${den}`,
+            `1/${den + 1}`,
+            `2/${den + 1}`
           ]);
           return {
             ...mc,

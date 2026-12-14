@@ -1195,7 +1195,7 @@ var window = globalThis, self = globalThis;
           s += PT.path(PT.sectorPath(cx, cy, r, startDeg, endDeg), { fill, stroke: '#222222', 'stroke-width': 1.3 });
           const midDeg = (startDeg + endDeg) / 2;
           const midRad = (midDeg * Math.PI) / 180;
-          if (seg.outside === true || (seg.outside !== false && seg.pct <= 10)) {
+          if (seg.outside === true || seg.pct <= 10) {
             outsideItems.push({ seg, midDeg, midRad });
           } else {
             const lr = r * 0.57;
@@ -1213,10 +1213,11 @@ var window = globalThis, self = globalThis;
           const x1 = cx + r * 0.82 * Math.cos(midRad);
           const y1 = cy + r * 0.82 * Math.sin(midRad);
           const side = Math.cos(midRad) < 0 ? -1 : 1;
-          const lx = cx + side * (r + 36);
+          const lx = cx + side * (r + (side < 0 ? 48 : 36));
           const ly = cy - r - 4 + idx * 30;
           const elbowX = cx + side * (r + 14);
-          s += PT.polyline([[x1, y1], [elbowX, ly], [lx - side * 18, ly]], { stroke: '#222222', 'stroke-width': 1.1 });
+          const lineEndX = lx - side * (side < 0 ? 24 : 18);
+          s += PT.polyline([[x1, y1], [elbowX, ly], [lineEndX, ly]], { stroke: '#222222', 'stroke-width': 1.1 });
           s += PT.haloText(lx, ly - 6, seg.label, { 'font-size': o.fontSize - 0.5, 'font-weight': '600', haloWidth: 3 });
           s += PT.haloText(lx, ly + 8, `(${seg.pct}%)`, { 'font-size': o.fontSize - 1.5, 'font-weight': '500', haloWidth: 3 });
         });
@@ -17642,7 +17643,7 @@ var window = globalThis, self = globalThis;
 
   // [45] E6_61_U4_기본3_07
   reg('E6_61_U4_기본3_07', '기본3', '하', (rng) => {
-    const b = rng.pick([20, 25, 30, 40, 50]);
+    const b = rng.pick([20, 25, 50]);
     const a = rng.pick([5, 10, 15]).valueOf();
     const rStr = fmtDec(a / b, 2);
     const ans = `기준량 ${b}, 비교하는 양 ${a}, 비율 ${rStr}`;
@@ -18829,10 +18830,10 @@ var window = globalThis, self = globalThis;
     const svg = renderTpl('U130', {
       title: '키우는 애완동물별 학생 수', barW: 360, barH: 44, showMinor1: true,
       segments: [
-        { label: labels[0], pct: p[0], color: '#bef264' },
-        { label: labels[1], pct: p[1], color: '#d8b4fe' },
-        { label: labels[2], pct: p[2], color: '#fca5a5' },
-        { label: labels[3], pct: p[3], color: '#fdba74' }
+        { label: labels[0], pct: p[0], blankPct: true, color: '#bef264' },
+        { label: labels[1], pct: p[1], blankPct: true, color: '#d8b4fe' },
+        { label: labels[2], pct: p[2], blankPct: true, color: '#fca5a5' },
+        { label: labels[3], pct: p[3], blankPct: true, color: '#fdba74' }
       ]
     });
     const ans = p.map(x => `${x}%`).join(', ');
@@ -20252,7 +20253,7 @@ var window = globalThis, self = globalThis;
     const mc = makeMC(rng, ans, dist);
     return {
       ...mc,
-      question: `빈칸 (가)와 (나)에 알맞은 수와 말을 차례대로 짝지은 것은?\n"한 모서리의 길이가 (가) ${isCm ? 'cm' : 'm'}인 정육면체의 부피를 1 ${isCm ? 'cm³' : 'm³'}라 쓰고 1 (나)이라 읽습니다."`,
+      question: `빈칸 (가)와 (나)에 알맞은 수와 말을 차례대로 짝지은 것은?\n"한 모서리의 길이가 (가) ${isCm ? 'cm' : 'm'}인 정육면체의 부피를 1 ${isCm ? 'cm³' : 'm³'}라 쓰고 1 (나)라고 읽습니다."`,
       solution: `(가) 1, (나) ${isCm ? '세제곱센티미터' : '세제곱미터'}입니다.`
     };
   });
