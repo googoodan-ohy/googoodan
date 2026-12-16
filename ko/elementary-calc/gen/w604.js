@@ -765,13 +765,13 @@ REGISTER((function (H) {
       let dims, ans;
       if (askTarget === 'h') {
         ans = h;
-        dims = { a: a + ' cm', b: b + ' cm', c: c + ' cm', h: h + ' cm', netA: '', netB: '', netH: '□ cm' };
+        dims = { s1: a + ' cm', s2: b + ' cm', s3: c + ' cm', h: h + ' cm', netA: '', netB: '', netH: '□ cm' };
       } else if (askTarget === 'a') {
         ans = a;
-        dims = { a: a + ' cm', b: b + ' cm', c: c + ' cm', h: h + ' cm', netA: '□ cm', netB: b + ' cm', netH: h + ' cm' };
+        dims = { s1: a + ' cm', s2: b + ' cm', s3: c + ' cm', h: h + ' cm', netA: '□ cm', netB: b + ' cm', netH: h + ' cm' };
       } else {
         ans = b;
-        dims = { a: a + ' cm', b: b + ' cm', c: c + ' cm', h: h + ' cm', netA: a + ' cm', netB: '□ cm', netH: h + ' cm' };
+        dims = { s1: a + ' cm', s2: b + ' cm', s3: c + ' cm', h: h + ' cm', netA: a + ' cm', netB: '□ cm', netH: h + ' cm' };
       }
       return {
         question: '각기둥과 그 전개도를 보고 □ 안에 알맞은 수를 쓰세요.',
