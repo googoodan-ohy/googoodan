@@ -1,10 +1,11 @@
 
 (function (root) {
 'use strict';
-var USE = 'B';
+var USE = 'D';
 var PALETTES = {
   A: { name: '남색 + 주황', line: '#1F3A68', face: '#DCE8F8', shade: '#B9D0F0', tint: 'rgba(70,125,210,.11)', bar: '#A9C6EE', grid: '#CFDAEC', accent: '#E4561C', graph: ['#1D63C8', '#E4561C', '#13855F', '#8A3FB5'], g: '#1F3A68', o: '#E8662E', y: '#F5B342', bg: '#F5F8FD', desk: '#E5EBF5', edge: '#D3DDEE' },
   B: { name: '청록 + 코랄', line: '#1B3A5B', face: '#D9F0E9', shade: '#AEDDCF', tint: 'rgba(23,150,120,.11)', bar: '#9FD6C5', grid: '#CBE0DB', accent: '#E2553A', graph: ['#0B7F69', '#E2553A', '#2F62C9', '#8E3F9E'], g: '#176E5C', o: '#ED764B', y: '#F5B653', bg: '#F5FBF8', desk: '#E4EFEA', edge: '#D2E5DD' },
+  D: { name: '연노랑 + 코랄', line: '#2E3B4E', face: '#FFF7D6', shade: '#FBE9A6', tint: 'rgba(245,200,60,.18)', bar: '#F6DF8A', grid: '#E9E0BC', accent: '#E2553A', graph: ['#0B7F69', '#E2553A', '#2F62C9', '#8E3F9E'], g: '#176E5C', o: '#ED764B', y: '#F5B653', bg: '#F5FBF8', desk: '#E4EFEA', edge: '#D2E5DD' },
   C: { name: '남보라 + 자홍', line: '#2B2E6E', face: '#E9E4FA', shade: '#CEC2F1', tint: 'rgba(110,85,205,.11)', bar: '#C0B2EE', grid: '#DAD5EE', accent: '#CE2F74', graph: ['#4B46C4', '#CE2F74', '#0E8590', '#B66A00'], g: '#3B358C', o: '#D9478A', y: '#F2B84B', bg: '#F8F6FD', desk: '#EAE7F4', edge: '#DCD7EE' }
 };
 function css() {
@@ -73,6 +74,7 @@ function paint(svg, tool) {
   return svg.replace(/<(\/?)(defs|clipPath|mask|pattern|line|path|polygon|polyline|rect|circle|ellipse|g|text)\b[^<>]*?>/g, function (tag, close, el, at) {
     if (/^(defs|clipPath|mask|pattern)$/.test(el)) { if (close) skip--; else if (!/\/>$/.test(tag)) skip++; return tag; }
     if (close || skip) return tag;
+    if (el === 'text') tag = tag.replace(/(\sfont-size=")([0-9.]+)"/, function (m, a, n) { return a + Math.max(+n, 18) + '"'; });
     if (el === 'text') return table || stat ? addStyle(tag, ['stroke:var(--gk-halo,' + (NUM(tag, 'stroke') || (/stroke:\s*#fff/i.test(tag) ? '#fff' : 'none')) + ')']) : tag;
     var st = NUM(tag, 'stroke'), fl = NUM(tag, 'fill'), w = +(NUM(tag, 'stroke-width') || 1), ks = kind(st), kf = kind(fl), D = [];
     var dashed = /dasharray="(?!none)/.test(tag), d = NUM(tag, 'd') || '';
