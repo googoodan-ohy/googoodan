@@ -1551,9 +1551,9 @@ const __F1_F={
   const b = 3 * k;
   const c = randInt(2, 5);
   const d = randInt(5, 10);
-  const ans = a - 2 * k + c * d;
+  const ans = a - 2 * k + c * c * d;
   const stem = `$\\sqrt{(-${a})^{2}}-(-\\sqrt{${b}})^{2}\\div\\sqrt{\\left(-\\dfrac{3}{2}\\right)^{2}}+\\sqrt{${c}^{4}}\\times\\sqrt{${d * d}}$을 계산한 값을 구하시오.`;
-  const solution = `$${a}-${b}\\div\\dfrac{3}{2}+${c * c}\\times ${d}=${a}-${2 * k}+${c * d}=${ans}$이다.`;
+  const solution = `$${a}-${b}\\div\\dfrac{3}{2}+${c * c}\\times ${d}=${a}-${2 * k}+${c * c * d}=${ans}$이다.`;
   return { stem, choices: [], answer: String(ans), solution, figure: "" };
 })();
   return typeof _localizeProblem === 'function' ? _localizeProblem(_l_res) : _l_res;

@@ -485,6 +485,7 @@ REGISTER((function (H) {
       ];
       const t = R.pick(topics);
       const names = R.sample(['성규', '현호', '지현', '민수', '혜인', '준호', '서윤', '도현'], 3);
+      const extraNames = R.sample(['\uD0DC\uC591', '\uD558\uB9B0', '\uC720\uC9C4', '\uC2B9\uC6B0', '\uB098\uC5F0'].filter(n => !names.includes(n)), 2);
       const wrongIdx = R.int(0, 2);
       const wrongType = R.pick(['axis', 'step', 'shape']);
 
@@ -512,7 +513,10 @@ REGISTER((function (H) {
         lines.push(`${names[i]}: ${text}`);
       }
 
-      const otherNames = ['태양', '하린', '유진', '승우', '나연'].filter(n => !names.includes(n));
+      lines.push(`${extraNames[0]}: \uB450 \uADF8\uB798\uD504\uC758 \uAC00\uB85C\uCD95\uACFC \uC138\uB85C\uCD95\uC740 \uAC19\uC740 \uB0B4\uC6A9\uC744 \uB098\uD0C0\uB0B4.`);
+      lines.push(`${extraNames[1]}: \uB450 \uADF8\uB798\uD504\uC758 \uC138\uB85C \uB208\uAE08 \uD55C \uCE78\uC758 \uD06C\uAE30\uB294 \uAC19\uC544.`);
+
+      const otherNames = extraNames;
       const ch = H.choices(R, wrongName, [...names.filter(n => n !== wrongName), ...otherNames]);
 
       return {

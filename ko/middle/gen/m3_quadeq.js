@@ -10089,7 +10089,7 @@ const sortNums = (arr) => arr.slice().sort((a, b) => a - b);
   const m = randInt(3, 6), n = -randInt(3, 6);
   const c = m * n ? (4 - m * n) : 16;
   // (x+2)(x-2) = c - (m+n+...) -> x^2 + (-m-n)x + mn = 0 => rhs = (m+n)x + (4 - mn)
-  const rx = m + n, rc = 4 - m * n;
+  const rx = m + n, rc = -4 - m * n;
   const ans = 2 * m + n;
   const corr = `$${ans}$`;
   const dists = [`$${ans-2}$`, `$${ans+2}$`, `$${ans+4}$`, `$${ans+6}$`];

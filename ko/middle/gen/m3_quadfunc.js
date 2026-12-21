@@ -2938,7 +2938,8 @@ const __F1_F={
   const _l_res = (function() {
   const a = pick([-3, -2, 2, 3, 4]);
   const p = pick([-4, -3, -2, -1, 1, 2, 3, 4]);
-  const q = pick([-4, -3, -2, -1, 1, 2, 3, 4]);
+  let q = pick([-4, -3, -2, -1, 1, 2, 3, 4]);
+  while (q === p) q = pick([-4, -3, -2, -1, 1, 2, 3, 4]);
   const pStr = p > 0 ? `(x-${p})^{2}` : `(x+${-p})^{2}`;
   const qStr = q > 0 ? `+${q}` : `${q}`;
   const ansExpr = `$y=${a}${pStr}${qStr}$`;
@@ -9320,7 +9321,7 @@ FN["y91050028"]=new Function('S','globalThis','with(S){return ('+"function() {\n
 FN["y91050029"]=new Function('S','globalThis','with(S){return ('+"function() {\nconst __q = (function() {\nreturn F[\"findInputFromVal\"](PT, H, {\"mode\":\"posRoot\"});\n})();\nif (__q && typeof __q === 'object' && Array.isArray(__q.choices) && __q.choices.length && /^\\s*[1-5](\\s*,\\s*[1-5])*\\s*$/.test(String(__q.answer))) {\n  __q.answer = String(__q.answer).split(',').map(x => '①②③④⑤'[parseInt(x.trim(), 10) - 1]).join(',');\n}\nif (__q && typeof __q === 'object' && !__q.figure && !__q.figure_svg && typeof __q.svg === 'string' && __q.svg) __q.figure = __q.svg;\nreturn __q;\n}"+')}')(S,S);
 FN["y91050030"]=new Function('S','globalThis','with(S){return ('+"function() {\nconst __q = (function() {\nreturn F[\"nestedQuadValMC\"](PT, H, {});\n})();\nif (__q && typeof __q === 'object' && Array.isArray(__q.choices) && __q.choices.length && /^\\s*[1-5](\\s*,\\s*[1-5])*\\s*$/.test(String(__q.answer))) {\n  __q.answer = String(__q.answer).split(',').map(x => '①②③④⑤'[parseInt(x.trim(), 10) - 1]).join(',');\n}\nif (__q && typeof __q === 'object' && !__q.figure && !__q.figure_svg && typeof __q.svg === 'string' && __q.svg) __q.figure = __q.svg;\nreturn __q;\n}"+')}')(S,S);
 const T=Object.keys(FN).map(id=>({id}));const NUM='①②③④⑤';
-REGISTER({unit:"m3_quadfunc",types:T,make(t,seed){S.H.setSeed(seed);const q=FN[t]();
+REGISTER({unit:"m3_quadfunc",types:T,make(t,seed){S.H.setSeed(seed);const q=FN[t]();if(t==='y91050029'&&q.solution)q.solution=q.solution.replace(/x/g,'a');
  const r={question:String(q.stem||q.question||'').replace(/\$\$/g,'$'),solution:String(q.solution||'').replace(/\$\$/g,'$'),answer:q.answer};
  const fig=q.figure||q.svg;if(fig)r.figure=fig;
  if(q.choices&&q.choices.length){r.choices=q.choices;const a=String(q.answer).split(',').map(x=>NUM.indexOf(x.trim())+1);r.answer=a.length===1?a[0]:String(q.answer);}
@@ -9408,7 +9409,7 @@ FN["y91050107"]=new Function('S','globalThis','with(S){return ('+"function() {\n
 FN["y91050108"]=new Function('S','globalThis','with(S){return ('+"function() {\nconst __q = (function() {\nreturn F[\"stdQuadrantCount\"](PT, H, {});\n})();\nif (__q && typeof __q === 'object' && Array.isArray(__q.choices) && __q.choices.length && /^\\s*[1-5](\\s*,\\s*[1-5])*\\s*$/.test(String(__q.answer))) {\n  __q.answer = String(__q.answer).split(',').map(x => '①②③④⑤'[parseInt(x.trim(), 10) - 1]).join(',');\n}\nif (__q && typeof __q === 'object' && !__q.figure && !__q.figure_svg && typeof __q.svg === 'string' && __q.svg) __q.figure = __q.svg;\nreturn __q;\n}"+')}')(S,S);
 FN["y91050109"]=new Function('S','globalThis','with(S){return ('+"function() {\nconst __q = (function() {\nreturn F[\"stdSignGraphMC\"](PT, H, {});\n})();\nif (__q && typeof __q === 'object' && Array.isArray(__q.choices) && __q.choices.length && /^\\s*[1-5](\\s*,\\s*[1-5])*\\s*$/.test(String(__q.answer))) {\n  __q.answer = String(__q.answer).split(',').map(x => '①②③④⑤'[parseInt(x.trim(), 10) - 1]).join(',');\n}\nif (__q && typeof __q === 'object' && !__q.figure && !__q.figure_svg && typeof __q.svg === 'string' && __q.svg) __q.figure = __q.svg;\nreturn __q;\n}"+')}')(S,S);
 const T=Object.keys(FN).map(id=>({id}));const NUM='①②③④⑤';
-REGISTER({unit:"m3_quadfunc",types:T,make(t,seed){S.H.setSeed(seed);const q=FN[t]();
+REGISTER({unit:"m3_quadfunc",types:T,make(t,seed){S.H.setSeed(seed);const q=FN[t]();if(t==='y91050029'&&q.solution)q.solution=q.solution.replace(/x/g,'a');
  const r={question:String(q.stem||q.question||'').replace(/\$\$/g,'$'),solution:String(q.solution||'').replace(/\$\$/g,'$'),answer:q.answer};
  const fig=q.figure||q.svg;if(fig)r.figure=fig;
  if(q.choices&&q.choices.length){r.choices=q.choices;const a=String(q.answer).split(',').map(x=>NUM.indexOf(x.trim())+1);r.answer=a.length===1?a[0]:String(q.answer);}
@@ -9523,7 +9524,7 @@ FN["y91050213"]=new Function('S','globalThis','with(S){return ('+"function() {\n
 FN["y91050214"]=new Function('S','globalThis','with(S){return ('+"function() {\nconst __q = (function() {\nreturn F[\"findQuadGraphXInts\"](PT, H, {\"expr\":\"abc\"});\n})();\nif (__q && typeof __q === 'object' && Array.isArray(__q.choices) && __q.choices.length && /^\\s*[1-5](\\s*,\\s*[1-5])*\\s*$/.test(String(__q.answer))) {\n  __q.answer = String(__q.answer).split(',').map(x => '①②③④⑤'[parseInt(x.trim(), 10) - 1]).join(',');\n}\nif (__q && typeof __q === 'object' && !__q.figure && !__q.figure_svg && typeof __q.svg === 'string' && __q.svg) __q.figure = __q.svg;\nreturn __q;\n}"+')}')(S,S);
 FN["y91050215"]=new Function('S','globalThis','with(S){return ('+"function() {\nconst __q = (function() {\nreturn F[\"findQuadGraphXInts\"](PT, H, {\"expr\":\"2a+b-c\"});\n})();\nif (__q && typeof __q === 'object' && Array.isArray(__q.choices) && __q.choices.length && /^\\s*[1-5](\\s*,\\s*[1-5])*\\s*$/.test(String(__q.answer))) {\n  __q.answer = String(__q.answer).split(',').map(x => '①②③④⑤'[parseInt(x.trim(), 10) - 1]).join(',');\n}\nif (__q && typeof __q === 'object' && !__q.figure && !__q.figure_svg && typeof __q.svg === 'string' && __q.svg) __q.figure = __q.svg;\nreturn __q;\n}"+')}')(S,S);
 const T=Object.keys(FN).map(id=>({id}));const NUM='①②③④⑤';
-REGISTER({unit:"m3_quadfunc",types:T,make(t,seed){S.H.setSeed(seed);const q=FN[t]();
+REGISTER({unit:"m3_quadfunc",types:T,make(t,seed){S.H.setSeed(seed);const q=FN[t]();if(t==='y91050029'&&q.solution)q.solution=q.solution.replace(/x/g,'a');
  const r={question:String(q.stem||q.question||'').replace(/\$\$/g,'$'),solution:String(q.solution||'').replace(/\$\$/g,'$'),answer:q.answer};
  const fig=q.figure||q.svg;if(fig)r.figure=fig;
  if(q.choices&&q.choices.length){r.choices=q.choices;const a=String(q.answer).split(',').map(x=>NUM.indexOf(x.trim())+1);r.answer=a.length===1?a[0]:String(q.answer);}

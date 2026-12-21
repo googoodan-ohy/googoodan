@@ -1469,11 +1469,11 @@ T.push({
       } else {
         cA = n1;
         cB = n1;
-        line1 = [{ box: '㉡' }, ' 은(는) ' + n2 + '보다 ' + (n1 > n2 ? '큽니다.' : '작습니다.')];
+        line1 = [{ box: '㉡' }, '은 ' + n2 + '보다 ' + (n1 > n2 ? '큽니다.' : '작습니다.')];
       }
       const cC = line2Big ? big : small;
       const cD = line2Big ? small : big;
-      const line2 = [{ box: '㉢' }, ' 은(는) ', { box: '㉣' }, ' 보다 ' + (line2Big ? '큽니다.' : '작습니다.')];
+      const line2 = [{ box: '㉢' }, '은 ', { box: '㉣' }, ' 보다 ' + (line2Big ? '큽니다.' : '작습니다.')];
 
       const fmt = (a, b, c, d) => '$' + a + '$, $' + b + '$, $' + c + '$, $' + d + '$';
       const correct = fmt(cA, cB, cC, cD);

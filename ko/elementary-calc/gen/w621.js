@@ -515,7 +515,7 @@ REGISTER((function (H) {
           input: {
             mode: 'steps',
             d: String(d),
-            dividend: String(a),
+            dividend: String(a10),
             shift: 0,
             q: '[㉠]',
             rows: [

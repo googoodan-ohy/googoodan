@@ -136,7 +136,10 @@ function fixChoices(el){for(const c of el.querySelectorAll('.ch')){const D=[...c
 const wider=d=>[...d.querySelectorAll('.qb,.expr,.ch>div,.stem,.box,.sol')].some(e=>e.scrollWidth>e.clientWidth+2);
 const make1=(t,s)=>{const r=REG[t].make(t,s);r.t=t;r.s=s;return r;};
 // 문항을 만들고 반 칸에 들어가는지 잰다
-function fixReportedText(r){
+function fixParenJosa(s){if(typeof s!=='string'||s.indexOf('(')<0)return s;const F={'은(는)':['은','는'],'는(은)':['은','는'],'이(가)':['이','가'],'가(이)':['이','가'],'을(를)':['을','를'],'를(을)':['을','를'],'과(와)':['과','와'],'와(과)':['과','와'],'(으)로':['으로','로'],'(이)':['이','']};
+const end=(t)=>{const fr=t.match(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{[^{}]*\}\s*\$$/);const u=(fr?fr[1]:t).replace(/\\(?:text|mathrm|left|right|circ)/g,'').match(/[0-9A-Za-z\u3260-\u327B\uAC00-\uD7A3](?=[^0-9A-Za-z\u3260-\u327B\uAC00-\uD7A3]*$)/);if(!u)return null;const c=u[0];if(/[0-9]/.test(c))return '013678'.includes(c)?('178'.includes(c)?8:1):0;if(/[A-Za-z]/.test(c))return /[lr]/i.test(c)?8:(/[mn]/i.test(c)?1:0);if(c>='\u3260'&&c<='\u326D')return 1;if(c>='\u326E'&&c<='\u327B')return 0;return (c.charCodeAt(0)-0xAC00)%28;};
+return s.replace(/(\$[^$]*\$|[0-9A-Za-z\u3260-\u327B\uAC00-\uD7A3]['’」』\)\]]*)[ ]?(은\(는\)|는\(은\)|이\(가\)|가\(이\)|을\(를\)|를\(을\)|과\(와\)|와\(과\)|\(으\)로|\(이\)(?=라))/g,(a,w,j)=>{const e=end(w);if(e===null)return a;const has=j==='(으)로'?(e!==0&&e!==8):e!==0;return w+F[j][has?0:1];});}
+function fixReportedText(r){if(r)for(const k of ['stem','question','solution','choices'])if(r[k])r[k]=Array.isArray(r[k])?r[k].map(fixParenJosa):fixParenJosa(r[k]);
  const fix=t=>{
   if(typeof t!=='string')return t;
   const hasBatchim=name=>{const c=name.charCodeAt(name.length-1)-0xAC00;return c>=0&&c<=11171&&c%28!==0;};

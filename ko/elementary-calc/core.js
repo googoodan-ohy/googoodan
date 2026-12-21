@@ -66,6 +66,7 @@ const H = (function () {
     }
     s = s.replace(/\}+$/, '');
     const ch = s[s.length - 1] || '';
+    if (/[㉠-㉭]/.test(ch)) return 'o'; // ㉠~㉭는 이름에 받침이 있는 기호
     if (/\d/.test(ch)) return { 0: 'o', 1: 'ㄹ', 3: 'o', 6: 'o', 7: 'ㄹ', 8: 'ㄹ' }[ch] || '';
     const k = ch.charCodeAt(0);
     if (k >= 0xac00 && k <= 0xd7a3) { const j = (k - 0xac00) % 28; return j === 0 ? '' : j === 8 ? 'ㄹ' : 'o'; }
@@ -106,7 +107,16 @@ const H = (function () {
   }
   // 사본(*_fixed.js)용: 조사를 바로잡고, 오류·계수 1·0인 항·겹부호가 나오는 seed 는 정해진 다음 seed 로 바꾼다(같은 seed 는 늘 같은 결과)
   const PAIR = { 을: '을를', 를: '을를', 은: '은는', 는: '은는', 과: '과와', 와: '과와', 이: '이가', 가: '이가', 으로: '으로', 로: '으로' };
-  const fixJosa = (x) => x.replace(/\$([^$]*)\$(으로|로|을|를|은|는|과|와|이|가)(?=[\s,.?)]|$)/g, (a, v, j) => '$' + v + '$' + josa(v, PAIR[j]));
+  const fixJosa = (x) => String(x)
+    .replace(/(\$[^$]+\$|[0-9]+(?:\.[0-9]+)?|[㉠-㉭])\s*(이)\(가\)/g, (m, v) => v + josa(v, '이가'))
+    .replace(/(\$[^$]+\$|[0-9]+(?:\.[0-9]+)?|[㉠-㉭])\s*(을)\(를\)/g, (m, v) => v + josa(v, '을를'))
+    .replace(/(\$[^$]+\$|[0-9]+(?:\.[0-9]+)?|[㉠-㉭])\s*(은)\(는\)/g, (m, v) => v + josa(v, '은는'))
+    .replace(/(\$[^$]+\$|[0-9]+(?:\.[0-9]+)?|[㉠-㉭])\s*(과)\(와\)/g, (m, v) => v + josa(v, '과와'))
+    .replace(/(\$[^$]+\$|[0-9]+(?:\.[0-9]+)?|[㉠-㉭])\s*(으로)\(로\)/g, (m, v) => v + josa(v, '으로'))
+    .replace(/([0-9]+(?:\.[0-9]+)?|[㉠-㉭])\s*(이|을|은|과|으로)(?=[\s,.?)]|$)/g, (m, v, j) => v + josa(v, PAIR[j]))
+    .replace(/\$([^$]*)\$(으로|로|을|를|은|는|과|와|이|가)(?=[\s,.?)]|$)/g, (a, v, j) => '$' + v + '$' + josa(v, PAIR[j]))
+    .replace(/짝지를 수/g, '짝지을 수')
+    .replace(/짝을 지를/g, '짝을 지을');
   const badTex = (x) => x.split('$').some((y, i) => i % 2 && (/(^|[=+\-(\s])1(?=[a-z])/.test(y) || /(^|[=(+\-])\s*0[a-z]|[+\-]\s*0(?![\d.])(?=\s*($|\\right|[+\-=]))/.test(y) || /\+\s*-|-\s*-|\+\s*\+|-\s*\+/.test(y)));
   function guard(G) {
     const make = G.make;
@@ -9745,9 +9755,21 @@ function drawPlaceBlanksE505aFix2(input) {
   return svg;
 }
 
-const NEW_TOOLS = { drawFunnelMachinee202dFix2, drawChuteDecE405DFix2, drawLongDivE94HFix2, drawStepEqe404aFix2, drawFracBoxE134HFix2, drawGridAdd10e405aFix2, drawDecVertE143HFix2, drawDivMachineE120HFix2, drawPairPillE401AFix2, drawBigNumFlowE110HFix2, drawVertCalcE117HFix2, drawAngleBasicE114HFix2, drawDivBoxE160HFix2, drawLadderE160HFix2, drawPlaceBlanksE505aFix2 };
+const NEW_TOOLS = { drawFunnelMachinee202dFix2, drawChuteDecE405DFix2, drawLongDivE94HFix2, drawStepEqe404aFix2, drawFracBoxE134HFix2, drawGridAdd10e405aFix2, drawDecVertE143HFix2, drawDivMachineE120HFix2, drawPairPillE401AFix2, drawBigNumFlowE110HFix2, drawVertCalcE117HFix2, drawAngleBasicE114HFix2, drawDivBoxE160HFix2,
+  drawDivBoxE160H: drawDivBoxE160HFix2,
+  drawDivBoxE68H: input => {
+    if (!input) throw new Error('input required');
+    let lines;
+    if (input.mode === 'eqOnly') lines = [input.line || ''];
+    else if (input.mode === 'subToDiv') lines = [input.subText || '', input.divLine || ''];
+    else if (input.mode === 'sentenceBlanks') lines = input.lines || [];
+    else if (input.mode === 'readWrite') lines = [input.topLine || '', input.botLine || ''];
+    else throw new Error('unsupported drawDivBoxE68H mode: ' + input.mode);
+    return drawDivBoxE160HFix2({ mode: 'box', lines, boxed: true });
+  },
+  drawLadderE160HFix2, drawPlaceBlanksE505aFix2 };
 
-Object.assign(WS,NEW_TOOLS);}
+Object.assign(WS,NEW_TOOLS); Object.assign(WSW,NEW_TOOLS);}
 {
 function drawDivModelE92HFix3(input) {
   if (!input || !input.mode) throw new Error('mode required');
@@ -13500,7 +13522,9 @@ var RD = (function () {
     let h = '<span class="no">' + no + '</span>' + rich(c[0]);
     if (c.length > 1) h += '<div class="box">' + c.slice(1).map(rich).join('<br>') + '</div>';
     if (svg) h += '<div class="fig' + (r.figure && /E22[01]HFix4$/.test(r.figure.tool || '') ? ' tall' : '') + '">' + svg + '</div>';
-    if (r.choices) h += '<div class="ch">' + r.choices.map((x, k) => '<div>' + N[k] + ' ' + rich(x) + '</div>').join('') + '</div>';
+    const figLabels = new Set((String(svg || '').replace(/<[^>]*>/g, ' ').match(/[①②③④⑤]/g) || []));
+    const figureHasChoiceLabels = figLabels.size >= 4 && ['①', '②', '③', '④', '⑤'].filter(x => figLabels.has(x)).length >= 4;
+    if (r.choices) h += '<div class="ch">' + r.choices.map((x, k) => '<div>' + (figureHasChoiceLabels ? '' : N[k] + ' ') + rich(x) + '</div>').join('') + '</div>';
     if (ans) h += '<div><span class="a">정답 ' + (r.choices ? N[r.answer - 1] : r.answer) + '</span><div class="sol">' + rich(r.solution) + '</div></div>';
     return h;
   }

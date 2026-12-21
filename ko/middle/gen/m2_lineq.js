@@ -10353,7 +10353,7 @@ const _l_res = (function() {
         const eq = fmtStdEq(-m, 1, -b, true);
         const xInt = -b / m;
         const px = 2, py = m * px + b;
-        const wrongXInt = -xInt;
+        const wrongXInt = texFrac(b, m);
         const ansStr = `$x$절편은 $${wrongXInt}$이다.`;
         const mc = makeMC(ansStr, [
           `기울기는 $${m}$이다.`,

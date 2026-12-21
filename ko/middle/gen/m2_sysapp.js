@@ -10340,7 +10340,7 @@ const k = 6;
     const xNow = yNow + diff;
     const sum = xNow + yNow;
     return {
-      stem: `지금 어머니와 딸의 연세 차이는 $${diff}$살이다. $${k}$년 후에는 어머니의 나이가 딸의 나이의 $3$배가 된다고 한다고 한다고 할 때, 지금 어머니와 딸의 나이의 합을 구하여라.`,
+      stem: `지금 어머니와 딸의 연세 차이는 $${diff}$살이다. $${k}$년 후에는 어머니의 나이가 딸의 나이의 $3$배가 된다고 할 때, 지금 어머니와 딸의 나이의 합을 구하여라.`,
       figure: '', choices: [], answer: String(sum),
       solution: `어머니 나이를 $x$살, 딸 나이를 $y$살이라 하면 $x-y=${diff}$, $x+${k}=3(y+${k})$에서 $x=${xNow}$, $y=${yNow}$이므로 합은 $${sum}$살이다.`
     };

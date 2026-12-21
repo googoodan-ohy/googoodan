@@ -51,7 +51,7 @@ const H = (function () {
     return out || '0';
   }
 
-  const LETTER_BATCHIM = { l: 'ㄹ', m: 'ㅁ', n: 'ㄴ', r: 'ㄹ', L: 'ㄹ', M: 'ㅁ', N: 'ㄴ', R: 'ㄹ' };
+  const LETTER_BATCHIM = { l: '\u3139', m: '\u3131', n: '\u3134', r: '\u3139', L: '\u3139', M: '\u3131', N: '\u3134', R: '\u3139', x: '\u3134', X: '\u3134', y: '', Y: '' };
   function finalSound(x) {
     let s = String(x).replace(/\$/g, '').trim();
     const u = s.match(/(\\text\{\s*([^{}]*?)\s*\}|\\%|%)$/);
@@ -92,7 +92,16 @@ const H = (function () {
   }
 
   const PAIR = { 을: '을를', 를: '을를', 은: '은는', 는: '은는', 과: '과와', 와: '과와', 이: '이가', 가: '이가', 으로: '으로', 로: '으로', 라: '이라', 이라: '이라' };
-  const fixJosa = (x) => x.replace(/\$([^$]*)\$(으로|로|을|를|은|는|과|와|이라|라|이|가)(?=[\s,.?)]|$)/g, (a, v, j) => '$' + v + '$' + josa(v, PAIR[j]));
+  function fixJosa(x) {
+    let s = String(x).replace(/\\n/g, '\n');
+    s = s.replace(/\$([^$]*)\$=0\$/g, '$$$1=0$');
+    s = s.replace(/\$([^$]*)\$/g, (a, v) => '$' + v.replace(/\+\s*-/g, '-').replace(/-\s*-/g, '+').replace(/\+\s*\+/g, '+').replace(/-\s*\+/g, '-') + '$');
+    s = s.replace(/\$x\s*=\s*([^$]+)\$,\s*\$x\s*=\s*\1\$/g, '$x=$1$');
+    s = s.replace(/\uBB34\uB9AC\uC218\uC774\uBBC0\uB85C \uBB34\uB9AC\uC218\uC774\uB2E4/g, '\uADFC\uD638\uB97C \uC5C6\uC568 \uC218 \uC5C6\uC73C\uBBC0\uB85C \uBB34\uB9AC\uC218\uC774\uB2E4');
+    s = s.replace(/\$([^$]*)\$(\uC740|\uB294|\uC774|\uAC00)\((?:\uC740|\uB294|\uC774|\uAC00)\)/g, (a, v, j) => '$' + v + '$' + josa(v, PAIR[j]));
+    s = s.replace(/\$([^$]*)\$(\uC73C\uB85C|\uB85C|\uC744|\uB97C|\uC740|\uB294|\uACFC|\uC640|\uC774\uB77C|\uB77C|\uC774|\uAC00)(?=[\s,.?)]|$)/g, (a, v, j) => '$' + v + '$' + josa(v, PAIR[j]));
+    return s;
+  }
   const badTex = (x) => x.split('$').some((y, i) => i % 2 && (/(^|[=+\-(\s])1(?=[a-z])/.test(y) || /(^|[=(+\-])\s*0[a-z]|[+\-]\s*0(?![\d.])(?=\s*($|\\right|[+\-=]))/.test(y) || /\+\s*-|-\s*-|\+\s*\+|-\s*\+/.test(y)));
   function guard(G) {
     const make = G.make;
