@@ -13404,6 +13404,7 @@ var RD = (function () {
   function grp(s, i) { let d = 0; for (let j = i; j < s.length; j++) { if (s[j] == '{') d++; else if (s[j] == '}' && --d == 0) return [s.slice(i + 1, j), j + 1]; } return [s.slice(i + 1), s.length]; }
   const W = { times: ' × ', div: ' ÷ ', square: '□', cdots: '⋯', le: ' ≤ ', ge: ' ≥ ', ne: ' ≠ ', pm: ' ± ', quad: ' ', lbrace: '{', rbrace: '}', lbrack: '[', rbrack: ']', rightarrow: ' → ', circ: '°', angle: '∠', pi: 'π', parallel: ' ∥ ', triangle: '△', equiv: ' ≡ ', perp: ' ⊥ ', left: '', right: '' };
   function tex(s) {
+    s = String(s).replace(/(^|[^0-9.,])0\s*(?=\\[dt]?frac\s*\{)/g, '$1'); // 분수 앞의 0(대분수 자리) 제거
     let o = '', i = 0;
     while (i < s.length) {
       if (s.startsWith('\\frac', i)) { const [a, j] = grp(s, i + 5), [b, k] = grp(s, j); o += '<span class="f"><span>' + tex(a) + '</span><span>' + tex(b) + '</span></span>'; i = k; }
