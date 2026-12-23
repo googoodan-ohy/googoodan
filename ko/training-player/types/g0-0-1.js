@@ -384,7 +384,7 @@
     '.g001-centre{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;min-height:0}',
     '.g001-svg{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}',
     '.g001-svg svg{width:100%;height:100%;display:block}',
-    '.g001-foot{flex:none;padding-top:.6mm;font-size:1em;white-space:nowrap}',
+    '.g001-foot{flex:none;padding-top:.6mm;font-size:.85em;white-space:nowrap}',
     '.g001-foot .blank-space{min-width:9mm;height:1.5em}',
     /* 선 잇기 묶음이 3개뿐이면 마지막 묶음이 아래 두 칸을 모두 쓴다(한쪽이 빈 채로 남지 않게) */
     '.mt-body:has(.mt-compact) .mt-block:nth-child(3):last-child{grid-column:1/-1}',

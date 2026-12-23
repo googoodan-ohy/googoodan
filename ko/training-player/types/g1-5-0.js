@@ -107,6 +107,24 @@
   function make(config) {
     const kind = config.gen.kind, ops = config.gen.ops;
     let qs;
+    if (kind === 'inverse') {
+      const count = config.count;
+      const candidates = sourceItems(ops, {...config, count: count * 8});
+      const random = rng(Number(config.seed) + config.typeId.length * 101);
+      const seen = new Set();
+      qs = [];
+      for (const q of candidates) {
+        const mask = random(2);
+        const shown = mask ? q.a : q.b;
+        const mark = [mask, q.op, shown, text(q.n, q.d)].join('|');
+        if (seen.has(mark)) continue;
+        seen.add(mark);
+        qs.push({...q, kind, mask, index: qs.length});
+        if (qs.length >= count) break;
+      }
+      if (qs.length < count) throw Error(`${config.typeId}: 화면에 다른 빈칸 문제 ${count}개 중 ${qs.length}개`);
+      return qs;
+    }
     if (kind === 'mixed') qs = sourceItems(ops, config);
     else if (kind === 'reduce') qs = sourceItems(ops, config, q => q.rawD > 1 && gcd(q.rawN, q.rawD) > 1 && q.n < q.d);
     else if (kind === 'improper') qs = sourceItems(ops, config, q => q.n > q.d && q.d > 1 && q.n % q.d !== 0);

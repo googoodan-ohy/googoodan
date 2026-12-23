@@ -131,7 +131,7 @@
   function css() {
     if (document.getElementById('f142-style')) return;
     const style = document.createElement('style'); style.id='f142-style'; style.textContent=`
-      .f142-cell{padding-top:1mm;min-width:0}.f142-step .f142-line+.f142-line{margin-top:2.5mm}.f142-line{white-space:nowrap;line-height:1.5}
+      .f142-cell{padding-top:1mm;min-width:0}.f142-step{padding-top:0}.f142-step .f142-line{line-height:1}.f142-step .f142-line+.f142-line{margin-top:0}.f142-line{white-space:nowrap;line-height:1.5}
       .f142-frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;min-width:1.2em}
       .f142-frac>span:first-child{border-bottom:1px solid #111;padding:0 .12em}.f142-frac>span:last-child{padding:0 .12em}
       .f142-answer{display:inline-flex;align-items:center;justify-content:center;min-width:15mm;min-height:14mm;height:14mm;box-sizing:border-box;border:1px solid #57736a;vertical-align:middle}

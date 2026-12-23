@@ -227,11 +227,15 @@
   root.SheetGen.generate = function (config) { return config && mine.has(config.format) ? generate(config) : baseGenerate.apply(this, arguments); };
   for (const format of [formats.horizontal, formats.steps, formats.error]) root.Sheet.register(format, render);
   root.MatchingSheet.formats[formats.matching] = { page: 'blocks', title: types[2].title, build: buildMatching, render: renderBundle };
-  for (const concept of concepts) for (const type of types) root.SheetCatalog.push({
-    typeId: `${concept.id}-${type.suffix}`, conceptId: concept.id,
-    title: `${concept.name} — ${type.title}`, instruction: type.instruction, format: type.format,
-    cols: type.cols, rows: (type.suffix === 't2' && /-[04]$/.test(concept.id)) ? 12 : type.rows, count: type.cols * ((type.suffix === 't2' && /-[04]$/.test(concept.id)) ? 12 : type.rows), fontPt: type.suffix === 't2' && /-[04]$/.test(concept.id) ? 18 : type.fontPt, workLines: type.workLines,
-    seed: 20261001, autoFit: false, maxProblems: 24, gen: { concept: concept.id, legacyId: concept.legacy }
-  });
+  for (const concept of concepts) for (const type of types) {
+    const rows = type.suffix === 't2' && concept.id === '1-3-2-3' ? 7
+      : (type.suffix === 't2' && /-[04]$/.test(concept.id)) ? 12 : type.rows;
+    root.SheetCatalog.push({
+      typeId: `${concept.id}-${type.suffix}`, conceptId: concept.id,
+      title: `${concept.name} — ${type.title}`, instruction: type.instruction, format: type.format,
+      cols: type.cols, rows, count: type.cols * rows, fontPt: rows === 12 ? 18 : type.fontPt, workLines: type.workLines,
+      seed: 20261001, autoFit: false, maxProblems: 24, gen: { concept: concept.id, legacyId: concept.legacy }
+    });
+  }
   root.Training132 = { concepts, types, formats, generate, make };
 })(globalThis);

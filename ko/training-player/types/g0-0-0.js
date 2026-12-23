@@ -147,8 +147,20 @@
     if (gen.zeroScenes) {
       const values = Array.from({ length: count }, (_, i) => i % 3 === 0 ? 0 : 1 + ((i - Math.floor(i / 3) - 1) % 5));
       const rnd = random(seedOf(config));
-      return shuffleWith(values, rnd).map((n, i) => ({ n, scene: i % 5,
-        object: OBJECTS[(i + rnd(0, OBJECTS.length - 1)) % OBJECTS.length], key: `scene:${i % 5}:${n}:${i}` }));
+      const used = new Set();
+      const emptyScenes = shuffleWith([0, 1, 2, 3, 4], rnd);
+      let emptyIndex = 0;
+      return shuffleWith(values, rnd).map((n, i) => {
+        const scene = n === 0 ? emptyScenes[emptyIndex++] : i % 5;
+        const start = (i + rnd(0, OBJECTS.length - 1)) % OBJECTS.length;
+        let object;
+        for (let offset = 0; offset < OBJECTS.length; offset++) {
+          const candidate = OBJECTS[(start + offset) % OBJECTS.length];
+          const signature = n === 0 ? `zero:${scene}` : `${scene}:${n}:${candidate}`;
+          if (!used.has(signature)) { object = candidate; used.add(signature); break; }
+        }
+        return { n, scene, object, key: `scene:${scene}:${n}:${i}` };
+      });
     }
     const min = Number(gen.numberMin), max = Number(gen.numberMax);
     const numbers = [];
@@ -614,6 +626,9 @@
     if (task === 'strip') return stripItems(config, count);
     if (task === 'neighbor') return neighborItems(config, count);
     if (task === 'line') return lineItems(config, count);
+    if (task === 'compare') return compareItems(config, count);
+    if (task === 'order') return orderItems(config, count);
+    if (task === 'extreme') return extremeItems(config, count);
     throw Error('묶음 0-0-0에 없는 유형입니다: ' + config.typeId);
   }
 

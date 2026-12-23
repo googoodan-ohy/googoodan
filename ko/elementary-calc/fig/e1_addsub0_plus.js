@@ -47647,6 +47647,13 @@ function _drawItem(kind, cx, cy, color, scale) {
   const s = scale || 1;
   const [lt, base, dk] = _pal(color || '빨강');
   let out = '';
+  if (kind === '\uc6b0\uc720\ud329') {
+    const bodyW = 24 * s, bodyH = 28 * s;
+    out += _shadow(cx, cy + 18 * s, 19 * s);
+    out += '<path d="M' + (cx - bodyW / 2) + ',' + (cy - 7 * s) + ' L' + (cx - bodyW / 2) + ',' + (cy + bodyH / 2) + ' L' + (cx + bodyW / 2) + ',' + (cy + bodyH / 2) + ' L' + (cx + bodyW / 2) + ',' + (cy - 7 * s) + ' L' + (cx + 6 * s) + ',' + (cy - bodyH / 2) + ' L' + (cx - 4 * s) + ',' + (cy - bodyH / 2) + ' Z" fill="' + base + '" stroke="' + INK + '" stroke-width="' + SW + '" stroke-linejoin="round"/>';
+    out += '<path d="M' + (cx - 4 * s) + ',' + (cy - bodyH / 2) + ' L' + (cx + 6 * s) + ',' + (cy - bodyH / 2) + ' L' + (cx + bodyW / 2) + ',' + (cy - 7 * s) + ' L' + (cx - bodyW / 2) + ',' + (cy - 7 * s) + ' Z" fill="' + lt + '" stroke="' + INK + '" stroke-width="1.8" stroke-linejoin="round"/>';
+    out += '<rect x="' + (cx - 7 * s) + '" y="' + (cy + 2 * s) + '" width="' + (14 * s) + '" height="' + (8 * s) + '" rx="2" fill="#ffffff" stroke="' + dk + '" stroke-width="1.5"/>';
+  } else
   if (kind === '사과') {
     const r = 16 * s;
     out += _shadow(cx, cy + r + 2, r * 1.8);

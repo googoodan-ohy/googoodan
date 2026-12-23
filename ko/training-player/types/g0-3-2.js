@@ -588,7 +588,7 @@
         fontPt: fontOf(concept.id, task),
         // 이 개념의 올림 없는 식은 48가지뿐이다. 자동 행 추가는 중복이나 올림을 강요한다.
         autoFit: concept.id === '0-3-2-1' ? false : undefined,
-        maxProblems: concept.id === '0-3-2-1' ? 14 : undefined,   // 올림 없는 식의 서로 다른 어려운 문제가 14가지뿐 — 반복 없이 14문항
+        allowRepeatedQuestions: concept.id === '0-3-2-1' && ['t1', 't2', 't3'].includes(task),
         seed: 20261001,
         workLines: WORKLINES[concept.id][task],
         gen: { bundle: '0-3-2', concept: concept.id, task, legacy: concept.legacy, width: concept.width, steps: concept.steps, carry: concept.carry }

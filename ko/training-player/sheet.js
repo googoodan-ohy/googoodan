@@ -240,7 +240,7 @@
         nextQuestions = next;
         nextConfig = { ...config, pair };
       } else if (Array.isArray(questions)) {
-        nextQuestions = uniqueCells(pGrids[0], aGrids[0], questions);
+        nextQuestions = config.allowRepeatedQuestions === true ? questions : uniqueCells(pGrids[0], aGrids[0], questions);
         const cols = Math.max(1, Number(config.cols) || 1), rows = Math.max(1, Math.ceil(nextQuestions.length / cols));
         pGrids[0].style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
         aGrids[0].style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;

@@ -518,6 +518,22 @@
       g: row.g
     })), item => item.expanded.d * 100 + item.expanded.n).slice(0, count);
   }
+  function sameValueStepItems(seed, count) {
+    const candidates = sameValueItems(seed, Math.max(count * 4, 64));
+    const items = [], seen = new Set();
+    for (const item of candidates) {
+      const shape = items.length % 3;
+      const mark = shape === 0 ? '0|' + key(item.base) + '|' + item.expanded.d
+        : shape === 1 ? '1|' + key(item.base) + '|' + item.expanded.n
+          : '2|' + key(item.base);
+      if (seen.has(mark)) continue;
+      seen.add(mark);
+      items.push(Object.assign({}, item, { shape }));
+      if (items.length >= count) break;
+    }
+    if (items.length < count) throw Error('같은 크기 분수 빈칸 문제를 ' + count + '개 만들지 못했습니다: ' + items.length);
+    return items;
+  }
   function selectItems(seed, count) {
     const pool = sameValueItems(seed, Math.max(count * 3, 96));
     const rnd = random(seed ^ 0x165667b1);
@@ -1087,7 +1103,7 @@
 
   function stepsFor(concept, seed, count) {
     if (concept === '1-0-2-2') {
-      return sameValueItems(seed, count).map((item, index) => Object.assign({}, item, { shape: index % 3 }));
+      return sameValueStepItems(seed, count);
     }
     if (concept === '1-0-2-3') return listStepItems(seed, count);
     if (concept === '1-0-2-4') {

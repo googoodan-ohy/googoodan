@@ -471,21 +471,21 @@
   /* --------------------------------------------------------------- 유형 목록 */
   const SPECS = [
     // 단별 개념 — 사실 수가 적으므로 전체를 순서를 섞어 고르게 반복한다(§6).
-    { typeId: '0-3-1-0-t1', format: 'g031-horizontal', cols: 4, rows: 10, gen: { conceptId: '0-3-1-0' } },
+    { typeId: '0-3-1-0-t1', format: 'g031-horizontal', cols: 4, rows: 10, allowRepeatedQuestions: true, gen: { conceptId: '0-3-1-0' } },
     { typeId: '0-3-1-0-t2', format: 'g031-table', cols: 1, rows: 2, gen: { conceptId: '0-3-1-0' } },
     { typeId: '0-3-1-0-t3', format: 'g031-match', cols: 3, rows: 6, gen: { conceptId: '0-3-1-0' } },
-    { typeId: '0-3-1-1-t1', format: 'g031-horizontal', cols: 4, rows: 10, gen: { conceptId: '0-3-1-1' } },
+    { typeId: '0-3-1-1-t1', format: 'g031-horizontal', cols: 4, rows: 10, allowRepeatedQuestions: true, gen: { conceptId: '0-3-1-1' } },
     { typeId: '0-3-1-1-t2', format: 'g031-table', cols: 1, rows: 2, gen: { conceptId: '0-3-1-1' } },
     { typeId: '0-3-1-1-t3', format: 'g031-match', cols: 3, rows: 6, gen: { conceptId: '0-3-1-1' } },
-    { typeId: '0-3-1-2-t1', format: 'g031-horizontal', cols: 4, rows: 10, gen: { conceptId: '0-3-1-2' } },
+    { typeId: '0-3-1-2-t1', format: 'g031-horizontal', cols: 4, rows: 10, allowRepeatedQuestions: true, gen: { conceptId: '0-3-1-2' } },
     { typeId: '0-3-1-2-t2', format: 'g031-table', cols: 1, rows: 2, gen: { conceptId: '0-3-1-2' } },
     { typeId: '0-3-1-2-t3', format: 'g031-match', cols: 3, rows: 6, gen: { conceptId: '0-3-1-2' } },
-    { typeId: '0-3-1-3-t1', format: 'g031-horizontal', cols: 4, rows: 10, gen: { conceptId: '0-3-1-3' } },
+    { typeId: '0-3-1-3-t1', format: 'g031-horizontal', cols: 4, rows: 10, allowRepeatedQuestions: true, gen: { conceptId: '0-3-1-3' } },
     { typeId: '0-3-1-3-t2', format: 'g031-table', cols: 1, rows: 2, gen: { conceptId: '0-3-1-3' } },
     { typeId: '0-3-1-3-t3', format: 'g031-match', cols: 3, rows: 6, gen: { conceptId: '0-3-1-3' } },
     { typeId: '0-3-1-4-t1', format: 'g031-horizontal', cols: 4, rows: 10, gen: { conceptId: '0-3-1-4' } },
     { typeId: '0-3-1-4-t2', format: 'g031-table', cols: 1, rows: 2, gen: { conceptId: '0-3-1-4' } },
-    { typeId: '0-3-1-4-t3', format: 'g031-match', cols: 3, rows: 6, gen: { conceptId: '0-3-1-4' } },
+    { typeId: '0-3-1-4-t3', format: 'g031-match', cols: 8, rows: 3, gen: { conceptId: '0-3-1-4' } },
     // 2~9단을 모두 쓰는 유형 — 사실이 64개라 layout-rules §2의 문항 수를 그대로 넘긴다.
     { typeId: '0-3-1-5-t1', format: 'g031-horizontal', cols: 4, rows: 10, gen: { conceptId: '0-3-1-5' } },
     { typeId: '0-3-1-5-t2', format: 'blank-equation', cols: 3, rows: 13, gen: { conceptId: '0-3-1-5', kind: 'blank', mask: 'all' } },
@@ -565,7 +565,7 @@
       title: MIXED_TITLES[conceptId] ? MIXED_TITLES[conceptId][slot] : DAN_TITLES[slot] + '(' + (concept.short || concept.name) + ')',
       format: spec.format, cols: spec.cols, rows: spec.rows, count: spec.count || spec.cols * spec.rows,
       // 선행 학습(한 자리 수 곱셈)이라 §2의 15~16pt 중 큰 쪽을 쓴다.
-      fontPt: FONT_PT[spec.format] || 12, seed: 20261001,
+      fontPt: FONT_PT[spec.format] || 12, seed: 20261001, allowRepeatedQuestions: spec.allowRepeatedQuestions === true,
       autoFit: SHEET_FORMATS.indexOf(spec.format) >= 0 ? false : undefined,
       maxProblems: SHEET_FORMATS.indexOf(spec.format) >= 0 ? (spec.count || spec.cols * spec.rows) : undefined,
       instruction: TYPE_INSTRUCTIONS[spec.typeId] || INSTRUCTIONS[spec.format], gen: spec.gen

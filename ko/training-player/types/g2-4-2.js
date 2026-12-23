@@ -125,11 +125,17 @@
   }
   function questions(config) {
     const group = config.gen.group, kind = config.gen.kind, count = config.count;
-    const candidates = pool(group, config.seed, count);
-    const out = [];
+    const candidateCount = group === 4 && kind === 2 ? count * 3 : count;
+    const candidates = pool(group, config.seed, candidateCount);
+    const out = [], seenPrompts = new Set();
     for (const q of candidates) {
       const made = prepare(group, kind, q, out.length);
-      if (made) out.push(made);
+      if (made) {
+        const key = made.answer + "|" + made.target;
+        if (group === 4 && kind === 2 && seenPrompts.has(key)) continue;
+        if (group === 4 && kind === 2) seenPrompts.add(key);
+        out.push(made);
+      }
       if (out.length === count) break;
     }
     if (out.length < count) throw Error(config.typeId + ': 문항 ' + out.length + '/' + count + '개');
